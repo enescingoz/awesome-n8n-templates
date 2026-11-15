@@ -51,3 +51,7 @@ If your template doesn't fit into an existing category:
 ## Questions?
 
 Open an [Issue](https://github.com/enescingoz/awesome-n8n-templates/issues) and we'll be happy to help.
+
+## Documentation-Only Changes
+
+For minimal, safe documentation-only changes (such as typo fixes, formatting improvements, or adding small notes), you can submit a draft pull request. These changes are reviewed lightly and merged quickly if they follow the repository's style guidelines.
