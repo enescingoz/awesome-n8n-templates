@@ -1,0 +1,531 @@
+{
+  "name": "Telegram FAQ Bot with Lead Capture (Lite)",
+  "nodes": [
+    {
+      "id": "7db4517b-0b32-46a6-ac9f-d1afa82dbe9b",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "62efcc6c-71a7-4935-afed-908c5759e8fc",
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Telegram bot (BotFather token)"
+        }
+      }
+    },
+    {
+      "id": "7361bf5d-2ef4-46c6-a44b-216e240dfc2e",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ],
+      "notesInFlow": true,
+      "notes": "EDIT ME: business name, admin chat ID and switches",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "854d360c-76fd-426f-abd5-294d01f70d69",
+              "name": "business_name",
+              "value": "Acme Studio",
+              "type": "string"
+            },
+            {
+              "id": "465f2289-9d24-4f65-ada9-a09cace6a8b3",
+              "name": "admin_chat_id",
+              "value": "YOUR_ADMIN_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "b61cadc1-5f09-4724-a1b6-e85ab5577644",
+              "name": "match_min_score",
+              "value": 1.2,
+              "type": "number"
+            },
+            {
+              "id": "14bc9ccc-c49a-48ac-ab94-7333f81f0e78",
+              "name": "ask_qualification",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4fa92403-5a4d-4ce7-af3a-5ac7547c0809",
+      "name": "FAQ (built-in)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "notes": "EDIT ME: your questions and answers (or enable the Google Sheet node before this one)",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// EDIT THIS LIST to change the built-in FAQ. One object per FAQ.\n//   keywords : comma separated words/phrases people might type (the more the better)\n//   question : the question as you would phrase it (also used in /help)\n//   answer   : the reply the bot sends\n// Same three columns are used by the optional Google Sheet (\"keywords\", \"question\", \"answer\").\nconst faqs = [\n  { keywords: 'hours, opening, open, close, closing, times, when are you open', question: 'What are your opening hours?',\n    answer: 'We are open Monday to Friday, 9:00 to 17:30 (UK time), and Saturday 10:00 to 14:00. We are closed on Sundays and bank holidays.' },\n  { keywords: 'price, prices, pricing, cost, how much, fee, fees, quote, rates', question: 'How much does it cost?',\n    answer: 'Our packages start at £49 for the Starter plan. Standard is £99 and Premium is £199. All prices include VAT. Want a tailored quote? Just say \"quote\" and I can take your details.' },\n  { keywords: 'refund, refunds, money back, return, returns, cancel order, cancellation', question: 'What is your refund policy?',\n    answer: 'You can request a full refund within 30 days of purchase, no questions asked. Email support@example.com with your order number and we will process it within 3 working days.' },\n  { keywords: 'delivery, shipping, ship, postage, dispatch, how long, arrive, tracking', question: 'How long does delivery take?',\n    answer: 'UK orders ship within 1 working day and arrive in 2 to 3 working days. International orders take 5 to 9 working days. You will get a tracking link by email.' },\n  { keywords: 'pay, payment, payments, card, paypal, invoice, apple pay', question: 'Which payment methods do you accept?',\n    answer: 'We accept all major credit and debit cards, PayPal, Apple Pay and bank transfer. Business customers can pay by invoice (14 day terms).' },\n  { keywords: 'book, booking, appointment, schedule, reserve, call back, consultation', question: 'How do I book an appointment?',\n    answer: 'You can book a free 20 minute consultation at example.com/book or reply \"contact\" here and we will call you back.' },\n  { keywords: 'location, address, where are you, find you, directions, office, visit', question: 'Where are you located?',\n    answer: 'We are at 12 Example Street, London, EC1A 1AA, two minutes from Farringdon station. Parking is available on site.' },\n  { keywords: 'contact, support, phone, email, speak to human, talk to someone, human, agent', question: 'How can I contact support?',\n    answer: 'Email support@example.com or call 020 0000 0000 during opening hours. Or reply \"contact\" here and a team member will get back to you.' },\n];\n// If the \"FAQ from Google Sheet\" node is enabled, its rows arrive here and replace the list above.\nconst fromSheet = $input.all().map((i) => i.json).filter((r) => r.question && r.answer);\nreturn (fromSheet.length ? fromSheet : faqs).map((f) => ({ json: f }));\n"
+      }
+    },
+    {
+      "id": "b9492289-718f-4029-ad4c-34273389d2ce",
+      "name": "Route Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ],
+      "notes": "The brain: commands, fuzzy FAQ match, lead conversation, per-chat state",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// ---- shared helpers (pasted into each Code node by build.js) ----\nconst STOP = new Set(('a an the is are was were be been am do does did can could would should will i you we my your our me it its this that these those ' +\n  'of to in on at for with and or but if so how what when where who why which there any some about tell please hi hello hey thanks thank want need get have has had').split(' '));\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst words = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9@.\\s]/g, ' ').replace(/\\.(?=\\s|$)/g, ' ').split(/\\s+/).filter(Boolean);\nconst stem = (w) => {\n  if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';\n  else if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);\n  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);\n  else if (w.length > 4 && w.endsWith('es')) w = w.slice(0, -2);\n  else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);\n  if (w.length > 3 && w.endsWith('e')) w = w.slice(0, -1);\n  return w;\n};\n// Damerau-Levenshtein (optimal string alignment) so a swapped letter (\"refnud\") costs 1\nconst dist = (a, b) => {\n  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);\n  for (let j = 1; j <= b.length; j++) d[0][j] = j;\n  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {\n    const c = a[i - 1] === b[j - 1] ? 0 : 1;\n    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);\n    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);\n  }\n  return d[a.length][b.length];\n};\nconst sim = (a, b) => 1 - dist(a, b) / Math.max(a.length, b.length);\nconst isEmail = (s) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(s.trim());\nconst phoneOf = (s) => { const m = String(s).match(/\\+?\\d[\\d\\s().-]{6,}\\d/); return m ? m[0].trim() : null; };\nconst emailOf = (s) => { const m = String(s).match(/[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]{2,}/); return m ? m[0] : null; };\n\n// Score every FAQ row against the user's text. Columns: keywords (comma separated), question, answer.\nfunction bestFaq(text, faqs) {\n  const toks = words(text).filter((w) => !STOP.has(w)).map(stem);\n  const set = new Set(words(text).map(stem)); // includes stop words so phrases like \"how much\" match\n  let best = null, second = 0;\n  for (const f of faqs) {\n    let score = 0;\n    for (const kw of f.keywords) {\n      const kt = words(kw).map(stem);\n      if (!kt.length) continue;\n      if (kt.every((k) => set.has(k))) score += 2;\n      else if (kt.length === 1 && kt[0].length >= 4 && toks.some((t) => t.length >= 4 && sim(t, kt[0]) >= 0.8)) score += 1.2;\n    }\n    for (const q of words(f.question).filter((w) => !STOP.has(w)).map(stem)) if (set.has(q)) score += 0.4;\n    if (!best || score > best.score) { second = best ? best.score : 0; best = { faq: f, score }; }\n    else if (score > second) second = score;\n  }\n  return best ? { ...best, second } : { faq: null, score: 0, second: 0 };\n}\n\n// ===== Route Message =====\n// Inputs : FAQ rows (keywords / question / answer) from the previous node\n// Reads  : the Telegram update + settings from the \"Config\" node\n// Keeps  : one small state object per chat in workflow static data (survives between messages, no database needed)\n// Output : ONE item with { route: 'reply' | 'llm' | 'save_lead', chat_id, reply, ... } for the Switch node\nconst cfg = $('Config').first().json;\nconst msg = cfg.message || cfg.edited_message || {};\nconst chatId = msg.chat?.id;\nconst from = msg.from || {};\nconst text = String(msg.text || '').trim();\nconst biz = cfg.business_name || 'our team';\nconst minScore = Number(cfg.match_min_score ?? 1.2);\nconst askQualification = cfg.ask_qualification !== false;\nconst useLlm = cfg.use_llm === true && !!cfg.llm_base_url;\n\nconst faqs = $input.all().map((i) => i.json).filter((r) => r.question && r.answer).map((r) => ({\n  question: String(r.question), answer: String(r.answer),\n  keywords: String(r.keywords || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),\n}));\n\n// ---- per-chat conversation state (workflow static data) ----\nconst sd = $getWorkflowStaticData('global');\nsd.sessions = sd.sessions || {};\nlet S = sd.sessions[chatId] || { step: 'idle' };\nif (S.t && Date.now() - S.t > 24 * 3600 * 1000) S = { step: 'idle' };      // forget chats idle for 24h\nconst keep = (s) => { s.t = Date.now(); sd.sessions[chatId] = s; };\nconst clear = () => { delete sd.sessions[chatId]; };\n\nconst out = (reply, extra = {}) => [{ json: { route: 'reply', chat_id: chatId, reply: esc(reply), ...extra } }];\n\n// ---- the lead conversation (edit the wording here) ----\nconst ASK = {\n  name: \"Happy to connect you with the team. First, what's your name?\",\n  contact: (n) => `Thanks, ${n}! What's the best email address or phone number to reach you on?`,\n  need: 'And in a sentence or two, what do you need help with?',\n  timeline: 'When do you need this?\\n1) As soon as possible\\n2) Within a month\\n3) Just exploring\\n(Reply 1, 2 or 3)',\n  budget: 'Roughly what budget do you have in mind?\\n1) Under £100\\n2) £100 to £500\\n3) Over £500\\n4) Not sure yet\\n(Reply 1, 2, 3 or 4)',\n};\nconst TIMELINE = { 1: 'ASAP', 2: 'Within a month', 3: 'Just exploring' };\nconst BUDGET = { 1: 'Under £100', 2: '£100 to £500', 3: 'Over £500', 4: 'Not sure' };\nconst nextStep = (s) => (!s.name ? 'name' : !s.contact ? 'contact' : !s.need ? 'need'\n  : askQualification && !s.timeline ? 'timeline' : askQualification && !s.budget ? 'budget' : 'done');\nconst askFor = (s, step) => (step === 'contact' ? ASK.contact(s.name) : ASK[step]);\nconst pick = (t, map, words) => {\n  const m = t.match(/^\\s*([1-9])\\b/); if (m && map[m[1]]) return map[m[1]];\n  const l = t.toLowerCase(); for (const [w, key] of words) if (l.includes(w)) return map[key];\n  return null;\n};\nconst yes = /^(y|yes|yeah|yep|sure|ok|okay|please|go ahead|do it|yes please)\\b/i;\nconst no = /^(n|no|nope|nah|no thanks|not now)\\b/i;\n\nconst startLead = (pending) => {\n  S = { step: 'lead', id: `tg${chatId}-${Math.floor(Date.now() / 1000)}`, need: pending || null };\n  keep(S);\n  return out(ASK.name);\n};\n\n// ---- commands ----\nif (!text) return out('I can only read text messages for now. Please type your question.');\nconst cmd = text.startsWith('/') ? text.split(/[\\s@]/)[0].toLowerCase() : null;\n\nif (cmd === '/start') {\n  clear();\n  return out(`Hi ${from.first_name || 'there'}! 👋 I'm the assistant for ${biz}.\\n\\nAsk me anything (opening hours, prices, delivery, refunds...) and I'll answer straight away. If I can't help, I'll pass your details to the team.\\n\\nType /help to see what I can answer.`);\n}\nif (cmd === '/cancel') { clear(); return out('No problem, I have cancelled that. Ask me anything whenever you like.'); }\nif (cmd === '/help') {\n  const list = faqs.slice(0, 8).map((f) => '• ' + f.question).join('\\n');\n  return out(`Here is what I can help with:\\n${list}\\n\\nCommands:\\n/contact – leave your details for the team\\n/cancel – stop what we're doing\\n/help – show this message${S.step === 'lead' ? '\\n\\n(We are in the middle of taking your details. Just answer the last question to continue.)' : ''}`);\n}\nif (cmd === '/contact' || (S.step !== 'lead' && /^(contact|quote|call me|call back|callback|speak to (a )?human|talk to (a )?human)\\W*$/i.test(text))) {\n  return startLead(S.pending_question);\n}\n\n// ---- inside the lead conversation ----\nif (S.step === 'offer') {\n  if (yes.test(text)) return startLead(S.pending_question);\n  if (no.test(text)) { clear(); return out('No problem. Ask me anything else whenever you like.'); }\n  S = { step: 'idle' }; clear();            // they asked something new: treat as a fresh question below\n}\n\nif (S.step === 'lead') {\n  const step = nextStep(S);\n  let bad = null;\n  if (step === 'name') {\n    const n = text.replace(/^(my name is|i am|i'm|im|it's|its|this is|name:)\\s+/i, '').trim();\n    if (n.length < 2 || n.length > 80 || /@|\\d{4,}/.test(n)) bad = \"Sorry, I didn't catch that. What's your name?\";\n    else S.name = n.replace(/\\b\\w/g, (c) => c.toUpperCase()).slice(0, 80);\n  } else if (step === 'contact') {\n    const e = emailOf(text), p = phoneOf(text);\n    if (e) { S.contact = e; S.contact_type = 'email'; }\n    else if (p && p.replace(/\\D/g, '').length >= 7) { S.contact = p; S.contact_type = 'phone'; }\n    else bad = \"That doesn't look like an email or phone number. Could you send it again? (for example name@example.com or +44 7700 900123)\";\n  } else if (step === 'need') {\n    if (text.length < 3) bad = 'Could you tell me a little more about what you need?'; else S.need = text.slice(0, 500);\n  } else if (step === 'timeline') {\n    const v = pick(text, TIMELINE, [['asap', 1], ['soon', 1], ['urgent', 1], ['now', 1], ['month', 2], ['week', 1], ['explor', 3], ['brows', 3], ['later', 3]]);\n    if (v) S.timeline = v; else bad = 'Please reply with 1, 2 or 3.\\n' + ASK.timeline;\n  } else if (step === 'budget') {\n    const v = pick(text, BUDGET, [['under', 1], ['not sure', 4], ['unsure', 4], ['dont know', 4], [\"don't know\", 4], ['over', 3]]);\n    if (v) S.budget = v; else bad = 'Please reply with 1, 2, 3 or 4.\\n' + ASK.budget;\n  }\n  if (bad) { keep(S); return out(bad); }\n\n  const nxt = nextStep(S);\n  if (nxt !== 'done') { keep(S); return out(askFor(S, nxt)); }\n\n  // ---- finished: build the lead, score it, hand it to the Sheet / admin nodes ----\n  let pts = 0;\n  if (S.timeline === 'ASAP') pts += 3; else if (S.timeline === 'Within a month') pts += 2; else if (S.timeline) pts += 1;\n  if (S.budget === 'Over £500') pts += 3; else if (S.budget === '£100 to £500') pts += 2; else if (S.budget) pts += 1;\n  const score = !askQualification ? 'n/a' : pts >= 5 ? 'HOT' : pts >= 3 ? 'WARM' : 'COLD';\n  const lead = {\n    timestamp: new Date().toISOString(), thread_id: S.id, chat_id: String(chatId),\n    username: from.username ? '@' + from.username : '', name: S.name, contact: S.contact, contact_type: S.contact_type,\n    need: S.need, timeline: S.timeline || '', budget: S.budget || '', score, status: 'new',\n  };\n  clear();\n  const icon = { HOT: '🔥', WARM: '🌤', COLD: '❄️' }[score] || '🆕';\n  const admin_message = `${icon} <b>New lead (${score})</b> – ${esc(biz)}\\n\\n` +\n    `<b>Name:</b> ${esc(lead.name)}\\n<b>Contact (${lead.contact_type}):</b> ${esc(lead.contact)}\\n<b>Need:</b> ${esc(lead.need)}\\n` +\n    (askQualification ? `<b>Timeline:</b> ${esc(lead.timeline)}\\n<b>Budget:</b> ${esc(lead.budget)}\\n` : '') +\n    `\\n<b>Telegram:</b> ${esc(lead.username || '(no username)')} · chat ${esc(lead.chat_id)}\\n<b>Thread ID:</b> ${esc(lead.thread_id)}\\n<b>Time:</b> ${esc(lead.timestamp)}`;\n  return [{ json: {\n    route: 'save_lead', chat_id: chatId, lead, admin_chat_id: cfg.admin_chat_id, admin_message,\n    reply: esc(`Thank you, ${lead.name}! ✅ I've passed your details to the team and they will contact you on ${lead.contact} within one working day.\\n\\nReference: ${lead.thread_id}`),\n  } }];\n}\n\n// ---- idle: normal FAQ answering ----\nconst lower = text.toLowerCase().replace(/[^a-z\\s]/g, '').trim();\nif (/^(hi|hello|hey|hiya|good (morning|afternoon|evening)|yo)$/.test(lower)) return out(`Hello${from.first_name ? ' ' + from.first_name : ''}! How can I help? Ask me a question or type /help.`);\nif (/^(thanks|thank you|thx|cheers|ta|great thanks)$/.test(lower)) return out(\"You're welcome! Anything else I can help with?\");\n\nconst hit = bestFaq(text, faqs);\nif (hit.faq && hit.score >= minScore) {\n  clear();\n  return out(hit.faq.answer + '\\n\\nAnything else? Ask away, or type \"contact\" to talk to the team.', { matched_question: hit.faq.question, match_score: Number(hit.score.toFixed(2)) });\n}\n\n// ---- no match: offer the lead conversation (optionally try the LLM first) ----\nkeep({ step: 'offer', pending_question: text.slice(0, 500) });\nconst fallback = \"I couldn't find an answer to that one. 🤔\\n\\nWould you like me to pass your question to the team? Reply YES and I'll take a few details, or just ask me something else.\";\nif (useLlm) {\n  const kb = faqs.map((f) => `Q: ${f.question}\\nA: ${f.answer}`).join('\\n\\n');\n  return [{ json: {\n    route: 'llm', chat_id: chatId, fallback_reply: esc(fallback), match_score: Number(hit.score.toFixed(2)),\n    llm_url: String(cfg.llm_base_url).replace(/\\/$/, '') + '/chat/completions',\n    llm_body: { model: cfg.llm_model || 'gpt-4o-mini', temperature: 0.2, max_tokens: 250, messages: [\n      { role: 'system', content: `You are the support assistant for ${biz}. Answer the customer using ONLY the FAQ below. Keep it under 3 sentences. If the FAQ does not contain the answer, reply with exactly: NO_ANSWER\\n\\nFAQ:\\n${kb}` },\n      { role: 'user', content: text },\n    ] },\n  } }];\n}\nreturn out(fallback, { matched_question: null, match_score: Number(hit.score.toFixed(2)) });\n"
+      }
+    },
+    {
+      "id": "ffe7e398-2a9c-4abb-ae86-5f6438176e22",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        980,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "625e3db1-d7c8-4585-a063-a231c76e5fc6",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0b3f7a2a-ba3e-47fa-af88-2cfcfd6524ad",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "save_lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "save_lead"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "71a1b718-d880-471c-a626-fc17d01dfa9f",
+      "name": "Send Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1500,
+        120
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Telegram bot (BotFather token)"
+        }
+      }
+    },
+    {
+      "id": "33ce592f-73e6-49c7-aead-afc8982c41a8",
+      "name": "Save Lead to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1260,
+        540
+      ],
+      "onError": "continueRegularOutput",
+      "disabled": true,
+      "notes": "DISABLED by default. Enable it to store leads: tab \"Leads\", row 1 = column names from SETUP.md",
+      "notesInFlow": true,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $('Route Message').first().json.lead.timestamp }}",
+            "thread_id": "={{ $('Route Message').first().json.lead.thread_id }}",
+            "chat_id": "={{ $('Route Message').first().json.lead.chat_id }}",
+            "username": "={{ $('Route Message').first().json.lead.username }}",
+            "name": "={{ $('Route Message').first().json.lead.name }}",
+            "contact": "={{ $('Route Message').first().json.lead.contact }}",
+            "contact_type": "={{ $('Route Message').first().json.lead.contact_type }}",
+            "need": "={{ $('Route Message').first().json.lead.need }}",
+            "timeline": "={{ $('Route Message').first().json.lead.timeline }}",
+            "budget": "={{ $('Route Message').first().json.lead.budget }}",
+            "score": "={{ $('Route Message').first().json.lead.score }}",
+            "status": "={{ $('Route Message').first().json.lead.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact",
+              "displayName": "contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_type",
+              "displayName": "contact_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "need",
+              "displayName": "need",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timeline",
+              "displayName": "timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "4c220106-806f-4175-a9bd-7f72239829d7",
+      "name": "Notify Admin",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        540
+      ],
+      "parameters": {
+        "chatId": "={{ $('Route Message').first().json.admin_chat_id }}",
+        "text": "={{ $('Route Message').first().json.admin_message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Telegram bot (BotFather token)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Sends the formatted lead to your private chat / channel",
+      "notesInFlow": true
+    },
+    {
+      "id": "730e5013-5ba8-4f0d-a883-692814a0234c",
+      "name": "Confirm to User",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        540
+      ],
+      "parameters": {
+        "chatId": "={{ $('Route Message').first().json.chat_id }}",
+        "text": "={{ $('Route Message').first().json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Telegram bot (BotFather token)"
+        }
+      }
+    },
+    {
+      "id": "41d988dd-ffc0-4b9d-a094-62c94a748b88",
+      "name": "Note: how it works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -260
+      ],
+      "parameters": {
+        "content": "## Telegram FAQ Bot with Lead Capture (Lite)\nAnswers FAQs instantly. When it can't, it **turns the visitor into a lead**: name → contact → need → 2 quick qualifying questions, then scores the lead (HOT/WARM/COLD), stores it and pings you on Telegram.\n\n**Setup (5 min)**\n1. Create a bot with @BotFather and add the token as a *Telegram API* credential\n2. Open **Config** and set `admin_chat_id` (your chat or channel ID)\n3. Edit your Q&A in **FAQ (built-in)**\n4. (Optional) enable the Google Sheet / LLM nodes\n5. Activate the workflow and message your bot\n\nFull guide: SETUP.md",
+        "height": 280,
+        "width": 600,
+        "color": 4
+      }
+    },
+    {
+      "id": "a8817fd2-6446-4cc8-a0a7-fc9eb95faa51",
+      "name": "Note: leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        770
+      ],
+      "parameters": {
+        "content": "## Lead capture\nEvery finished lead is sent to the admin chat as one formatted message with timestamp and thread ID. To also store it in a Google Sheet, **enable** the *Save Lead to Google Sheet* node and pick your Google credential.",
+        "height": 150,
+        "width": 760,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "FAQ (built-in)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ (built-in)": {
+      "main": [
+        [
+          {
+            "node": "Route Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Message": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Lead to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead to Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Notify Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Admin": {
+      "main": [
+        [
+          {
+            "node": "Confirm to User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
