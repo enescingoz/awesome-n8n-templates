@@ -1,0 +1,223 @@
+{
+  "name": "Extract page-cited RAG chunks and tables from PDF URLs with Apify",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u1",
+              "name": "pdfUrl",
+              "value": "https://www.irs.gov/pub/irs-pdf/p15.pdf",
+              "type": "string"
+            },
+            {
+              "id": "u2",
+              "name": "pageRange",
+              "value": "39",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000002",
+      "name": "PDF to process",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/rendaia~pdf-markdown-tables-rag-extractor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.pdfUrl], pageRange: $json.pageRange, outputFormat: 'markdown', enableChunking: true, chunkSizeTokens: 300, chunkOverlapTokens: 30 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000003",
+      "name": "Extract PDF (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apifyHeaderAuth1",
+          "name": "Apify token header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000004",
+      "name": "Only successful documents",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "chunks",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "url",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000005",
+      "name": "One item per chunk",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "text",
+              "value": "={{ $json.chunks.content }}",
+              "type": "string"
+            },
+            {
+              "id": "m2",
+              "name": "source",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "m3",
+              "name": "page",
+              "value": "={{ $json.chunks.pageStart }}",
+              "type": "number"
+            },
+            {
+              "id": "m4",
+              "name": "tokens",
+              "value": "={{ $json.chunks.estimatedTokens }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000006",
+      "name": "Chunk for vector store",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "PDF to process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF to process": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Only successful documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only successful documents": {
+      "main": [
+        [
+          {
+            "node": "One item per chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per chunk": {
+      "main": [
+        [
+          {
+            "node": "Chunk for vector store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
