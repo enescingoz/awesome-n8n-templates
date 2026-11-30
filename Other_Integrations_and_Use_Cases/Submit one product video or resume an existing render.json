@@ -1,0 +1,418 @@
+{
+  "name": "Submit one product video or resume an existing render",
+  "active": false,
+  "nodes": [
+    {
+      "id": "dc255864-b236-55fd-ab05-6c6adc1a7347",
+      "name": "Read before running",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -495
+      ],
+      "parameters": {
+        "width": 1120,
+        "height": 240,
+        "content": "## Generate one product clip or resume a known job\nImport this file. In both HTTP Request nodes, select the same Header Auth credential: name `Authorization`, value `Bearer YOUR_KUNAVO_KEY`. No credential is bundled. Keep the workflow inactive and use Execute Workflow for one run. **Submitting a new video can spend your balance.**\n\nEdit Clip settings. Use one unique requestKey per intended clip. If a submit times out, retain the same key AND payload on retry. To resume an existing job, paste its vid_ ID in resumeVideoId. A poll timeout means the result is still unknown. Use the saved ID to resume; do not submit a replacement just to check. Template from [Kunavo Examples](https://github.com/cooldk/kunavo-examples/tree/main/n8n-templates), distributed under its MIT license."
+      }
+    },
+    {
+      "id": "c263a050-369d-5e9e-837c-ff413314364f",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -650,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4db6965d-5d63-5334-8f8b-f3222292b05e",
+      "name": "Clip settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd66ab72-a779-5e06-b3a1-d17e892c9000",
+              "name": "requestKey",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "99347ddf-8d78-5e41-9fc8-e9f68b1118c0",
+              "name": "resumeVideoId",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f18d3523-cc82-5390-8965-e057c1531467",
+              "name": "model",
+              "value": "seedance-2-mini",
+              "type": "string"
+            },
+            {
+              "id": "fbd425a5-07db-5302-8ef0-0c0a2142c37d",
+              "name": "prompt",
+              "value": "A red rubber ball rolls slowly across a black-and-white checkerboard floor from left to right and gently bumps into a small wooden block, which tips over. Static camera, even daylight, no people, no text.",
+              "type": "string"
+            },
+            {
+              "id": "92e78ea4-3895-53ef-b1de-e92eed716271",
+              "name": "duration",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "d742adbc-50f4-5191-8fd7-5e05af3bafe2",
+              "name": "resolution",
+              "value": "720p",
+              "type": "string"
+            },
+            {
+              "id": "23ffd610-c9d0-5b8a-a581-078672c55d21",
+              "name": "aspect_ratio",
+              "value": "16:9",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "50f36b6a-a895-5580-85cd-debee01e98aa",
+      "name": "Submit a new job?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -225,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3390f75-1936-5e1f-9e3a-5a0aac9d600d",
+              "leftValue": "={{ $json.resumeVideoId.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "aaeca85a-4e22-59d0-832a-d0ef4bd3efa9",
+      "name": "Submit one video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        205,
+        -165
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kunavo.com/v1/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.requestKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: $json.model, prompt: $json.prompt, duration: $json.duration, resolution: $json.resolution, aspect_ratio: $json.aspect_ratio } }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "70f63f59-cb0c-5ef2-ba00-2f4b7a41adbc",
+      "name": "Track video ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        405,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Clip settings').first().json;\nconst response = $input.first().json;\nconst resumeId = settings.resumeVideoId.trim();\nif (!resumeId && ![200, 201, 202].includes(response.statusCode)) {\n  const reason = response.body?.error;\n  throw new Error(`Submit HTTP ${response.statusCode}: ${reason?.code || ''} ${reason?.message || 'check the node response'}. Request key: ${settings.requestKey}.`);\n}\nconst videoId = resumeId || response.body?.id;\nif (typeof videoId !== 'string' || !/^vid_[A-Za-z0-9_-]{8,}$/.test(videoId)) {\n  throw new Error(`Missing or invalid video ID. Inspect the submit response before retrying request key ${settings.requestKey}.`);\n}\nreturn [{json: {video_id: videoId, request_key: settings.requestKey.trim()}}];"
+      }
+    },
+    {
+      "id": "fca763ca-3b51-5659-b3f5-522639b78f3a",
+      "name": "Read video status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        610,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.kunavo.com/v1/videos/' + encodeURIComponent($('Track video ID').first().json.video_id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "80b4df4b-2bd5-57b3-a600-7723476e0cbc",
+      "name": "Classify status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        835,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const tracked = $('Track video ID').first().json;\nconst response = $input.first().json;\nconst job = response.body || {};\nconst poll = $runIndex + 1;\nconst receipt = {...tracked, poll_count: poll, http_status: response.statusCode, status: job.status || null};\nconst temporary = [429, 500, 502, 503, 504].includes(response.statusCode);\nif (response.statusCode === 200 && job.id !== tracked.video_id) {\n  throw new Error(`Poll response ID does not match ${tracked.video_id}. Inspect the response before resuming.`);\n}\nif (response.statusCode === 200 && job.status === 'completed' && typeof job.output?.url === 'string' && job.output.url.startsWith('https://')) {\n  return [{json: {...receipt, result: 'complete', model: job.model, video_url: job.output.url,\n    duration_seconds: job.output.duration_seconds ?? null, resolution: job.output.resolution ?? null,\n    archived: job.output.archived ?? null, expires_at: job.expires_at ?? null}}];\n}\nif (temporary || (response.statusCode === 200 && ['queued', 'in_progress'].includes(job.status))) {\n  if (poll >= 50) throw new Error(`Polling limit reached for ${tracked.video_id} (HTTP ${response.statusCode}, status ${job.status || 'unknown'}). Resume using this ID; the job may still be running.`);\n  return [{json: {...receipt, result: 'wait', wait_seconds: Math.min(30, 5 * (2 ** (poll - 1)))}}];\n}\nconst error = job.error || {};\nthrow new Error(`Video ${tracked.video_id}: HTTP ${response.statusCode}; status ${job.status || 'unknown'}; ${error.code || ''} ${error.message || 'unexpected response or missing completed video URL'}.`);"
+      }
+    },
+    {
+      "id": "4dcf7399-d04c-5d6c-8df2-6d3d333aeafc",
+      "name": "Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "85ca3058-2e59-585c-bc1f-4a4e7107995e",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "complete",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2bcad30f-c1d2-53b3-9dfd-5aa6c5e97f11",
+      "name": "Completed clip",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1285,
+        -110
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b5c450cd-cf83-5da1-964b-ea1db00e5a3f",
+      "name": "Wait before polling",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1270,
+        135
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait_seconds }}",
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "5e673569-f13e-5dcb-863c-29bc03254137",
+      "name": "Require a request key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        -170
+      ],
+      "parameters": {
+        "jsCode": "const settings = $input.first().json;\nconst key = String(settings.requestKey || '').trim();\nif (!key || key.length > 128) {\n  throw new Error('Set a requestKey of 1–128 characters for this clip before submitting.');\n}\nreturn [{json: {...settings, requestKey: key}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Clip settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clip settings": {
+      "main": [
+        [
+          {
+            "node": "Submit a new job?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit a new job?": {
+      "main": [
+        [
+          {
+            "node": "Require a request key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Track video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit one video": {
+      "main": [
+        [
+          {
+            "node": "Track video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track video ID": {
+      "main": [
+        [
+          {
+            "node": "Read video status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read video status": {
+      "main": [
+        [
+          {
+            "node": "Classify status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify status": {
+      "main": [
+        [
+          {
+            "node": "Completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completed?": {
+      "main": [
+        [
+          {
+            "node": "Completed clip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait before polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait before polling": {
+      "main": [
+        [
+          {
+            "node": "Read video status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require a request key": {
+      "main": [
+        [
+          {
+            "node": "Submit one video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "id": "KnvResumeVideo01",
+  "description": "Submit a video render with a caller-supplied idempotency key or poll an existing render without resubmitting. A polling error leaves the job ID available for recovery."
+}
