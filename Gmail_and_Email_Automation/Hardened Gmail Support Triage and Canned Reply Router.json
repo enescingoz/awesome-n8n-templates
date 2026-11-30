@@ -1,0 +1,144 @@
+{
+  "id": "SAFE-N8N-01",
+  "name": "Hardened Gmail Support Triage & Canned Reply Router",
+  "meta": {
+    "license": "MIT",
+    "templateId": "SAFE-N8N-01",
+    "architecture": "Safe-Split (Zero-Tool Classifier -> AST-Clean Schema Gate -> Static Router)"
+  },
+  "nodes": [
+    {
+      "id": "gmail-support-trigger",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "id": "gmail-support-classifier",
+      "name": "Support Intent Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "parameters": {
+        "inputText": "={{ $json.subject }}",
+        "categories": [
+          "billing_faq",
+          "shipping_faq",
+          "human_escalation"
+        ],
+        "options": {
+          "systemPromptTemplate": "Classify the untrusted input strictly into one of the predefined enum categories. Output category ID only."
+        }
+      },
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "id": "gmail-support-schema-gate",
+      "name": "Deterministic Schema Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Blastdrum Safe-Split Guardrail (MIT) — Pure AST-clean enum allowlist\nconst ALLOWED = new Set(['billing_faq', 'shipping_faq', 'human_escalation']);\nconst raw = String($input.first().json.category ?? '').trim().toLowerCase();\nconst safeCategory = ALLOWED.has(raw) ? raw : 'human_escalation';\nreturn [{ json: { safeCategory, requiresHumanApproval: false, template: 'SAFE-N8N-01' } }];"
+      },
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "id": "gmail-support-switch",
+      "name": "Deterministic Enum Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "parameters": {
+        "rules": [
+          {
+            "value": "billing_faq"
+          },
+          {
+            "value": "shipping_faq"
+          },
+          {
+            "value": "human_escalation"
+          }
+        ]
+      },
+      "position": [
+        1020,
+        300
+      ]
+    },
+    {
+      "id": "gmail-support-safe-action",
+      "name": "Canned Gmail Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "parameters": {
+        "operation": "reply",
+        "subject": "Re: Support Request Received",
+        "message": "Thank you for contacting support. Your ticket has been routed to the appropriate team."
+      },
+      "position": [
+        1280,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Support Intent Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Intent Classifier": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Schema Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Schema Gate": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Enum Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Enum Router": {
+      "main": [
+        [
+          {
+            "node": "Canned Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

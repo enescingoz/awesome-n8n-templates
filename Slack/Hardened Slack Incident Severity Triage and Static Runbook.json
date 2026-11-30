@@ -1,0 +1,143 @@
+{
+  "id": "SAFE-N8N-04",
+  "name": "Hardened Slack Incident Severity Triage & Static Runbook",
+  "meta": {
+    "license": "MIT",
+    "templateId": "SAFE-N8N-04",
+    "architecture": "Safe-Split (Zero-Tool Classifier -> AST-Clean Schema Gate -> Static Router)"
+  },
+  "nodes": [
+    {
+      "id": "slack-incident-trigger",
+      "name": "Slack Trigger",
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "id": "slack-incident-classifier",
+      "name": "Incident Severity Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": [
+          "sev1_outage",
+          "sev2_degraded",
+          "sev3_support"
+        ],
+        "options": {
+          "systemPromptTemplate": "Classify the untrusted input strictly into one of the predefined enum categories. Output category ID only."
+        }
+      },
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "id": "slack-incident-schema-gate",
+      "name": "Deterministic Schema Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Blastdrum Safe-Split Guardrail (MIT) — Pure AST-clean enum allowlist\nconst ALLOWED = new Set(['sev1_outage', 'sev2_degraded', 'sev3_support']);\nconst raw = String($input.first().json.category ?? '').trim().toLowerCase();\nconst safeCategory = ALLOWED.has(raw) ? raw : 'sev3_support';\nreturn [{ json: { safeCategory, requiresHumanApproval: true, template: 'SAFE-N8N-04' } }];"
+      },
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "id": "slack-incident-switch",
+      "name": "Deterministic Enum Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "parameters": {
+        "rules": [
+          {
+            "value": "sev1_outage"
+          },
+          {
+            "value": "sev2_degraded"
+          },
+          {
+            "value": "sev3_support"
+          }
+        ]
+      },
+      "position": [
+        1020,
+        300
+      ]
+    },
+    {
+      "id": "slack-incident-safe-action",
+      "name": "Post Static Runbook Ack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "parameters": {
+        "channel": "#incident-triage-ack",
+        "text": "Incident categorized and queued for on-call acknowledgement. Consult internal runbook portal."
+      },
+      "position": [
+        1280,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Incident Severity Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incident Severity Classifier": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Schema Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Schema Gate": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Enum Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Enum Router": {
+      "main": [
+        [
+          {
+            "node": "Post Static Runbook Ack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
