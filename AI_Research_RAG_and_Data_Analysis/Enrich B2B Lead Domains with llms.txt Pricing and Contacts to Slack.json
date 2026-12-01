@@ -1,0 +1,633 @@
+{
+  "name": "Enrich B2B lead domains with RapidAPI and send briefs to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Enrich B2B Lead Domains, Score ICP Fit, Archive to Sheets & Route Slack Briefs\n\n### How it works\n1. **Daily Schedule / Manual Trigger** reads prospect domains from **Read Pending Lead Domains** (Google Sheets `Watchlist` tab, falling back to sample domains for quick testing).\n2. **Normalize & Deduplicate Domains** cleans domain/email inputs and builds one batch payload.\n3. **Batch Enrich Company Domains** calls `POST /enrich` on RapidAPI (`website-contacts-socials-pricing-llm-brief-api`) to extract verified emails, socials, SaaS `/pricing` tiers, DNS email provider (`MX`/`SPF`), and `/llms.txt` briefs.\n4. **Split Out Enriched Companies** & **Filter Reachable Domains** separate reachable accounts from WAF-blocked/errored domains:\n   - **True branch:** **Score ICP & Format Lead Brief** computes an ICP readiness score (`hot` vs `standard`), **Log Enriched Lead to Sheets** archives every account, and **Route by Lead Tier** sends immediate alerts for `hot` leads while **Aggregate Standard Leads** batches `standard` leads into a single daily Slack digest.\n   - **False branch:** **Format Blocked Domain Record** & **Log Blocked Domain to Retry Queue** capture errored domains alongside their DNS `emailProvider` for follow-up.\n\n### Setup\n1. Subscribe to RapidAPI (`website-contacts-socials-pricing-llm-brief-api`) and create a **Header Auth** credential named `RapidAPI Key` (`x-rapidapi-key`).\n2. Connect **Google Sheets** (`Watchlist`, `Enriched_Leads`, `Retry_Queue` tabs) and **Slack** (`#lead-enrichment`).",
+        "height": 700,
+        "width": 480,
+        "color": 1
+      },
+      "id": "8f4e7a97-9825-5029-a239-d9d12a9b1e53",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & Watchlist\nReads pending B2B domains from Google Sheets (or defaults) and normalizes inputs into one deduplicated batch.",
+        "height": 420,
+        "width": 760,
+        "color": 5
+      },
+      "id": "2ec7cfee-276d-50ec-bab5-e707ae5abad6",
+      "name": "Step 1: Watchlist & Dedupe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Batch Enrich & Split\nCalls `POST /enrich` once for all domains and splits the `results` array into individual company records.",
+        "height": 420,
+        "width": 520,
+        "color": 4
+      },
+      "id": "219f3b39-3378-5cf9-8bed-660165f6b7d2",
+      "name": "Step 2: Batch Enrich & Split",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        780,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Filter, Score & Archive\nSeparates clean domains from WAF-blocked domains, scores ICP signals (`hot` vs `standard`), and logs to Google Sheets.",
+        "height": 620,
+        "width": 780,
+        "color": 6
+      },
+      "id": "5426f6d9-394a-508a-b961-38c5b95a2b6f",
+      "name": "Step 3: Filter, Score & Archive",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Tiered Slack Output\nSends `hot` leads immediately and batches `standard` leads into one daily Slack digest.",
+        "height": 480,
+        "width": 620,
+        "color": 7
+      },
+      "id": "52c7085d-e9f3-5971-b344-7fb4856a6ea9",
+      "name": "Step 4: Tiered Slack Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "3b70e3b8-01bb-5cb3-a9a4-b909f8eb08d5",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        20,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d6447cfe-5324-5abe-a65f-4deb142b2cf7",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        20,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Watchlist"
+        },
+        "options": {}
+      },
+      "id": "057c698c-f3a2-5f24-a5d9-68b8571b1082",
+      "name": "Read Pending Lead Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        240
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst seen = new Set();\nconst domains = [];\nfor (const item of items) {\n  const raw = String(item.json.domain || item.json.email || '').trim().toLowerCase();\n  if (!raw) continue;\n  const normalized = raw.includes('@') ? raw.split('@')[1] : raw.replace(/^https?:\\/\\//, '').split('/')[0];\n  if (normalized && !seen.has(normalized)) {\n    seen.add(normalized);\n    domains.push(normalized);\n  }\n}\nif (domains.length === 0) {\n  domains.push('stripe.com', 'linear.app', 'posthog.com', 'webflow.com');\n}\nreturn [{ json: { domains } }];"
+      },
+      "id": "bbbc0548-a957-52d5-93c8-314c3029bebc",
+      "name": "Normalize & Deduplicate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://website-contacts-socials-pricing-llm-brief-api.p.rapidapi.com/enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "website-contacts-socials-pricing-llm-brief-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "c9cf98c4-428d-5e90-97bf-ae61fc11f9e5",
+      "name": "Batch Enrich Company Domains",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "RapidAPI Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "id": "f3885ed0-30d0-51fa-a03e-1773099da385",
+      "name": "Split Out Enriched Companies",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9ec9c93d-6a51-5db2-a995-050691f830ca",
+              "leftValue": "={{ $json.error || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "1f62cf3d-434e-5613-94cd-a89eb1e1572c",
+      "name": "Filter Reachable Domains",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  const emails = String(d.primaryEmails || '').trim();\n  const socials = String(d.socialLinksSummary || '').trim();\n  const pricing = String(d.pricingSummary || '').trim();\n  const brief = String(d.briefSource || '').trim();\n  const mailHost = d.dns?.emailProvider || 'Unknown';\n  let score = 0;\n  if (emails) score += 30;\n  if (pricing && pricing !== 'None') score += 30;\n  if (brief) score += 20;\n  if (socials) score += 10;\n  if (mailHost !== 'Unknown') score += 10;\n  const tier = score >= 70 ? 'hot' : 'standard';\n  out.push({\n    json: {\n      domain: d.domain || '',\n      companyName: d.companyName || d.domain || 'Unknown',\n      primaryEmails: emails || 'None',\n      socials: socials || 'None',\n      pricingSummary: pricing || 'None',\n      emailHost: mailHost,\n      briefSource: brief || 'None',\n      icpScore: score,\n      tier,\n      enrichedAt: new Date().toISOString()\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "8bf6b577-347b-51bc-bc3f-ff2adb8638b0",
+      "name": "Score ICP & Format Lead Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Enriched_Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "a380bbae-a761-5614-b7ab-f57cfe0e87ec",
+      "name": "Log Enriched Lead to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1900,
+        160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "244c4fc8-e8a1-51fe-87f6-68d02234be91",
+              "leftValue": "={{ $json.tier }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "b573f047-90d3-5bd2-aee5-617a8a58229d",
+      "name": "Route by Lead Tier",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2180,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#lead-enrichment"
+        },
+        "text": "={{ ':fire: Hot Lead (' + $json.icpScore + '/100): ' + $json.companyName + ' (' + $json.domain + ') | Emails: ' + $json.primaryEmails + ' | Pricing: ' + $json.pricingSummary + ' | Mail: ' + $json.emailHost + ' | Brief: ' + $json.briefSource }}"
+      },
+      "id": "77c1307a-4ef2-5509-b3ee-17822b2b8b50",
+      "name": "Send Hot Lead Brief to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2460,
+        100
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "leads",
+        "include": "specifiedFields",
+        "fieldsToInclude": "domain,companyName,icpScore,pricingSummary,emailHost",
+        "options": {}
+      },
+      "id": "94cbf5b9-df8c-5eca-91ee-0a8e82f396e7",
+      "name": "Aggregate Standard Leads",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#lead-enrichment"
+        },
+        "text": "={{ 'Daily Standard Lead Digest (' + ($json.leads || []).length + ' accounts):\\n' + ($json.leads || []).map(l => '• ' + l.companyName + ' (' + l.domain + ') — ICP ' + l.icpScore + '/100 | Mail: ' + l.emailHost).join('\\n') }}"
+      },
+      "id": "0ea941ff-8f8b-5975-9b5e-0fa4e8095e42",
+      "name": "Send Daily Enrichment Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        300
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93651de9-f683-5427-8b2c-82fa1ca71c7a",
+              "name": "domain",
+              "value": "={{ $json.domain || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c160ebd5-c0f1-5ac5-8501-bb78b9e897b9",
+              "name": "error",
+              "value": "={{ $json.error || 'Unreachable' }}",
+              "type": "string"
+            },
+            {
+              "id": "3aab86ab-8267-5c73-8d74-a3d0d38d185e",
+              "name": "emailProvider",
+              "value": "={{ $json.dns?.emailProvider || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "9cdb440f-ee11-590d-96b0-4007b24bd44e",
+              "name": "checkedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "923cf7de-6bd3-5dbf-a1c4-bf866bce2e04",
+      "name": "Format Blocked Domain Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Retry_Queue"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "0da55e38-f62b-53a4-a693-cc1a6d13ac4d",
+      "name": "Log Blocked Domain to Retry Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1900,
+        440
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Pending Lead Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Pending Lead Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Pending Lead Domains": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Deduplicate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Deduplicate Domains": {
+      "main": [
+        [
+          {
+            "node": "Batch Enrich Company Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Enrich Company Domains": {
+      "main": [
+        [
+          {
+            "node": "Split Out Enriched Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Enriched Companies": {
+      "main": [
+        [
+          {
+            "node": "Filter Reachable Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Reachable Domains": {
+      "main": [
+        [
+          {
+            "node": "Score ICP & Format Lead Brief",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Blocked Domain Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score ICP & Format Lead Brief": {
+      "main": [
+        [
+          {
+            "node": "Log Enriched Lead to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Enriched Lead to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Route by Lead Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Lead Tier": {
+      "main": [
+        [
+          {
+            "node": "Send Hot Lead Brief to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate Standard Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Standard Leads": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Enrichment Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Blocked Domain Record": {
+      "main": [
+        [
+          {
+            "node": "Log Blocked Domain to Retry Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "8cc62a14-1cde-4f38-8879-34a7077f7bff",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  },
+  "tags": [
+    {
+      "name": "Lead Enrichment"
+    },
+    {
+      "name": "AI"
+    },
+    {
+      "name": "Sales"
+    }
+  ]
+}
