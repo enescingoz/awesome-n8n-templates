@@ -3,82 +3,82 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Weekly Competitor Google Ads & EU DSA Creative Monitor\n\n### How it works\nThis workflow monitors competitor Google Search, YouTube, and Display ad activity every week and sends concise creative digests to Slack:\n1. **Weekly Schedule Trigger** and **Set Target Domains** kick off the run for your competitor domain list.\n2. **Screen Domains for Active Google Ads** sends all domains in one batch (`POST /screen`) via RapidAPI (`google-ads-transparency-creative-spy`), and **Split Out Screened Domains** unpacks each company record.\n3. **Filter Active Advertisers** keeps only domains with `hasActiveAds = true`, then **Fetch Top Active Creatives** (`GET /search`) pulls up to 5 active creatives per advertiser.\n4. **Format Ad Digest Row** extracts advertiser name, creative count, latest format, and last shown date, and **Send Weekly Ad Digest to Slack** posts the summary to `#marketing-intel`.\n\n### Setup\n1. Subscribe to the free Basic plan on RapidAPI (`google-ads-transparency-creative-spy`).\n2. Create a **Header Auth** credential named `RapidAPI Key` with header `x-rapidapi-key` and attach it to both **Screen Domains for Active Google Ads** and **Fetch Top Active Creatives**.\n3. Connect your **Slack** credential and choose a target channel in **Send Weekly Ad Digest to Slack**.\n4. Update the competitor list in **Set Target Domains** and test the workflow.\n\n### Customization\n- Change **Weekly Schedule Trigger** to daily or add a **Google Sheets** / **Airtable** node alongside Slack to archive historical creative counts.\n- Change `region: 'ALL'` in **Screen Domains for Active Google Ads** to a specific country code (e.g., `'US'` or `'DE'`) to narrow EU DSA reach monitoring.",
-        "height": 640,
-        "width": 460,
+        "content": "## Weekly Competitor Google Ads & EU DSA Creative Monitor to Sheets and Slack\n\n### How it works\n1. **Weekly Schedule / Manual Trigger** reads your competitor watchlist from **Read Competitor Watchlist** (Google Sheets `Watchlist` tab, with default fallback domains).\n2. **Build Batch Screen Payload** normalizes domains and runs **Screen Domains for Active Google Ads** (`POST /screen`) via RapidAPI (`google-ads-transparency-creative-spy`).\n3. **Split Out Screened Domains** & **Filter Active Advertisers** route active advertisers (`hasActiveAds = true`) vs inactive domains:\n   - **True branch:** **Fetch Top Active Creatives** (`GET /search`) retrieves up to 5 recent creatives, **Summarize Creatives & Velocity** aggregates formats and flags high-velocity advertisers, **Archive Creative Snapshot to Sheets** logs every snapshot, and **Route High-Velocity Advertisers** sends priority alerts vs batched digests to Slack.\n   - **False branch:** **Format Inactive Advertiser Check** & **Log Inactive Check to Sheets** record domains with no active campaigns.\n\n### Setup\n1. Subscribe to RapidAPI (`google-ads-transparency-creative-spy`) and attach a **Header Auth** credential `RapidAPI Key` (`x-rapidapi-key`).\n2. Connect **Google Sheets** (`Watchlist`, `Ad_Snapshots`, `Inactive_Checks`) and **Slack** (`#marketing-intel`).",
+        "height": 700,
+        "width": 480,
         "color": 1
       },
-      "id": "google-overview-note",
+      "id": "d87dea03-3094-5dce-be23-874fc4545d73",
       "name": "Workflow Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -520,
+        -540,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Schedule & Competitor Watchlist\nReads competitor domains from Google Sheets and builds a deduplicated batch payload.",
+        "height": 420,
+        "width": 760,
+        "color": 5
+      },
+      "id": "b89da88a-7aa0-5025-be42-6ce1d4d5adf4",
+      "name": "Step 1: Schedule & Watchlist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
         40
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Schedule & Target Domains\nRuns weekly and defines the array of competitor domains to check for active Google Ads campaigns.",
-        "height": 380,
-        "width": 460,
-        "color": 5
-      },
-      "id": "adp-sec-1",
-      "name": "Step 1: Schedule & Targets",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -20,
-        60
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 2. Batch Screen Active Ads\nCalls `POST /screen` in one batch request to check which target domains currently run Google Ads, then splits out each domain.",
-        "height": 380,
-        "width": 500,
+        "content": "## 2. Batch Screen Active Ads\nCalls `POST /screen` once for all domains and splits `items` per advertiser.",
+        "height": 420,
+        "width": 520,
         "color": 4
       },
-      "id": "adp-sec-2",
-      "name": "Step 2: Batch Screen",
+      "id": "daa2e294-6033-52bb-a347-1a60bd566c8c",
+      "name": "Step 2: Batch Screen & Split",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        480,
-        60
+        780,
+        40
       ]
     },
     {
       "parameters": {
-        "content": "## 3. Filter, Fetch Creatives & Format\nFilters active advertisers (`hasActiveAds = true`), fetches up to 5 top creatives via `GET /search`, and formats advertiser name, format, and last shown date.",
-        "height": 380,
-        "width": 760,
+        "content": "## 3. Fetch Creatives & Archive\nPulls active creatives via `GET /search`, summarizes format velocity, and archives to Google Sheets (plus logs inactive domains).",
+        "height": 620,
+        "width": 1020,
         "color": 6
       },
-      "id": "adp-sec-3",
-      "name": "Step 3: Filter & Fetch Creatives",
+      "id": "dc11177f-8b3b-5d14-a216-89914a850fc4",
+      "name": "Step 3: Creatives, Summarize & Sheets",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1020,
-        60
+        1340,
+        40
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Post Digest to Slack\nPosts each active advertiser's creative update to your Slack channel (`#marketing-intel` by default).",
-        "height": 380,
-        "width": 320,
+        "content": "## 4. Slack Digest Routing\nSends immediate alerts for high-velocity advertisers and aggregates steady advertisers into one digest.",
+        "height": 480,
+        "width": 620,
         "color": 7
       },
-      "id": "adp-sec-4",
-      "name": "Step 4: Slack Digest",
+      "id": "c67d32de-9b06-5ff9-9e83-ba87aad2eefd",
+      "name": "Step 4: Slack Routing",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1820,
-        60
+        2400,
+        40
       ]
     },
     {
@@ -92,35 +92,69 @@
           ]
         }
       },
-      "id": "ff3bcf6a-b339-48ee-a92e-898ce37db58d",
+      "id": "a62bef61-c867-5a56-821c-d1ac01a17cc6",
       "name": "Weekly Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        40,
-        260
+        20,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "294d2786-bc51-5622-b68a-96f5dad81158",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        20,
+        320
       ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "b5ad136d-6488-400a-bb82-f7190f3d60f7",
-              "name": "domains",
-              "value": "={{ ['shopify.com', 'hubspot.com', 'zalando.de'] }}",
-              "type": "array"
-            }
-          ]
-        }
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Watchlist"
+        },
+        "options": {}
       },
-      "id": "62f744b7-b8d5-4bc4-bc33-44e8c7b3979e",
-      "name": "Set Target Domains",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "16f1495b-32b2-574c-a127-e39a365fa5c4",
+      "name": "Read Competitor Watchlist",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        280,
-        260
+        260,
+        240
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst seen = new Set();\nconst domains = [];\nfor (const item of items) {\n  const d = String(item.json.domain || '').trim().toLowerCase().replace(/^https?:\\/\\//, '').split('/')[0];\n  if (d && !seen.has(d)) { seen.add(d); domains.push(d); }\n}\nif (domains.length === 0) domains.push('shopify.com', 'hubspot.com', 'zalando.de');\nreturn [{ json: { domains, region: 'ALL' } }];"
+      },
+      "id": "c3633b76-f086-53dd-ba73-afe8f99c0ac7",
+      "name": "Build Batch Screen Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        240
       ]
     },
     {
@@ -140,18 +174,18 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, region: 'ALL' }) }}",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, region: $json.region }) }}",
         "options": {
           "timeout": 30000
         }
       },
-      "id": "4a8f550e-ae33-47fd-b9a3-859c8c38f0c5",
+      "id": "65164272-e927-5d45-b6f3-f9cf520642c4",
       "name": "Screen Domains for Active Google Ads",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        560,
-        260
+        820,
+        240
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -165,13 +199,13 @@
         "fieldToSplitOut": "items",
         "options": {}
       },
-      "id": "06420fc2-747f-42b0-90bb-820e71f842b4",
+      "id": "9236c860-484f-57cc-b5f9-849a1840bf34",
       "name": "Split Out Screened Domains",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        820,
-        260
+        1080,
+        240
       ]
     },
     {
@@ -184,7 +218,7 @@
           },
           "conditions": [
             {
-              "id": "55ab68a1-1d3e-4d1f-8341-f86f875c72ee",
+              "id": "c5f5ed9a-3d44-5d5f-9f5e-f7c3ff89e3bc",
               "leftValue": "={{ $json.hasActiveAds }}",
               "rightValue": true,
               "operator": {
@@ -196,13 +230,13 @@
           "combinator": "and"
         }
       },
-      "id": "fcd8d04d-655e-434d-9926-5fb8936fa6d1",
+      "id": "3c92c4db-4857-57eb-b015-35d02e3c88e5",
       "name": "Filter Active Advertisers",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1100,
-        260
+        1380,
+        240
       ]
     },
     {
@@ -237,13 +271,13 @@
           "timeout": 30000
         }
       },
-      "id": "fc99c216-3c45-4bf1-89ee-396ed76debf8",
+      "id": "4e18a193-4678-5196-8e3b-d20ad7aac74a",
       "name": "Fetch Top Active Creatives",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1360,
-        240
+        1640,
+        160
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -254,42 +288,81 @@
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  const list = Array.isArray(d.items) ? d.items : [];\n  const creativeCount = Number(d.count || list.length || 0);\n  const advertiser = list[0]?.advertiserName || 'Unknown';\n  const latestFormat = list[0]?.format || 'Unknown';\n  const lastShownDate = list[0]?.lastShownDate || '';\n  const formats = [...new Set(list.map(x => x.format).filter(Boolean))].join(', ') || 'None';\n  out.push({\n    json: {\n      advertiser,\n      creativeCount,\n      latestFormat,\n      formatsSummary: formats,\n      lastShownDate,\n      isHighVelocity: creativeCount >= 3,\n      checkedAt: new Date().toISOString()\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "5ef7a4c9-85dd-5e29-9cce-00e8c7333d9b",
+      "name": "Summarize Creatives & Velocity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Ad_Snapshots"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "fb34b0d3-fbfe-5628-9dbb-5a3b2635e175",
+      "name": "Archive Creative Snapshot to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2140,
+        160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
             {
-              "id": "c84be687-768c-44df-8778-a556e9d9718a",
-              "name": "advertiser",
-              "value": "={{ $json.items?.[0]?.advertiserName || 'Unknown' }}",
-              "type": "string"
-            },
-            {
-              "id": "769baa86-db32-4469-b23b-85d5aa7d8c63",
-              "name": "creativeCount",
-              "value": "={{ $json.count || 0 }}",
-              "type": "number"
-            },
-            {
-              "id": "8e0decc0-88a6-447d-bae3-f92061d2ed5a",
-              "name": "latestFormat",
-              "value": "={{ $json.items?.[0]?.format || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "59d6a3e7-35ec-490a-a8d1-89dedfb885ac",
-              "name": "lastShownDate",
-              "value": "={{ $json.items?.[0]?.lastShownDate || '' }}",
-              "type": "string"
+              "id": "2b99cc2b-9a40-5444-b2b4-dc1d4dbb7c44",
+              "leftValue": "={{ $json.isHighVelocity }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
             }
-          ]
+          ],
+          "combinator": "and"
         }
       },
-      "id": "013284f9-6c82-4fee-a5e4-b1ad93fe6d86",
-      "name": "Format Ad Digest Row",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "e06108ad-fff8-5e3f-bf51-32f767670ed3",
+      "name": "Route High-Velocity Advertisers",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        1620,
-        240
+        2420,
+        160
       ]
     },
     {
@@ -300,16 +373,132 @@
           "mode": "name",
           "value": "#marketing-intel"
         },
-        "text": "={{ 'Google Ads Update — ' + $json.advertiser + ': ' + $json.creativeCount + ' creatives sampled (latest: ' + $json.latestFormat + ', ' + $json.lastShownDate + ')' }}"
+        "text": "={{ ':mega: High-Velocity Google Ads — ' + $json.advertiser + ': ' + $json.creativeCount + ' creatives (formats: ' + $json.formatsSummary + ', last shown: ' + $json.lastShownDate + ')' }}"
       },
-      "id": "b10ee1b1-536d-4d5b-adcc-580c6e7e8615",
+      "id": "04ebb9bb-5e05-51f9-902a-b7ead6808e0f",
+      "name": "Send Priority Ad Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2700,
+        100
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "advertisers",
+        "include": "specifiedFields",
+        "fieldsToInclude": "advertiser,creativeCount,latestFormat,lastShownDate",
+        "options": {}
+      },
+      "id": "2241a153-63d2-5d53-a1ca-990cb41f97ef",
+      "name": "Aggregate Steady Advertisers",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#marketing-intel"
+        },
+        "text": "={{ 'Weekly Steady Google Ads Digest (' + ($json.advertisers || []).length + ' advertisers):\\n' + ($json.advertisers || []).map(a => '• ' + a.advertiser + ': ' + a.creativeCount + ' creatives (' + a.latestFormat + ', ' + a.lastShownDate + ')').join('\\n') }}"
+      },
+      "id": "6602b948-9c51-5c7d-bb48-419cb7a1c741",
       "name": "Send Weekly Ad Digest to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1940,
-        240
+        2880,
+        300
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44662089-ed25-5816-be88-7191a8f68f7e",
+              "name": "domain",
+              "value": "={{ $json.domain || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b65647cc-4841-536b-a7e3-c5052b4d88c0",
+              "name": "hasActiveAds",
+              "value": "={{ $json.hasActiveAds || false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "a4320ffb-aa71-5f88-96d5-2cafc6043355",
+              "name": "checkedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "23aca17f-14d7-545a-886b-24c70736316c",
+      "name": "Format Inactive Advertiser Check",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        440
       ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inactive_Checks"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "e9e720c5-e27d-58f8-9c95-827a8c242820",
+      "name": "Log Inactive Check to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1900,
+        440
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
     }
   ],
   "connections": {
@@ -317,14 +506,36 @@
       "main": [
         [
           {
-            "node": "Set Target Domains",
+            "node": "Read Competitor Watchlist",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Target Domains": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Competitor Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Competitor Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Build Batch Screen Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Batch Screen Payload": {
       "main": [
         [
           {
@@ -366,25 +577,82 @@
             "index": 0
           }
         ],
-        []
-      ]
-    },
-    "Fetch Top Active Creatives": {
-      "main": [
         [
           {
-            "node": "Format Ad Digest Row",
+            "node": "Format Inactive Advertiser Check",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Ad Digest Row": {
+    "Fetch Top Active Creatives": {
+      "main": [
+        [
+          {
+            "node": "Summarize Creatives & Velocity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Creatives & Velocity": {
+      "main": [
+        [
+          {
+            "node": "Archive Creative Snapshot to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Creative Snapshot to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Route High-Velocity Advertisers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route High-Velocity Advertisers": {
+      "main": [
+        [
+          {
+            "node": "Send Priority Ad Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate Steady Advertisers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Steady Advertisers": {
       "main": [
         [
           {
             "node": "Send Weekly Ad Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Inactive Advertiser Check": {
+      "main": [
+        [
+          {
+            "node": "Log Inactive Check to Sheets",
             "type": "main",
             "index": 0
           }
