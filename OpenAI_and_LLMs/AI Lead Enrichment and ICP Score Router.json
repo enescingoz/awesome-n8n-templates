@@ -1,0 +1,275 @@
+{
+  "name": "AI Lead Enrichment and ICP Score Router",
+  "nodes": [
+    {
+      "id": "90ababf1-e206-409a-a30e-e0ec766b6355",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ],
+      "parameters": {
+        "content": "## AI Lead Enrichment and ICP Score Router\n\nValidates webhook leads, enriches domain data, scores ICP fit via OpenAI, and routes hot prospects to HubSpot with Error Trigger Slack alerting.\n\nSetup: configure credentials and environment variables before activating.",
+        "height": 180,
+        "width": 520
+      }
+    },
+    {
+      "id": "757d6bea-4e26-45ce-a0fc-78297f677877",
+      "name": "Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-enrichment-router",
+        "responseMode": "lastNode"
+      },
+      "webhookId": "c77e4507-1155-4bfb-a051-e269eb21b187"
+    },
+    {
+      "id": "39ddb6f4-a108-48e3-a275-f73c55f4f02b",
+      "name": "Normalize & Guard Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  return {\n    json: {\n      ...data,\n      workflowSlug: 'ai-lead-enrichment-crm-router',\n      receivedAt: new Date().toISOString(),\n      isValid: Object.keys(data).length > 0\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "34b3cbf9-addb-4d6a-a518-ce86e41d8196",
+      "name": "Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2d3ac7c-9aec-44c5-ad28-3bb6735e9714",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "28111a46-8cf2-41aa-afdd-2a877a77802b",
+      "name": "Fetch Context API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.companyenrich.example/v1/companies/enrich",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ENRICHMENT_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "id": "de1cb538-b661-4573-aab7-094b14a401e4",
+      "name": "Log Skipped Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "451a5251-1f06-4dfb-a2f5-70b9650d0a2b",
+              "name": "status",
+              "value": "skipped_invalid_payload",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "02e18d2b-c08a-42dd-a1ee-64e21a1f52da",
+      "name": "AI Decision Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Score B2B ICP fit from 0-100 based on employee count, SaaS tech stack, and domain: {{ JSON.stringify($json) }}"
+      }
+    },
+    {
+      "id": "ec2c1365-b990-4c4c-aaca-4b68fd2195dd",
+      "name": "Primary Action Sink",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        1640,
+        220
+      ],
+      "parameters": {
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $json.email }}"
+      }
+    },
+    {
+      "id": "6ef58f54-4ada-4b88-aa1e-fed8f0101d89",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        620
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "087568c7-bba0-4509-a66a-8f0f2c26cc7d",
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        620
+      ],
+      "parameters": {
+        "resource": "message",
+        "channel": "workflow-errors",
+        "text": "=[ALERT] Workflow ai-lead-enrichment-crm-router failed on node {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Guard Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Guard Payload": {
+      "main": [
+        [
+          {
+            "node": "Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context API": {
+      "main": [
+        [
+          {
+            "node": "AI Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Primary Action Sink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "FlowVault"
+    },
+    {
+      "name": "B2B Sales & CRM"
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "name": "Support Ticket AI Triage and Gmail Draft Reply",
+  "nodes": [
+    {
+      "id": "8d80f448-1ce6-4fbc-a0d0-1e6b4e3c9339",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ],
+      "parameters": {
+        "content": "## Support Ticket AI Triage and Gmail Draft Reply\n\nClassifies inbound support webhooks by urgency with AI, validates payloads, and prepares human-in-the-loop Gmail draft replies.\n\nSetup: configure credentials and environment variables before activating.",
+        "height": 180,
+        "width": 520
+      }
+    },
+    {
+      "id": "fe577ba3-6620-4315-abd8-2af7f994922c",
+      "name": "Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-ticket-triage",
+        "responseMode": "lastNode"
+      },
+      "webhookId": "51bab792-c436-4cb5-a03b-6d6063fd2584"
+    },
+    {
+      "id": "a9a89070-c61b-4feb-a928-093a38d51f3a",
+      "name": "Normalize & Guard Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  return {\n    json: {\n      ...data,\n      workflowSlug: 'support-ticket-ai-triage-hitl',\n      receivedAt: new Date().toISOString(),\n      isValid: Object.keys(data).length > 0\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "86f4d798-e95d-490a-acf2-9a0404e48727",
+      "name": "Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "2b77216b-7eca-4bcb-a850-4dfb61261280",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "8c96d5b9-28aa-4c79-ac23-eccbe213d4ab",
+      "name": "Fetch Context API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.helpdesk.example/v1/customers/lookup",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.HELPDESK_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "id": "303fb4cb-d60f-466f-a8de-2e198474f97a",
+      "name": "Log Skipped Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9124028-3ba9-4418-adfb-e2991daa13a3",
+              "name": "status",
+              "value": "skipped_invalid_payload",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0ef38eaa-ad0d-45d2-ab4b-bd8e786d95a5",
+      "name": "AI Decision Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify ticket urgency (urgent|normal) and draft concise empathetic support response JSON: {{ JSON.stringify($json) }}"
+      }
+    },
+    {
+      "id": "f19b3834-6889-4d44-a626-07b7abd7216a",
+      "name": "Primary Action Sink",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1640,
+        220
+      ],
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $json.subject }}",
+        "message": "={{ $json.draftReply }}"
+      }
+    },
+    {
+      "id": "33c5dd7e-df5e-4629-af6c-e9c9ca2773c9",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        620
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "95a1c75f-13af-4cf1-a6ab-ab144223edde",
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        620
+      ],
+      "parameters": {
+        "resource": "message",
+        "channel": "workflow-errors",
+        "text": "=[ALERT] Workflow support-ticket-ai-triage-hitl failed on node {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Guard Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Guard Payload": {
+      "main": [
+        [
+          {
+            "node": "Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context API": {
+      "main": [
+        [
+          {
+            "node": "AI Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Primary Action Sink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "FlowVault"
+    },
+    {
+      "name": "Support & AI Ops"
+    }
+  ]
+}
