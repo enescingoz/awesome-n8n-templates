@@ -353,6 +353,7 @@ Explore 9 Slack automation templates for n8n. Monitor RSS feeds with AI-powered 
 | Sentiment Analysis Tracking on Support Issues with Linear and Slack | Tracks sentiment on support issues by integrating with Linear and Slack, performing sentiment analysis using OpenAI on Linear comments, and notifying relevant Slack channels. | Support | [Link to Template](Slack/Sentiment%20Analysis%20Tracking%20on%20Support%20Issues%20with%20Linear%20and%20Slack.json) |
 | Slack slash commands AI Chat Bot | Implements an AI chatbot accessible via Slack slash commands, processing user commands, interacting with an AI model, and responding within Slack. | IT | [Link to Template](Slack/Slack%20slash%20commands%20AI%20Chat%20Bot.json) |
 | Venafi Cloud Slack Cert Bot | Provides a Slack bot that interacts with Venafi Cloud for certificate management, allowing users to check certificate status, receive alerts, or request certificate actions via Slack. | Security | [Link to Template](Slack/Venafi%20Cloud%20Slack%20Cert%20Bot.json) |
+| Daily SEC Form D Funding and US Commercial Permits to Slack | Pulls weekday $1M+ SEC EDGAR Form D filings and $100k+ commercial building permits across NYC, Chicago, Austin, and SF via HTTP and posts digests to Slack. | Sales | [Link to Template](Slack/Daily%20SEC%20Form%20D%20Funding%20and%20US%20Commercial%20Permits%20to%20Slack.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
