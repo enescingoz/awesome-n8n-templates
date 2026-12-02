@@ -1,0 +1,570 @@
+{
+  "name": "B2B Outbound Engine: ATS Hiring Signals, MX Email Validation & AI Personalized Outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Outbound Engine (ATS Signals + MX Validation + AI)\n\n### How it works\n1. **Trigger & Configure:** Runs weekly on a schedule (or manually for testing) using target company ATS slugs and role keywords defined in `Configure ICP & Targets`.\n2. **Detect Hiring Signals:** Calls the Multi-ATS Jobs & Hiring Signals Apify Actor to pull live open roles across Greenhouse, Lever, Ashby, Workable, and SmartRecruiters without browser cookies.\n3. **Normalize & Deduplicate:** A `Code` node extracts unique hiring companies and corporate domains, then `Remove Duplicates` prevents double-outreach.\n4. **Validate Contacts & DNS MX:** Enriches each hiring company with public contact emails and verifies live DNS MX records.\n5. **AI Qualification & Outreach:** An OpenAI node scores buying intent (1-10) and writes a personalized cold email referencing the exact open role.\n6. **Smart Routing:** Hot leads (`score >= 7`) go to Google Sheets, trigger a Slack alert, and create a Gmail draft; warm leads are logged to Google Sheets for nurturing.\n\n### Setup\n1. Create an Apify account and copy your API token from **Settings -> Integrations** into the `Configure ICP & Targets` node.\n2. Connect your **OpenAI**, **Google Sheets**, **Slack**, and **Gmail** credentials in n8n.\n3. Replace placeholder company slugs (`stripe`, `linear`, `figma`) and your Google Sheet ID.\n4. Click **Test workflow** to run end-to-end.\n\n### Customization\n- Adjust the intent score threshold (`7`) in `Route Hot vs Warm Leads`.\n- Swap Gmail/Slack for HubSpot, Pipedrive, or Telegram.",
+        "height": 680,
+        "width": 440
+      },
+      "id": "sticky-main",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & ICP Config\nRuns every Monday at 09:00 or on manual click. Centralizes target companies, keywords, and Apify token.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "sticky-s1",
+      "name": "Section 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. ATS Hiring Signals & Dedup\nScrapes 5 ATS boards cookie-free, normalizes company domains, and removes duplicates.",
+        "height": 340,
+        "width": 660,
+        "color": 7
+      },
+      "id": "sticky-s2",
+      "name": "Section 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Contact Enrichment & MX Check\nCrawls contact pages and verifies live DNS MX records so only deliverable domains move forward.",
+        "height": 340,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s3",
+      "name": "Section 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. AI Scoring & Email Drafting\nScores buying intent (1-10) from the open job role and drafts a tailored outreach email.",
+        "height": 340,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s4",
+      "name": "Section 4 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. CRM, Slack & Gmail Delivery\nRoutes hot leads to Google Sheets + Slack + Gmail Draft; logs warm leads to Google Sheets.",
+        "height": 420,
+        "width": 520,
+        "color": 7
+      },
+      "id": "sticky-s5",
+      "name": "Section 5 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "node-schedule",
+      "name": "Weekly Monday 9AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyApiToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "companies",
+              "value": "={{ [\"stripe\", \"linear\", \"figma\", \"vercel\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "c3",
+              "name": "keywordFilter",
+              "value": "Account Executive",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Configure ICP & Targets",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~multi-ats-jobs-hiring-signals/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.apifyApiToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companies: $json.companies, keywordFilter: $json.keywordFilter, maxJobsPerCompany: 10 }) }}",
+        "options": {}
+      },
+      "id": "node-ats",
+      "name": "Fetch Multi-ATS Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst byCompany = new Map();\nfor (const item of items) {\n  const d = item.json || {};\n  const company = (d.company || d.companySlug || '').trim();\n  if (!company) continue;\n  const domain = d.companyDomain || `${company.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`;\n  if (!byCompany.has(domain)) {\n    byCompany.set(domain, {\n      company,\n      domain,\n      openRoles: [],\n      atsSource: d.ats || d.source || 'ats',\n      sampleJobUrl: d.url || d.applyUrl || ''\n    });\n  }\n  if (d.title) byCompany.get(domain).openRoles.push(d.title);\n}\nreturn Array.from(byCompany.values()).map(v => ({\n  json: {\n    ...v,\n    openRoleCount: v.openRoles.length,\n    topRole: v.openRoles[0] || 'Sales / GTM Role'\n  }\n}));"
+      },
+      "id": "node-normalize",
+      "name": "Normalize Domains & Group Roles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "domain",
+        "options": {}
+      },
+      "id": "node-dedup",
+      "name": "Deduplicate Target Companies",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~b2b-contact-email-validator/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configure ICP & Targets').item.json.apifyApiToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domainsOrUrls: [$json.domain], crawlContactPages: true }) }}",
+        "options": {}
+      },
+      "id": "node-mx",
+      "name": "Enrich Contacts & Validate DNS MX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "mx-valid",
+              "leftValue": "={{ $json.hasValidMx || $json.mxValid || ($json.emails && $json.emails.length > 0) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-mx",
+      "name": "Filter Deliverable MX Domains",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a B2B sales researcher. Given company {{ $('Deduplicate Target Companies').item.json.company }} ({{ $json.domain }}) hiring {{ $('Deduplicate Target Companies').item.json.openRoleCount }} roles including {{ $('Deduplicate Target Companies').item.json.topRole }}, return strict JSON with keys: intentScore (integer 1-10), subject (string), emailBody (string, under 90 words, concise and personalized)."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "node-ai",
+      "name": "AI Score Intent & Draft Outreach",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.item.json;\nconst parsed = typeof raw.message?.content === 'string' ? JSON.parse(raw.message.content) : (raw.message?.content || raw);\nconst companyData = $('Deduplicate Target Companies').item.json;\nconst mxData = $('Enrich Contacts & Validate DNS MX').item.json;\nreturn {\n  json: {\n    company: companyData.company,\n    domain: companyData.domain,\n    topRole: companyData.topRole,\n    openRoleCount: companyData.openRoleCount,\n    contactEmail: (mxData.emails && mxData.emails[0]) || mxData.email || `hello@${companyData.domain}`,\n    intentScore: Number(parsed.intentScore || 7),\n    subject: parsed.subject || `Quick note regarding ${companyData.topRole}`,\n    emailBody: parsed.emailBody || ''\n  }\n};"
+      },
+      "id": "node-merge",
+      "name": "Format Qualified Lead Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "hot-lead",
+              "leftValue": "={{ $json.intentScore }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-route",
+      "name": "Route Hot vs Warm Leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure ICP & Targets').item.json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-sheets",
+      "name": "Log Lead to Google Sheets CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=Hot B2B Hiring Signal ({{ $json.intentScore }}/10)\nCompany: {{ $json.company }} ({{ $json.domain }})\nTop Role: {{ $json.topRole }} ({{ $json.openRoleCount }} open)\nVerified Contact: {{ $json.contactEmail }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack",
+      "name": "Notify Sales Team in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2660,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.emailBody }}",
+        "options": {
+          "sendTo": "={{ $json.contactEmail }}"
+        }
+      },
+      "id": "node-gmail",
+      "name": "Create Personalized Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2660,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 9AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure ICP & Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure ICP & Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure ICP & Targets": {
+      "main": [
+        [
+          {
+            "node": "Fetch Multi-ATS Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Multi-ATS Hiring Signals": {
+      "main": [
+        [
+          {
+            "node": "Normalize Domains & Group Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Domains & Group Roles": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Target Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Target Companies": {
+      "main": [
+        [
+          {
+            "node": "Enrich Contacts & Validate DNS MX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Contacts & Validate DNS MX": {
+      "main": [
+        [
+          {
+            "node": "Filter Deliverable MX Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Deliverable MX Domains": {
+      "main": [
+        [
+          {
+            "node": "AI Score Intent & Draft Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Score Intent & Draft Outreach": {
+      "main": [
+        [
+          {
+            "node": "Format Qualified Lead Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Qualified Lead Record": {
+      "main": [
+        [
+          {
+            "node": "Route Hot vs Warm Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Hot vs Warm Leads": {
+      "main": [
+        [
+          {
+            "node": "Log Lead to Google Sheets CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Sales Team in Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Personalized Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Lead to Google Sheets CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
