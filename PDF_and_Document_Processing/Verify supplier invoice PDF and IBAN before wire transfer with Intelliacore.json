@@ -1,0 +1,301 @@
+{
+  "name": "Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Supplier Invoice PDF & IBAN Pre-Wire Fraud Check\n\nChecks incoming supplier PDF invoices in volatile RAM before payment:\n1. Validates PDF size (<= 5 MB) & header.\n2. Calls `POST https://api.intelliacore.fr/api/v1/acquisition/inspect-document` (ISO 7064 Mod-97 + national IBAN keys across 11 EU/CH/UK/FR/MA bank directories, stated bank vs IBAN code mismatch, PDF `%%EOF >= 3` incremental revision markers, SIREN/SIRET & email domain checks).\n3. Routes anomalous invoices to an Accounts Payable callback hold.\n\n- **Zero credentials required** to test (optional `X-API-Key` header for higher quota: free Sandbox 500 checks/month at https://intelliacore.fr/en/offer/).\n- **Privacy**: PDF bytes are analyzed strictly in volatile RAM and never stored on disk.\n- **Disclaimer**: Technical decision-support signal only — always confirm bank detail changes via trusted callback.",
+        "height": 340,
+        "width": 440
+      },
+      "id": "e1000000-0000-0000-0000-000000000001",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Supplier Invoice Pre-Wire Check",
+        "formDescription": "Upload a supplier invoice PDF to screen IBAN/bank alignment and PDF revision markers before initiating a SEPA wire.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice PDF",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Stated supplier or bank name (optional)",
+              "fieldType": "text",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000002",
+      "name": "On invoice submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        260
+      ],
+      "webhookId": "9d4a5c12-4b78-4f2c-8e1a-7c3e91b24011"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst binKeys = Object.keys(item.binary || {});\nif (!binKeys.length) {\n  throw new Error('No PDF file attached to the form submission.');\n}\nconst file = item.binary[binKeys[0]];\nconst buf = await this.helpers.getBinaryDataBuffer(0, binKeys[0]);\nif (buf.length > 5 * 1024 * 1024) {\n  throw new Error('Invoice PDF exceeds the 5 MB in-memory analysis limit.');\n}\nif (!buf.subarray(0, 5).equals(Buffer.from('%PDF-'))) {\n  throw new Error('Uploaded file does not have a valid %PDF- header.');\n}\nconst stated = String(item.json['Stated supplier or bank name (optional)'] || '').trim();\nreturn [{\n  json: {\n    filename: file.fileName || 'invoice.pdf',\n    stated_supplier_or_bank: stated || null,\n    pdf_base64: buf.toString('base64'),\n  },\n}];"
+      },
+      "id": "e1000000-0000-0000-0000-000000000003",
+      "name": "Prepare PDF payload in memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "notes": "Validates %PDF- header and 5 MB bound, then encodes base64 in memory without writing to disk.",
+      "position": [
+        460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.intelliacore.fr/api/v1/acquisition/inspect-document",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pdf_base64: $json.pdf_base64, filename: $json.filename, stated_supplier_or_bank: $json.stated_supplier_or_bank }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "e1000000-0000-0000-0000-000000000004",
+      "name": "Inspect invoice with Intelliacore",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "notes": "Calls zero-storage RAM forensics endpoint. Optionally add an X-API-Key header for higher quota.",
+      "position": [
+        700,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json || {};\nconst verdict = String(res.verdict || 'not_checked');\nconst score = typeof res.forensic_risk_score === 'number' ? res.forensic_risk_score : null;\nconst findings = Array.isArray(res.findings) ? res.findings : [];\nconst needsHold = verdict === 'critical_forgery_signs' || verdict === 'caution_verify_callback' || verdict === 'not_checked';\nreturn [{\n  json: {\n    needs_hold: needsHold,\n    ap_action: needsHold ? 'HOLD_FOR_TRUSTED_CALLBACK' : 'PROCEED_WITH_STANDARD_VOP',\n    verdict,\n    forensic_risk_score: score,\n    findings_count: findings.length,\n    findings_summary: findings.map((f) => `[${f.severity || 'info'}] ${f.code}: ${f.detail}`),\n    disclaimer: 'Technical signal only, not legal proof. Confirm bank detail changes by trusted callback.',\n  },\n}];"
+      },
+      "id": "e1000000-0000-0000-0000-000000000005",
+      "name": "Evaluate AP decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-hold",
+              "leftValue": "={{ $json.needs_hold }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000006",
+      "name": "Anomalies or unreadable PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "queue",
+              "value": "accounts_payable_callback_hold",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "ap_action",
+              "value": "={{ $json.ap_action }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "verdict",
+              "value": "={{ $json.verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "findings_summary",
+              "value": "={{ $json.findings_summary }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000007",
+      "name": "Hold wire & notify AP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "notes": "Connect your Slack, Teams, or Email node here to alert Accounts Payable before releasing funds.",
+      "position": [
+        1440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "queue",
+              "value": "standard_vop_approval",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "ap_action",
+              "value": "={{ $json.ap_action }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "verdict",
+              "value": "={{ $json.verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "disclaimer",
+              "value": "={{ $json.disclaimer }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000008",
+      "name": "Proceed to standard VoP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "notes": "No structural forgery marker found; continue with standard Verification of Payee (VoP) / ERP approval.",
+      "position": [
+        1440,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "On invoice submission": {
+      "main": [
+        [
+          {
+            "node": "Prepare PDF payload in memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PDF payload in memory": {
+      "main": [
+        [
+          {
+            "node": "Inspect invoice with Intelliacore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect invoice with Intelliacore": {
+      "main": [
+        [
+          {
+            "node": "Evaluate AP decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate AP decision": {
+      "main": [
+        [
+          {
+            "node": "Anomalies or unreadable PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anomalies or unreadable PDF?": {
+      "main": [
+        [
+          {
+            "node": "Hold wire & notify AP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Proceed to standard VoP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}
