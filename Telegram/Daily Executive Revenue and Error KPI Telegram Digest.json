@@ -1,0 +1,278 @@
+{
+  "name": "Daily Executive Revenue and Error KPI Telegram Digest",
+  "nodes": [
+    {
+      "id": "d89173d6-d8b9-4f45-a20d-8285ad9c5ad5",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ],
+      "parameters": {
+        "content": "## Daily Executive Revenue and Error KPI Telegram Digest\n\nAggregates daily metrics via HTTP, summarizes KPI anomalies >10% with AI, and delivers a morning executive briefing to Telegram.\n\nSetup: configure credentials and environment variables before activating.",
+        "height": 180,
+        "width": 520
+      }
+    },
+    {
+      "id": "9e8cae9f-bf55-4199-a85d-a77bb014bb04",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "90cf34d3-c669-455b-a79a-fb0d1b19c8e8",
+      "name": "Normalize & Guard Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  return {\n    json: {\n      ...data,\n      workflowSlug: 'daily-executive-kpi-digest',\n      receivedAt: new Date().toISOString(),\n      isValid: Object.keys(data).length > 0\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "79751c22-8741-4afc-a016-974c8448ab98",
+      "name": "Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "53ff1be0-b6f4-4aa7-af3e-5e285cfec277",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "0ce2b656-4b58-4692-aa8d-740dce04a876",
+      "name": "Fetch Context API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.metrics.example/v1/daily-summary",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ANALYTICS_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "id": "642475d0-1b58-49dc-ae76-9ee554e3b062",
+      "name": "Log Skipped Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8122bd5f-abcb-4987-a9a1-a1494de6f592",
+              "name": "status",
+              "value": "skipped_invalid_payload",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f5f42375-fde7-4fbb-a0c9-6ac76c6c3fb0",
+      "name": "AI Decision Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Highlight anomalies >10% across MRR, signups, and 5xx error rates from: {{ JSON.stringify($json) }}"
+      }
+    },
+    {
+      "id": "5c6b95b2-ba89-4c84-a929-89714cc7947b",
+      "name": "Primary Action Sink",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1640,
+        220
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_EXEC_CHAT_ID }}",
+        "text": "={{ $json.digestText }}"
+      }
+    },
+    {
+      "id": "99ae4d7f-96fd-4ede-a354-5ff60614b05e",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        620
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d6427536-5a19-402a-aabc-eeab7a2cdd2c",
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        620
+      ],
+      "parameters": {
+        "resource": "message",
+        "channel": "workflow-errors",
+        "text": "=[ALERT] Workflow daily-executive-kpi-digest failed on node {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Guard Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Guard Payload": {
+      "main": [
+        [
+          {
+            "node": "Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context API": {
+      "main": [
+        [
+          {
+            "node": "AI Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Primary Action Sink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "FlowVault"
+    },
+    {
+      "name": "Ops & Analytics"
+    }
+  ]
+}
