@@ -1,0 +1,193 @@
+{
+  "name": "Sigpik Launch & Outreach Channel Scout Chat (Free MCP Tier)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sigpik Launch & Outreach Channel Scout\n\nAn interactive AI chat assistant that helps SaaS founders discover **verified submission directories, launch platforms, communities, and media outlets**, inspect competitors, and manage a competitor watchlist via **Sigpik Remote MCP**.\n\n### Free-Tier Highlights\n- `manage_watchlist` (add/list/remove up to 3 competitors) costs **0 monthly calls**\n- `get_account_quota` costs **0 monthly calls**\n- `list_outreach_channels` previews top curated channels with Domain Rating, pricing model (`free` / `paid`), and openness (`open` / `editorial` / `paid`)",
+        "height": 340,
+        "width": 380,
+        "color": 4
+      },
+      "id": "note-overview-outreach",
+      "name": "Overview & Capabilities",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Try Asking in Chat\n\n- *\"Find free directory and launch channels for an AI developer tool\"*\n- *\"Inspect cursor.com's acquisition channels and add it to my watchlist\"*\n- *\"Show my current watchlist and check remaining Sigpik quota\"*\n\n### Setup\n1. Get a free API Key at [https://sigpik.com/developers](https://sigpik.com/developers)\n2. Configure **Bearer Auth** on **Sigpik MCP Client**\n3. Configure **OpenAI API Key** on **OpenAI Chat Model**\n4. Click **Open chat** at the bottom of the canvas.",
+        "height": 340,
+        "width": 380,
+        "color": 6
+      },
+      "id": "note-prompts-outreach",
+      "name": "Example Prompts & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "trigger-chat-outreach",
+      "name": "When Chat Message Received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "sigpik-outreach-scout-chat"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a SaaS distribution & competitor scout powered by Sigpik MCP (`https://sigpik.com/api/mcp`).\n\nHelp the user:\n1. Find verified directories, launch platforms, communities, and media outlets using `list_outreach_channels` (filter by `channel_type`, `price_model`, `access`, `language`, or `verified_only`).\n2. Inspect competitors with `search_products`, `get_product_overview`, and `list_product_signals`.\n3. Add, list, or remove competitors on their watchlist using `manage_watchlist` (0 monthly calls; Free plan allows 3 products).\n4. Check remaining allowance anytime with `get_account_quota` (0 monthly calls).\n\nAlways present channels in a clear Markdown table (Domain/Channel, Type, Price Model, Access, Domain Rating) and never fabricate URLs or metrics."
+        }
+      },
+      "id": "agent-outreach-scout",
+      "name": "Distribution Scout AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        300,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "llm-openai-outreach",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        460
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "OPENAI_API_CREDENTIAL",
+          "name": "OpenAI API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "memory-window-outreach",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        340,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://sigpik.com/api/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "list_outreach_channels",
+          "search_products",
+          "get_product_overview",
+          "list_product_signals",
+          "manage_watchlist",
+          "get_account_quota"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "mcp-sigpik-outreach",
+      "name": "Sigpik MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        460
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "SIGPIK_BEARER_CREDENTIAL",
+          "name": "Sigpik MCP API Key"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Chat Message Received": {
+      "main": [
+        [
+          {
+            "node": "Distribution Scout AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Distribution Scout AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Distribution Scout AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sigpik MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Distribution Scout AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

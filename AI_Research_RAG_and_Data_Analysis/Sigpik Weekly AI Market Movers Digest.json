@@ -1,0 +1,266 @@
+{
+  "name": "Sigpik Weekly AI Market Movers Digest (Free MCP Tier)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sigpik Weekly AI Market Movers Digest\n\nRuns once a week to track breakout AI SaaS products, category shifts, and watchlist competitor signals using **Sigpik Remote MCP** (`https://sigpik.com/api/mcp`).\n\n### Designed for Sigpik's Free Tier (100 calls/mo)\n- Runs 4 times/month using ~4–5 calls per run (~20 calls/month total)\n- `list_market_categories` and `get_account_quota` use **0 counted calls**\n- `rank_ai_products` returns the Top 30 fastest-growing AI products on Free tier\n- `list_market_signals` + `get_watchlist_brief` surface recent verified competitor moves",
+        "height": 360,
+        "width": 380,
+        "color": 4
+      },
+      "id": "note-overview-digest",
+      "name": "Overview & Quota Budget",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup Checklist\n\n1. Create a free Sigpik API Key at [https://sigpik.com/developers](https://sigpik.com/developers)\n2. Add it as a **Bearer Auth** credential in **Sigpik MCP Client**\n3. Add your **OpenAI API Key** in **OpenAI Chat Model**\n4. Edit **Configure Target Market** to set your focus AI category (or keep `all` for market-wide movers)\n5. Optional: Connect **Format Weekly Digest** to Slack, Discord, Telegram, or Email.",
+        "height": 300,
+        "width": 380,
+        "color": 6
+      },
+      "id": "note-setup-digest",
+      "name": "Setup Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "trigger-weekly-schedule",
+      "name": "Every Monday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -60,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-category",
+              "name": "focus_category_query",
+              "value": "ai agents",
+              "type": "string"
+            },
+            {
+              "id": "cfg-window",
+              "name": "signal_window",
+              "value": "7d",
+              "type": "string"
+            },
+            {
+              "id": "cfg-lang",
+              "name": "output_language",
+              "value": "English",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-digest-config",
+      "name": "Configure Target Market",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a Weekly AI Market Movers & Competitor Radar Digest.\n\nFocus Category Keyword: {{ $json.focus_category_query }}\nSignal Lookback Window: {{ $json.signal_window }}\nOutput Language: {{ $json.output_language }}\n\nWorkflow:\n1. Call `list_market_categories` (0 calls) with `q: \"{{ $json.focus_category_query }}\"` to locate the matching canonical category slug.\n2. Call `get_category_market_summary` for that category slug (or skip if none matches).\n3. Call `rank_ai_products` with `preset: \"fastest-growing\"` (and `category` if matched) to get the Top growing AI products.\n4. Call `list_market_signals` with `window: \"{{ $json.signal_window }}\"` to inspect verified breakouts and sitemap expansions.\n5. Optionally call `get_watchlist_brief` (`window: \"{{ $json.signal_window }}\"`) if the user has watched products.\n\nOutput a concise Slack/newsletter-ready weekly briefing with:\n- Category Macro Pulse (visits, MoM growth, advancing vs declining breadth)\n- Top 5 Breakout Products (domain, visits, MoM %, primary driver)\n- Notable Market Signals (with Sigpik URLs)\n- Watchlist Alerts (if any products are saved)",
+        "options": {
+          "systemMessage": "You are an AI market intelligence analyst using Sigpik MCP. Report only verified figures returned by the tools, include observation months and Sigpik links, and keep the digest scannable."
+        }
+      },
+      "id": "agent-weekly-digest",
+      "name": "Market Movers AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "llm-openai-digest",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        340,
+        460
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "OPENAI_API_CREDENTIAL",
+          "name": "OpenAI API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://sigpik.com/api/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "list_market_categories",
+          "get_category_market_summary",
+          "rank_ai_products",
+          "list_market_signals",
+          "get_watchlist_brief",
+          "get_account_quota"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "mcp-sigpik-digest",
+      "name": "Sigpik MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        460
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "SIGPIK_BEARER_CREDENTIAL",
+          "name": "Sigpik MCP API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "digest-md",
+              "name": "weekly_digest_markdown",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "digest-date",
+              "name": "run_timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-format-digest",
+      "name": "Format Weekly Digest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Monday 09:00": {
+      "main": [
+        [
+          {
+            "node": "Configure Target Market",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Target Market": {
+      "main": [
+        [
+          {
+            "node": "Market Movers AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Market Movers AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sigpik MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Market Movers AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Movers AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Weekly Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
