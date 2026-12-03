@@ -1,0 +1,925 @@
+{
+  "name": "Daily newsroom: ranked RSS brief with fallback and run log",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis is a daily newsroom, not a feed reader. Every morning it pulls three public RSS feeds, drops anything outside the lookback window, and drops links a previous brief already covered (static data holds 30 days). One batched model call scores each story, labels a topic cluster and writes a two-sentence summary; fields the model gets wrong are repaired or replaced before the email is built.\nStories are sorted into **Needs action** (at or above the breaking threshold), **Worth knowing**, and **Also noted**, each with headline, link, source and score. Every run writes one row to Google Sheets with feed status, counts and error text.\nIf the model call fails, the brief is still built with a deterministic ranking and marked `fallback`. If a feed is down the others still run, the failed one is named in the header and the archive row, and Slack is pinged only when all three fail.\n\n### Setup\n1. **Config**: set `feed_1` to `feed_3`, their labels, `window_hours`, `max_items`, `breaking_score`, `model`, `recipient_email` and `slack_channel`.\n2. **OpenAI**: create a Header Auth credential (name `Authorization`, value `Bearer sk-...`) and pick it in **AI rank and summarize**.\n3. **Gmail**: connect the sending account.\n4. **Google Sheets**: make a sheet `runs` with the header row `date, status, feeds_ok, feeds_failed, new_count, sent_count, breaking_count, top_1, top_2, top_3, ai_status, errors`, then select it in **Archive run**.\n5. **Slack** (optional): pick a channel in **Feed down alert**, or disable the node.\n6. Run **When clicking Test** once, check the email, then activate **Daily 07:00**.\n\n### Customization\n- Add a feed by copying an RSS node and adding it to the feed list in **Build candidate list**.\n- Restyle the email in **Compose email** (inline CSS only).\n- Limits: only what the feed publishes is read, summaries are as good as the excerpt, and static history is per workflow.",
+        "height": 560,
+        "width": 560,
+        "color": 7
+      },
+      "id": "39387afb-9bac-57ca-a9de-c5f96b1e94a2",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**Collect**\nThree RSS nodes read only what the publishers distribute. Each has retry on and a failure output, so one dead feed does not stop the run. **Build candidate list** normalises links, drops repeats inside the batch, drops links sent in the last 30 days and filters by age.",
+        "height": 150,
+        "width": 520
+      },
+      "id": "ea05ec42-66ae-5b70-adcf-6f41b416e324",
+      "name": "Section: collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**Rank**\nOne batched model call scores and summarises every candidate. **Parse and rank** validates each field and falls back per item; the error output of the HTTP node goes to **Fallback rank**, which keeps the brief going without the model.",
+        "height": 150,
+        "width": 520
+      },
+      "id": "b99d8efa-13ed-51c7-a33c-18b28124be5e",
+      "name": "Section: rank",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**Deliver and record**\n**Compose email** builds the three sections and the plain-text alternative, **Send digest** mails it, and the trailing nodes archive one row per run and commit the sent links so tomorrow's brief does not repeat them.",
+        "height": 150,
+        "width": 520
+      },
+      "id": "ed1ec640-2a2e-5b0b-acf4-d6e8c92ec745",
+      "name": "Section: deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        -560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b497e59c-ec36-591b-87ac-b6018d7e3d94",
+      "name": "When clicking Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "634b0dcd-19fb-5a0c-affd-340966690380",
+      "name": "Daily 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -620,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70b40a90-d0ed-591f-b22f-95c0b7d943ee",
+              "name": "feed_1",
+              "type": "string",
+              "value": "https://techcrunch.com/feed/"
+            },
+            {
+              "id": "08d725c0-21ea-544b-92a1-e6bdddf66f9b",
+              "name": "feed_2",
+              "type": "string",
+              "value": "https://www.theverge.com/rss/index.xml"
+            },
+            {
+              "id": "dbcf6490-721c-572d-b72c-db76f0ff95d0",
+              "name": "feed_3",
+              "type": "string",
+              "value": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+            },
+            {
+              "id": "22f975f5-db7a-5610-b69c-7137d798e5be",
+              "name": "feed_1_label",
+              "type": "string",
+              "value": "TechCrunch"
+            },
+            {
+              "id": "60545edf-a4fe-5690-bbc8-f71786aa7d7d",
+              "name": "feed_2_label",
+              "type": "string",
+              "value": "The Verge"
+            },
+            {
+              "id": "f7409fac-3399-56db-8295-c23ec01a5bed",
+              "name": "feed_3_label",
+              "type": "string",
+              "value": "BBC Technology"
+            },
+            {
+              "id": "3d3a8275-3e62-5f55-be7c-398e7c2141bb",
+              "name": "window_hours",
+              "type": "number",
+              "value": 24
+            },
+            {
+              "id": "cbd9fe97-4a7f-50a2-af8a-0ec29a92e964",
+              "name": "max_items",
+              "type": "number",
+              "value": 8
+            },
+            {
+              "id": "f0066e3a-15ba-5300-ac10-7d6ee3f0245d",
+              "name": "breaking_score",
+              "type": "number",
+              "value": 80
+            },
+            {
+              "id": "c88d77e1-0254-5e77-a1f4-5321e4825a3d",
+              "name": "model",
+              "type": "string",
+              "value": "gpt-4.1-mini"
+            },
+            {
+              "id": "ff529fe6-2dbb-56c3-b112-f1b8e7a59757",
+              "name": "digest_title",
+              "type": "string",
+              "value": "Daily signal"
+            },
+            {
+              "id": "969286d7-f27e-5551-99f4-5fc74edf7d30",
+              "name": "digest_footer",
+              "type": "string",
+              "value": "Built with n8n. Scores are the workflow's own judgement, not a recommendation."
+            },
+            {
+              "id": "0d62a240-6904-5a74-ba38-3328990dc8ef",
+              "name": "recipient_email",
+              "type": "string",
+              "value": "you@example.com"
+            },
+            {
+              "id": "2f36d872-85a1-5aa2-ab7f-3254716ae524",
+              "name": "slack_channel",
+              "type": "string",
+              "value": "#newsroom"
+            }
+          ]
+        },
+        "includeOtherFields": false
+      },
+      "id": "ae50a038-eaee-57e4-a522-45130c2d66ec",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -380,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.feed_1 }}",
+        "options": {}
+      },
+      "id": "b89b880a-28a2-5fdb-bf71-bc05852e6106",
+      "name": "Feed 1: TechCrunch",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        -320
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.feed_2 }}",
+        "options": {}
+      },
+      "id": "2833e7fa-79d3-565e-8e9e-a28a2df86f3d",
+      "name": "Feed 2: The Verge",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        -180
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.feed_3 }}",
+        "options": {}
+      },
+      "id": "144fe848-85be-5e6a-ab22-5921be12fe40",
+      "name": "Feed 3: BBC Technology",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        -40
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalises the three RSS feeds into one candidate list.\n// - one row per story, keyed by URL (feed duplicates removed)\n// - drops stories already sent in the last 30 days (workflow static data)\n// - drops stories older than Config.window_hours\nconst cfg = $('Config').first().json;\nconst lookbackHours = Number(cfg.window_hours) || 24;\nconst maxItems = Number(cfg.max_items) || 8;\nconst now = $now.toMillis();\n\n// Node names must match the three RSS nodes exactly (rename both if you rename one).\nconst feeds = [\n  { node: 'Feed 1: TechCrunch', label: cfg.feed_1_label || 'Feed 1' },\n  { node: 'Feed 2: The Verge', label: cfg.feed_2_label || 'Feed 2' },\n  { node: 'Feed 3: BBC Technology', label: cfg.feed_3_label || 'Feed 3' },\n];\n\nfunction readFeed(nodeName) {\n  try {\n    return $(nodeName).all().map((item) => item.json);\n  } catch (e) {\n    return [];\n  }\n}\n\nfunction shortKey(url) {\n  return String(url || '')\n    .split('#')[0]\n    .replace(/^https?:\\/\\/(www\\.)?/i, '')\n    .replace(/[?&](utm_[^&]+|ref=[^&]+)/gi, '')\n    .replace(/\\/$/, '')\n    .toLowerCase();\n}\n\nconst errors = [];\nlet feedsOk = 0;\nconst raw = [];\n\nfor (const feed of feeds) {\n  const items = readFeed(feed.node);\n  if (!items.length) {\n    errors.push(feed.label + ': no items returned');\n    continue;\n  }\n  feedsOk++;\n  for (const item of items) {\n    const url = String(item.link || item.guid || '').trim();\n    const title = String(item.title || '').trim();\n    if (!url || !title) continue;\n    const published = item.isoDate || item.pubDate || '';\n    const ts = Date.parse(published);\n    raw.push({\n      title,\n      url,\n      key: shortKey(url),\n      source: feed.label,\n      published: Number.isNaN(ts) ? '' : new Date(ts).toISOString(),\n      ts: Number.isNaN(ts) ? 0 : ts,\n      snippet: String(item.contentSnippet || item.content || '')\n        .replace(/<[^>]+>/g, ' ')\n        .replace(/\\s+/g, ' ')\n        .trim()\n        .slice(0, 400),\n    });\n  }\n}\n\nconst store = $getWorkflowStaticData('global');\nconst seen = store.seen && typeof store.seen === 'object' ? store.seen : {};\nconst cutoff = now - lookbackHours * 3600 * 1000;\n\nconst unique = new Map();\nfor (const item of raw) {\n  if (item.ts && item.ts < cutoff) continue;\n  if (seen[item.key]) continue;\n  const prev = unique.get(item.key);\n  if (!prev || item.snippet.length > prev.snippet.length) unique.set(item.key, item);\n}\n\nconst candidates = Array.from(unique.values())\n  .sort((a, b) => b.ts - a.ts)\n  .slice(0, maxItems * 3);\n\nconst run = {\n  at: new Date(now).toISOString(),\n  feeds_ok: feedsOk,\n  feeds_failed: feeds.length - feedsOk,\n  errors,\n  new_count: candidates.length,\n};\n\nreturn [{ json: { run, items: candidates } }];"
+      },
+      "id": "5daa244f-53b1-57a9-a47e-f44d3dda7a3e",
+      "name": "Build candidate list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "796f5f8f-a771-5607-a8cd-c9b48a4940c6",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "leftValue": "={{ $json.run.feeds_failed }}",
+              "rightValue": 3
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "85a7c327-4142-588f-b6c0-39e0ad20360c",
+      "name": "All feeds down?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        620,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ ':warning: *Daily brief could not read any feed*\\n' + ($json.run.errors.join('\\n') || 'no detail returned') + '\\nThe digest was skipped for ' + $now.toFormat('yyyy-LL-dd') + '.' }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "otherOptions": {}
+      },
+      "id": "ba50b6f1-28bc-58b9-8c90-4e3813b8c7aa",
+      "name": "Feed down alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        860,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cbaad757-d96a-5a49-a5b0-e3b61559032c",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $('Build candidate list').first().json.items.length }}",
+              "rightValue": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c861e77-aac3-5ee5-b36b-9a0af8fea7c0",
+      "name": "Anything new?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        860,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One request for the whole batch: ranking 8-24 stories one call at a time\n// would hit rate limits and cost more than it needs to.\nconst cfg = $('Config').first().json;\nconst items = $json.items || [];\nconst run = $json.run;\n\nconst list = items.map((item, index) => ({\n  id: index,\n  title: item.title,\n  source: item.source,\n  published: item.published,\n  excerpt: item.snippet.slice(0, 280),\n}));\n\nconst system =\n  'You are the editor of a daily professional brief. ' +\n  'You rank news by practical consequence for people who build automation and run small online businesses. ' +\n  'Reply with a single JSON object and nothing else.';\n\nconst prompt = [\n  'Score each story 0-100 for how much it matters to that reader, then summarise it.',\n  'Rules:',\n  '- score >= 80 only for something that changes what a reader would do this week.',\n  '- summary: 2 sentences, max 45 words, factual, no marketing tone, no invented numbers.',\n  '- cluster: a short topic label (2-3 words) so related stories can be grouped.',\n  '- Keep every id from the input, in the same order.',\n  '',\n  'Return this shape:',\n  '{\"stories\":[{\"id\":0,\"score\":72,\"cluster\":\"pricing\",\"summary\":\"...\"}]}',\n  '',\n  'Stories:',\n  JSON.stringify(list),\n].join('\\n');\n\nreturn [{\n  json: {\n    model: cfg.model,\n    system,\n    prompt,\n    count: items.length,\n    run,\n  },\n}];"
+      },
+      "id": "1b74be01-5199-536e-a858-e0df5c1e0750",
+      "name": "Pack AI request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: $json.system }, { role: 'user', content: $json.prompt } ] }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "7ac70b6f-a88f-53a8-bb28-2b0effe23378",
+      "name": "AI rank and summarize",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the model response into ranked story items.\n// Any malformed, missing or out-of-range field is repaired; if the response\n// as a whole is unusable the run continues with the heuristic ranking instead.\nconst cfg = $('Config').first().json;\nconst base = $('Build candidate list').first().json;\nconst items = base.items || [];\nconst breakingScore = Number(cfg.breaking_score) || 80;\n\nfunction clampScore(value, fallback) {\n  const n = Number(value);\n  if (!Number.isFinite(n)) return fallback;\n  return Math.max(0, Math.min(100, Math.round(n)));\n}\n\nfunction heuristic(item, index) {\n  let score = 40;\n  if (item.ts) {\n    const ageHours = (Date.now() - item.ts) / 3600000;\n    if (ageHours < 3) score += 20;\n    else if (ageHours < 8) score += 12;\n    else if (ageHours < 16) score += 6;\n  }\n  if (/(launch|release|price|pricing|outage|shutdown|deprecat|policy|breach)/i.test(item.title)) score += 15;\n  if (/(n8n|openai|google|microsoft|zapier|make\\.com|stripe)/i.test(item.title)) score += 8;\n  return clampScore(score - index, 40);\n}\n\nlet stories = null;\nlet status = 'ai';\ntry {\n  const body = $json.choices && $json.choices[0] && $json.choices[0].message\n    ? $json.choices[0].message.content\n    : '';\n  const parsed = JSON.parse(body);\n  if (parsed && Array.isArray(parsed.stories)) stories = parsed.stories;\n} catch (e) {\n  stories = null;\n}\n\nif (!stories) {\n  status = 'fallback';\n  stories = items.map((item, index) => ({\n    id: index,\n    score: heuristic(item, index),\n    cluster: 'unranked',\n    summary: '',\n  }));\n}\n\nconst byId = new Map();\nfor (const story of stories) {\n  if (!story || typeof story.id !== 'number') continue;\n  byId.set(story.id, story);\n}\n\nlet repaired = 0;\nconst ranked = items.map((item, index) => {\n  const story = byId.get(index) || {};\n  let summary = typeof story.summary === 'string' ? story.summary.trim() : '';\n  if (summary.length < 20) {\n    repaired++;\n    const sentence = (item.snippet || '').split(/(?<=[.!?])\\s+/)[0] || '';\n    summary = (sentence || item.title).slice(0, 220);\n  }\n  const score = clampScore(story.score, heuristic(item, index));\n  return {\n    title: item.title,\n    url: item.url,\n    source: item.source,\n    published: item.published,\n    summary,\n    score,\n    cluster: typeof story.cluster === 'string' && story.cluster.trim() ? story.cluster.trim().slice(0, 24) : 'general',\n    tier: score >= breakingScore ? 'breaking' : score >= 60 ? 'notable' : 'brief',\n    ai_status: status,\n  };\n});\n\nif (repaired > 0 && status === 'ai') status = 'ai-repaired';\n\nreturn ranked.map((story) => ({ json: { ...story, ai_status: status } }));"
+      },
+      "id": "183b3a77-a381-5e7e-bf73-7d61cf3eb975",
+      "name": "Parse and rank",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reached only when the model call itself fails (HTTP error, timeout, quota).\n// The digest is still built, so a bad API day does not skip the brief.\nconst cfg = $('Config').first().json;\nconst base = $('Build candidate list').first().json;\nconst items = base.items || [];\nconst breakingScore = Number(cfg.breaking_score) || 80;\n\nconst ranked = items.map((item, index) => {\n  let score = 45;\n  if (item.ts) {\n    const ageHours = (Date.now() - item.ts) / 3600000;\n    if (ageHours < 3) score += 20;\n    else if (ageHours < 8) score += 12;\n    else if (ageHours < 16) score += 6;\n  }\n  if (/(launch|release|price|pricing|outage|shutdown|deprecat|policy|breach)/i.test(item.title)) score += 15;\n  score = Math.max(0, Math.min(100, score - index));\n  const sentence = (item.snippet || '').split(/(?<=[.!?])\\s+/)[0] || '';\n  return {\n    title: item.title,\n    url: item.url,\n    source: item.source,\n    published: item.published,\n    summary: (sentence || item.title).slice(0, 220),\n    score,\n    cluster: 'unranked',\n    tier: score >= breakingScore ? 'breaking' : score >= 60 ? 'notable' : 'brief',\n    ai_status: 'fallback',\n  };\n});\n\nreturn ranked.map((story) => ({ json: story }));"
+      },
+      "id": "b273bf36-8786-5e9d-a18c-97c9aa5cb055",
+      "name": "Fallback rank",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the HTML and plain-text digest from the ranked stories.\nconst cfg = $('Config').first().json;\nconst run = $('Build candidate list').first().json.run;\nconst stories = $input.all().map((item) => item.json);\nconst maxItems = Number(cfg.max_items) || 8;\n\nstories.sort((a, b) => b.score - a.score);\nconst kept = stories.slice(0, maxItems);\nconst breaking = kept.filter((s) => s.tier === 'breaking');\nconst notable = kept.filter((s) => s.tier === 'notable');\nconst brief = kept.filter((s) => s.tier === 'brief');\n\nfunction esc(text) {\n  return String(text == null ? '' : text)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction row(story, withSummary) {\n  const meta = esc([story.source, story.cluster].filter(Boolean).join(' · '));\n  return [\n    '<tr><td style=\"padding:14px 0;border-bottom:1px solid #e8e8e8\">',\n    '<div style=\"font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a;margin-bottom:4px\">',\n    meta,\n    ' <span style=\"color:#c2c2c2\">·</span> ',\n    esc(story.score),\n    '</div>',\n    '<a href=\"', esc(story.url), '\" style=\"color:#111;text-decoration:none;font-size:16px;font-weight:600;line-height:1.35\">',\n    esc(story.title),\n    '</a>',\n    withSummary\n      ? '<div style=\"color:#444;font-size:14px;line-height:1.55;margin-top:6px\">' + esc(story.summary) + '</div>'\n      : '',\n    '</td></tr>',\n  ].join('');\n}\n\nconst dateLabel = $now.toFormat('yyyy-LL-dd');\nconst html = [\n  '<div style=\"max-width:640px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif\">',\n  '<div style=\"padding:8px 0 18px\"><div style=\"font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a\">',\n  esc(cfg.digest_title),\n  '</div><div style=\"font-size:22px;font-weight:700;margin-top:4px\">', esc(dateLabel), '</div>',\n  '<div style=\"font-size:13px;color:#666;margin-top:6px\">',\n  esc(String(kept.length)), ' stories from ', esc(String(run.feeds_ok)), ' of 3 feeds',\n  run.feeds_failed > 0 ? ' · ' + esc(String(run.feeds_failed)) + ' feed(s) unavailable' : '',\n  '</div></div>',\n  breaking.length ? '<div style=\"font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c0392b;margin:10px 0 2px\">Needs action</div><table style=\"width:100%;border-collapse:collapse\">' + breaking.map((s) => row(s, true)).join('') + '</table>' : '',\n  notable.length ? '<div style=\"font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555;margin:18px 0 2px\">Worth knowing</div><table style=\"width:100%;border-collapse:collapse\">' + notable.map((s) => row(s, true)).join('') + '</table>' : '',\n  brief.length ? '<div style=\"font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#999;margin:18px 0 2px\">Also noted</div><table style=\"width:100%;border-collapse:collapse\">' + brief.map((s) => row(s, false)).join('') + '</table>' : '',\n  '<div style=\"color:#9a9a9a;font-size:11px;line-height:1.6;margin-top:22px\">',\n  esc(cfg.digest_footer),\n  '<br>Ranking: ', esc(stories[0] ? stories[0].ai_status : 'n/a'), ' · generated ', esc(dateLabel),\n  '</div></div>',\n].join('');\n\nconst text = [\n  cfg.digest_title + ' — ' + dateLabel,\n  kept.length + ' stories from ' + run.feeds_ok + '/3 feeds',\n  '',\n  ...kept.map((s) => '- [' + s.score + '] ' + s.title + '\\n  ' + (s.summary || '') + '\\n  ' + s.url),\n].join('\\n');\n\nreturn [{\n  json: {\n    subject: cfg.digest_title + ' — ' + dateLabel + ' (' + kept.length + ')',\n    html,\n    text,\n    sent_count: kept.length,\n    breaking_count: breaking.length,\n    top_titles: kept.slice(0, 3).map((s) => s.title),\n    ai_status: kept[0] ? kept[0].ai_status : 'n/a',\n    run,\n    kept_keys: kept.map((s) => s.url),\n  },\n}];"
+      },
+      "id": "ff414c21-b5ce-57ab-9ddb-d279d0f7f22a",
+      "name": "Compose email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nothing new since the last brief (or the feeds returned only known links).\nconst base = $('Build candidate list').first().json;\nreturn [{\n  json: {\n    date: $now.toFormat('yyyy-LL-dd'),\n    status: 'empty',\n    feeds_ok: base.run.feeds_ok,\n    feeds_failed: base.run.feeds_failed,\n    new_count: 0,\n    sent_count: 0,\n    breaking_count: 0,\n    top_1: '',\n    top_2: '',\n    top_3: '',\n    ai_status: 'skipped',\n    errors: (base.run.errors || []).join(' | ').slice(0, 500),\n  },\n}];"
+      },
+      "id": "ba307dd5-6260-56f8-a27c-5c4a8aeeb336",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ad24be0e-85a6-55d9-8544-564d82f85011",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $json.breaking_count }}",
+              "rightValue": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f3bb2a19-c7b2-50bc-a339-d11b07d4d2cd",
+      "name": "Anything urgent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ ':rotating_light: *' + $json.breaking_count + ' story needs action today*\\n' + $json.top_titles[0] + '\\n' + $json.subject }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "otherOptions": {}
+      },
+      "id": "7e9ed8f6-50a4-5a7a-86f4-10c5b35f643d",
+      "name": "Urgent ping",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').first().json.recipient_email }}",
+        "subject": "={{ $('Compose email').first().json.subject }}",
+        "emailType": "html",
+        "message": "={{ $('Compose email').first().json.html }}",
+        "options": {}
+      },
+      "id": "b6c37cfd-ed94-5df6-86f3-118f537782d7",
+      "name": "Send digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs after the email is sent: this is the only place that commits a story to\n// the \"already sent\" list, so a failed send does not silently drop news.\nconst compose = $('Compose email').first().json;\nconst base = $('Build candidate list').first().json;\nconst now = $now.toMillis();\nconst store = $getWorkflowStaticData('global');\n\nconst seen = {};\nfor (const [key, at] of Object.entries(store.seen || {})) {\n  if (typeof at === 'number' && at > now - 30 * 86400000) seen[key] = at;\n}\nfor (const item of base.items || []) {\n  if ((compose.kept_keys || []).includes(item.url)) seen[item.key] = now;\n}\nstore.seen = seen;\nstore.last_sent = { at: new Date(now).toISOString(), count: compose.sent_count };\n\nreturn [{\n  json: {\n    date: $now.toFormat('yyyy-LL-dd'),\n    status: 'sent',\n    feeds_ok: base.run.feeds_ok,\n    feeds_failed: base.run.feeds_failed,\n    new_count: base.run.new_count,\n    sent_count: compose.sent_count,\n    breaking_count: compose.breaking_count,\n    top_1: compose.top_titles[0] || '',\n    top_2: compose.top_titles[1] || '',\n    top_3: compose.top_titles[2] || '',\n    ai_status: compose.ai_status,\n    errors: (base.run.errors || []).join(' | ').slice(0, 500),\n  },\n}];"
+      },
+      "id": "d4e443ac-54fa-5f7c-b242-2f8c85f0ff3f",
+      "name": "Summarize run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "runs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "status": "={{ $json.status }}",
+            "feeds_ok": "={{ $json.feeds_ok }}",
+            "feeds_failed": "={{ $json.feeds_failed }}",
+            "new_count": "={{ $json.new_count }}",
+            "sent_count": "={{ $json.sent_count }}",
+            "breaking_count": "={{ $json.breaking_count }}",
+            "top_1": "={{ $json.top_1 }}",
+            "top_2": "={{ $json.top_2 }}",
+            "top_3": "={{ $json.top_3 }}",
+            "ai_status": "={{ $json.ai_status }}",
+            "errors": "={{ $json.errors }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feeds_ok",
+              "displayName": "feeds_ok",
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feeds_failed",
+              "displayName": "feeds_failed",
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "new_count",
+              "displayName": "new_count",
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sent_count",
+              "displayName": "sent_count",
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "breaking_count",
+              "displayName": "breaking_count",
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_1",
+              "displayName": "top_1",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_2",
+              "displayName": "top_2",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_3",
+              "displayName": "top_3",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_status",
+              "displayName": "ai_status",
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "errors",
+              "displayName": "errors",
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1983c7c7-55ae-591a-b4bc-fb934bbbf7e6",
+      "name": "Archive run",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2780,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 07:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Feed 1: TechCrunch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Feed 2: The Verge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Feed 3: BBC Technology",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feed 1: TechCrunch": {
+      "main": [
+        [
+          {
+            "node": "Build candidate list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Feed 2: The Verge": {
+      "main": [
+        [
+          {
+            "node": "Build candidate list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Feed 3: BBC Technology": {
+      "main": [
+        [
+          {
+            "node": "Build candidate list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build candidate list": {
+      "main": [
+        [
+          {
+            "node": "All feeds down?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All feeds down?": {
+      "main": [
+        [
+          {
+            "node": "Feed down alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anything new?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feed down alert": {
+      "main": [
+        [
+          {
+            "node": "Anything new?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything new?": {
+      "main": [
+        [
+          {
+            "node": "Pack AI request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack AI request": {
+      "main": [
+        [
+          {
+            "node": "AI rank and summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI rank and summarize": {
+      "main": [
+        [
+          {
+            "node": "Parse and rank",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and rank": {
+      "main": [
+        [
+          {
+            "node": "Compose email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback rank": {
+      "main": [
+        [
+          {
+            "node": "Compose email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose email": {
+      "main": [
+        [
+          {
+            "node": "Anything urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything urgent?": {
+      "main": [
+        [
+          {
+            "node": "Urgent ping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent ping": {
+      "main": [
+        [
+          {
+            "node": "Send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send digest": {
+      "main": [
+        [
+          {
+            "node": "Summarize run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize run": {
+      "main": [
+        [
+          {
+            "node": "Archive run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Archive run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
