@@ -1,0 +1,255 @@
+{
+  "name": "Sigpik AI Competitor Teardown Agent (Free MCP Tier)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sigpik AI Competitor Teardown Agent\n\nAutomatically research any AI SaaS product or compare two rivals side by side using **Sigpik Remote MCP** (`https://sigpik.com/api/mcp`).\n\n### Works on Sigpik Free Tier\n- **100 free MCP calls/month** — no credit card required\n- `list_market_categories` costs **0 calls**\n- `search_products`, `get_product_overview`, `compare_products` (up to 2 products), and `list_product_signals` cost **1 call** each on success (errors are never counted)\n\n### What This Outputs\n- Monthly traffic & MoM growth trajectory\n- Domain Rating & acquisition channel mix (Organic Search, Direct, Paid, Social, AI Referral)\n- Recent verified sitemap, keyword, and ranking signals\n- Actionable competitive takeaway in English or Chinese",
+        "height": 420,
+        "width": 380,
+        "color": 4
+      },
+      "id": "note-overview-teardown",
+      "name": "Overview & Free Tier Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2-Minute Setup\n\n1. **Get your free Sigpik API Key** (`spk_live_...`) at [https://sigpik.com/developers](https://sigpik.com/developers)\n2. Open the **Sigpik MCP Client** node below and create a **Bearer Auth** credential (`Token` = your `spk_live_...` key)\n3. Open **OpenAI Chat Model** and select your OpenAI (or compatible) credential\n4. Click **Test workflow** and submit the Form with any AI product domain (e.g. `cursor.com`, `perplexity.ai`)\n\n### Next Step Tip\nConnect the final **Format Markdown Teardown** node to **Slack**, **Notion**, **Gmail**, or **Google Docs** to auto-deliver competitor briefs to your team.",
+        "height": 340,
+        "width": 400,
+        "color": 6
+      },
+      "id": "note-setup-teardown",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Sigpik AI Competitor Teardown",
+        "formDescription": "Enter an AI SaaS domain or product name (plus an optional competitor to compare side-by-side).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target Product (domain or name)",
+              "fieldType": "text",
+              "placeholder": "e.g. cursor.com or lovable.dev",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Optional Competitor to Compare",
+              "fieldType": "text",
+              "placeholder": "e.g. windsurf.com (leave blank for single teardown)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Output Language",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "English"
+                  },
+                  {
+                    "option": "Simplified Chinese (zh-CN)"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "trigger-teardown-form",
+      "name": "Teardown Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "sigpik-teardown-form"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Run an evidence-cited AI SaaS competitor teardown.\n\nTarget Product: {{ $json['Target Product (domain or name)'] }}\nOptional Competitor: {{ $json['Optional Competitor to Compare'] || 'None' }}\nRequested Output Language: {{ $json['Output Language'] }}\n\nInstructions:\n1. If the target or competitor is a product name instead of an exact domain/slug, call `search_products` first to resolve the exact canonical slug and domain.\n2. Call `get_product_overview` for the target product.\n3. Call `list_product_signals` (window: `90d`) for the target product.\n4. If an optional competitor was provided, call `compare_products` with both targets (max 2 on Free tier).\n5. Output a crisp Markdown teardown covering:\n   - Executive Snapshot (positioning, monthly visits, MoM growth, Domain Rating, top acquisition channel)\n   - Acquisition Channel Breakdown & Top Geographies\n   - Recent Verified Growth Signals (sitemap expansions, breakouts, search/ranking changes)\n   - Side-by-Side Comparison (if 2nd product provided)\n   - 3 Copyable Growth Takeaways\n\nEvidence rules: Cite exact observed numbers and observation month from Sigpik. Do not invent traffic or revenue metrics. Never claim correlation equals causation.",
+        "options": {
+          "systemMessage": "You are a disciplined SaaS market intelligence analyst powered by Sigpik MCP. Always ground every number in tool outputs, keep prose concise, and include the Sigpik product URL when provided."
+        }
+      },
+      "id": "agent-teardown",
+      "name": "Competitor Teardown AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        300,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "llm-openai-teardown",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        460
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "OPENAI_API_CREDENTIAL",
+          "name": "OpenAI API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://sigpik.com/api/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "search_products",
+          "get_product_overview",
+          "compare_products",
+          "list_product_signals",
+          "list_market_categories"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "mcp-sigpik-teardown",
+      "name": "Sigpik MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        460
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "SIGPIK_BEARER_CREDENTIAL",
+          "name": "Sigpik MCP API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-target",
+              "name": "target_product",
+              "value": "={{ $('Teardown Request Form').item.json['Target Product (domain or name)'] }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-competitor",
+              "name": "competitor",
+              "value": "={{ $('Teardown Request Form').item.json['Optional Competitor to Compare'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-markdown",
+              "name": "teardown_markdown",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-generated-at",
+              "name": "generated_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-format-teardown",
+      "name": "Format Markdown Teardown",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        620,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Teardown Request Form": {
+      "main": [
+        [
+          {
+            "node": "Competitor Teardown AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Competitor Teardown AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sigpik MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Competitor Teardown AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor Teardown AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Teardown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
