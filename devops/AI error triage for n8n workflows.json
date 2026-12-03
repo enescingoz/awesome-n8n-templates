@@ -1,0 +1,683 @@
+{
+  "name": "AI error triage for n8n: likely cause, first fix and quiet repeats in Telegram",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b47a2cee-2654-5875-a5e4-83327d2e869a",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "id": "dfdd5793-905c-58fe-a881-f009f837a287",
+      "name": "Daily digest at 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"telegram_chat_id\": \"PUT_YOUR_CHAT_ID_HERE\",\n  \"critical_workflows\": [\n    \"Invoice sync\",\n    \"Order to CRM\"\n  ],\n  \"repeat_window_minutes\": 60,\n  \"repeats_before_urgent\": 5,\n  \"ignore_messages_containing\": [\n    \"Execution cancelled\"\n  ],\n  \"send_to_ai\": true\n}",
+        "options": {}
+      },
+      "id": "0f360b98-d9e6-5783-9fdd-e71f340ad696",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2481df3c-e557-5969-942d-8989570217a6",
+              "leftValue": "={{ $('Daily digest at 18:00').isExecuted }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0c3953e6-ae63-564d-b73e-7b6f49399bb0",
+      "name": "Daily digest run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read the failure from the Error Trigger, remove anything that looks like a secret,\n// and build a fingerprint: same workflow + same node + same message (numbers, ids and urls removed).\nconst s = $('Settings').first().json;\nconst e = $('Error Trigger').first().json;\nconst ex = e.execution || {};\nconst err = ex.error || e.trigger?.error || {};\nconst scrub = t => String(t ?? '')\n  .replace(/(bearer|token|apikey|api_key|api-key|password|secret|authorization)([\"'\\s:=]+)[^\\s\"',}]+/gi, '$1$2[removed]')\n  .replace(/\\b(sk|pk|rk|xox[abp]|ghp|gho|github_pat)[-_][A-Za-z0-9_-]{8,}/g, '[removed]')\n  .replace(/\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g, '[email]');\nconst message = scrub(err.message || 'Unknown error').slice(0, 500);\nconst description = scrub(err.description || '').slice(0, 500);\nconst node = err.node?.name || ex.lastNodeExecuted || (e.trigger ? 'Trigger' : 'Unknown node');\nconst nodeType = String(err.node?.type || '').replace(/^n8n-nodes-base\\.|^@n8n\\/n8n-nodes-langchain\\./, '');\nconst workflow = e.workflow?.name || 'Unknown workflow';\nconst shape = message.toLowerCase().replace(/https?:\\/\\/\\S+/g, 'URL').replace(/[0-9a-f]{8,}/g, 'ID').replace(/\\d+/g, 'N').slice(0, 160);\nconst fp = `${e.workflow?.id || workflow}|${node}|${shape}`;\n// Rules first: they are cheap and predictable. The AI explains and can raise the level.\nconst m = (message + ' ' + description).toLowerCase();\nlet category = 'unknown';\nif (/timed? ?out|etimedout|econnreset|econnrefused|enotfound|socket hang up|eai_again|503|502|504|service unavailable|bad gateway/.test(m)) category = 'temporary (network or service down)';\nelse if (/429|rate limit|too many requests|quota/.test(m)) category = 'rate limit';\nelse if (/401|403|unauthori[sz]ed|forbidden|invalid api key|credential|expired token|authentication/.test(m)) category = 'credentials';\nelse if (/cannot read propert|undefined|null|is not a function|unexpected token|json|invalid syntax|expected .* but/.test(m)) category = 'data or expression';\nconst critical = (s.critical_workflows || []).some(w => w.toLowerCase() === workflow.toLowerCase());\nconst ignored = (s.ignore_messages_containing || []).some(t => t && m.includes(String(t).toLowerCase()));\nreturn [{ json: {\n  fingerprint: fp, workflow, workflow_id: e.workflow?.id || '', node, node_type: nodeType, message, description,\n  stack_top: scrub(String(err.stack || '').split('\\n').slice(0, 4).join('\\n')).slice(0, 600),\n  execution_url: ex.url || '', execution_id: ex.id || '', mode: ex.mode || (e.trigger ? 'trigger' : ''),\n  rule_category: category, critical, ignored, at: new Date().toISOString(),\n} }];"
+      },
+      "id": "8c94f90f-1707-5025-9d5f-beb19e28eb6b",
+      "name": "Fingerprint and clean error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remember each fingerprint in the workflow's static data (kept between production runs).\n// The first failure in the window is alerted; repeats are only counted, so one broken API\n// doesn't send you 200 messages. Counted repeats appear in the daily digest.\nconst s = $('Settings').first().json;\nconst f = $input.first().json;\nif (f.ignored) return [{ json: { ...f, decision: 'ignore', repeat_count: 0, total_count: 0 } }];\nconst store = $getWorkflowStaticData('global');\nstore.seen ||= {};\nconst now = Date.now();\nconst windowMs = Number(s.repeat_window_minutes || 60) * 60000;\nconst rec = store.seen[f.fingerprint] ||= { first: f.at, count: 0, last_alert: 0, workflow: f.workflow, node: f.node, message: f.message };\nrec.count += 1; rec.last = f.at; rec.since_alert = (rec.since_alert || 0) + 1;\nconst repeatsLimit = Number(s.repeats_before_urgent || 5);\nlet decision = 'alert';\nif (now - rec.last_alert < windowMs) decision = rec.since_alert >= repeatsLimit && !rec.storm_sent ? 'storm' : 'count';\nif (decision === 'alert') { rec.last_alert = now; rec.since_alert = 1; rec.storm_sent = false; }\nif (decision === 'storm') rec.storm_sent = true;\n// Keep the store small: forget fingerprints not seen for 7 days.\nfor (const [k, v] of Object.entries(store.seen)) if (now - new Date(v.last || v.first).getTime() > 7 * 86400000) delete store.seen[k];\nreturn [{ json: { ...f, decision, repeat_count: rec.since_alert, total_count: rec.count } }];"
+      },
+      "id": "ee44823c-d727-5148-aba0-a5569e61dd30",
+      "name": "Count repeats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e0060a69-62b8-59b0-b636-37a5c798de42",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "alert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New failure"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ad88381b-c5ec-50a5-95d7-7c794009c7ad",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "storm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Error storm"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Repeat or ignored (counted only)"
+        }
+      },
+      "id": "7a5b6567-03ac-5f74-8e94-698519b0ecca",
+      "name": "Alert now?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "63f8c8b5-1e5f-5d0d-864e-9f7c5d24e4e6",
+              "leftValue": "={{ $('Settings').first().json.send_to_ai }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "fbc10c31-3c06-5416-bdf3-f4f45e053cc2",
+      "name": "Use AI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You help an n8n user fix a failed workflow. Be concrete and short. Don't invent details that are not in the error.\n\nWorkflow: {{ $json.workflow }}\nFailed node: {{ $json.node }}{{ $json.node_type ? ' (' + $json.node_type + ')' : '' }}\nError message: {{ $json.message }}\n{{ $json.description ? 'Details: ' + $json.description : '' }}\n{{ $json.stack_top ? 'Stack (top): ' + $json.stack_top : '' }}\nRule-based category: {{ $json.rule_category }}\nFailures with this fingerprint in the current window: {{ $json.repeat_count }}\n\nReturn: the most likely cause in one sentence, the first fix to try in one or two sentences (name the n8n setting or field to change when you can), whether simply retrying is likely to work, and a severity: \"high\" if data is probably lost or every run will keep failing, \"medium\" if some runs fail, \"low\" if it is likely temporary.",
+        "hasOutputParser": true
+      },
+      "id": "251d332b-8ef6-51f6-a2d8-6a17cfb7a582",
+      "name": "Explain error with AI",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1740,
+        120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "400bbfbb-a3af-549f-922e-964f48f4f146",
+      "name": "OpenAI chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1720,
+        340
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"likely_cause\": {\n      \"type\": \"string\"\n    },\n    \"first_fix\": {\n      \"type\": \"string\"\n    },\n    \"retry_will_help\": {\n      \"type\": \"boolean\"\n    },\n    \"severity\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"low\",\n        \"medium\",\n        \"high\"\n      ]\n    }\n  },\n  \"required\": [\n    \"likely_cause\",\n    \"first_fix\",\n    \"retry_will_help\",\n    \"severity\"\n  ]\n}"
+      },
+      "id": "85d8b4cc-8f46-586b-9c53-a64e24200b28",
+      "name": "Triage answer format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1880,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// AI switched off in Settings: use the rule-based category only.\nconst f = $input.first().json;\nconst sev = f.rule_category === 'credentials' ? 'high' : f.rule_category.startsWith('temporary') || f.rule_category === 'rate limit' ? 'low' : 'medium';\nreturn [{ json: { output: { likely_cause: 'Rule-based: ' + f.rule_category, first_fix: '', retry_will_help: sev === 'low', severity: sev } } }];"
+      },
+      "id": "ddeff3ca-8335-5cfb-9fb7-a8c65b91f83b",
+      "name": "Rules only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine the failure, the AI answer and your rules into the final level.\n// Rules can only raise the level: critical workflows, credential errors and error storms are always urgent.\nconst f = $('Count repeats').first().json;\nconst ai = $input.first().json.output || {};\nconst rank = { low: 0, medium: 1, high: 2 };\nlet level = ['low', 'medium', 'high'].includes(ai.severity) ? ai.severity : 'medium';\nconst raise = to => { if (rank[to] > rank[level]) level = to; };\nif (f.critical) raise('high');\nif (f.rule_category === 'credentials') raise('high');\nif (f.decision === 'storm') raise('high');\nreturn [{ json: { ...f, likely_cause: ai.likely_cause || '', first_fix: ai.first_fix || '', retry_will_help: !!ai.retry_will_help, level } }];"
+      },
+      "id": "85e70414-4f9f-524e-9ee3-71ad97469d3f",
+      "name": "Decide alert level",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Settings').first().json;\nconst f = $input.first().json;\nconst esc = t => String(t ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));\nconst icon = { high: '🔴', medium: '🟠', low: '🟡' }[f.level] || '🟠';\nconst lines = [\n  `${icon} <b>${esc(f.workflow)}</b> failed at <b>${esc(f.node)}</b>` + (f.decision === 'storm' ? ` (${f.repeat_count}× in ${s.repeat_window_minutes} min)` : ''),\n  `<code>${esc(f.message.slice(0, 300))}</code>`,\n  f.likely_cause && `<b>Likely cause:</b> ${esc(f.likely_cause)}`,\n  f.first_fix && `<b>Try first:</b> ${esc(f.first_fix)}`,\n  (f.likely_cause ? `<b>Retry likely to work:</b> ${f.retry_will_help ? 'yes' : 'no'} · ` : '') + `<b>Type:</b> ${esc(f.rule_category)}`,\n  f.execution_url && `<a href=\"${esc(f.execution_url)}\">Open the execution</a>`,\n].filter(Boolean);\nreturn [{ json: { chat_id: String(s.telegram_chat_id), text: lines.join('\\n').slice(0, 4000), silent: f.level === 'low', level: f.level } }];"
+      },
+      "id": "78608c87-8e3c-59c6-903b-4d0f5e27f053",
+      "name": "Write alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2460,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": "={{ $json.silent }}",
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e2ab8ea7-2226-5a3c-be59-f57790e64661",
+      "name": "Send alert to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2680,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      },
+      "webhookId": "3bc5da9e-99c0-51d7-9dd0-cee86c2a338c"
+    },
+    {
+      "parameters": {},
+      "id": "3b4ca94d-7436-54bd-a483-e5c5223f373e",
+      "name": "Counted for the digest",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Daily: everything that failed since the last digest, grouped, with counts. Sends nothing on a clean day.\nconst s = $('Settings').first().json;\nconst store = $getWorkflowStaticData('global');\nconst esc = t => String(t ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));\nconst rows = Object.values(store.seen || {}).filter(r => r.count > 0);\nif (!rows.length) return [];\nrows.sort((a, b) => b.count - a.count);\nconst total = rows.reduce((n, r) => n + r.count, 0);\nconst lines = rows.slice(0, 15).map(r => `• <b>${esc(r.workflow)}</b> › ${esc(r.node)}: ${r.count}×\\n  <i>${esc(String(r.message).slice(0, 120))}</i>`);\nconst text = `<b>n8n failures since the last digest</b>: ${rows.length} problem${rows.length === 1 ? '' : 's'}, ${total} failed run${total === 1 ? '' : 's'}\\n\\n` + lines.join('\\n') + (rows.length > 15 ? `\\n… and ${rows.length - 15} more` : '');\nfor (const r of rows) r.count = 0;   // counts restart for the next day\nreturn [{ json: { chat_id: String(s.telegram_chat_id), text: text.slice(0, 4000) } }];"
+      },
+      "id": "95b0974e-3c31-57e9-b4eb-329414f6b42b",
+      "name": "Build daily digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "e15eddf5-d7f7-5a63-b291-afb85c66ac9d",
+      "name": "Send digest to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1020,
+        760
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      },
+      "webhookId": "f507450d-4606-570a-a3b8-83c7c84dddcf"
+    },
+    {
+      "parameters": {
+        "content": "## AI error triage for all your n8n workflows\n\n### How it works\nA plain error alert tells you *that* something failed. This workflow tells you what probably went wrong and what to try first, and keeps quiet when the same thing fails again and again.\n\nWhen any workflow that uses it fails, it removes secrets and email addresses from the error, builds a fingerprint (same workflow, node and message) and checks it against recent failures. The first failure in the window goes to an AI model, which returns the likely cause, the first fix and a severity. Repeats are only counted, unless they turn into an error storm. Rules can raise the level but never lower it: credential errors, error storms and your critical workflows are always urgent. Urgent and medium alerts arrive in Telegram with sound; low ones arrive silently. At 18:00 a digest lists everything that failed since the last one, with counts.\n\n### Setup\n1. Add an OpenAI credential to **OpenAI chat model** and a Telegram bot credential (from @BotFather) to both Telegram nodes.\n2. In **Settings**, set `telegram_chat_id` and list your `critical_workflows`.\n3. Publish this workflow. In every workflow you want covered, open **Settings → Error workflow** and pick this one.\n\n### Customization\nSet `send_to_ai` to false to run on rules only, tune `repeat_window_minutes` and `repeats_before_urgent`, add texts to `ignore_messages_containing`, change the digest time, or swap Telegram for Slack or email.\n\nMade by [Flowsmith Labs](https://flowsmithlabs.com).",
+        "height": 940,
+        "width": 600,
+        "color": 4
+      },
+      "id": "d9da4f96-3521-5987-adfd-fd690f14c970",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers and settings\nRuns when a linked workflow fails, and once a day for the digest. Everything you change is in **Settings**.",
+        "height": 600,
+        "width": 760,
+        "color": 7
+      },
+      "id": "56914469-eb3e-554e-bb9b-4834f65b06ad",
+      "name": "Note settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Clean, fingerprint, count\nSecrets and emails are removed first. Repeats of the same failure within the window are counted, not sent.",
+        "height": 600,
+        "width": 680,
+        "color": 7
+      },
+      "id": "4a328314-d5a4-5b86-b57c-e8fbb4d6089f",
+      "name": "Note fingerprint",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Ask the AI\nLikely cause, first fix, whether a retry helps, and a severity, as structured JSON. With `send_to_ai` off, rules decide alone.",
+        "height": 600,
+        "width": 700,
+        "color": 7
+      },
+      "id": "e43b4229-758e-5106-96a4-d54270383fff",
+      "name": "Note ai",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Decide and alert\nRules can only raise the level. Low alerts arrive silently.",
+        "height": 600,
+        "width": 700,
+        "color": 7
+      },
+      "id": "40b7ceca-cbdc-56ea-b183-801e7e9e7e25",
+      "name": "Note send",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Daily digest\nAt 18:00: every failure since the last digest, grouped, with counts. Nothing is sent on a clean day.",
+        "height": 300,
+        "width": 1300,
+        "color": 7
+      },
+      "id": "b089f77c-0898-5092-a7f3-cba9462c61b2",
+      "name": "Note digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily digest at 18:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Daily digest run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily digest run?": {
+      "main": [
+        [
+          {
+            "node": "Build daily digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fingerprint and clean error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fingerprint and clean error": {
+      "main": [
+        [
+          {
+            "node": "Count repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count repeats": {
+      "main": [
+        [
+          {
+            "node": "Alert now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert now?": {
+      "main": [
+        [
+          {
+            "node": "Use AI?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Use AI?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Counted for the digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use AI?": {
+      "main": [
+        [
+          {
+            "node": "Explain error with AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rules only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain error with AI": {
+      "main": [
+        [
+          {
+            "node": "Decide alert level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules only": {
+      "main": [
+        [
+          {
+            "node": "Decide alert level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide alert level": {
+      "main": [
+        [
+          {
+            "node": "Write alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write alert": {
+      "main": [
+        [
+          {
+            "node": "Send alert to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI chat model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explain error with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage answer format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Explain error with AI",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build daily digest": {
+      "main": [
+        [
+          {
+            "node": "Send digest to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
