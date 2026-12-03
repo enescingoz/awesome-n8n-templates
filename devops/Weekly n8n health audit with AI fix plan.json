@@ -1,0 +1,663 @@
+{
+  "name": "Weekly n8n health audit: score every workflow, catch risky setups and get an AI fix plan by email",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "e5048269-d23f-5b9d-9355-869404d06f61",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "487d5b80-97f6-5dbd-a136-78f1b8ad741b",
+      "name": "Run audit now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"instance_name\": \"My n8n\",\n  \"editor_url\": \"https://n8n.example.com\",\n  \"email_to\": \"PUT_RECIPIENT_EMAIL_HERE\",\n  \"email_from\": \"PUT_SENDER_EMAIL_HERE\",\n  \"lookback_days\": 7,\n  \"failure_rate_alert_percent\": 20,\n  \"stale_after_days\": 90,\n  \"max_runs_to_read\": 2500,\n  \"max_failed_runs_to_inspect\": 100,\n  \"ignore_workflows\": [],\n  \"send_to_ai\": true,\n  \"email_only_when_something_changed\": false\n}",
+        "options": {}
+      },
+      "id": "3d3c9395-1fb8-5e17-be11-f845c5666734",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "requestOptions": {},
+        "returnAll": true
+      },
+      "id": "9d66f6ac-d800-5c89-833e-0962f1778e02",
+      "name": "Get all workflows",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        440,
+        200
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "limit": "={{ $('Settings').first().json.max_runs_to_read }}",
+        "filters": {},
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "165ce495-7c98-5dd1-a935-c64527b1dc2f",
+      "name": "Get recent runs",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "limit": "={{ $('Settings').first().json.max_failed_runs_to_inspect }}",
+        "filters": {
+          "status": "error"
+        },
+        "options": {
+          "activeWorkflows": true
+        },
+        "requestOptions": {}
+      },
+      "id": "605a86b7-10ca-535b-8217-e12f8571692e",
+      "name": "Get failed run details",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "audit",
+        "operation": "generate",
+        "additionalOptions": {
+          "categories": [
+            "credentials",
+            "nodes",
+            "instance"
+          ]
+        },
+        "requestOptions": {}
+      },
+      "id": "ad0e3691-f218-5bf1-9ad3-2d37c73fdbe6",
+      "name": "Run n8n security audit",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Score every workflow with 11 checks. Pure rules: same input, same result.\n// Node parameters are scanned for secrets, but only the node NAME is ever reported, never the value.\nconst s = $('Settings').first().json;\nconst now = Date.now();\nconst DAY = 86400000;\nconst since = now - Number(s.lookback_days || 7) * DAY;\nconst ignore = (s.ignore_workflows || []).map(x => String(x).toLowerCase());\nconst editor = String(s.editor_url || '').replace(/\\/+$/, '');\nconst real = items => items.map(i => i.json).filter(j => j && j.id !== undefined);\nconst scrub = t => String(t ?? '')\n  .replace(/(bearer|token|apikey|api_key|api-key|password|secret|authorization)([\"'\\s:=]+)[^\\s\"',}]+/gi, '$1$2[removed]')\n  .replace(/\\b(sk|pk|rk|xox[abp]|ghp|gho|github_pat)[-_][A-Za-z0-9_-]{8,}/g, '[removed]')\n  .replace(/\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g, '[email]');\nconst category = m => {\n  m = String(m).toLowerCase();\n  if (/timed? ?out|etimedout|econnreset|econnrefused|enotfound|socket hang up|eai_again|\\b50[234]\\b|service unavailable|bad gateway/.test(m)) return 'temporary';\n  if (/\\b429\\b|rate limit|too many requests|quota/.test(m)) return 'rate limit';\n  if (/\\b40[13]\\b|unauthori[sz]ed|forbidden|invalid api key|credential|expired token|authentication/.test(m)) return 'credentials';\n  if (/cannot read propert|undefined|null|is not a function|unexpected token|json|invalid syntax/.test(m)) return 'data or expression';\n  return 'other';\n};\nconst SECRET = [\n  /\\bsk-(live|proj|ant)?[-_]?[A-Za-z0-9]{16,}/, /\\bgh[pousr]_[A-Za-z0-9]{20,}/, /\\bgithub_pat_[A-Za-z0-9_]{20,}/,\n  /\\bxox[abpr]-[A-Za-z0-9-]{10,}/, /\\bAKIA[0-9A-Z]{16}\\b/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,\n  /\\bAIza[0-9A-Za-z_-]{30,}/, /\\b(rk|sk)_live_[A-Za-z0-9]{16,}/, /\"(Bearer|Basic) [A-Za-z0-9._~+\\/=-]{16,}\"/,\n];\nconst literalSecret = node => {\n  // Only literal text counts: values that are expressions ({{ }}) usually read from somewhere else.\n  const txt = JSON.stringify(node.parameters || {}).split('{{').map((p, i) => i ? p.split('}}').slice(1).join('}}') : p).join(' ');\n  return SECRET.some(r => r.test(txt));\n};\nconst CHECKS = {\n  failing:            { sev: 'high',   title: 'Fails often',                       fix: 'Open the failed runs, fix the failing node, then turn on Retry On Fail if the cause is temporary.' },\n  public_webhook:     { sev: 'high',   title: 'Webhook without authentication',    fix: 'Set Authentication on the Webhook node (Header Auth or Basic Auth), or verify a signature in the first node.' },\n  hardcoded_secret:   { sev: 'high',   title: 'Secret typed into a node',          fix: 'Move the key into an n8n credential and rotate it, because it is stored in plain text in the workflow.' },\n  no_retry:           { sev: 'medium', title: 'Temporary errors without retry',    fix: 'Open the failing node > Settings > Retry On Fail (3 tries, 5000 ms wait).' },\n  no_error_workflow:  { sev: 'medium', title: 'No error workflow',                 fix: 'Workflow settings > Error workflow: pick your alert workflow, so failures reach you.' },\n  errors_not_saved:   { sev: 'medium', title: 'Failed runs are not saved',         fix: 'Workflow settings > Save failed production executions: Save. Without it you cannot debug.' },\n  silent_schedule:    { sev: 'medium', title: 'Scheduled but did not run',         fix: 'Check that the workflow is published and the schedule and time zone are right.' },\n  disabled_nodes:     { sev: 'low',    title: 'Disabled nodes left in',            fix: 'Delete the disabled nodes or add a note on why they stay.' },\n  stale:              { sev: 'low',    title: 'Unused for a long time',            fix: 'Archive it if nobody needs it.' },\n  undocumented:       { sev: 'low',    title: 'No sticky notes',                   fix: 'Add a sticky note that says what it does and who owns it.' },\n  too_big:            { sev: 'low',    title: 'Very large workflow',               fix: 'Split it into sub-workflows (Execute Workflow node).' },\n};\nconst W = { high: 25, medium: 10, low: 3 };\n\n// Runs: count all runs and failures per workflow in the lookback window.\nconst runs = real($('Get recent runs').all()).filter(r => new Date(r.startedAt || r.createdAt || 0).getTime() >= since);\nconst stats = {};\nfor (const r of runs) {\n  const st = stats[r.workflowId] ||= { runs: 0, failed: 0 };\n  st.runs += 1;\n  if (r.status === 'error' || r.status === 'crashed') st.failed += 1;\n}\n// Failed runs with details: newest error message and failing node per workflow.\nconst lastError = {};\nfor (const r of real($('Get failed run details').all())) {\n  if (new Date(r.startedAt || 0).getTime() < since || lastError[r.workflowId]) continue;\n  const rd = r.data?.resultData || {};\n  const err = rd.error || {};\n  lastError[r.workflowId] = {\n    node: err.node?.name || rd.lastNodeExecuted || '',\n    node_type: String(err.node?.type || '').replace(/^n8n-nodes-base\\.|^@n8n\\/n8n-nodes-langchain\\./, ''),\n    message: scrub(err.message || 'Unknown error').slice(0, 300),\n    at: r.startedAt,\n  };\n}\n\nconst workflows = real($('Get all workflows').all())\n  .filter(w => !w.isArchived)\n  .filter(w => !ignore.includes(String(w.name).toLowerCase()) && !ignore.includes(String(w.id).toLowerCase()));\nconst audited = new Set(workflows.map(w => w.id));\nconst inScope = runs.filter(r => audited.has(r.workflowId));\n\nconst results = [];\nfor (const w of workflows) {\n  const nodes = w.nodes || [];\n  const work = nodes.filter(n => n.type !== 'n8n-nodes-base.stickyNote');\n  const active = !!w.active;\n  const st = stats[w.id] || { runs: 0, failed: 0 };\n  const findings = [];\n  const add = (check, detail) => findings.push({ check, sev: CHECKS[check].sev, title: CHECKS[check].title, detail });\n\n  const rate = st.runs ? Math.round(st.failed / st.runs * 100) : 0;\n  if (st.failed > 0) {\n    const le = lastError[w.id];\n    const bad = rate >= Number(s.failure_rate_alert_percent || 20) && st.failed >= 3;\n    findings.push({ check: 'failing', sev: bad ? 'high' : 'medium', title: CHECKS.failing.title,\n      detail: `${st.failed} of ${st.runs} runs failed (${rate}%)` + (le ? `. Latest at \"${le.node}\": ${le.message}` : '') });\n    const node = le && nodes.find(n => n.name === le.node);\n    if (node && ['temporary', 'rate limit'].includes(category(le.message)) && !node.retryOnFail)\n      add('no_retry', `\"${node.name}\" failed with a temporary error and has Retry On Fail off.`);\n  }\n  for (const n of work) {\n    if (n.disabled) continue;\n    if (active && n.type === 'n8n-nodes-base.webhook' && (!n.parameters?.authentication || n.parameters.authentication === 'none'))\n      add('public_webhook', `\"${n.name}\" accepts calls from anyone who knows the URL.`);\n    if (literalSecret(n)) add('hardcoded_secret', `\"${n.name}\" contains what looks like an API key or token.`);\n  }\n  const isErrorWorkflow = work.some(n => n.type === 'n8n-nodes-base.errorTrigger');\n  if (active && !isErrorWorkflow && !w.settings?.errorWorkflow) add('no_error_workflow', 'Nobody is told when it fails.');\n  if (active && w.settings?.saveDataErrorExecution === 'none') add('errors_not_saved', 'Failed runs are thrown away.');\n  const sched = work.find(n => n.type === 'n8n-nodes-base.scheduleTrigger' && !n.disabled);\n  if (active && sched && st.runs === 0 && w.settings?.saveDataSuccessExecution !== 'none' && new Date(w.updatedAt).getTime() < since) {\n    const fields = (sched.parameters?.rule?.interval || [{}]).map(i => i.field || 'days');\n    const expected = fields.some(f => ['seconds', 'minutes', 'hours', 'days'].includes(f) || (f === 'weeks' && Number(s.lookback_days) >= 7));\n    if (expected) add('silent_schedule', `No runs in the last ${s.lookback_days} days.`);\n  }\n  const disabled = work.filter(n => n.disabled).length;\n  if (active && disabled) add('disabled_nodes', `${disabled} disabled node${disabled > 1 ? 's' : ''}.`);\n  const age = Math.floor((now - new Date(w.updatedAt).getTime()) / DAY);\n  if (!active && age >= Number(s.stale_after_days || 90)) add('stale', `Inactive and not changed for ${age} days.`);\n  if (work.length >= 8 && work.length === nodes.length) add('undocumented', `${work.length} nodes and no notes.`);\n  if (work.length > 50) add('too_big', `${work.length} nodes.`);\n\n  const score = Math.max(0, 100 - findings.reduce((n, f) => n + W[f.sev], 0));\n  results.push({ id: w.id, name: w.name, active, score, runs: st.runs, failed: st.failed, rate,\n    link: editor ? `${editor}/workflow/${w.id}` : '', last_error: lastError[w.id] || null, findings });\n}\nresults.sort((a, b) => a.score - b.score || b.failed - a.failed);\n\n// Built-in n8n security audit: instance-level findings (unused credentials, risky or community nodes, old version).\nlet audit = $('Run n8n security audit').first()?.json || {};\nif (Array.isArray(audit)) audit = audit[0] || {};\nconst instance = [];\nconst credsListed = new Set();\nfor (const report of Object.values(audit)) {\n  for (const sec of report?.sections || []) {\n    if (!sec.location && !sec.nextVersions) continue;   // \"Security settings\" is information only\n    if (sec.title === 'Official risky nodes') continue;  // lists every Code and HTTP node: too noisy for a weekly report\n    const loc = (sec.location || []).filter(l => !ignore.includes(String(l.workflowId || '').toLowerCase()));\n    // The credentials report lists the same credential up to 3 times (unused anywhere, in active, recently): show it once.\n    const fresh = loc.filter(l => l.kind !== 'credential' || !credsListed.has(l.id));\n    fresh.forEach(l => l.kind === 'credential' && credsListed.add(l.id));\n    if (sec.location && !fresh.length) continue;\n    const names = [...new Set(fresh.map(l => l.kind === 'node' ? `${l.workflowName} › ${l.nodeName}` : l.name).filter(Boolean))];\n    instance.push({ area: report.risk, title: sec.title, count: fresh.length || (sec.nextVersions || []).length,\n      examples: names.slice(0, 6), recommendation: sec.recommendation || '' });\n  }\n}\n\n// Week over week: compare with the last audit (kept in workflow static data, saved on production runs).\nconst store = $getWorkflowStaticData('global');\nconst keys = results.flatMap(r => r.findings.map(f => `${r.id}|${f.check}`));\nconst label = k => { const [id, c] = k.split('|'); const r = results.find(x => x.id === id); return `${r ? r.name : (store.last?.names?.[id] || id)}: ${CHECKS[c]?.title || c}`; };\nconst active = results.filter(r => r.active);\nconst pool = active.length ? active : results;\nconst score = pool.length ? Math.round(pool.reduce((n, r) => n + r.score, 0) / pool.length) : 100;\nconst prev = store.last || null;\nconst newKeys = prev ? keys.filter(k => !prev.keys.includes(k)) : [];\nconst fixedKeys = prev ? prev.keys.filter(k => !keys.includes(k)) : [];\nconst changed = !prev || newKeys.length > 0 || fixedKeys.length > 0 || prev.score !== score;\nstore.last = { at: new Date().toISOString(), score, keys, names: Object.fromEntries(results.map(r => [r.id, r.name])) };\n\nconst count = sev => results.reduce((n, r) => n + r.findings.filter(f => f.sev === sev).length, 0);\nconst grade = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : 'D';\nreturn [{ json: {\n  instance_name: s.instance_name, generated_at: new Date().toISOString(), lookback_days: Number(s.lookback_days || 7),\n  score, grade, previous_score: prev ? prev.score : null, changed,\n  totals: { workflows: results.length, active: active.length, runs: inScope.length, failed_runs: inScope.filter(r => r.status === 'error' || r.status === 'crashed').length,\n            high: count('high'), medium: count('medium'), low: count('low'), clean: results.filter(r => !r.findings.length).length },\n  new_since_last: newKeys.map(label), fixed_since_last: fixedKeys.map(label),\n  workflows: results, instance, checks: CHECKS,\n} }];"
+      },
+      "id": "8fa892cb-eec5-5fc0-8f9e-bfacb80c4d40",
+      "name": "Score workflows and compare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5ab34998-78b3-5a2a-b8c9-9e2a056aef2d",
+              "leftValue": "={{ $json.changed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c9344c00-4908-5bf2-ac6e-06b6f4086fc7",
+              "leftValue": "={{ $('Settings').first().json.email_only_when_something_changed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "643abe39-47c5-5001-b456-28ef9740b11f",
+      "name": "Something changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ec6a5f9e-e2d9-5a9a-8991-03ca870e45de",
+      "name": "No changes, no email",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Give the AI a short, secret-free summary: findings and scrubbed error messages only, never node parameters.\nconst r = $input.first().json;\nconst findings = r.workflows.flatMap(w => w.findings.map(f => ({ workflow: w.name, active: w.active, severity: f.sev, check: f.title, detail: f.detail })))\n  .sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.severity] - { high: 0, medium: 1, low: 2 }[b.severity])).slice(0, 25);\nconst failing = r.workflows.filter(w => w.last_error).sort((a, b) => b.failed - a.failed).slice(0, 5)\n  .map(w => ({ workflow: w.name, failed: w.failed, runs: w.runs, node: w.last_error.node, node_type: w.last_error.node_type, error: w.last_error.message }));\nconst instance = r.instance.map(i => ({ area: i.area, title: i.title, count: i.count }));\nreturn [{ json: { ...r, ai_input: JSON.stringify({ score: r.score, previous_score: r.previous_score, totals: r.totals, findings, failing, instance,\n  new_since_last: r.new_since_last.slice(0, 10), fixed_since_last: r.fixed_since_last.slice(0, 10) }) } }];"
+      },
+      "id": "7b438c3c-da84-56bd-a521-8b62b46f687a",
+      "name": "Prepare data for AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7e58527f-59b4-5567-80df-6b33829de6cb",
+              "leftValue": "={{ $('Settings').first().json.send_to_ai }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1a135c54-eda5-53e3-a6d8-91e3c61fb09d",
+      "name": "Use AI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are reviewing the weekly health audit of an n8n instance for the person who runs it.\nUse only the data below. Don't invent workflows, numbers or errors. Name n8n settings and fields exactly when you suggest a change.\n\nAudit data (JSON):\n{{ $json.ai_input }}\n\nWrite:\n1. headline: one sentence on the state of the instance.\n2. summary: two or three sentences: what got better or worse since the last audit, and the biggest risk.\n3. actions: at most 5, most important first. Group the same problem across workflows into one action. Each has a short title, why it matters (one sentence), 1 to 3 concrete steps, the workflow names it covers, and effort: \"minutes\", \"an hour\" or \"half a day\".\n4. error_explanations: for each workflow in \"failing\", the likely cause and the first fix to try, in one sentence each.",
+        "hasOutputParser": true
+      },
+      "id": "e47a3d1a-155d-5279-af07-01d48c83d7a0",
+      "name": "Write fix plan with AI",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2300,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "40025794-2d53-52c9-9566-bf15022cec13",
+      "name": "OpenAI chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2280,
+        400
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"headline\": {\n      \"type\": \"string\"\n    },\n    \"summary\": {\n      \"type\": \"string\"\n    },\n    \"actions\": {\n      \"type\": \"array\",\n      \"maxItems\": 5,\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\"\n          },\n          \"why\": {\n            \"type\": \"string\"\n          },\n          \"steps\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"workflows\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"effort\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"minutes\",\n              \"an hour\",\n              \"half a day\"\n            ]\n          }\n        },\n        \"required\": [\n          \"title\",\n          \"why\",\n          \"steps\",\n          \"workflows\",\n          \"effort\"\n        ]\n      }\n    },\n    \"error_explanations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"workflow\": {\n            \"type\": \"string\"\n          },\n          \"likely_cause\": {\n            \"type\": \"string\"\n          },\n          \"first_fix\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"workflow\",\n          \"likely_cause\",\n          \"first_fix\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"headline\",\n    \"summary\",\n    \"actions\",\n    \"error_explanations\"\n  ]\n}"
+      },
+      "id": "c29648f8-0200-55fa-9258-48cbf1f23c5b",
+      "name": "Fix plan format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The plan without AI (AI off, or the AI call failed): group findings by check, worst first.\nconst r = $('Prepare data for AI').first().json;\nconst ai = $input.first().json;\nif (ai.output && Array.isArray(ai.output.actions) && ai.output.headline) return [{ json: { ...r, plan: ai.output, plan_source: 'ai' } }];\nconst rank = { high: 0, medium: 1, low: 2 };\nconst groups = {};\nfor (const w of r.workflows) for (const f of w.findings) {\n  const g = groups[f.check] ||= { check: f.check, sev: f.sev, workflows: [] };\n  if (rank[f.sev] < rank[g.sev]) g.sev = f.sev;\n  g.workflows.push(w.name);\n}\nconst actions = Object.values(groups).sort((a, b) => rank[a.sev] - rank[b.sev] || b.workflows.length - a.workflows.length).slice(0, 5)\n  .map(g => ({ title: `${r.checks[g.check].title} (${g.workflows.length})`, why: `${g.sev[0].toUpperCase() + g.sev.slice(1)} risk.`,\n    steps: [r.checks[g.check].fix], workflows: g.workflows.slice(0, 8), effort: g.sev === 'low' ? 'minutes' : 'an hour' }));\nconst t = r.totals;\nconst plan = {\n  headline: t.high ? `${t.high} high-risk finding${t.high > 1 ? 's' : ''} across ${t.workflows} workflows.` : `No high-risk findings across ${t.workflows} workflows.`,\n  summary: `${t.failed_runs} of ${t.runs} runs failed in the last ${r.lookback_days} days.` + (r.previous_score !== null ? ` Score ${r.previous_score} → ${r.score}.` : ''),\n  actions, error_explanations: [],\n};\nreturn [{ json: { ...r, plan, plan_source: ai.error ? 'rules (AI call failed)' : 'rules' } }];"
+      },
+      "id": "346e3170-676f-5c05-8ec6-c4a7d7de2857",
+      "name": "Plan with rules if needed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One HTML email: score, plan, failing workflows, every finding, instance-level risks, changes since last week.\nconst s = $('Settings').first().json;\nconst r = $input.first().json;\nconst p = r.plan;\nconst esc = t => String(t ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\nconst color = { high: '#c62828', medium: '#ef6c00', low: '#757575' };\nconst gradeColor = { A: '#2e7d32', B: '#558b2f', C: '#ef6c00', D: '#c62828' }[r.grade];\nconst name = w => w.link ? `<a href=\"${esc(w.link)}\">${esc(w.name)}</a>` : esc(w.name);\nconst td = 'style=\"padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top\"';\nconst delta = r.previous_score === null ? 'first audit' : r.score === r.previous_score ? 'no change' : `${r.score > r.previous_score ? '▲' : '▼'} ${Math.abs(r.score - r.previous_score)} since last audit`;\nconst explain = Object.fromEntries((p.error_explanations || []).map(e => [e.workflow, e]));\nconst failing = r.workflows.filter(w => w.failed > 0).sort((a, b) => b.failed - a.failed).slice(0, 10);\nconst flagged = r.workflows.filter(w => w.findings.length).slice(0, 30);\nconst parts = [\n  `<div style=\"font-family:Arial,sans-serif;max-width:760px;color:#222\">`,\n  `<h2 style=\"margin:0\">n8n health audit · ${esc(r.instance_name)}</h2>`,\n  `<p style=\"color:#666;margin:4px 0 16px\">${esc(new Date(r.generated_at).toUTCString())} · last ${r.lookback_days} days · plan by ${esc(r.plan_source)}</p>`,\n  `<p style=\"font-size:40px;margin:0;color:${gradeColor}\"><b>${r.score}</b><span style=\"font-size:18px\">/100 · grade ${r.grade}</span></p>`,\n  `<p style=\"color:#666;margin:0 0 12px\">${esc(delta)} · ${r.totals.workflows} workflows (${r.totals.active} active) · ${r.totals.failed_runs} of ${r.totals.runs} runs failed · `\n    + `<span style=\"color:${color.high}\">${r.totals.high} high</span>, <span style=\"color:${color.medium}\">${r.totals.medium} medium</span>, ${r.totals.low} low</p>`,\n  `<p><b>${esc(p.headline)}</b><br>${esc(p.summary)}</p>`,\n  `<h3>What to do first</h3><ol>` + (p.actions || []).map(a => `<li style=\"margin-bottom:10px\"><b>${esc(a.title)}</b> <span style=\"color:#666\">(${esc(a.effort)})</span><br>${esc(a.why)}`\n    + `<ul>${(a.steps || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`\n    + ((a.workflows || []).length ? `<span style=\"color:#666\">Workflows: ${esc(a.workflows.join(', '))}</span>` : '') + `</li>`).join('') + `</ol>`,\n];\nif (r.new_since_last.length || r.fixed_since_last.length) parts.push(`<h3>Since the last audit</h3>`\n  + (r.fixed_since_last.length ? `<p style=\"color:#2e7d32\">Fixed: ${esc(r.fixed_since_last.slice(0, 15).join(' · '))}</p>` : '')\n  + (r.new_since_last.length ? `<p style=\"color:${color.high}\">New: ${esc(r.new_since_last.slice(0, 15).join(' · '))}</p>` : ''));\nif (failing.length) parts.push(`<h3>Failing workflows</h3><table style=\"border-collapse:collapse;width:100%;font-size:14px\">`\n  + `<tr><th align=\"left\" ${td}>Workflow</th><th align=\"left\" ${td}>Failed</th><th align=\"left\" ${td}>Latest error</th></tr>`\n  + failing.map(w => `<tr><td ${td}>${name(w)}</td><td ${td}>${w.failed}/${w.runs} (${w.rate}%)</td><td ${td}>`\n    + (w.last_error ? `<code>${esc(w.last_error.node)}</code>: ${esc(w.last_error.message)}` : '')\n    + (explain[w.name] ? `<br><b>Likely cause:</b> ${esc(explain[w.name].likely_cause)}<br><b>Try first:</b> ${esc(explain[w.name].first_fix)}` : '') + `</td></tr>`).join('') + `</table>`);\nparts.push(`<h3>Findings by workflow (worst first)</h3>` + (flagged.length ? `<table style=\"border-collapse:collapse;width:100%;font-size:14px\">`\n  + flagged.map(w => `<tr><td ${td}><b>${w.score}</b></td><td ${td}>${name(w)}${w.active ? '' : ' <span style=\"color:#999\">(inactive)</span>'}</td><td ${td}>`\n    + w.findings.map(f => `<span style=\"color:${color[f.sev]}\">●</span> <b>${esc(f.title)}</b>: ${esc(f.detail)}<br><span style=\"color:#666\">${esc(r.checks[f.check].fix)}</span>`).join('<br>')\n    + `</td></tr>`).join('') + `</table>` : `<p>Every workflow passed all checks.</p>`));\nif (r.instance.length) parts.push(`<h3>Instance (n8n security audit)</h3><ul>` + r.instance.map(i => `<li><b>${esc(i.title)}</b> (${i.count})`\n  + (i.examples.length ? `: ${esc(i.examples.join(', '))}` : '') + `<br><span style=\"color:#666\">${esc(i.recommendation)}</span></li>`).join('') + `</ul>`);\nparts.push(`<p style=\"color:#999;font-size:12px\">Read-only audit: nothing in your instance was changed. Secrets are never copied into this report.</p></div>`);\nconst subject = `n8n health ${r.score}/100 (${r.grade})` + (r.totals.high ? ` · ${r.totals.high} high-risk` : '') + ` · ${r.instance_name}`;\nreturn [{ json: { subject, html: parts.join('\\n'), to: s.email_to, from: s.email_from, score: r.score, changed: r.changed } }];"
+      },
+      "id": "2a8bc5a1-cf1e-513d-b937-d11b58814ad3",
+      "name": "Build HTML report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2940,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.from }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "cf96ddf2-64a4-5a7b-a2f3-646de014412b",
+      "name": "Email the report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3160,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account"
+        }
+      },
+      "webhookId": "b75574b1-a84b-5869-aed5-e49885d27949"
+    },
+    {
+      "parameters": {
+        "content": "## Weekly n8n health audit with an AI fix plan\n\n### How it works\nEvery Monday this workflow reads your whole n8n instance through the n8n API and checks every workflow for the problems that usually surface too late: workflows that keep failing, webhooks anyone can call, API keys typed straight into nodes, temporary errors with retry switched off, no error workflow, failed runs that aren't saved, schedules that stopped running, and old, unused or undocumented workflows. It adds n8n's built-in security audit (unused credentials, risky and community nodes).\n\nEach workflow gets a score from 0 to 100 and the instance gets a grade. The result is compared with last week's audit, so you see what you fixed and what is new. An AI model turns the findings into a short plan of at most five actions and explains the latest error of each failing workflow. Without AI, or if the AI call fails, a rules-based plan is used. Everything arrives as one HTML email.\n\nThe audit is read-only, and secrets are never sent to the AI or put in the email: only node names.\n\n### Setup\n1. In n8n: **Settings → n8n API → Create an API key** (read scopes are enough). Add it as an n8n API credential (base URL `https://<your-n8n>/api/v1`) to the four n8n nodes.\n2. Add an OpenAI credential to **OpenAI chat model** and an SMTP credential to **Email the report**.\n3. In **Settings**, set `editor_url`, `email_to` and `email_from`. Run it once with **Run audit now**, then publish it for the weekly run.\n\n### Customization\nChange the thresholds in **Settings**, list workflows in `ignore_workflows`, set `send_to_ai` to false for a rules-only report, or `email_only_when_something_changed` to true. Swap the email for Slack, Telegram or Gmail.\n\nMade by [Flowsmith Labs](https://flowsmithlabs.com).",
+        "height": 660,
+        "width": 640,
+        "color": 4
+      },
+      "id": "e8d6c1e5-27ed-5121-acf7-eb8936836c05",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Read the instance\nAll workflows, recent runs, details of failed runs and n8n's own security audit, through the n8n API. Read-only.",
+        "height": 660,
+        "width": 1340,
+        "color": 7
+      },
+      "id": "63270493-461f-5e90-b2f7-030703909c0e",
+      "name": "Note collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Score and compare\n11 checks per workflow, a score per workflow and a grade for the instance, compared with last week's audit.",
+        "height": 660,
+        "width": 680,
+        "color": 7
+      },
+      "id": "4a979d8f-4e8b-570e-8f4c-492433caba1b",
+      "name": "Note score",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Fix plan\nAI writes up to 5 actions and explains each failing workflow's latest error. Rules take over if AI is off or fails.",
+        "height": 660,
+        "width": 840,
+        "color": 7
+      },
+      "id": "34cdb7ac-53b0-541a-b0c4-cee3dbca455f",
+      "name": "Note ai",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Report\nOne HTML email. Optional: only when something changed.",
+        "height": 660,
+        "width": 500,
+        "color": 7
+      },
+      "id": "4d24ed29-6a29-5736-83ce-f495e36bb3c0",
+      "name": "Note send",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run audit now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Get all workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all workflows": {
+      "main": [
+        [
+          {
+            "node": "Get recent runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent runs": {
+      "main": [
+        [
+          {
+            "node": "Get failed run details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get failed run details": {
+      "main": [
+        [
+          {
+            "node": "Run n8n security audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run n8n security audit": {
+      "main": [
+        [
+          {
+            "node": "Score workflows and compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score workflows and compare": {
+      "main": [
+        [
+          {
+            "node": "Something changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Something changed?": {
+      "main": [
+        [
+          {
+            "node": "Prepare data for AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No changes, no email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare data for AI": {
+      "main": [
+        [
+          {
+            "node": "Use AI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use AI?": {
+      "main": [
+        [
+          {
+            "node": "Write fix plan with AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plan with rules if needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write fix plan with AI": {
+      "main": [
+        [
+          {
+            "node": "Plan with rules if needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan with rules if needed": {
+      "main": [
+        [
+          {
+            "node": "Build HTML report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML report": {
+      "main": [
+        [
+          {
+            "node": "Email the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI chat model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write fix plan with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix plan format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write fix plan with AI",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
