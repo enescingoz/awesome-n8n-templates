@@ -1,0 +1,168 @@
+{
+  "name": "Shopify Competitor Price Drop, Discount & Restock Monitor",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-shopify-1",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~shopify-catalog-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"storeUrls\": [\n    \"https://www.allbirds.com\",\n    \"https://www.tentree.com\",\n    \"https://colourpop.com\"\n  ],\n  \"maxProducts\": 30,\n  \"maxProductsPerStore\": 10,\n  \"availableOnly\": false,\n  \"onSaleOnly\": false,\n  \"includeVariants\": false,\n  \"includeDescription\": false,\n  \"useSitemapFallback\": true,\n  \"concurrency\": 3,\n  \"timeoutMs\": 15000\n}",
+        "options": {}
+      },
+      "id": "http-apify-shopify-1",
+      "name": "Run Shopify Catalog Monitor (Apify fdXGW03F9ls5xcCRB)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-shopify-sale-1",
+              "leftValue": "={{ $json.onSale }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-shopify-stock-1",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-shopify-deal-1",
+      "name": "Filter In-Stock Sale Items",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-shopify-deal-1",
+              "name": "dealAlert",
+              "value": "=Price Drop Alert [{{ $json.storeName || $json.storeDomain }}]: *{{ $json.title }}* — {{ $json.currency || '' }} {{ $json.priceMin }} (was {{ $json.compareAtPriceMin }}, {{ $json.maxDiscountPercent }}% OFF, {{ $json.availableVariantCount }}/{{ $json.variantCount }} variants in stock) -> {{ $json.productUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-shopify-deal-1",
+      "name": "Format Slack / Telegram Deal Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-shopify-catalog-1",
+              "name": "catalogRow",
+              "value": "={{ $json.storeDomain }} | {{ $json.title }} | {{ $json.currency || '' }} {{ $json.priceMin }} | In Stock: {{ $json.available }} | Vendor: {{ $json.vendor || 'N/A' }} | {{ $json.productUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-shopify-catalog-1",
+      "name": "Format Catalog Tracking Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 380]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run Shopify Catalog Monitor (Apify fdXGW03F9ls5xcCRB)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Shopify Catalog Monitor (Apify fdXGW03F9ls5xcCRB)": {
+      "main": [
+        [
+          {
+            "node": "Filter In-Stock Sale Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter In-Stock Sale Items": {
+      "main": [
+        [
+          {
+            "node": "Format Slack / Telegram Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Catalog Tracking Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "apifyActorId": "fdXGW03F9ls5xcCRB",
+    "apifyActorSlug": "deliberate_gratitude_shj/shopify-catalog-monitor"
+  }
+}
