@@ -1,0 +1,168 @@
+{
+  "name": "B2B Domain Enrichment, Email Security & SSL Monitor",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-domain-1",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~domain-intel-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\n    \"stripe.com\",\n    \"https://linear.app\",\n    \"shopify.com\",\n    \"cloudflare.com\",\n    \"vercel.com\"\n  ],\n  \"maxDomains\": 50,\n  \"includeRdap\": true,\n  \"includeSsl\": true,\n  \"includeHttpTech\": true,\n  \"includeRawRecords\": false,\n  \"concurrency\": 10,\n  \"timeoutMs\": 10000\n}",
+        "options": {}
+      },
+      "id": "http-apify-domain-1",
+      "name": "Run Domain Intel API (Apify hJdQ75438n8wfHGsq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-domain-alert-1",
+              "leftValue": "={{ $json.emailAuthScore }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "cond-domain-ssl-1",
+              "leftValue": "={{ $json.sslValid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "if-domain-risk-1",
+      "name": "Flag Weak Email Auth or Invalid SSL",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-domain-alert-1",
+              "name": "alertSummary",
+              "value": "=Domain Alert for *{{ $json.domain }}* — Email Host: {{ $json.emailProvider || 'None' }}, Auth Score: {{ $json.emailAuthScore }}/100 ({{ $json.emailAuthGrade }}), DMARC: {{ $json.dmarcPolicy || 'missing' }}, SSL Valid: {{ $json.sslValid }}, HTTP: {{ $json.httpStatusCode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-domain-alert-1",
+      "name": "Format Risk Alert Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-domain-crm-1",
+              "name": "crmLeadProfile",
+              "value": "=Lead Ready: {{ $json.domain }} | Email: {{ $json.emailProvider }} ({{ $json.emailAuthGrade }}) | Registrar: {{ $json.registrar }} ({{ $json.domainAgeDays }}d) | CDN: {{ ($json.http && $json.http.cdnWaf) ? $json.http.cdnWaf.join(', ') : 'None' }} | Stack: {{ ($json.http && $json.http.technologies) ? $json.http.technologies.join(', ') : 'None' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-domain-crm-1",
+      "name": "Format Enriched B2B Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 380]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run Domain Intel API (Apify hJdQ75438n8wfHGsq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Domain Intel API (Apify hJdQ75438n8wfHGsq)": {
+      "main": [
+        [
+          {
+            "node": "Flag Weak Email Auth or Invalid SSL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag Weak Email Auth or Invalid SSL": {
+      "main": [
+        [
+          {
+            "node": "Format Risk Alert Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Enriched B2B Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "apifyActorId": "hJdQ75438n8wfHGsq",
+    "apifyActorSlug": "deliberate_gratitude_shj/domain-intel-api"
+  }
+}
