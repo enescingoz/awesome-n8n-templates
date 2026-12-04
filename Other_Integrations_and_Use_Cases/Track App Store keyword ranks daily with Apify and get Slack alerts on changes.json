@@ -1,0 +1,446 @@
+{
+  "name": "Track App Store keyword ranks daily with Apify and get Slack alerts on changes",
+  "nodes": [
+    {
+      "id": "40f9a5f1-ad7a-4da3-9657-fcb3b9f52800",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -120
+      ],
+      "parameters": {
+        "content": "## Track App Store keyword ranks daily and get Slack alerts when they change\n\n![Workflow overview](https://volutiontechnology.com/n8n-templates/app-store-keyword-rank-alerts.png)\n\n**Who it's for:** iOS developers, ASO consultants and app marketers who want a free, self-hosted rank tracker for their own and competitors' apps.\n\n### How it works\n1. Every morning the workflow runs the **App Store Keyword Rank Tracker** on Apify for your keywords, countries and app IDs. It reads Apple's public App Store search (up to ~200 results per keyword).\n2. Each keyword + country + app becomes one row: today's rank (empty if not ranked), a 0-100 competition score and the #1 app.\n3. It compares each rank with the last saved one in an n8n Data Table, saves today's ranks there (your history), and posts one Slack message listing only the ranks that moved. No change, no message.\n\n### Setup (about 10 minutes)\n1. Install the verified community node **@apify/n8n-nodes-apify** (tested with 0.9.1 on n8n 2.47): Settings → Community nodes. On n8n Cloud it is available from the nodes panel.\n2. Create an **Apify** credential (free account; API token or OAuth). The tool is pay-per-result, billed by Apify; the current price per keyword is on the tool's Apify page.\n3. Create a Data Table named `app_store_ranks` with columns: `date` (string), `keyword` (string), `country` (string), `appId` (string), `appName` (string), `rank` (number), `competition` (number), `topApp` (string). Select it in **Get saved ranks** and **Save today's ranks**.\n4. Add a **Slack** credential (a Slack app with the `chat:write` scope; add `chat:write.public` to post in public channels without inviting it) and set an existing channel in **Send alert to Slack**. For a private channel, invite the app first, or switch the node to **User** to get a direct message. You can swap Slack for email, Telegram or Discord.\n5. Edit **Your settings**: App Store app IDs (the number in the app's URL, after `id`), keywords and 2-letter country codes, all comma-separated.\n6. Run once manually to save the first ranks, then activate the workflow.\n\n### Limits\n- Apple doesn't publish search volume; the competition score is based on the top 10 apps' ratings and names.\n- The first run only saves ranks (nothing to compare yet).\n- If Apify fails, the node retries once; then the execution stops with an error, so set an error workflow if you need alerts for that.",
+        "width": 520,
+        "height": 1080
+      }
+    },
+    {
+      "id": "ef0bf889-4e82-4cbe-af65-6f0f56bf70f0",
+      "name": "Every day at 7:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "82849bb1-bdb5-4c3c-9304-f506fc81245b",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "40749458-0175-4fa4-9f81-e4ee04aac53d",
+              "name": "appIds",
+              "value": "1438388363",
+              "type": "string"
+            },
+            {
+              "id": "7644e4a8-31a0-4707-85fd-8c3d7a3032f7",
+              "name": "keywords",
+              "value": "habit tracker, daily planner",
+              "type": "string"
+            },
+            {
+              "id": "cf49dcbd-c2e1-4ece-bbea-d860796137dc",
+              "name": "countries",
+              "value": "us, gb",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "96d2f15c-7ccb-4c6c-8129-2b1e28dcfd72",
+      "name": "Check keyword ranks on Apify",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "volutiontech~app-store-keyword-rank-tracker",
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({\n  keywords: $json.keywords.split(',').map(s => s.trim()).filter(Boolean),\n  countries: $json.countries.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),\n  trackApps: $json.appIds.split(',').map(s => s.trim()).filter(Boolean),\n  topApps: 10,\n  includeSuggestions: false\n}) }}",
+        "timeout": 300
+      }
+    },
+    {
+      "id": "5d140078-eba2-4e45-a081-791586f8984b",
+      "name": "Turn results into rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// One row per keyword, country and tracked app.\n// rank is null when the app is not in the App Store results for that keyword.\nconst today = new Date().toISOString().slice(0, 10);\nconst rows = [];\nfor (const { json: r } of $input.all()) {\n  if (r.type !== 'keyword') continue; // skip search-suggestion rows\n  const top = (r.topApps || [])[0] || {};\n  const tracked = (r.trackedApps || []).length ? r.trackedApps : [{ appId: '', name: '', rank: null }];\n  for (const app of tracked) {\n    rows.push({ json: {\n      date: today,\n      keyword: r.keyword,\n      country: String(r.country).toUpperCase(),\n      appId: String(app.appId || ''),\n      appName: app.name || '',\n      rank: typeof app.rank === 'number' ? app.rank : null,\n      competition: r.competition ? r.competition.score : null,\n      topApp: top.name || '',\n    }});\n  }\n}\nif (!rows.length) throw new Error('The keyword tool returned no results. Check the keywords and countries in \"Your settings\".');\nreturn rows;"
+      }
+    },
+    {
+      "id": "c27405e4-0df6-4c2f-a065-585180a8e9b4",
+      "name": "Get saved ranks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "get",
+        "returnAll": true,
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      }
+    },
+    {
+      "id": "f3978d71-408b-4974-ac0f-ee6d273d8775",
+      "name": "Compare with last run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Compare today's ranks with the last saved rank for the same app + keyword + country.\nconst latest = {};\nfor (const { json: p } of $input.all()) {\n  if (!p.keyword) continue; // the table is still empty on the first run\n  const key = `${p.appId}|${p.keyword}|${p.country}`;\n  if (!latest[key] || String(p.createdAt) > String(latest[key].createdAt)) latest[key] = p;\n}\nreturn $('Turn results into rows').all().map(({ json: r }) => {\n  const prev = latest[`${r.appId}|${r.keyword}|${r.country}`];\n  const previousRank = prev ? (typeof prev.rank === 'number' ? prev.rank : null) : null;\n  return { json: { ...r, previousRank, changed: Boolean(prev) && previousRank !== r.rank } };\n});"
+      }
+    },
+    {
+      "id": "cd762a2b-a481-4f44-a29d-a9d44ba510ce",
+      "name": "Save today's ranks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "keyword": "={{ $json.keyword }}",
+            "country": "={{ $json.country }}",
+            "appId": "={{ $json.appId }}",
+            "appName": "={{ $json.appName }}",
+            "rank": "={{ $json.rank }}",
+            "competition": "={{ $json.competition }}",
+            "topApp": "={{ $json.topApp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "appId",
+              "displayName": "appId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "appName",
+              "displayName": "appName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "competition",
+              "displayName": "competition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topApp",
+              "displayName": "topApp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ab2ad556-60c6-4787-967e-e7249916f17f",
+      "name": "Build change alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// Build one Slack message listing every rank that changed. No changes = no message.\nconst changed = $input.all().map(i => i.json).filter(r => r.changed);\nif (!changed.length) return [];\nconst fmt = v => (v === null || v === undefined ? 'not ranked' : `#${v}`);\nconst lines = changed.map(r => {\n  const arrow = r.rank !== null && (r.previousRank === null || r.rank < r.previousRank) ? '🟢' : '🔴';\n  return `${arrow} ${r.appName || r.appId}: \"${r.keyword}\" (${r.country}) ${fmt(r.previousRank)} → ${fmt(r.rank)}`;\n});\nreturn [{ json: { text: `App Store keyword rank changes, ${changed[0].date}:\\n${lines.join('\\n')}`, changes: changed.length } }];"
+      }
+    },
+    {
+      "id": "9c91caf0-a371-4582-a705-362ed5b106c9",
+      "name": "Send alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1540,
+        420
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#aso-alerts"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "9b975e04-47a3-4e0c-8d0a-ba58dbeda4eb",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        120
+      ],
+      "parameters": {
+        "content": "## 1. Your keywords\nEdit **Your settings**. Comma-separated app IDs, keywords and country codes.",
+        "width": 220,
+        "height": 160,
+        "color": 7
+      }
+    },
+    {
+      "id": "584f15d7-7d46-474b-b7fe-22c95815938b",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        120
+      ],
+      "parameters": {
+        "content": "## 2. Live App Store ranks\nRuns the keyword tool on Apify, then one row per keyword + country + app.",
+        "width": 420,
+        "height": 160,
+        "color": 7
+      }
+    },
+    {
+      "id": "63b7d65d-42b0-4203-9541-f476e9b92c70",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        80
+      ],
+      "parameters": {
+        "content": "## 3. Compare and save\nReads the last saved ranks from the Data Table, marks what changed, saves today's ranks.",
+        "width": 600,
+        "height": 120,
+        "color": 7
+      }
+    },
+    {
+      "id": "7d061d36-94c2-47d0-a220-ca3ef023de18",
+      "name": "Step 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        600
+      ],
+      "parameters": {
+        "content": "## 4. Alert\nOne Slack message with every rank that moved. Nothing is sent when no rank changed.",
+        "width": 420,
+        "height": 120,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 7:00": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Check keyword ranks on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check keyword ranks on Apify": {
+      "main": [
+        [
+          {
+            "node": "Turn results into rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn results into rows": {
+      "main": [
+        [
+          {
+            "node": "Get saved ranks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get saved ranks": {
+      "main": [
+        [
+          {
+            "node": "Compare with last run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare with last run": {
+      "main": [
+        [
+          {
+            "node": "Save today's ranks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build change alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build change alert": {
+      "main": [
+        [
+          {
+            "node": "Send alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
