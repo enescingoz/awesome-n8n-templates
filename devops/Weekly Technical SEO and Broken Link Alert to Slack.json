@@ -1,0 +1,137 @@
+{
+  "name": "Weekly Technical SEO & Broken Link Alert to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-seo-1",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~http-seo-link-auditor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"startUrls\": [\"https://your-site.com\"],\n  \"maxPages\": 50,\n  \"maxDepth\": 2,\n  \"checkExternalLinks\": true,\n  \"checkFragmentTargets\": true,\n  \"includeLinkDetails\": true\n}",
+        "options": {}
+      },
+      "id": "http-apify-seo-1",
+      "name": "Run HTTP SEO Auditor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-broken-1",
+              "leftValue": "={{ $json.brokenLinksCount + $json.brokenFragmentLinksCount + $json.criticalIssuesCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-issues-found-1",
+      "name": "Filter Pages With Critical SEO or Link Issues",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-seo-alert-1",
+              "name": "slackSummary",
+              "value": "=SEO Alert on *{{ $json.url }}* (Score: {{ $json.seoScore }}/100 | HTTP {{ $json.statusCode }}) — Broken links: {{ $json.brokenLinksCount }}, Broken #fragments: {{ $json.brokenFragmentLinksCount }}, Redirect hops: {{ $json.redirectHops }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-seo-alert-1",
+      "name": "Format Slack SEO Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [960, 240]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run HTTP SEO Auditor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run HTTP SEO Auditor (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Pages With Critical SEO or Link Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Pages With Critical SEO or Link Issues": {
+      "main": [
+        [
+          {
+            "node": "Format Slack SEO Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
