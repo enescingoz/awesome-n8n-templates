@@ -1,0 +1,165 @@
+{
+  "name": "AI Lead Capture & Smart Auto-Responder",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Lead Capture & Smart Auto-Responder\n\n**Who it's for:** Freelancers, small agencies and solo founders who receive inquiries through a website form and want a first reply drafted before the lead goes cold.\n\n**What it does:** Every form submission is received by a webhook, qualified by AI (urgency: High / Medium / Low) with a short reply drafted automatically, and saved — lead plus draft — into a Google Sheet for review. Nothing is sent to the client automatically; you always approve the draft first.\n\n**How it works:**\n1. **Receive Client Inquiry (Webhook)** catches the form POST at `/new-client-lead`.\n2. **AI Qualify & Draft Reply** sends the inquiry to OpenAI (`gpt-4o-mini`), classifies urgency and drafts a concise 3-sentence reply.\n3. **Save Lead & Draft to Google Sheets** appends date, client name, inquiry and the AI draft to a sheet named `Leads`.\n\n**What you need:** an n8n instance (Cloud or self-hosted), an OpenAI API key, and a Google account with a blank sheet.\n\n**Setup:** Import the workflow, attach your OpenAI credential to node 2 (HTTP Header Auth), attach your Google Sheets credential to node 3 and replace `YOUR_GOOGLE_SHEET_ID_HERE` with your sheet ID, then activate the workflow and point your form at the webhook URL.",
+        "height": 250,
+        "width": 820,
+        "color": 4
+      },
+      "id": "97aca9be-6f0d-48f4-a329-3f89aa3cef22",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Step 1 — The webhook receives your website form submission (POST `/new-client-lead`). Activate the workflow first, then point your form at the production webhook URL.",
+        "height": 130,
+        "width": 240,
+        "color": 5
+      },
+      "id": "df347198-c872-4566-8a99-6e81d7e326d5",
+      "name": "Sticky Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Step 2 — OpenAI (gpt-4o-mini) scores the lead's urgency and drafts a 3-sentence reply. Attach your own OpenAI credential (HTTP Header Auth) to this node.",
+        "height": 130,
+        "width": 240,
+        "color": 5
+      },
+      "id": "b87035b7-0b7e-4e8b-bbf8-2d61244b3282",
+      "name": "Sticky Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Step 3 — Lead + AI draft are appended to the `Leads` sheet for your review. Replace the sheet ID placeholder and attach your Google credential. No email is sent automatically.",
+        "height": 130,
+        "width": 240,
+        "color": 5
+      },
+      "id": "5269c235-34e7-439b-a45d-996a40f2d70d",
+      "name": "Sticky Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-client-lead",
+        "options": {}
+      },
+      "id": "node-webhook-1",
+      "name": "1. Receive Client Inquiry (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a high-converting sales assistant. Classify the lead urgency (High/Medium/Low) and write a concise, friendly 3-sentence reply email.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Client Name: {{ $json.body.name }}\\nInquiry: {{ $json.body.message }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "node-ai-2",
+      "name": "2. AI Qualify & Draft Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISO() }}",
+            "ClientName": "={{ $('1. Receive Client Inquiry (Webhook)').item.json.body.name }}",
+            "Email": "={{ $('1. Receive Client Inquiry (Webhook)').item.json.body.email }}",
+            "Inquiry": "={{ $('1. Receive Client Inquiry (Webhook)').item.json.body.message }}",
+            "AIDraftReply": "={{ $json.choices[0].message.content }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-sheets-3",
+      "name": "3. Save Lead & Draft to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        740,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "1. Receive Client Inquiry (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "2. AI Qualify & Draft Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. AI Qualify & Draft Reply": {
+      "main": [
+        [
+          {
+            "node": "3. Save Lead & Draft to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
