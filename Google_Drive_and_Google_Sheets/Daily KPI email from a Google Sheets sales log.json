@@ -1,0 +1,242 @@
+{
+  "name": "Daily KPI Summary: Google Sheets Sales Report by Email (with optional AI insight)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily KPI Summary Email\nEvery morning at 7:00 reads your **Sales** sheet and emails you a clean HTML report:\n- Yesterday: revenue, orders, average order value, new customers\n- vs. the day before and vs. the 7-day average (with arrows)\n- Month-to-date revenue and orders\n- Top channel/product of the last 7 days\n- 1-2 sentence **AI insight** (optional; if Gemini fails the email is still sent)\n\n### Setup\n1. Tab **Sales**, one row per order (or per day), headers from `sheet-template.csv`.\n2. Paste Sheet ID; connect Google Sheets + Gmail (+ Gemini optional).\n3. Put your email(s) in **Send KPI email**; set currency in **Calculate KPIs**.",
+        "height": 560,
+        "width": 440
+      },
+      "id": "953cb051-dd75-5d3c-b64b-a8ec4cfc753c",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "e22f6c88-7e6f-55e6-8133-cedf1380c4fd",
+      "name": "Every day 7:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sales",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "1da2f2cf-cc8e-5957-be56-80e112798ea8",
+      "name": "Read sales",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const CURRENCY = '$';\nconst parseDate = (v) => {\n  if (typeof v === 'number') { const u = new Date(Math.round((v - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }\n  const s = String(v ?? '').trim(); const m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  const d = m ? new Date(+m[3], +m[1]-1, +m[2]) : new Date(s.slice(0,10) + 'T00:00:00');\n  return isNaN(d) ? null : d;\n};\nconst num = (v) => Number(String(v ?? '0').replace(/[^0-9.\\-]/g, '')) || 0;\nconst key = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;\nconst days = {};\nconst byChannel = {};\nconst today = new Date(); today.setHours(0,0,0,0);\nconst yest = new Date(today); yest.setDate(today.getDate() - 1);\nconst weekAgo = new Date(today); weekAgo.setDate(today.getDate() - 8);\nfor (const { json: r } of $input.all()) {\n  const d = parseDate(r.date); if (!d) continue; d.setHours(0,0,0,0);\n  const k = key(d);\n  days[k] ??= { revenue: 0, orders: 0, new_customers: 0 };\n  const orders = r.orders === undefined || r.orders === '' ? 1 : num(r.orders);\n  days[k].revenue += num(r.amount); days[k].orders += orders; days[k].new_customers += num(r.new_customers);\n  if (d > weekAgo && d < today) { const c = r.channel || 'other'; byChannel[c] = (byChannel[c] || 0) + num(r.amount); }\n}\nconst get = (offset) => { const d = new Date(today); d.setDate(today.getDate() - offset); return days[key(d)] ?? { revenue: 0, orders: 0, new_customers: 0 }; };\nconst y = get(1), prev = get(2);\nconst last7 = [1,2,3,4,5,6,7].map(get);\nconst avg7 = { revenue: last7.reduce((s,d)=>s+d.revenue,0)/7, orders: last7.reduce((s,d)=>s+d.orders,0)/7 };\nlet mtdRev = 0, mtdOrders = 0;\nfor (const [k, v] of Object.entries(days)) { const d = new Date(k + 'T00:00:00'); if (d.getMonth() === yest.getMonth() && d.getFullYear() === yest.getFullYear() && d <= yest) { mtdRev += v.revenue; mtdOrders += v.orders; } }\nconst aov = y.orders ? y.revenue / y.orders : 0;\nconst pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;\nconst arrow = (p) => p === null ? '<span style=\"color:#888\">n/a</span>' : p >= 0 ? `<span style=\"color:#16a34a\">&#9650; ${p}%</span>` : `<span style=\"color:#dc2626\">&#9660; ${Math.abs(p)}%</span>`;\nconst money = (v) => CURRENCY + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\nconst topChannel = Object.entries(byChannel).sort((a,b)=>b[1]-a[1])[0];\nconst kpis = {\n  date: key(yest), revenue: money(y.revenue), orders: y.orders, aov: money(aov), new_customers: y.new_customers,\n  revenue_vs_prev_pct: pct(y.revenue, prev.revenue), revenue_vs_7d_pct: pct(y.revenue, avg7.revenue),\n  orders_vs_7d_pct: pct(y.orders, avg7.orders), mtd_revenue: money(mtdRev), mtd_orders: mtdOrders,\n  top_channel_7d: topChannel ? `${topChannel[0]} (${money(topChannel[1])})` : 'n/a',\n};\nconst row = (label, value, cmp) => `<tr><td style=\"padding:8px 12px;color:#555\">${label}</td><td style=\"padding:8px 12px;font-weight:600\">${value}</td><td style=\"padding:8px 12px\">${cmp ?? ''}</td></tr>`;\nconst table = `<table style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;border:1px solid #eee\">\n${row('Revenue', kpis.revenue, `${arrow(kpis.revenue_vs_prev_pct)} vs day before &middot; ${arrow(kpis.revenue_vs_7d_pct)} vs 7-day avg`)}\n${row('Orders', kpis.orders, `${arrow(kpis.orders_vs_7d_pct)} vs 7-day avg`)}\n${row('Avg. order value', kpis.aov)}\n${row('New customers', kpis.new_customers)}\n${row('Month to date', `${kpis.mtd_revenue} / ${kpis.mtd_orders} orders`)}\n${row('Top channel (7 days)', kpis.top_channel_7d)}\n</table>`;\nconst prompt = `You are a concise business analyst. In max 2 short sentences, in plain English, point out the most important thing in these KPIs and one concrete action. No greetings. Return ONLY JSON: {\"insight\":\"...\"}\\n${JSON.stringify(kpis)}`;\nreturn [{ json: { ...kpis, table, prompt } }];"
+      },
+      "id": "0ccc1b74-cd74-57bd-8f8d-733f1a39883c",
+      "name": "Calculate KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ role: 'user', parts: [{ text: $json.prompt }] }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 4500
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "d2d53854-4fc4-502e-8590-a5e4d53ebc13",
+      "name": "Gemini: one-line insight (optional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Gemini API key (x-goog-api-key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const k = $('Calculate KPIs').first().json;\nlet insight = '';\ntry { insight = JSON.parse(($json.candidates?.[0]?.content?.parts?.[0]?.text ?? '').replace(/^```(json)?|```$/g, '').trim()).insight ?? ''; } catch (e) {}\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:620px\">\n<h2 style=\"margin:0 0 4px\">Daily KPIs &mdash; ${k.date}</h2>\n<p style=\"color:#777;margin:0 0 16px\">Automatic report from your Google Sheet</p>\n${k.table}\n${insight ? `<p style=\"background:#f5f7ff;border-left:4px solid #4f46e5;padding:10px 12px;margin-top:16px\"><b>Insight:</b> ${insight}</p>` : ''}\n</div>`;\nreturn [{ json: { subject: `KPIs ${k.date}: ${k.revenue} revenue, ${k.orders} orders`, html } }];"
+      },
+      "id": "1e549894-6c53-5014-b853-c5ab2c93d0a3",
+      "name": "Build email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@yourcompany.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "344451dd-3097-55a9-92f1-82a49c5029f0",
+      "name": "Send KPI email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Skip the AI\nDelete **Gemini: one-line insight** and connect **Calculate KPIs** straight to **Build email** - the report works the same, just without the insight box.\nWant it on Telegram too? Add a Telegram node after **Build email** with the subject line.",
+        "height": 220,
+        "width": 400,
+        "color": 5
+      },
+      "id": "948db0cc-f89c-54b6-96ed-b47ee3c46c08",
+      "name": "No AI?",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        400
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every day 7:00": {
+      "main": [
+        [
+          {
+            "node": "Read sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read sales": {
+      "main": [
+        [
+          {
+            "node": "Calculate KPIs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate KPIs": {
+      "main": [
+        [
+          {
+            "node": "Gemini: one-line insight (optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: one-line insight (optional)": {
+      "main": [
+        [
+          {
+            "node": "Build email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email": {
+      "main": [
+        [
+          {
+            "node": "Send KPI email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
