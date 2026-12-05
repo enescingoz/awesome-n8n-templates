@@ -1,0 +1,183 @@
+{
+  "name": "Fast HTTP Markdown Crawler for RAG, llms.txt & AI Pipelines",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-md-1",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~fast-http-markdown-crawler/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\n    \"https://docs.apify.com/academy\",\n    \"https://modelcontextprotocol.io/introduction\",\n    \"https://hono.dev/docs/\"\n  ],\n  \"crawlMode\": \"urls_only\",\n  \"maxPages\": 10,\n  \"detectLlmsTxt\": true,\n  \"stripBoilerplate\": true,\n  \"extractMainContent\": true,\n  \"includeLinks\": false,\n  \"concurrency\": 5,\n  \"timeoutMs\": 12000\n}",
+        "options": {}
+      },
+      "id": "http-apify-md-1",
+      "name": "Crawl Pages to RAG Markdown (Apify eWSJAJceJY9sWFJN1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-md-ok-1",
+              "leftValue": "={{ Boolean($json.ok) && Boolean($json.markdown) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-md-ok-1",
+      "name": "Page Extracted OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-rag-url-1",
+              "name": "url",
+              "value": "={{ $json.finalUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "set-rag-title-1",
+              "name": "title",
+              "value": "={{ $json.title || $json.finalUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "set-rag-tokens-1",
+              "name": "estimatedTokens",
+              "value": "={{ $json.estimatedTokens }}",
+              "type": "number"
+            },
+            {
+              "id": "set-rag-llms-1",
+              "name": "llmsTxtUrl",
+              "value": "={{ ($json.llmsTxt && $json.llmsTxt.llmsTxtUrl) || null }}",
+              "type": "string"
+            },
+            {
+              "id": "set-rag-md-1",
+              "name": "markdown",
+              "value": "={{ $json.markdown }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-rag-ok-1",
+      "name": "Format RAG Document Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-rag-err-1",
+              "name": "failedPageReport",
+              "value": "=URL: {{ $json.url }} | Status: {{ $json.statusCode || 'ERR' }} | Reason: {{ $json.skippedReason || $json.error || 'Unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-rag-err-1",
+      "name": "Log Skipped or 404 Page",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 380]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Crawl Pages to RAG Markdown (Apify eWSJAJceJY9sWFJN1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crawl Pages to RAG Markdown (Apify eWSJAJceJY9sWFJN1)": {
+      "main": [
+        [
+          {
+            "node": "Page Extracted OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page Extracted OK?": {
+      "main": [
+        [
+          {
+            "node": "Format RAG Document Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped or 404 Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "apifyActorId": "eWSJAJceJY9sWFJN1",
+    "apifyActorSlug": "deliberate_gratitude_shj/fast-http-markdown-crawler"
+  }
+}
