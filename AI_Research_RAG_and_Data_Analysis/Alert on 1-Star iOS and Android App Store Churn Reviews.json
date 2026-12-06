@@ -1,0 +1,191 @@
+{
+  "name": "Alert on 1-Star iOS and Android App Store Churn Reviews",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Unified iOS + Android 1–2★ Bug & Churn Alerts (Spley Labs)\n\n**Live Public Actor:** `spleylabs/app-store-review-intel` (**$0.10 / 1,000 reviews**)\n**Setup (2 minutes):**\n1. Set `APIFY_TOKEN` (from https://apify.com/spleylabs/app-store-review-intel) and `SLACK_WEBHOOK_URL`.\n2. Change `appQuery` to your app or competitor (keep `appleAppId` & `googleAppId` empty for auto-resolution, or specify explicit IDs).\n3. Deploy self-hosted n8n in 1 click on Railway: https://railway.com?referralCode=9ObSep",
+        "height": 260,
+        "width": 440
+      },
+      "id": "sticky-setup",
+      "name": "Setup & Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/spleylabs~app-store-review-intel/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"store\": \"both\",\n  \"appQuery\": \"Notion\",\n  \"appleAppId\": \"\",\n  \"googleAppId\": \"\",\n  \"countries\": [\"us\"],\n  \"maxReviewsPerStore\": 50,\n  \"minRating\": 1,\n  \"maxRating\": 2,\n  \"generateIntelligenceReport\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-app-reviews",
+      "name": "Fetch iOS & Android 1-2 Star Reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Group 1-2 star reviews by topics/bug/feature flags & version for instant engineering triage\nconst items = $input.all();\nconst critical = [];\nconst tagCounts = {};\nconst versionCounts = {};\nfor (const item of items) {\n  const r = item.json || {};\n  if (Number(r.rating) > 2) continue;\n  const tags = Array.isArray(r.topics) ? [...r.topics] : (Array.isArray(r.issueTags) ? [...r.issueTags] : []);\n  if (r.isBugReport && !tags.includes('bug')) tags.push('bug');\n  if (r.isFeatureRequest && !tags.includes('feature_request')) tags.push('feature_request');\n  for (const t of tags) tagCounts[t] = (tagCounts[t] || 0) + 1;\n  const ver = r.appVersion || r.version || 'unknown';\n  versionCounts[ver] = (versionCounts[ver] || 0) + 1;\n  critical.push({\n    store: r.store || 'apple_app_store',\n    rating: r.rating,\n    version: ver,\n    tags,\n    title: r.title || '',\n    excerpt: String(r.text || r.content || '').slice(0, 220),\n    date: r.publishedAt || r.date || r.updated || null,\n  });\n}\nconst topLines = critical.slice(0, 10).map(\n  r => `• [${r.store} v${r.version} ${r.rating}★] (${r.tags.join(', ') || 'negative'}): *${r.title}* — ${r.excerpt}`\n);\nreturn [{\n  json: {\n    criticalCount: critical.length,\n    tagCounts,\n    versionCounts,\n    topReviews: critical.slice(0, 10),\n    slackText: critical.length\n      ? `:rotating_light: *App Store + Google Play 1–2★ Alert (${critical.length} reviews)*\\nTags: \\`${JSON.stringify(tagCounts)}\\`\\n${topLines.join('\\n')}`\n      : '',\n    generatedAt: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "triage-churn-bugs",
+      "name": "Triage Bug/Billing/Churn & Format Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-critical",
+              "leftValue": "={{ $json.criticalCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-critical-reviews",
+      "name": "If Critical Reviews Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "send-slack-alert",
+      "name": "Send Slack Churn Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch iOS & Android 1-2 Star Reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch iOS & Android 1-2 Star Reviews": {
+      "main": [
+        [
+          {
+            "node": "Triage Bug/Billing/Churn & Format Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Bug/Billing/Churn & Format Alert": {
+      "main": [
+        [
+          {
+            "node": "If Critical Reviews Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Critical Reviews Found": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Churn Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Monitor unified iOS App Store + Google Play 1-2 star reviews ($0.10/1K reviews) with deterministic bug, billing, and churn triage alerts to Slack.",
+    "templateCredsSetupCompleted": false
+  }
+}

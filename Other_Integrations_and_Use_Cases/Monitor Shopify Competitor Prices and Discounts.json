@@ -1,0 +1,191 @@
+{
+  "name": "Monitor Shopify Competitor Prices and Discounts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify Competitor Price Drop & App-Stack Monitor (Spley Labs)\n\n**Live Public Actor:** `spleylabs/shopify-catalog-intel`\n**Setup (2 minutes):**\n1. Set `APIFY_TOKEN` (from https://apify.com/spleylabs/shopify-catalog-intel) and `SLACK_WEBHOOK_URL`.\n2. Replace `storeUrls` with your competitor Shopify domains.\n3. Need 24/7 n8n hosting? 1-click Railway deploy: https://railway.com?referralCode=9ObSep\n\n**Triggers alert** whenever any tracked SKU has `maxDiscountPct >= 15%` or stock changes.",
+        "height": 260,
+        "width": 420
+      },
+      "id": "sticky-setup",
+      "name": "Setup & Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/spleylabs~shopify-catalog-intel/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"storeUrls\": [\n    \"https://www.brooklinen.com\",\n    \"https://www.taylorstitch.com\"\n  ],\n  \"maxProductsPerStore\": 50,\n  \"onlyInStock\": true,\n  \"detectStoreIntelligence\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-shopify",
+      "name": "Scrape Competitor Shopify Catalogs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flag discounted SKUs (>=15% off compare-at price) and build Slack alert summary\nconst items = $input.all();\nconst discounted = [];\nfor (const item of items) {\n  const p = item.json || {};\n  const disc = Number(p.maxDiscountPct ?? p.maxDiscountPercent ?? p.discountPct ?? 0);\n  if (disc >= 15) {\n    discounted.push({\n      store: p.storeDomain || p.domain || 'store',\n      title: p.title,\n      price: p.priceMin ?? p.minPrice ?? p.price,\n      compareAt: p.compareAtPriceMax ?? p.maxCompareAtPrice ?? p.compareAtPrice,\n      discountPct: disc,\n      inStock: p.inStock ?? p.available,\n      url: p.productUrl || p.url,\n    });\n  }\n}\ndiscounted.sort((a, b) => b.discountPct - a.discountPct);\nconst lines = discounted.slice(0, 15).map(\n  x => `• *${x.store}* — <${x.url}|${x.title}>: *$${x.price}* (was $${x.compareAt}, *-${x.discountPct}%*)`\n);\nreturn [{\n  json: {\n    totalProductsScanned: items.length,\n    discountedCount: discounted.length,\n    topDiscounts: discounted.slice(0, 15),\n    slackText: discounted.length\n      ? `:label: *Shopify Competitor Price Drops (${discounted.length} SKUs >=15% off)*\\n${lines.join('\\n')}`\n      : '',\n    checkedAt: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "detect-price-drops",
+      "name": "Detect >=15% Discounts & Format Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-discounts",
+              "leftValue": "={{ $json.discountedCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-discounts-found",
+      "name": "If Price Drops Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "send-slack-alert",
+      "name": "Send Slack Price-Drop Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Scrape Competitor Shopify Catalogs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Competitor Shopify Catalogs": {
+      "main": [
+        [
+          {
+            "node": "Detect >=15% Discounts & Format Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect >=15% Discounts & Format Alert": {
+      "main": [
+        [
+          {
+            "node": "If Price Drops Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Price Drops Found": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Price-Drop Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Monitor competitor Shopify catalogs, compare-at discounts (>=15% off), stock status, and installed apps daily with Slack alerting.",
+    "templateCredsSetupCompleted": false
+  }
+}

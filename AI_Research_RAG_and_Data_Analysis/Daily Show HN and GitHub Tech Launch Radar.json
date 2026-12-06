@@ -1,0 +1,191 @@
+{
+  "name": "Daily Show HN and GitHub Tech Launch Radar",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Show HN & GitHub Rising Launch Radar (Spley Labs)\n\n**Live Public Actor:** `spleylabs/tech-launch-radar`\n**Setup (2 minutes):**\n1. Set `APIFY_TOKEN` (from https://apify.com/spleylabs/tech-launch-radar) and `SLACK_WEBHOOK_URL`.\n2. Uses verified `hacker_news_show` and `github_rising` feeds sorted by daily velocity score.\n3. Need 24/7 n8n hosting? 1-click Railway deploy: https://railway.com?referralCode=9ObSep",
+        "height": 250,
+        "width": 440
+      },
+      "id": "sticky-setup",
+      "name": "Setup & Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Morning Digest",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/spleylabs~tech-launch-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"hacker_news_show\", \"github_rising\"],\n  \"lookbackDays\": 3,\n  \"minScore\": 25,\n  \"maxItems\": 30\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-launch-radar",
+      "name": "Fetch Rising Show HN & GitHub Launches",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rank launches by velocityPerDay / score and format clean Slack digest\nconst items = $input.all();\nconst ranked = items\n  .map(i => i.json || {})\n  .filter(x => x.title && Number(x.score || 0) >= 25)\n  .sort((a, b) => Number(b.velocityPerDay || b.score || 0) - Number(a.velocityPerDay || a.score || 0))\n  .slice(0, 12);\nconst lines = ranked.map(x => {\n  const link = x.productUrl || x.discussionUrl || x.url || '';\n  const label = link ? `<${link}|${x.title}>` : x.title;\n  return `• [${x.source}] ${label} — *${x.score}* pts/stars${x.velocityPerDay ? ` (${Number(x.velocityPerDay).toFixed(1)}/day)` : ''}`;\n});\nreturn [{\n  json: {\n    launchCount: ranked.length,\n    topLaunches: ranked,\n    slackText: ranked.length\n      ? `:rocket: *Daily Rising Developer Launches (Top ${ranked.length})*\\n${lines.join('\\n')}`\n      : '',\n    generatedAt: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "rank-launches",
+      "name": "Rank by Velocity & Format Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-launches",
+              "leftValue": "={{ $json.launchCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-launches-found",
+      "name": "If Rising Launches Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "send-slack-radar",
+      "name": "Post Daily Launch Radar to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Morning Digest": {
+      "main": [
+        [
+          {
+            "node": "Fetch Rising Show HN & GitHub Launches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Rising Show HN & GitHub Launches": {
+      "main": [
+        [
+          {
+            "node": "Rank by Velocity & Format Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank by Velocity & Format Digest": {
+      "main": [
+        [
+          {
+            "node": "If Rising Launches Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Rising Launches Found": {
+      "main": [
+        [
+          {
+            "node": "Post Daily Launch Radar to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Track fastest-rising Show HN and GitHub developer launches sorted by daily velocity score and deliver a clean Slack digest.",
+    "templateCredsSetupCompleted": false
+  }
+}
