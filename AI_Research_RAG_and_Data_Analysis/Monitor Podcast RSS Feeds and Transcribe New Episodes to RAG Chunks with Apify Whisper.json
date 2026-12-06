@@ -1,0 +1,199 @@
+{
+  "name": "Monitor Podcast RSS Feeds and Transcribe New Episodes to RAG Chunks with Apify Whisper",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Podcast RSS Watch -> Whisper INT8 / BYOK -> Vector-Ready RAG Chunks\n\n**What this workflow does:**\n1. Polls one or more public Podcast RSS/Atom feeds every 6 hours.\n2. Calls `structmint/audio-podcast-transcriber` on Apify with `watchMode: true` and `onlyNew: true` — already-transcribed episodes are skipped automatically at **$0** transcription cost.\n3. Uses built-in local Whisper INT8 + Silero VAD (or optional BYOK Groq/OpenAI/Deepgram) so large podcast MP3 binaries never load into n8n worker RAM.\n4. Expands each newly transcribed episode into overlapping, timestamped RAG chunks (`startSec`, `endSec`, `estimatedTokens`, `text`) plus direct `.srt`, `.vtt`, and `.md` URLs ready for Qdrant, Pinecone, Supabase, or Notion.\n\n**Setup (core n8n nodes only — no community packages required):**\n- Set `APIFY_API_TOKEN` in your n8n environment (or swap the Authorization header to an n8n Header Auth credential).\n- Edit **Podcast Feed Config** with your public RSS feed URL(s) and a unique `watchStateKey`.\n- Built-in spend guard `?maxTotalChargeUsd=0.50` caps maximum per-run spend.\n\n*Disclosure: Maintained by StructMint (author of `structmint/audio-podcast-transcriber` on Apify). Works on Apify Free tier for testing with the bundled public sample RSS feed.*",
+        "height": 420,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -180]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Configure RSS Feeds & Model\nReplace `rssFeedUrl` with any public Podcast RSS 2.0 or Atom feed. Change `watchStateKey` per feed group to isolate processed episode history.",
+        "height": 140,
+        "width": 260,
+        "color": 7
+      },
+      "id": "sticky-step-1",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [370, 440]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Offload Audio & Whisper\nRuns in a dedicated container with 5-minute WAV streaming chunks and Silero VAD silence filtering. Repeat runs with no new episodes return `[]` at $0 transcription cost.",
+        "height": 150,
+        "width": 280,
+        "color": 7
+      },
+      "id": "sticky-step-2",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 440]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Expand RAG Chunks\nEmits one n8n item per timestamped RAG chunk across all newly transcribed episodes, ready to connect directly to Qdrant, Pinecone, Supabase, or Slack/Notion.",
+        "height": 150,
+        "width": 280,
+        "color": 7
+      },
+      "id": "sticky-step-3",
+      "name": "Step 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1120, 420]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-podcast-watch",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 280]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rss-feed-url",
+              "name": "rssFeedUrl",
+              "value": "https://raw.githubusercontent.com/stqnbapxao-source/structmint-b2b-automation-kit/main/samples/sample-podcast-feed.xml",
+              "type": "string"
+            },
+            {
+              "id": "watch-state-key",
+              "name": "watchStateKey",
+              "value": "podcast-rss-rag-pipeline",
+              "type": "string"
+            },
+            {
+              "id": "model-size",
+              "name": "modelSize",
+              "value": "base",
+              "type": "string"
+            },
+            {
+              "id": "rag-max-tokens",
+              "name": "ragMaxTokens",
+              "value": 300,
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "set-podcast-config",
+      "name": "Podcast Feed Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/structmint~audio-podcast-transcriber/run-sync-get-dataset-items?maxTotalChargeUsd=0.50",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rssFeedUrls: [$json.rssFeedUrl], maxEpisodesPerFeed: 3, modelSize: $json.modelSize || 'base', includeSrt: true, includeVtt: true, includeMarkdown: true, includeRagChunks: true, ragMaxTokens: $json.ragMaxTokens || 300, saveFilesToKvs: true, watchMode: true, onlyNew: true, watchStateKey: $json.watchStateKey, vadFilter: true }) }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "apify-audio-transcriber",
+      "name": "Transcribe New Podcast Episodes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 280]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "status-transcribed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "transcribed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-new-episode",
+      "name": "Only Newly Transcribed Episodes",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [940, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\nfor (const item of $input.all()) {\n  const ep = item.json || {};\n  const chunks = Array.isArray(ep.ragChunks) ? ep.ragChunks : [];\n  for (const chunk of chunks) {\n    output.push({\n      json: {\n        episodeTitle: ep.title || 'Untitled Episode',\n        showTitle: ep.showTitle || '',\n        episodeGuid: ep.episodeGuid || null,\n        publishedAt: ep.publishedAt || null,\n        sourceUrl: ep.sourceUrl,\n        detectedLanguage: ep.detectedLanguage,\n        durationSec: ep.durationSec,\n        wordCount: ep.wordCount,\n        chunkIndex: chunk.chunkIndex,\n        startSec: chunk.startSec,\n        endSec: chunk.endSec,\n        estimatedTokens: chunk.estimatedTokens,\n        text: chunk.text,\n        srtUrl: ep.kvsArtifacts?.srtUrl || null,\n        vttUrl: ep.kvsArtifacts?.vttUrl || null,\n        markdownUrl: ep.kvsArtifacts?.markdownUrl || null\n      }\n    });\n  }\n}\nreturn output;"
+      },
+      "id": "expand-rag-chunks",
+      "name": "Expand Vector-Ready RAG Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 240]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [[{ "node": "Podcast Feed Config", "type": "main", "index": 0 }]]
+    },
+    "Podcast Feed Config": {
+      "main": [[{ "node": "Transcribe New Podcast Episodes", "type": "main", "index": 0 }]]
+    },
+    "Transcribe New Podcast Episodes": {
+      "main": [[{ "node": "Only Newly Transcribed Episodes", "type": "main", "index": 0 }]]
+    },
+    "Only Newly Transcribed Episodes": {
+      "main": [[{ "node": "Expand Vector-Ready RAG Chunks", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
