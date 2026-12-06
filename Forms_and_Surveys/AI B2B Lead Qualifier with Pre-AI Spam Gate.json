@@ -1,0 +1,245 @@
+{
+  "name": "24/7 AI Lead Qualifier, Spam Guardrail & Multi-Tier CRM Router (v1.1)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 24/7 AI Lead Qualifier & Multi-Tier CRM Router — v1.1\n\nQualifies inbound website leads in real time using deterministic **spam & B2B domain guardrails** combined with **Google Gemini 2.5 Flash**, syncs every valid contact to **ActiveCampaign CRM**, routes **HOT (`>= 75`)** prospects to `#sales-hot-leads` in **Slack** with a tailored first reply, and logs **WARM/COLD** leads into a separate `Lead_Nurture` Google Sheet.\n\n### Why v1.1 Guardrails Matter\n- **Pre-AI Spam & Validation Gate:** Rejects malformed emails, honeypot submissions, and empty bot payloads *before* spending a single LLM call.\n- **Deterministic B2B Scoring Engine:** Never trusts raw LLM tier labels — enforces a business-domain bonus (`+15`), consumer free-mail adjustment (`-15` when no company is given), strict `1–100` clamping, and deterministic tier thresholds (`HOT >= 75`, `WARM 45–74`, `COLD < 45`).\n- **Clean Multi-Tier Routing:** Keeps `#sales-hot-leads` noise-free while capturing every warm/cold lead for automated nurture.\n\n### Prerequisites\n- **Google Gemini API Key** (`GEMINI_API_KEY`, free tier at [aistudio.google.com/apikey](https://aistudio.google.com/apikey))\n- **ActiveCampaign API Key** (`ACTIVECAMPAIGN_API_KEY`) & Account URL\n- **Slack OAuth2** (`#sales-hot-leads`) + **Google Sheets OAuth2** (`Lead_Nurture` & `Rejected_Leads` tabs)",
+        "height": 520,
+        "width": 540,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-400, 60]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Intake & Pre-AI Spam Guardrail\nReceives form webhooks (Typeform, Tally, Webflow), validates email syntax, checks honeypot/spam patterns, and extracts the business domain before calling Gemini.",
+        "height": 260,
+        "width": 640,
+        "color": 5
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000002",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 100]
+    },
+    {
+      "parameters": {
+        "content": "### 2. AI Analysis, Deterministic Scoring & Routing\nGemini evaluates intent (`temperature: 0`), JavaScript computes the final clamped score + tier, syncs ActiveCampaign, and splits HOT vs WARM/COLD leads cleanly.",
+        "height": 520,
+        "width": 940,
+        "color": 6
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [840, 60]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "getfusedrop-lead-intake",
+        "responseMode": "onReceived"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000010",
+      "name": "Website Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body || raw || {};\nconst email = String(body.email || '').trim().toLowerCase();\nconst name = String(body.name || '').trim();\nconst company = String(body.company || '').trim();\nconst message = String(body.message || '').trim();\nconst honeypot = String(body.website_hp || body.hp || '').trim();\n\nconst emailRe = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\nconst freeDomains = new Set(['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'live.com']);\nconst spamPatterns = /(viagra|casino|crypto giveaway|seo backlinks|buy followers)/i;\n\nconst rejectReasons = [];\nif (honeypot.length > 0) rejectReasons.push('HONEYPOT_TRIGGERED');\nif (!emailRe.test(email)) rejectReasons.push('INVALID_EMAIL');\nif (message.length < 5) rejectReasons.push('MESSAGE_TOO_SHORT');\nif (spamPatterns.test(message)) rejectReasons.push('SPAM_KEYWORD_MATCH');\n\nconst domain = email.includes('@') ? email.split('@')[1] : '';\nconst isBusinessEmail = Boolean(domain) && !freeDomains.has(domain);\n\nreturn [{\n  json: {\n    is_valid: rejectReasons.length === 0,\n    reject_reasons: rejectReasons.join('; ') || 'NONE',\n    name: name || 'Prospect',\n    email,\n    domain,\n    is_business_email: isBusinessEmail,\n    company: company || (isBusinessEmail ? domain : 'Unknown'),\n    message: message.slice(0, 3000),\n    received_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000015",
+      "name": "Validate & Enrich Lead Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-valid-lead-01",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000018",
+      "name": "Valid Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [640, 260]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "id", "value": "" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Rejected_Leads" },
+        "columns": { "mappingMode": "autoMapInputData" }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000019",
+      "name": "Log Rejected Spam (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [640, 480]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "key", "value": "={{ $env.GEMINI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Act as a B2B sales ops analyst. Evaluate this inbound lead and return strict JSON with keys: intent_score (integer 1-100), budget_signal (\"HIGH\"|\"MEDIUM\"|\"LOW\"|\"UNKNOWN\"), urgency (\"IMMEDIATE\"|\"QUARTER\"|\"EXPLORING\"), reason (concise 1-sentence justification), suggested_reply (3-sentence personalized first reply). Lead Name: ' + ($json.name || '') + ' | Email: ' + ($json.email || '') + ' | Business Domain: ' + String($json.is_business_email) + ' | Company: ' + ($json.company || '') + ' | Message: ' + ($json.message || '') }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }) }}"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000020",
+      "name": "Gemini AI Lead Scorer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Validate & Enrich Lead Input').first().json || {};\nlet ai = {};\ntry {\n  ai = JSON.parse($input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');\n} catch {\n  ai = {};\n}\n\nconst rawAiScore = Number.isFinite(Number(ai.intent_score)) ? Number(ai.intent_score) : 50;\nlet adjustedScore = rawAiScore;\nconst modifiers = [];\n\nif (lead.is_business_email) {\n  adjustedScore += 15;\n  modifiers.push('+15 business domain');\n} else if (!lead.company || lead.company === 'Unknown') {\n  adjustedScore -= 15;\n  modifiers.push('-15 free email without company');\n}\n\nif (ai.budget_signal === 'HIGH') {\n  adjustedScore += 10;\n  modifiers.push('+10 high budget signal');\n}\nif (ai.urgency === 'IMMEDIATE') {\n  adjustedScore += 5;\n  modifiers.push('+5 immediate urgency');\n}\n\nconst finalScore = Math.max(1, Math.min(100, Math.round(adjustedScore)));\nconst tier = finalScore >= 75 ? 'HOT' : finalScore >= 45 ? 'WARM' : 'COLD';\n\nreturn [{\n  json: {\n    name: lead.name || 'Prospect',\n    email: lead.email || '',\n    company: lead.company || 'Unknown',\n    domain: lead.domain || '',\n    is_business_email: Boolean(lead.is_business_email),\n    ai_base_score: rawAiScore,\n    score: finalScore,\n    tier,\n    is_hot: tier === 'HOT',\n    budget_signal: ai.budget_signal || 'UNKNOWN',\n    urgency: ai.urgency || 'EXPLORING',\n    score_breakdown: modifiers.join(', ') || 'base AI score only',\n    reason: ai.reason || 'Evaluated by GetFuseDrop Lead Qualifier',\n    suggested_reply: ai.suggested_reply || '',\n    received_at: lead.received_at || new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000030",
+      "name": "Deterministic Score & Tier Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_ACCOUNT.api-us1.com/api/3/contact/sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Api-Token", "value": "={{ $env.ACTIVECAMPAIGN_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contact: { email: $json.email, firstName: $json.name, fieldValues: [{ field: '1', value: $json.tier + ' (' + $json.score + '/100)' }] } }) }}"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000040",
+      "name": "Sync to ActiveCampaign CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-hot-tier-01",
+              "leftValue": "={{ $json.is_hot }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000050",
+      "name": "Hot Lead (Score >= 75)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1360, 360]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "mode": "name", "value": "#sales-hot-leads" },
+        "text": "=:fire: *HOT LEAD ({{ $json.score }}/100 — {{ $json.budget_signal }} budget)*\n• *Contact:* {{ $json.name }} ({{ $json.email }})\n• *Company:* {{ $json.company }}\n• *Scoring:* {{ $json.score_breakdown }}\n• *Why:* {{ $json.reason }}\n• *Suggested Reply:*\n>{{ $json.suggested_reply }}"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000060",
+      "name": "Instant Hot Lead Slack Ping",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1620, 280]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "id", "value": "" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Lead_Nurture" },
+        "columns": { "mappingMode": "autoMapInputData" }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000065",
+      "name": "Log Warm/Cold Nurture Queue (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1620, 440]
+    }
+  ],
+  "connections": {
+    "Website Lead Webhook": {
+      "main": [[{ "node": "Validate & Enrich Lead Input", "type": "main", "index": 0 }]]
+    },
+    "Validate & Enrich Lead Input": {
+      "main": [[{ "node": "Valid Lead?", "type": "main", "index": 0 }]]
+    },
+    "Valid Lead?": {
+      "main": [
+        [{ "node": "Gemini AI Lead Scorer", "type": "main", "index": 0 }],
+        [{ "node": "Log Rejected Spam (Sheets)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Gemini AI Lead Scorer": {
+      "main": [[{ "node": "Deterministic Score & Tier Engine", "type": "main", "index": 0 }]]
+    },
+    "Deterministic Score & Tier Engine": {
+      "main": [[
+        { "node": "Sync to ActiveCampaign CRM", "type": "main", "index": 0 },
+        { "node": "Hot Lead (Score >= 75)?", "type": "main", "index": 0 }
+      ]]
+    },
+    "Hot Lead (Score >= 75)?": {
+      "main": [
+        [{ "node": "Instant Hot Lead Slack Ping", "type": "main", "index": 0 }],
+        [{ "node": "Log Warm/Cold Nurture Queue (Sheets)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}
