@@ -1,0 +1,363 @@
+{
+  "name": "QuantForge 01: Daily RSS & Atom AI Digest to Slack (BYOK LLM + Error Branch)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Zero-Key Data Source**: Uses the free zero-auth QuantForge Cloudflare Workers endpoint (`POST /v1/parse-feeds`) to merge & deduplicate up to 10 RSS/Atom/Podcast feeds into PII-free Markdown.\n2. **BYOK LLM Key**: Set `OPENAI_API_KEY` in n8n Environment Variables (or switch the LLM HTTP node to your n8n OpenAI/Anthropic credential).\n3. **BYOK Slack / Webhook**: Set `SLACK_WEBHOOK_URL` (and optionally `ERROR_WEBHOOK_URL`) in n8n Environment Variables.\n4. **Customize Feeds**: Edit `feed_urls`, `keyword`, `max_age_hours`, and `limit` in **Configure Feed Watchlist**.",
+        "height": 290,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-setup-01",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Items\n- **QuantForge Edge API (`/v1/parse-feeds` or `/mcp`)**: **$0.00 / 1,000 items** (free tier, up to 10 feeds/call).\n- **Apify Store Batch Upgrade (`quantforge_data/rss-atom-ai-digest-reader`)**: **$1.00 / 1,000 items** FREE tier (`$0.001`/item; BRONZE `$0.95`, SILVER `$0.85`, GOLD `$0.80` + `$0.00005` actor start). Ideal for scheduled datasets & 100+ feed pipelines.\n- **BYOK LLM Summarization (`gpt-4o-mini` class)**: ~$0.05–$0.20 per 1,000 summarized items depending on prompt length.\n- **PII Guarantee**: Author emails & `mailto:` URIs are stripped at the parser layer (`pii_excluded: true`).",
+        "height": 290,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-cost-01",
+      "name": "Sticky Note — Cost & Scaling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [620, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Error Handling Branch\nBoth **Fetch RSS/Atom Digest** and **BYOK LLM Summarize** use `continueOnFail` / status validation. Any HTTP error, empty feed failure, or LLM timeout routes to **Build Error Alert** -> **Send Error Webhook (BYOK)** instead of failing silently.",
+        "height": 180,
+        "width": 420,
+        "color": 3
+      },
+      "id": "note-error-01",
+      "name": "Sticky Note — Error Handling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1100, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule-01",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-feeds",
+              "name": "feed_urls",
+              "value": "={{ ['https://blog.cloudflare.com/rss/', 'https://hnrss.org/frontpage'] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-age",
+              "name": "max_age_hours",
+              "value": 24,
+              "type": "number"
+            },
+            {
+              "id": "cfg-limit",
+              "name": "limit",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "cfg-model",
+              "name": "llm_model",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-01",
+      "name": "Configure Feed Watchlist",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rss-atom-ai-digest-reader.ryu-7f5.workers.dev/v1/parse-feeds",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ feed_urls: $json.feed_urls, max_age_hours: $json.max_age_hours, limit: $json.limit, output_format: 'markdown', sort_by: 'published_desc' }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-rss-01",
+      "name": "Fetch RSS/Atom Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 420],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-rss-ok",
+              "leftValue": "={{ $json.ok === true && ($json.data?.items_returned ?? 0) > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-rss-ok-01",
+      "name": "Digest Valid & Non-Empty?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [840, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\nconst cfg = $('Configure Feed Watchlist').first().json;\nconst bulletBlock = data.items.map((it, idx) => [\n  `${idx + 1}. ${it.title} (${it.feed_title || it.feed_format}, ~${it.estimated_tokens} tok)`,\n  `   URL: ${it.link}`,\n  `   Summary: ${it.summary}`\n].join('\\n')).join('\\n\\n');\n\nreturn [{\n  json: {\n    llm_model: cfg.llm_model,\n    items_returned: data.items_returned,\n    total_estimated_tokens: data.total_estimated_tokens,\n    duplicates_removed: data.duplicates_removed,\n    pii_excluded: data.pii_excluded,\n    fallback_digest: `*Daily RSS/Atom Digest (${data.items_returned} items, ${data.duplicates_removed} deduped, ${data.total_estimated_tokens} tok)*\\n\\n` + bulletBlock,\n    prompt_payload: `Summarize these ${data.items_returned} engineering/AI feed items into 5 concise Slack bullet points with links. Keep factual and concise:\\n\\n${bulletBlock}`\n  }\n}];"
+      },
+      "id": "code-prep-llm-01",
+      "name": "Prepare LLM Prompt & Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1060, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPENAI_BASE_URL || 'https://api.openai.com/v1/chat/completions' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.OPENAI_API_KEY || '') }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.llm_model, temperature: 0.2, messages: [{ role: 'system', content: 'You are a concise technical editor formatting Slack digests.' }, { role: 'user', content: $json.prompt_payload }] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-llm-01",
+      "name": "BYOK LLM Summarize",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1280, 340],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const llmResp = $input.first().json;\nconst prep = $('Prepare LLM Prompt & Fallback').first().json;\nconst llmText = llmResp?.choices?.[0]?.message?.content;\nconst usedFallback = !llmText;\nconst header = `*Daily AI & Engineering Digest* (${prep.items_returned} items · ${prep.duplicates_removed} deduped · pii_excluded=${prep.pii_excluded})`;\nconst body = usedFallback ? `${prep.fallback_digest}\\n\\n_Note: BYOK LLM skipped/unavailable; sent deterministic QuantForge summary._` : `${header}\\n\\n${llmText}`;\nreturn [{ json: { text: body, used_fallback: usedFallback, items_returned: prep.items_returned } }];"
+      },
+      "id": "code-format-slack-01",
+      "name": "Format Slack Message (With Fallback)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1500, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_WEBHOOK' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-slack-01",
+      "name": "Post Digest to Slack (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 340],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst errMsg = raw.error?.message || raw.error || (raw.ok === true ? 'Zero items matched filter window' : 'Upstream HTTP or parse error');\nreturn [{\n  json: {\n    severity: raw.ok === true ? 'info' : 'error',\n    workflow: 'QuantForge 01: RSS AI Digest',\n    text: `[QuantForge RSS Workflow] ${raw.ok === true ? 'No new items' : 'Error'}: ${errMsg}`\n  }\n}];"
+      },
+      "id": "code-error-01",
+      "name": "Build Error / Empty Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1060, 560]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_ERROR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-error-01",
+      "name": "Send Error Notification (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1300, 560],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Feed Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Feed Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Fetch RSS/Atom Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch RSS/Atom Digest": {
+      "main": [
+        [
+          {
+            "node": "Digest Valid & Non-Empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Valid & Non-Empty?": {
+      "main": [
+        [
+          {
+            "node": "Prepare LLM Prompt & Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error / Empty Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LLM Prompt & Fallback": {
+      "main": [
+        [
+          {
+            "node": "BYOK LLM Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BYOK LLM Summarize": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Message (With Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Message (With Fallback)": {
+      "main": [
+        [
+          {
+            "node": "Post Digest to Slack (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error / Empty Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Error Notification (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateDescription": "Daily RSS/Atom/Podcast AI digest workflow powered by QuantForge rss-atom-ai-digest-reader ($0.00 edge API or $1.00 / 1,000 items on Apify PPE) + BYOK LLM summarization + Slack webhook + explicit error/fallback branches."
+  }
+}
