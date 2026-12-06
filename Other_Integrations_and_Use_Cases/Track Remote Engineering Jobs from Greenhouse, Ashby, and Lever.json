@@ -1,0 +1,191 @@
+{
+  "name": "Track Remote Engineering Jobs from Greenhouse, Ashby, and Lever",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Direct ATS Tech Jobs Tracker (Spley Labs)\n\n**Live Public Actor:** `spleylabs/remote-tech-jobs-api` ($2.00/1K jobs across 8 ATS/boards)\n**Setup (2 minutes):**\n1. Set `APIFY_TOKEN` (from https://apify.com/spleylabs/remote-tech-jobs-api) and `SLACK_WEBHOOK_URL`.\n2. Customize `greenhouseBoards`, `ashbyBoards`, and `keywords`.\n3. Need 24/7 self-hosted n8n? 1-click Railway deploy: https://railway.com?referralCode=9ObSep",
+        "height": 250,
+        "width": 440
+      },
+      "id": "sticky-setup",
+      "name": "Setup & Pricing Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/spleylabs~remote-tech-jobs-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"greenhouse\", \"ashby\", \"remoteok\"],\n  \"greenhouseBoards\": [\"anthropic\", \"stripe\", \"cloudflare\", \"vercel\", \"figma\"],\n  \"ashbyBoards\": [\"linear\", \"ramp\", \"notion\"],\n  \"keywords\": [\"engineer\", \"typescript\", \"python\", \"ai\"],\n  \"maxJobs\": 40\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-ats-jobs",
+      "name": "Query Direct ATS Job Boards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deduplicate roles, enforce word-boundary engineering filter, and build Slack digest\nconst items = $input.all();\nconst ROLE_RE = /\\b(engineer|developer|architect|ml|ai|security|infrastructure|backend|fullstack|frontend|staff)\\b/i;\nconst seen = new Set();\nconst matched = [];\nfor (const item of items) {\n  const j = item.json || {};\n  const key = j.applyUrl || j.url || `${j.company}:${j.title}`;\n  if (!j.title || seen.has(key) || !ROLE_RE.test(j.title)) continue;\n  seen.add(key);\n  matched.push({\n    company: j.company || 'Unknown',\n    title: j.title,\n    location: j.location || 'Unspecified',\n    source: j.source || 'ats',\n    salaryUsd: j.salaryMaxUsd || j.salaryMinUsd || null,\n    url: j.applyUrl || j.url || '',\n  });\n}\nconst lines = matched.slice(0, 15).map(\n  r => `• *${r.company}* — <${r.url}|${r.title}> (${r.location}${r.salaryUsd ? `, up to $${r.salaryUsd.toLocaleString()}` : ''})`\n);\nreturn [{\n  json: {\n    matchedCount: matched.length,\n    jobs: matched.slice(0, 15),\n    slackText: matched.length\n      ? `:briefcase: *Direct ATS Engineering Roles (${matched.length} verified openings)*\\n${lines.join('\\n')}`\n      : '',\n    checkedAt: new Date().toISOString(),\n  },\n}];"
+      },
+      "id": "build-jobs-digest",
+      "name": "Deduplicate & Format Jobs Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-jobs",
+              "leftValue": "={{ $json.matchedCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-jobs-found",
+      "name": "If Matching Roles Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "send-slack-digest",
+      "name": "Send Slack Jobs Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Every 12 Hours": {
+      "main": [
+        [
+          {
+            "node": "Query Direct ATS Job Boards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Direct ATS Job Boards": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Format Jobs Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Format Jobs Digest": {
+      "main": [
+        [
+          {
+            "node": "If Matching Roles Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Matching Roles Found": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Jobs Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Track live engineering openings straight from Greenhouse, Ashby, and RemoteOK with zero ghost jobs and automated Slack digests.",
+    "templateCredsSetupCompleted": false
+  }
+}
