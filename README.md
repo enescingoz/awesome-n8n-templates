@@ -365,6 +365,7 @@ This is the largest category with 17 AI and LLM templates for n8n. Templates inc
 | Title | Description | Department | Link |
 |---|---|---|---|
 | Advanced AI Demo (Presented at AI Developers #14 meetup) | Advanced AI capabilities demo. | AI/Development | [Link to Template](OpenAI_and_LLMs/Advanced%20AI%20Demo%20(Presented%20at%20AI%20Developers%20%2314%20meetup).json) |
+| Cicada n8n Loop and 429 Shield | Protects self-hosted n8n AI workflows from mutating retry loops and 429 rate-limit cascades via a local zero-dependency Rust proxy with clean error-output handling. | Engineering/AI/Ops | [Link to Template](OpenAI_and_LLMs/Cicada%20n8n%20Loop%20and%20429%20Shield.json) |
 | AI agent chat | Basic AI chat agent. | AI/Customer Service | [Link to Template](OpenAI_and_LLMs/AI%20agent%20chat.json) |
 | AI agent that can scrape webpages | AI agent for web scraping. | AI/Data Extraction | [Link to Template](OpenAI_and_LLMs/AI%20agent%20that%20can%20scrape%20webpages.json) |
 | AI Crew to Automate Fundamental Stock Analysis - Q&A Workflow | Stock analysis automation. | Finance/AI/Data Analysis | [Link to Template](OpenAI_and_LLMs/AI%20Crew%20to%20Automate%20Fundamental%20Stock%20Analysis%20-%20Q&A%20Workflow.json) |
@@ -406,6 +407,7 @@ This section includes 7 WhatsApp and cross-channel messaging automation template
 | Title | Description | Department | Link |
 |---|---|---|---|
 | Automate Sales Meeting Prep with AI & APIFY Sent To WhatsApp | This workflow automates sales meeting preparation using AI and Apify, sending relevant information to WhatsApp. | Sales/AI/Automation | [Link to Template](./WhatsApp/Automate%20Sales%20Meeting%20Prep%20with%20AI%20&%20APIFY%20Sent%20To%20WhatsApp.json) |
+| Cicada Multi-Client WhatsApp Session Isolation | Isolates multi-client WhatsApp AI bots using dynamic X-Shield-Channel and X-Session-Id headers so one looping client never degrades others and short replies are not false-blocked. | Customer Service/AI/Ops | [Link to Template](./WhatsApp/Cicada%20Multi-Client%20WhatsApp%20Session%20Isolation.json) |
 | Building Your First WhatsApp Chatbot | This workflow guides you through building your first WhatsApp chatbot. | Customer Service/Development | [Link to Template](./WhatsApp/Building%20Your%20First%20WhatsApp%20Chatbot.json) |
 | Complete business WhatsApp AI-Powered RAG Chatbot using OpenAI | This workflow builds a complete business WhatsApp AI-powered RAG chatbot using OpenAI. | Customer Service/AI/Development | [Link to Template](./WhatsApp/Complete%20business%20WhatsApp%20AI-Powered%20RAG%20Chatbot%20using%20OpenAI.json) |
 | Capture WhatsApp Leads to Google Sheets with Instant Hebrew Auto-Reply | Turns each incoming WhatsApp message (WAHA or official Cloud API payloads) into a structured lead row in Google Sheets and instantly sends the sender a Hebrew confirmation reply. Filters out groups and own messages, normalizes phone numbers to E.164. | Sales/Customer Service | [Link to Template](./WhatsApp/Capture%20WhatsApp%20Leads%20to%20Google%20Sheets%20with%20Instant%20Hebrew%20Auto-Reply.json) |
