@@ -1,0 +1,187 @@
+{
+  "name": "02 - Cicada Multi-Client WhatsApp Session Isolation",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Multi-Client WhatsApp Isolation\n\nDemonstrates dynamic per-client (`X-Shield-Channel`) and per-user (`X-Session-Id`) headers.\n\n- Client A's broken prompt loop is isolated inside `X-Shield-Channel: client-<id>` and never impacts Client B.\n- Passing `X-Session-Id: <phone>` prevents short human confirmations like 'yes' or 'ok' from being false-blocked across different users.",
+        "height": 210,
+        "width": 460
+      },
+      "id": "note-overview-02",
+      "name": "Isolation Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-multiclient-inbound",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-wa-02",
+      "name": "WhatsApp Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ],
+      "webhookId": "whatsapp-multiclient-inbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst clientId = String(body.client_id || 'client-default').toLowerCase().replace(/[^a-z0-9_-]/g, '-');\nconst phone = String(body.from_phone || body.session_id || 'unknown-user').replace(/[^a-zA-Z0-9_+.-]/g, '');\nconst messageText = String(body.text || '').trim();\n\nreturn [\n  {\n    json: {\n      channel: `whatsapp-${clientId}`,\n      session_id: `${clientId}:${phone}`,\n      client_id: clientId,\n      from_phone: phone,\n      message_text: messageText,\n      model: body.model || 'gpt-4o-mini'\n    }\n  }\n];"
+      },
+      "id": "code-normalize-02",
+      "name": "Normalize Client and Session IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8069/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Shield-Key",
+              "value": "={{ $env.PULPO_AUTH_KEY || $env.CICADA_API_KEY || '' }}"
+            },
+            {
+              "name": "X-Shield-Channel",
+              "value": "={{ $json.channel }}"
+            },
+            {
+              "name": "X-Session-Id",
+              "value": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"{{ $json.model }}\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a helpful WhatsApp booking assistant for {{ $json.client_id }}. Keep replies concise.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.message_text.replace(/\"/g, '\\\\\"') }}\"\n    }\n  ]\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-proxy-02",
+      "name": "Isolated LLM Proxy Call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        340
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"sent\",\n  \"channel\": \"{{ $('Normalize Client and Session IDs').item.json.channel }}\",\n  \"session_id\": \"{{ $('Normalize Client and Session IDs').item.json.session_id }}\",\n  \"reply\": \"{{ $json.choices?.[0]?.message?.content || '' }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-ok-02",
+      "name": "Return Isolated Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"isolated_circuit_open\",\n  \"channel\": \"{{ $('Normalize Client and Session IDs').item.json.channel }}\",\n  \"session_id\": \"{{ $('Normalize Client and Session IDs').item.json.session_id }}\",\n  \"fallback_message\": \"We received your message and a human team member will follow up shortly.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-fallback-02",
+      "name": "Safe Human Handoff on Block",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        460
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Inbound Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Client and Session IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Client and Session IDs": {
+      "main": [
+        [
+          {
+            "node": "Isolated LLM Proxy Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isolated LLM Proxy Call": {
+      "main": [
+        [
+          {
+            "node": "Return Isolated Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Safe Human Handoff on Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "cicada"
+    },
+    {
+      "name": "whatsapp"
+    },
+    {
+      "name": "multi-tenant"
+    }
+  ]
+}
