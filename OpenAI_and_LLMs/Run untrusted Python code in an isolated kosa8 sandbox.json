@@ -1,0 +1,225 @@
+{
+  "name": "Run untrusted Python code in an isolated kosa8 sandbox",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "code",
+              "type": "string",
+              "value": "import platform, sys\nprint(\"Hello from\", platform.node(), \"Python\", sys.version.split()[0])\nprint(sum(i*i for i in range(10)))"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Code to run",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kosa8.com/v1/sandboxes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"template\": \"python\",\n  \"ttl_s\": 600,\n  \"on_timeout\": \"delete\"\n}"
+      },
+      "name": "Create sandbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "kosa8 API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.kosa8.com/v1/sandboxes/{{ $json.sandbox.id }}/exec",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ cmd: [\"python3\", \"-c\", $('Code to run').item.json.code] }) }}"
+      },
+      "name": "Run code",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "kosa8 API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "exit",
+              "type": "number",
+              "value": "={{ $json.exit }}"
+            },
+            {
+              "id": "r2",
+              "name": "stdout",
+              "type": "string",
+              "value": "={{ $json.stdout }}"
+            },
+            {
+              "id": "r3",
+              "name": "stderr",
+              "type": "string",
+              "value": "={{ $json.stderr }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://api.kosa8.com/v1/sandboxes/{{ $('Create sandbox').item.json.sandbox.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "Delete sandbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "kosa8 API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Run untrusted code in a kosa8 sandbox\nRuns Python that an LLM or a user wrote inside a kosa8 microVM (its own kernel, disk and network rules) instead of on your n8n server, returns exit code, stdout and stderr, then deletes the sandbox.\n\n**Setup**\n1. Create an API key at https://app.kosa8.com (Keys).\n2. Add a **Header Auth** credential named `kosa8 API key`: name `Authorization`, value `Bearer YOUR_KEY`.\n3. Put your code in **Code to run**, or replace that node with an AI Agent / OpenAI node that writes the code.\n\n`ttl_s` 600 with `on_timeout: \"delete\"` removes the sandbox after 10 minutes even if a later step fails. Commands longer than 90 s should use `\"stream\": true`.",
+        "height": 360,
+        "width": 460
+      },
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Code to run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code to run": {
+      "main": [
+        [
+          {
+            "node": "Create sandbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create sandbox": {
+      "main": [
+        [
+          {
+            "node": "Run code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run code": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result": {
+      "main": [
+        [
+          {
+            "node": "Delete sandbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
