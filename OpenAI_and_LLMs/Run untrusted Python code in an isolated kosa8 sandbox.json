@@ -44,7 +44,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"template\": \"python\",\n  \"ttl_s\": 600\n}"
+        "jsonBody": "={\n  \"template\": \"python\",\n  \"ttl_s\": 600,\n  \"on_timeout\": \"delete\"\n}"
       },
       "name": "Create sandbox",
       "type": "n8n-nodes-base.httpRequest",
@@ -148,7 +148,7 @@
     },
     {
       "parameters": {
-        "content": "## Run untrusted code in a kosa8 sandbox\nRuns Python that an LLM or a user wrote inside a kosa8 microVM (its own kernel, disk and network rules) instead of on your n8n server, returns exit code, stdout and stderr, then deletes the sandbox.\n\n**Setup**\n1. Create an API key at https://app.kosa8.com (Keys).\n2. Add a **Header Auth** credential named `kosa8 API key`: name `Authorization`, value `Bearer YOUR_KEY`.\n3. Put your code in **Code to run**, or replace that node with an AI Agent / OpenAI node that writes the code.\n\n`ttl_s` deletes the sandbox after 10 minutes even if a later step fails. Commands longer than 90 s should use `\"stream\": true`.",
+        "content": "## Run untrusted code in a kosa8 sandbox\nRuns Python that an LLM or a user wrote inside a kosa8 microVM (its own kernel, disk and network rules) instead of on your n8n server, returns exit code, stdout and stderr, then deletes the sandbox.\n\n**Setup**\n1. Create an API key at https://app.kosa8.com (Keys).\n2. Add a **Header Auth** credential named `kosa8 API key`: name `Authorization`, value `Bearer YOUR_KEY`.\n3. Put your code in **Code to run**, or replace that node with an AI Agent / OpenAI node that writes the code.\n\n`ttl_s` 600 with `on_timeout: \"delete\"` removes the sandbox after 10 minutes even if a later step fails. Commands longer than 90 s should use `\"stream\": true`.",
         "height": 360,
         "width": 460
       },
