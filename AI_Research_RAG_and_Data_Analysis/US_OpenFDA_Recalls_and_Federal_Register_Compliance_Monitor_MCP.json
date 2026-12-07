@@ -1,0 +1,285 @@
+{
+  "name": "QuantForge 03: 6h U.S. OpenFDA Class I Recalls & Federal Register Compliance Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Zero-Key Federal Data Feeds**: Calls two free, zero-auth QuantForge Streamable HTTP MCP endpoints refreshed every 6 hours from U.S. Federal Public Domain APIs:\n   - `https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp` (`get_openfda_recall_enforcement_feed`)\n   - `https://federal-register-snapshots.quantforge-data.workers.dev/mcp` (`get_us_federal_register_rules_feed`)\n2. **BYOK Notification Target**: Set `COMPLIANCE_WEBHOOK_URL` (or `SLACK_WEBHOOK_URL`) and optional `ERROR_WEBHOOK_URL` in n8n Environment Variables.\n3. **Customize Scope**: Edit `keyword`, `state`, or `agency` inside the two MCP request bodies.",
+        "height": 300,
+        "width": 460,
+        "color": 4
+      },
+      "id": "note-setup-03",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Records\n- **QuantForge Edge MCP (6h Prebuilt Snapshots)**: **$0.00 / 1,000 records** (75 latest OpenFDA Drug/Food/Device recalls + 60 latest Federal Register rules/notices per snapshot).\n- **Apify Store Batch Upgrade (`quantforge_data/openfda-recall-enforcement-feed` & `quantforge_data/us-federal-register-rules-feed`)**: **$2.00 / 1,000 records** each FREE tier (`$0.002`/record; BRONZE `$1.90`, SILVER `$1.70`, GOLD `$1.60` + `$0.00005` start) for archived Datasets, CSV exports, and up to 1,000-record slices.\n- **License & Privacy**: 100% U.S. Federal Public Domain / CC0; street addresses, emails & phones stripped (`pii_excluded: true`).",
+        "height": 300,
+        "width": 460,
+        "color": 6
+      },
+      "id": "note-cost-03",
+      "name": "Sticky Note — Cost per 1,000 Records",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [660, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Error Handling & Alert Logic\nBoth parallel MCP calls continue on failure and merge into **Aggregate & Score Compliance Alerts**. If both feeds fail, **Any Valid Alerts?** routes to **Send Error Alert (BYOK)**. Otherwise it formats Class I FDA recalls (highest life-safety severity) and Federal Register rules with open comment periods into one digest.",
+        "height": 220,
+        "width": 440,
+        "color": 3
+      },
+      "id": "note-error-03",
+      "name": "Sticky Note — Error Handling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1160, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "trigger-6h-03",
+      "name": "Every 6 Hours Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 440]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openfda-recall-snapshots.quantforge-data.workers.dev/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_openfda_recall_enforcement_feed\",\"arguments\":{\"classification\":\"Class I\",\"limit\":15}}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-openfda-03",
+      "name": "MCP: Fetch OpenFDA Class I Recalls",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 340],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://federal-register-snapshots.quantforge-data.workers.dev/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_us_federal_register_rules_feed\",\"arguments\":{\"open_comments_only\":true,\"limit\":15}}}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-fedreg-03",
+      "name": "MCP: Fetch Federal Register Open Comments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 560],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-feeds-03",
+      "name": "Merge Regulatory Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [700, 450]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputs = $input.all().map((i) => i.json);\nlet fdaItems = [];\nlet frItems = [];\nconst errors = [];\n\nfor (const resp of inputs) {\n  if (resp.error) {\n    errors.push(resp.error.message || JSON.stringify(resp.error));\n    continue;\n  }\n  const sc = resp.result?.structuredContent;\n  if (!sc || !Array.isArray(sc.items)) {\n    errors.push('Unexpected MCP response shape');\n    continue;\n  }\n  if (resp.id === 1) fdaItems = sc.items;\n  if (resp.id === 2) frItems = sc.items;\n}\n\nconst fdaLines = fdaItems.slice(0, 8).map((r) =>\n  `- *[${r.classification} | ${String(r.category || '').toUpperCase()}]* ${r.recalling_firm || 'Unknown Firm'} (${r.state || 'US'}${r.is_nationwide ? ', Nationwide' : ''}) — ${r.reason_for_recall || r.product_description} (Recall #${r.recall_number})`\n);\n\nconst urgentFr = frItems.filter((d) => d.significant || d.doc_type === 'Rule' || d.doc_type === 'Proposed Rule' || (d.days_until_comment_close !== null && d.days_until_comment_close <= 30));\nconst frLines = (urgentFr.length ? urgentFr : frItems).slice(0, 8).map((d) =>\n  `- *[${d.doc_type}${d.significant ? ' · SIGNIFICANT' : ''}]* ${d.title} (Comments close: ${d.comments_close_on || 'N/A'}, CFR: ${(d.cfr_references || []).join(', ') || 'None'})\\n  ${d.html_url}`\n);\n\nconst hasData = fdaItems.length > 0 || frItems.length > 0;\nconst sections = [`*U.S. Regulatory Compliance Watch (6h Snapshot · PII-Free)*`];\nif (fdaLines.length) sections.push(`*FDA Class I Recalls (${fdaItems.length})*:\\n` + fdaLines.join('\\n'));\nif (frLines.length) sections.push(`*Federal Register Active Comment Deadlines (${frItems.length})*:\\n` + frLines.join('\\n'));\nif (errors.length) sections.push(`_Partial degradation warning_: ${errors.join('; ')}`);\n\nreturn [{\n  json: {\n    ok: hasData,\n    fda_count: fdaItems.length,\n    federal_register_count: frItems.length,\n    errors,\n    text: sections.join('\\n\\n')\n  }\n}];"
+      },
+      "id": "code-aggregate-03",
+      "name": "Aggregate & Prioritize Compliance Alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 450]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-compliance-ok",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-alerts-ok-03",
+      "name": "Any Valid Regulatory Data?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1180, 450]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.COMPLIANCE_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-send-compliance-03",
+      "name": "Send Compliance Digest (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 360],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_ERROR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[QuantForge Compliance Monitor] Error: Both regulatory MCP feeds failed — ' + ($json.errors || []).join('; ') }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-send-error-03",
+      "name": "Send Error Alert (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 560],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Every 6 Hours Schedule": {
+      "main": [
+        [
+          {
+            "node": "MCP: Fetch OpenFDA Class I Recalls",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MCP: Fetch Federal Register Open Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP: Fetch OpenFDA Class I Recalls": {
+      "main": [
+        [
+          {
+            "node": "Merge Regulatory Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP: Fetch Federal Register Open Comments": {
+      "main": [
+        [
+          {
+            "node": "Merge Regulatory Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Regulatory Feeds": {
+      "main": [
+        [
+          {
+            "node": "Aggregate & Prioritize Compliance Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate & Prioritize Compliance Alerts": {
+      "main": [
+        [
+          {
+            "node": "Any Valid Regulatory Data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Valid Regulatory Data?": {
+      "main": [
+        [
+          {
+            "node": "Send Compliance Digest (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error Alert (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateDescription": "6-hour U.S. regulatory compliance monitor combining QuantForge OpenFDA Class I Recalls MCP and Federal Register Open Comments MCP ($0.00 edge snapshots or $2.00 / 1,000 records on Apify PPE) with BYOK webhook alerts and error routing."
+  }
+}

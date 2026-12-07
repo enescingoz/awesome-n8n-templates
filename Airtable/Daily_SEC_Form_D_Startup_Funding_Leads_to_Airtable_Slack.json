@@ -1,0 +1,351 @@
+{
+  "name": "QuantForge 02: Daily SEC Form D Startup Funding Leads to CRM & Slack (BYOK)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Apify Token (BYOK)**: Set `APIFY_TOKEN` in n8n Environment Variables to invoke `quantforge_data/sec-form-d-funding-leads` with server-side filtering (`operating_startups_only`, `new_filings_only`, `min_sold_usd`).\n2. **CRM Destination (BYOK)**: Configure `AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID`, `AIRTABLE_TABLE_NAME` (or swap the Airtable node for Google Sheets / HubSpot).\n3. **Slack Alerts (BYOK)**: Set `SLACK_WEBHOOK_URL` (and optional `ERROR_WEBHOOK_URL`).\n4. **Compliance**: Strictly PII-free corporate entity filings (`relatedPersonsList`, street addresses, phones & signers stripped at parser layer; `pii_excluded: true`).",
+        "height": 300,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-setup-02",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Leads\n- **Apify Store Actor (`quantforge_data/sec-form-d-funding-leads`)**: **$2.50 / 1,000 leads** FREE tier (`$0.0025`/lead; BRONZE `$2.375`, SILVER `$2.125`, GOLD `$2.00` + `$0.00005` actor start).\n- **Apify Free Monthly Credit**: Apify Free accounts include $5/mo credit (~2,000 Form D leads/month at $0 out-of-pocket).\n- **Typical Daily Volume**: ~25–50 filtered operating startups/day (~$0.06–$0.13/day).\n- **CRM / Slack**: Uses your own BYOK Airtable / Google Sheets / Slack workspace.",
+        "height": 300,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-cost-02",
+      "name": "Sticky Note — Cost per 1,000 Leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Error Handling & Qualification\n- If Apify returns an HTTP error or missing token, **Fetch Succeeded?** routes immediately to **Format Error Alert** -> **Send Error Webhook (BYOK)**.\n- **Filter High-Signal Startups** keeps non-amendment operating startups above your `min_sold_usd` threshold (default `$500,000`) and fans out to both CRM upsert and Slack alert.",
+        "height": 220,
+        "width": 440,
+        "color": 3
+      },
+      "id": "note-error-02",
+      "name": "Sticky Note — Qualification & Error Branch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1120, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "trigger-daily-02",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-min-sold",
+              "name": "min_sold_usd",
+              "value": 500000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-limit",
+              "name": "limit",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "cfg-industry",
+              "name": "industry_group",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-filters-02",
+      "name": "Configure Lead Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 440]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quantforge_data~sec-form-d-funding-leads/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.APIFY_TOKEN || '') }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ operating_startups_only: true, new_filings_only: true, min_sold_usd: $json.min_sold_usd, limit: $json.limit, ...($json.industry_group ? { industry_group: $json.industry_group } : {}) }) }}",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
+        }
+      },
+      "id": "http-apify-formd-02",
+      "name": "Run Apify SEC Form D Actor (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 440],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-no-err",
+              "leftValue": "={{ !$json.error && Boolean($json.accession_number || $json.entity_name) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-formd-ok-02",
+      "name": "Fetch Succeeded With Leads?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [880, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "const minSold = Number($('Configure Lead Criteria').first().json.min_sold_usd || 0);\nconst qualified = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  if (d.is_operating_startup_signal !== true) continue;\n  if ((d.total_sold_usd || 0) < minSold) continue;\n  qualified.push({\n    json: {\n      record_id: d.record_id,\n      accession_number: d.accession_number,\n      filing_date: d.filing_date,\n      entity_name: d.entity_name,\n      industry_group: d.industry_group || 'Unspecified',\n      location: [d.issuer_city, d.issuer_state_or_country].filter(Boolean).join(', '),\n      total_sold_usd: d.total_sold_usd,\n      total_offering_usd: d.total_offering_usd,\n      funding_tier: d.funding_tier,\n      is_rule_506c_public_solicitation: d.is_rule_506c_public_solicitation,\n      investors_count: d.investors_count,\n      sec_filing_xml_url: d.sec_filing_xml_url,\n      pii_excluded: d.pii_excluded === true\n    }\n  });\n}\nreturn qualified;"
+      },
+      "id": "code-filter-leads-02",
+      "name": "Filter High-Signal Startups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.airtable.com/v0/' + ($env.AIRTABLE_BASE_ID || 'REPLACE_BASE_ID') + '/' + encodeURIComponent($env.AIRTABLE_TABLE_NAME || 'SEC_Form_D_Leads') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.AIRTABLE_TOKEN || '') }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fields: { 'Accession Number': $json.accession_number, 'Filing Date': $json.filing_date, 'Entity Name': $json.entity_name, 'Industry': $json.industry_group, 'Location': $json.location, 'Sold USD': $json.total_sold_usd, 'Offering USD': $json.total_offering_usd, 'Funding Tier': $json.funding_tier, 'Rule 506(c)': $json.is_rule_506c_public_solicitation, 'SEC XML URL': $json.sec_filing_xml_url } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-airtable-02",
+      "name": "Insert Lead into Airtable CRM (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 280],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json);\nif (!rows.length) return [];\nconst lines = rows.slice(0, 15).map((r, idx) => `${idx + 1}. *${r.entity_name}* (${r.industry_group} · ${r.location || 'US'}) — Sold: $${Number(r.total_sold_usd || 0).toLocaleString()} / Offering: $${Number(r.total_offering_usd || 0).toLocaleString()} [${r.funding_tier}]${r.is_rule_506c_public_solicitation ? ' · Rule 506(c)' : ''}\\n   ${r.sec_filing_xml_url}`);\nreturn [{ json: { text: `*New SEC Form D Startup Funding Leads (${rows.length} qualified, PII-free)*\\n\\n` + lines.join('\\n\\n') } }];"
+      },
+      "id": "code-slack-digest-02",
+      "name": "Format Slack Lead Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1380, 440]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-slack-02",
+      "name": "Notify Sales Channel in Slack (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1620, 440],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst msg = raw.error?.message || raw.error || 'SEC Form D run returned 0 leads or missing APIFY_TOKEN';\nreturn [{ json: { text: `[QuantForge SEC Form D Workflow] Alert: ${msg}` } }];"
+      },
+      "id": "code-error-02",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 600]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_ERROR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-error-02",
+      "name": "Send Error Webhook (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 600],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Lead Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Lead Criteria": {
+      "main": [
+        [
+          {
+            "node": "Run Apify SEC Form D Actor (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify SEC Form D Actor (BYOK)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Succeeded With Leads?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Succeeded With Leads?": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Signal Startups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Signal Startups": {
+      "main": [
+        [
+          {
+            "node": "Insert Lead into Airtable CRM (BYOK)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Slack Lead Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Lead Digest": {
+      "main": [
+        [
+          {
+            "node": "Notify Sales Channel in Slack (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Error Webhook (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateDescription": "Daily PII-free SEC Form D startup funding lead workflow using quantforge_data/sec-form-d-funding-leads ($2.50 / 1,000 leads on Apify PPE) with qualification filtering, BYOK Airtable CRM upsert, Slack digest, and explicit error alerts."
+  }
+}
