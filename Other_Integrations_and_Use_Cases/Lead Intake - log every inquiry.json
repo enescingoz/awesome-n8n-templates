@@ -1,0 +1,107 @@
+{
+  "name": "Lead Intake - log every inquiry",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "LEAD INTAKE\nLogs every inquiry, so nothing gets lost.\n\nSETUP\n1. Create a Google Sheet with one tab named exactly:\n   Leads\n   and this header row in row 1:\n   id, received_at, name, email, phone, message, source, status, reply_received, draft, sent_at, alerted\n2. Paste the sheet id into \"Log Lead\".\n3. Connect a Google Sheets credential.\n4. Activate, then POST a test lead to:\n   https://YOUR-N8N-HOST/webhook/speed-to-lead\n\nIt never replies to anyone. It only records the lead.\n\nCompanion workflow: \"SLA Alerts - chase unanswered leads\".",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-658076694199",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "speed-to-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "New Lead (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        300
+      ],
+      "webhookId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body ?? $json;\nconst id = b.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;\nreturn [{ json: {\n  id,\n  received_at: new Date().toISOString(),\n  name: String(b.name || b.full_name || '').trim(),\n  email: String(b.email || '').trim().toLowerCase(),\n  phone: String(b.phone || '').trim(),\n  message: String(b.message || b.enquiry || '').trim(),\n  source: String(b.source || 'web_form').trim(),\n  status: 'new',\n  reply_received: false,\n  draft: '',\n  sent_at: '',\n  alerted: ''\n} }];"
+      },
+      "id": "11111111-1111-4111-8111-111111111112",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111113",
+      "name": "Log Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -200,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "New Lead (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead": {
+      "main": [
+        [
+          {
+            "node": "Log Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}

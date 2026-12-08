@@ -1,0 +1,181 @@
+{
+  "name": "Lead SLA Alerts - 5 min, 1 hour, 24 hours",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SLA ALERTS\nEmails YOU when a lead is still unanswered.\n\nRuns every 15 minutes and sends one alert per escalation level:\n5 minutes, 1 hour, 24 hours.\n\nSETUP\n1. Same sheet and header row as the Lead Intake workflow.\n2. Paste the sheet id into \"Read Leads\" and \"Mark Alerted\".\n3. In \"Email SLA Alert\", set the from and to addresses to your own email,\n   then connect an email (SMTP) credential.\n4. Activate.\n\nA lead counts as answered once sent_at is filled in, or once status is\nsent / replied / closed / lost.\n\nThe check runs on a 15 minute clock, so a 5 minute alert can arrive up to\n15 minutes late. That is the honest limit of this design.",
+        "height": 320,
+        "width": 460,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-283989369897",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333331",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-4333-8333-333333333332",
+      "name": "Read Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const RANK = { '': 0, '5m': 1, '1h': 2, '24h': 3 };\nconst CLOSED = new Set(['sent', 'replied', 'closed', 'lost']);\nconst now = Date.now();\nconst out = [];\n\nfor (const row of $input.all().map(i => i.json)) {\n  const status = String(row.status || '').trim().toLowerCase();\n  if (CLOSED.has(status)) continue;\n  if (String(row.reply_received || '').trim().toLowerCase() === 'true') continue;\n  if (!String(row.received_at || '').trim()) continue;\n\n  const received = Date.parse(row.received_at);\n  if (Number.isNaN(received)) continue;\n\n  const age = (now - received) / 60000;\n  let level = '';\n  if (age >= 1440) level = '24h';\n  else if (age >= 60) level = '1h';\n  else if (age >= 5) level = '5m';\n  if (!level) continue;\n\n  const already = String(row.alerted || '').trim();\n  if ((RANK[already] ?? 0) >= RANK[level]) continue;\n\n  out.push({ json: {\n    id: String(row.id || ''),\n    level,\n    age_minutes: Math.round(age),\n    name: String(row.name || '(no name)'),\n    email: String(row.email || ''),\n    phone: String(row.phone || ''),\n    preview: String(row.message || '').slice(0, 200)\n  } });\n}\n\nreturn out;"
+      },
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Find SLA Breaches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@yourbusiness.com",
+        "toEmail": "you@yourbusiness.com",
+        "subject": "=SLA breach {{ $json.level }} - {{ String($json.name || 'lead').replace(/[\\r\\n]+/g, ' ').slice(0, 60) }}",
+        "emailFormat": "text",
+        "text": "=SLA breach ({{ $json.level }}) - unanswered {{ $json.age_minutes }} min\n\n{{ $json.name }}\n{{ $json.email }}\n\n\"{{ $json.preview }}\"\n\nOpen the lead sheet and reply to this lead by hand.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "33333333-3333-4333-8333-333333333334",
+      "name": "Email SLA Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        20,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Find SLA Breaches').item.json.id }}",
+            "alerted": "={{ $('Find SLA Breaches').item.json.level }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-4333-8333-333333333335",
+      "name": "Mark Alerted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Read Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads": {
+      "main": [
+        [
+          {
+            "node": "Find SLA Breaches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find SLA Breaches": {
+      "main": [
+        [
+          {
+            "node": "Email SLA Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email SLA Alert": {
+      "main": [
+        [
+          {
+            "node": "Mark Alerted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}
