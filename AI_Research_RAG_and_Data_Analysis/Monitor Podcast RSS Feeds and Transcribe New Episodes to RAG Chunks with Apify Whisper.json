@@ -1,57 +1,68 @@
 {
-  "name": "Monitor Podcast RSS Feeds and Transcribe New Episodes to RAG Chunks with Apify Whisper",
+  "name": "11 - Podcast RSS & Voice-Note Whisper Transcriber to RAG Chunks & SRT (Only New)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Podcast RSS Watch -> Whisper INT8 / BYOK -> Vector-Ready RAG Chunks\n\n**What this workflow does:**\n1. Polls one or more public Podcast RSS/Atom feeds every 6 hours.\n2. Calls `structmint/audio-podcast-transcriber` on Apify with `watchMode: true` and `onlyNew: true` — already-transcribed episodes are skipped automatically at **$0** transcription cost.\n3. Uses built-in local Whisper INT8 + Silero VAD (or optional BYOK Groq/OpenAI/Deepgram) so large podcast MP3 binaries never load into n8n worker RAM.\n4. Expands each newly transcribed episode into overlapping, timestamped RAG chunks (`startSec`, `endSec`, `estimatedTokens`, `text`) plus direct `.srt`, `.vtt`, and `.md` URLs ready for Qdrant, Pinecone, Supabase, or Notion.\n\n**Setup (core n8n nodes only — no community packages required):**\n- Set `APIFY_API_TOKEN` in your n8n environment (or swap the Authorization header to an n8n Header Auth credential).\n- Edit **Podcast Feed Config** with your public RSS feed URL(s) and a unique `watchStateKey`.\n- Built-in spend guard `?maxTotalChargeUsd=0.50` caps maximum per-run spend.\n\n*Disclosure: Maintained by StructMint (author of `structmint/audio-podcast-transcriber` on Apify). Works on Apify Free tier for testing with the bundled public sample RSS feed.*",
-        "height": 420,
-        "width": 520,
-        "color": 4
+        "content": "## Podcast RSS transcription to RAG chunks\n\n1. Create a **Header Auth** credential with **Name** set to `Authorization` and **Value** set to `Bearer <your Apify token>`. Select it in **Start Audio Run**, **Read Apify Run Status**, **Read Audio Run Output** and **Read Dataset Rows**.\n2. Run **Try Sample Feed Manually** and check the output. To use your own feed, set its URL, a unique watch namespace, episode count and USD cap in **Podcast Feed Config**. Enable the six-hour schedule only once per feed.\n3. Connect a downstream store to **Expand Vector-Ready RAG Chunks** when your test returns the rows you expect.\n\nThe default `$0.50` cap covers Actor events for the run. At 2 GB, one exact 60-minute episode with built-in Whisper base and RAG costs about `$0.34010` on Free or `$0.33910` on Bronze. A three-episode backlog can exceed the cap. The first run captures the newest episodes, up to your limit. Later runs skip completed episodes in the same watch namespace. An Actor-start fee can still apply when no episodes are new. [Live pricing](https://apify.com/structmint/audio-podcast-transcriber/pricing)",
+        "height": 580,
+        "width": 560
       },
-      "id": "sticky-overview",
-      "name": "Overview & Setup",
+      "id": "sticky-overview-11",
+      "name": "Sticky Note — Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, -180]
+      "position": [
+        -600,
+        -280
+      ]
     },
     {
       "parameters": {
-        "content": "### 1. Configure RSS Feeds & Model\nReplace `rssFeedUrl` with any public Podcast RSS 2.0 or Atom feed. Change `watchStateKey` per feed group to isolate processed episode history.",
-        "height": 140,
-        "width": 260,
-        "color": 7
+        "color": 7,
+        "content": "## Schedule and feed\nUse the manual button first. Import leaves the schedule inactive. Keep the same watch namespace for the same feed, and change it when moving from the sample feed to a different feed.",
+        "height": 280,
+        "width": 420
       },
-      "id": "sticky-step-1",
-      "name": "Step 1 Note",
+      "id": "sticky-config-11",
+      "name": "Sticky Note — Config",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [370, 440]
+      "position": [
+        40,
+        -100
+      ]
     },
     {
       "parameters": {
-        "content": "### 2. Offload Audio & Whisper\nRuns in a dedicated container with 5-minute WAV streaming chunks and Silero VAD silence filtering. Repeat runs with no new episodes return `[]` at $0 transcription cost.",
-        "height": 150,
-        "width": 280,
-        "color": 7
+        "color": 7,
+        "content": "## Start once and retain the receipt\nThe launch returns an Apify run ID. n8n checks that ID about every 75 seconds for up to an hour. If waiting stops or a fetch fails, open **Keep Apify Run ID** to recover the existing run. If no ID was returned, [check Apify run history](https://console.apify.com/actors/structmint~audio-podcast-transcriber/runs) before trying again.",
+        "height": 280,
+        "width": 1250
       },
-      "id": "sticky-step-2",
-      "name": "Step 2 Note",
+      "id": "sticky-run-11",
+      "name": "Sticky Note — Transcribe",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [640, 440]
+      "position": [
+        520,
+        -100
+      ]
     },
     {
       "parameters": {
-        "content": "### 3. Expand RAG Chunks\nEmits one n8n item per timestamped RAG chunk across all newly transcribed episodes, ready to connect directly to Qdrant, Pinecone, Supabase, or Slack/Notion.",
-        "height": 150,
-        "width": 280,
-        "color": 7
+        "color": 7,
+        "content": "## See what completed\n**Read Audio Run Output** shows how many episodes were processed or skipped and whether the charge limit was reached. **Expand Vector-Ready RAG Chunks** emits rows for transcribed episodes only and keeps each row linked to its Apify run.",
+        "height": 280,
+        "width": 760
       },
-      "id": "sticky-step-3",
-      "name": "Step 3 Note",
+      "id": "sticky-output-11",
+      "name": "Sticky Note — Output",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1120, 420]
+      "position": [
+        1830,
+        -100
+      ]
     },
     {
       "parameters": {
@@ -68,7 +79,21 @@
       "name": "Every 6 Hours",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [180, 280]
+      "position": [
+        -180,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-podcast-test",
+      "name": "Try Sample Feed Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        460
+      ]
     },
     {
       "parameters": {
@@ -81,21 +106,21 @@
               "type": "string"
             },
             {
-              "id": "watch-state-key",
-              "name": "watchStateKey",
+              "id": "watch-namespace-key",
+              "name": "watchNamespace",
               "value": "podcast-rss-rag-pipeline",
               "type": "string"
             },
             {
-              "id": "model-size",
-              "name": "modelSize",
-              "value": "base",
-              "type": "string"
+              "id": "episode-limit",
+              "name": "maxEpisodesPerFeed",
+              "value": 3,
+              "type": "number"
             },
             {
-              "id": "rag-max-tokens",
-              "name": "ragMaxTokens",
-              "value": 300,
+              "id": "audio-run-cap",
+              "name": "maxTotalChargeUsd",
+              "value": 0.5,
               "type": "number"
             }
           ]
@@ -105,37 +130,77 @@
       "name": "Podcast Feed Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [420, 280]
+      "position": [
+        80,
+        260
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/actors/structmint~audio-podcast-transcriber/run-sync-get-dataset-items?maxTotalChargeUsd=0.50",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "url": "={{ (() => { const cap = $json.maxTotalChargeUsd; if (!Number.isFinite(cap) || cap <= 0) throw new Error('Podcast Feed Config requires a positive USD cap.'); return 'https://api.apify.com/v2/actors/structmint~audio-podcast-transcriber/runs?waitForFinish=0&maxTotalChargeUsd=' + cap; })() }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ rssFeedUrls: [$json.rssFeedUrl], maxEpisodesPerFeed: 3, modelSize: $json.modelSize || 'base', includeSrt: true, includeVtt: true, includeMarkdown: true, includeRagChunks: true, ragMaxTokens: $json.ragMaxTokens || 300, saveFilesToKvs: true, watchMode: true, onlyNew: true, watchStateKey: $json.watchStateKey, vadFilter: true }) }}",
+        "jsonBody": "={{ JSON.stringify({ rssFeedUrls: [$json.rssFeedUrl], maxEpisodesPerFeed: $json.maxEpisodesPerFeed, modelSize: 'base', includeSrt: true, includeVtt: true, includeMarkdown: true, includeRagChunks: true, ragMaxTokens: 300, saveFilesToKvs: true, watchMode: true, onlyNew: true, watchNamespace: $json.watchNamespace, vadFilter: true }) }}",
         "options": {
-          "timeout": 240000
-        }
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "apify-audio-transcriber",
-      "name": "Transcribe New Podcast Episodes",
+      "name": "Start Audio Run",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 280]
+      "position": [
+        320,
+        260
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId = $input.first().json.data?.id;\nif (typeof runId !== 'string' || !/^[A-Za-z0-9]+$/.test(runId)) {\n  throw new Error('Apify returned no run ID. Check Apify run history before retrying this launch.');\n}\nreturn [{ json: {\n  runId,\n  runUrl: 'https://console.apify.com/view/runs/' + runId,\n  pollUntil: Date.now() + 60 * 60 * 1000\n} }];"
+      },
+      "id": "keep-run-receipt",
+      "name": "Keep Apify Run ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $json.runId }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "get-run-status",
+      "name": "Read Apify Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { runId, runUrl, pollUntil } = $('Keep Apify Run ID').first().json;\nconst run = $input.first().json.data;\nif (run?.id !== runId) {\n  throw new Error('Apify did not return the expected run. Check ' + runUrl);\n}\n\nif (run.status === 'SUCCEEDED') {\n  return [{ json: { runId, runUrl, shouldPoll: false } }];\n}\n\nif (['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes(run.status)) {\n  if (Date.now() < pollUntil) {\n    return [{ json: { runId, runUrl, shouldPoll: true } }];\n  }\n  throw new Error('Stopped waiting for Apify (' + run.status + '). Check results at ' + runUrl + ' before starting another run.');\n}\n\nthrow new Error('Apify returned ' + (run.status || 'an unknown status') + '. Review ' + runUrl + ' before starting another run.');"
+      },
+      "id": "check-run-status",
+      "name": "Check Apify Run Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        260
+      ]
     },
     {
       "parameters": {
@@ -147,47 +212,228 @@
           },
           "conditions": [
             {
-              "id": "status-transcribed",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "transcribed",
+              "id": "run-pending",
+              "leftValue": "={{ $json.shouldPoll }}",
+              "rightValue": "",
               "operator": {
-                "type": "string",
-                "operation": "equals"
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "if-new-episode",
-      "name": "Only Newly Transcribed Episodes",
+      "id": "poll-again",
+      "name": "Still Running?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [940, 280]
+      "position": [
+        1280,
+        260
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const output = [];\nfor (const item of $input.all()) {\n  const ep = item.json || {};\n  const chunks = Array.isArray(ep.ragChunks) ? ep.ragChunks : [];\n  for (const chunk of chunks) {\n    output.push({\n      json: {\n        episodeTitle: ep.title || 'Untitled Episode',\n        showTitle: ep.showTitle || '',\n        episodeGuid: ep.episodeGuid || null,\n        publishedAt: ep.publishedAt || null,\n        sourceUrl: ep.sourceUrl,\n        detectedLanguage: ep.detectedLanguage,\n        durationSec: ep.durationSec,\n        wordCount: ep.wordCount,\n        chunkIndex: chunk.chunkIndex,\n        startSec: chunk.startSec,\n        endSec: chunk.endSec,\n        estimatedTokens: chunk.estimatedTokens,\n        text: chunk.text,\n        srtUrl: ep.kvsArtifacts?.srtUrl || null,\n        vttUrl: ep.kvsArtifacts?.vttUrl || null,\n        markdownUrl: ep.kvsArtifacts?.markdownUrl || null\n      }\n    });\n  }\n}\nreturn output;"
+        "resume": "timeInterval",
+        "amount": 75,
+        "unit": "seconds"
+      },
+      "id": "wait-before-poll",
+      "name": "Wait Before Checking Again",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        440
+      ],
+      "webhookId": "47782549-b28e-4372-b2db-c4faa3cfa1ee"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $json.runId + '/key-value-store/records/OUTPUT' }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "get-run-output",
+      "name": "Read Audio Run Output",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $('Keep Apify Run ID').first().json.runId + '/dataset/items?format=json' }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "get-run-dataset",
+      "name": "Read Dataset Rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { runId, runUrl } = $('Keep Apify Run ID').first().json;\nconst summary = $('Read Audio Run Output').first().json;\nconst episodes = $input.first().json.body;\nif (!Array.isArray(episodes) || typeof summary?.status !== 'string') {\n  throw new Error('Apify returned an unexpected Audio output. Review ' + runUrl);\n}\nif (summary.status === 'NO_INPUT_URLS') {\n  throw new Error('Apify found no input audio. Review OUTPUT at ' + runUrl);\n}\nconst output = [];\nfor (const ep of episodes) {\n  if (ep.status !== 'transcribed') continue;\n  const chunks = Array.isArray(ep.ragChunks) ? ep.ragChunks : [];\n  for (const chunk of chunks) {\n    output.push({\n      json: {\n        runId,\n        runUrl,\n        chargeLimitReached: summary.chargeLimitReached === true,\n        episodeTitle: ep.title || 'Untitled Episode',\n        showTitle: ep.showTitle || '',\n        episodeGuid: ep.episodeGuid || null,\n        publishedAt: ep.publishedAt || null,\n        sourceUrl: ep.sourceUrl,\n        detectedLanguage: ep.detectedLanguage,\n        durationSec: ep.durationSec,\n        wordCount: ep.wordCount,\n        chunkIndex: chunk.chunkIndex,\n        startSec: chunk.startSec,\n        endSec: chunk.endSec,\n        estimatedTokens: chunk.estimatedTokens,\n        text: chunk.text,\n        srtUrl: ep.kvsArtifacts?.srtUrl || null,\n        vttUrl: ep.kvsArtifacts?.vttUrl || null,\n        markdownUrl: ep.kvsArtifacts?.markdownUrl || null\n      }\n    });\n  }\n}\nreturn output;"
       },
       "id": "expand-rag-chunks",
       "name": "Expand Vector-Ready RAG Chunks",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1180, 240]
+      "position": [
+        2000,
+        260
+      ]
     }
   ],
   "connections": {
     "Every 6 Hours": {
-      "main": [[{ "node": "Podcast Feed Config", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Podcast Feed Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try Sample Feed Manually": {
+      "main": [
+        [
+          {
+            "node": "Podcast Feed Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Podcast Feed Config": {
-      "main": [[{ "node": "Transcribe New Podcast Episodes", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Start Audio Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Transcribe New Podcast Episodes": {
-      "main": [[{ "node": "Only Newly Transcribed Episodes", "type": "main", "index": 0 }]]
+    "Start Audio Run": {
+      "main": [
+        [
+          {
+            "node": "Keep Apify Run ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Only Newly Transcribed Episodes": {
-      "main": [[{ "node": "Expand Vector-Ready RAG Chunks", "type": "main", "index": 0 }], []]
+    "Keep Apify Run ID": {
+      "main": [
+        [
+          {
+            "node": "Read Apify Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Apify Run Status": {
+      "main": [
+        [
+          {
+            "node": "Check Apify Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Apify Run Status": {
+      "main": [
+        [
+          {
+            "node": "Still Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Running?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Checking Again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Audio Run Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Checking Again": {
+      "main": [
+        [
+          {
+            "node": "Read Apify Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Audio Run Output": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset Rows": {
+      "main": [
+        [
+          {
+            "node": "Expand Vector-Ready RAG Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -195,5 +441,6 @@
   },
   "meta": {
     "templateCredsSetupCompleted": false
-  }
+  },
+  "active": false
 }
