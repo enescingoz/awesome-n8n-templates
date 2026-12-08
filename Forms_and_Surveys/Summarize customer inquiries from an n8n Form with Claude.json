@@ -1,0 +1,162 @@
+{
+  "name": "Summarize customer inquiries from an n8n Form with Claude",
+  "nodes": [
+    {
+      "id": "9f27eb68-1127-45a4-9603-bc9ec80bf665",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        512
+      ],
+      "parameters": {
+        "content": "## Inquiry form\n1. Credentials: connect Anthropic + Gmail.\n2. Enter your address in \"Email to you\".\n3. Activate. The form URL is in the form trigger (Production URL) and can be linked on your website.",
+        "color": 4,
+        "width": 400,
+        "height": 200
+      }
+    },
+    {
+      "id": "a75231aa-3661-4d9e-b971-53965fa20c46",
+      "name": "Inquiry form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {
+        "formTitle": "Customer inquiry",
+        "formDescription": "Briefly describe your request. We will get back to you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldName": "Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email or phone",
+              "fieldName": "Kontakt",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Request",
+              "fieldName": "Anliegen",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Send",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Thank you, your request has been received."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "1e1b4e48-2eef-444c-bedc-35454da5de77",
+      "name": "Summarize inquiry",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the assistant of a small business. Summarize the following customer request in at most\n2 sentences and rate the urgency (low/medium/high).\n\nName: {{ $json.Name }}\nAnliegen: {{ $json.Anliegen }}"
+      }
+    },
+    {
+      "id": "5982ad02-a869-438b-81c5-c0cdd2018858",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        304,
+        336
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {
+          "maxTokensToSample": 400
+        }
+      }
+    },
+    {
+      "id": "8d6791a0-2981-4805-84d0-441b577e6372",
+      "name": "Email to you",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        112
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "YOUR-ADDRESS@example.com",
+        "subject": "=New inquiry from {{ $('Inquiry form').item.json.Name }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}\n\nContact: {{ $('Inquiry form').item.json.Kontakt }}\n\nOriginal:\n{{ $('Inquiry form').item.json.Anliegen }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inquiry form": {
+      "main": [
+        [
+          {
+            "node": "Summarize inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize inquiry": {
+      "main": [
+        [
+          {
+            "node": "Email to you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize inquiry",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
