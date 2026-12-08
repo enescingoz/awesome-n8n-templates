@@ -1,0 +1,103 @@
+{
+  "name": "SEC Form D Funding Signals -> Slack & Clay Enrichment (Oriancy Pure-HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 13 * * 1-5" }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekday Morning Trigger (13:00 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/oriancy~sec-form-d-funding-signals-mcp/run-sync-get-dataset-items?timeout=90&memory=256",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"daysBack\": 2,\n  \"minOfferingAmountUsd\": 1000000,\n  \"industryGroup\": \"Technology\",\n  \"excludePooledInvestmentFunds\": true,\n  \"deduplicateAmendments\": true,\n  \"maxResults\": 25\n}",
+        "options": {}
+      },
+      "id": "apify-sec-form-d",
+      "name": "Oriancy SEC Form D Funding Signals (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.totalAmountSoldUsd || 0 }}",
+              "operation": "largerEqual",
+              "value2": 500000
+            }
+          ]
+        }
+      },
+      "id": "filter-funded",
+      "name": "Filter >= $500k Raised",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CLAY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"issuerName\": {{ JSON.stringify($json.issuerName) }},\n  \"totalOfferingAmountUsd\": {{ $json.totalOfferingAmountUsd || 0 }},\n  \"totalAmountSoldUsd\": {{ $json.totalAmountSoldUsd || 0 }},\n  \"industryGroup\": {{ JSON.stringify($json.industryGroup) }},\n  \"exemptions\": {{ JSON.stringify($json.federalExemptions) }},\n  \"city\": {{ JSON.stringify($json.issuerCity) }},\n  \"state\": {{ JSON.stringify($json.issuerStateOrCountry) }},\n  \"primaryExecutiveName\": {{ JSON.stringify($json.primaryExecutiveName) }},\n  \"primaryExecutiveTitle\": {{ JSON.stringify($json.primaryExecutiveTitle) }},\n  \"filingDate\": {{ JSON.stringify($json.filingDate) }},\n  \"secFilingUrl\": {{ JSON.stringify($json.secFilingUrl) }}\n}",
+        "options": {}
+      },
+      "id": "push-clay",
+      "name": "Send to Clay Webhook Table",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"New SEC Form D Signal: \" + $json.issuerName + \" — $\" + (($json.totalAmountSoldUsd || 0).toLocaleString()) + \" sold / $\" + (($json.totalOfferingAmountUsd || 0).toLocaleString()) + \" offering (\" + ($json.issuerCity || \"\") + \", \" + ($json.issuerStateOrCountry || \"\") + \") | Exec: \" + ($json.primaryExecutiveName || \"N/A\") + \" | \" + $json.secFilingUrl\n}",
+        "options": {}
+      },
+      "id": "notify-slack",
+      "name": "Notify Slack #funding-signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 380]
+    }
+  ],
+  "connections": {
+    "Weekday Morning Trigger (13:00 UTC)": {
+      "main": [[{ "node": "Oriancy SEC Form D Funding Signals (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Oriancy SEC Form D Funding Signals (Apify)": {
+      "main": [[{ "node": "Filter >= $500k Raised", "type": "main", "index": 0 }]]
+    },
+    "Filter >= $500k Raised": {
+      "main": [
+        [
+          { "node": "Send to Clay Webhook Table", "type": "main", "index": 0 },
+          { "node": "Notify Slack #funding-signals", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "oriancy-sec-form-d-n8n-template-v1"
+  }
+}
