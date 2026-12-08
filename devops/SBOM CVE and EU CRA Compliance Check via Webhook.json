@@ -1,0 +1,263 @@
+{
+  "name": "SBOM CVE and EU CRA Compliance Check via Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SBOM CVE & EU CRA Compliance Check\n\nFor DevSecOps and CI/CD teams.\n\n**What it does:**\n1. Accepts a `package.json` or `requirements.txt` manifest over `POST /sbom-cve-check` (or uses the built-in sample manifest via Manual Trigger).\n2. Queries OSV.dev advisories & EU Cyber Resilience Act (CRA) readiness via the zero-auth endpoint `https://aoe-gv-engine.fly.dev/tools/sbom-cve/v1/scan`.\n3. Branches on `total_advisories_found > 0` to return a structured pass/alert JSON response (attach Slack, Discord, or Email nodes to the Alert branch as needed).\n\nNo API keys or credentials are required for dependency CVE scanning.",
+        "height": 260,
+        "width": 440
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sbom-cve-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        180
+      ],
+      "webhookId": "sbom-cve-check"
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -820,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1000001-0001-4000-8000-000000000001",
+              "name": "project_name",
+              "value": "sample-service",
+              "type": "string"
+            },
+            {
+              "id": "b1000001-0002-4000-8000-000000000002",
+              "name": "ecosystem",
+              "value": "PyPI",
+              "type": "string"
+            },
+            {
+              "id": "b1000001-0003-4000-8000-000000000003",
+              "name": "manifest",
+              "value": "requests==2.31.0",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Set Sample Manifest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -600,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst payload = item.body && typeof item.body === 'object' ? item.body : item;\nconst manifest = String(payload.manifest || '').trim();\nif (!manifest) {\n  throw new Error('manifest (package.json or requirements.txt contents) is required');\n}\nreturn [{\n  json: {\n    project_name: String(payload.project_name || 'my-project'),\n    ecosystem: String(payload.ecosystem || 'auto'),\n    manifest\n  }\n}];\n"
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Normalize Manifest Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -340,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://aoe-gv-engine.fly.dev/tools/sbom-cve/v1/scan",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project_name: $json.project_name, ecosystem: $json.ecosystem, manifest: $json.manifest }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Scan SBOM Advisories (OSV.dev)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -100,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000001-0001-4000-8000-000000000001",
+              "leftValue": "={{ $json.total_advisories_found }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "CVEs Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'alert', project_name: $json.project_name, ecosystem: $json.ecosystem, risk_level: $json.risk_level, packages_scanned: $json.packages_scanned, vulnerable_packages: $json.vulnerable_packages, total_advisories_found: $json.total_advisories_found, findings_preview: $json.findings_preview }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Alert - CVEs Detected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'pass', project_name: $json.project_name, ecosystem: $json.ecosystem, risk_level: $json.risk_level, packages_scanned: $json.packages_scanned, vulnerable_packages: 0, total_advisories_found: 0 }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Pass - No CVEs Found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Manifest Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Sample Manifest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Sample Manifest": {
+      "main": [
+        [
+          {
+            "node": "Normalize Manifest Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Manifest Payload": {
+      "main": [
+        [
+          {
+            "node": "Scan SBOM Advisories (OSV.dev)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan SBOM Advisories (OSV.dev)": {
+      "main": [
+        [
+          {
+            "node": "CVEs Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CVEs Found?": {
+      "main": [
+        [
+          {
+            "node": "Alert - CVEs Detected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pass - No CVEs Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
