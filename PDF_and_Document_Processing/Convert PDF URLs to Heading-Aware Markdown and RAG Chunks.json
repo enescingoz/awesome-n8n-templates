@@ -1,0 +1,156 @@
+{
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "name": "Convert PDF URLs to Heading-Aware Markdown and RAG Chunks",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Convert PDF URLs to Heading-Aware Markdown & RAG Chunks\n\n### What this workflow does\n1. Accepts one or more PDF URLs (e.g. research papers, manuals, invoices, or reports).\n2. Calls the `bitblox/pdf-to-rag-markdown` Apify Actor via HTTP Request to parse PDF font hierarchies into clean `#` / `##` Markdown headings, extract entities (emails, URLs, amounts, dates), and split pages into overlap-aware, token-counted RAG chunks.\n3. Formats each RAG chunk with `pageStart`, `pageEnd`, section `heading`, and `tokenEstimate` ready for Pinecone, Qdrant, Supabase `pgvector`, or OpenAI Embeddings.\n\n### Setup\n- Create an HTTP Query Auth credential in n8n (Query Name: `token`, Value: your Apify API token) and select it in the **Parse PDF into RAG Chunks** node.",
+        "height": 360,
+        "width": 460
+      },
+      "id": "7a8b1f20-1111-4a9b-8c10-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7a8b1f20-1111-4a9b-8c10-000000000002",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pdf-url-1",
+              "name": "pdfUrl",
+              "value": "https://arxiv.org/pdf/1706.03762",
+              "type": "string"
+            },
+            {
+              "id": "chunk-size",
+              "name": "chunkSizeTokens",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "chunk-overlap",
+              "name": "chunkOverlapTokens",
+              "value": 60,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a8b1f20-1111-4a9b-8c10-000000000003",
+      "name": "Set PDF URL & Chunk Options",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bitblox~pdf-to-rag-markdown/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"urls\": [\"{{ $json.pdfUrl }}\"],\n  \"outputMode\": \"chunks\",\n  \"chunkSizeTokens\": {{ $json.chunkSizeTokens }},\n  \"chunkOverlapTokens\": {{ $json.chunkOverlapTokens }},\n  \"extractEntities\": true,\n  \"maxPagesPerPdf\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7a8b1f20-1111-4a9b-8c10-000000000004",
+      "name": "Parse PDF into RAG Chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rag-text",
+              "name": "pageContent",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "rag-meta",
+              "name": "metadata",
+              "value": "={{ { source: $json.url, title: $json.title, heading: $json.heading, chunkIndex: $json.chunkIndex, pageStart: $json.pageStart, pageEnd: $json.pageEnd, tokenEstimate: $json.tokenEstimate } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a8b1f20-1111-4a9b-8c10-000000000005",
+      "name": "Format for Vector Store (pageContent + metadata)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        540
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set PDF URL & Chunk Options",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set PDF URL & Chunk Options": {
+      "main": [
+        [
+          {
+            "node": "Parse PDF into RAG Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse PDF into RAG Chunks": {
+      "main": [
+        [
+          {
+            "node": "Format for Vector Store (pageContent + metadata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
