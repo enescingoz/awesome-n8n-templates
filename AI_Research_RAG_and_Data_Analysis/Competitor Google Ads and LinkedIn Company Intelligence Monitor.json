@@ -1,0 +1,162 @@
+{
+  "name": "Competitor Google Ads & LinkedIn Company Intelligence Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Competitor Google Ads + LinkedIn Company Intel Monitor\n\nMonitors active Google Search/YouTube/Display ads for any competitor domain alongside their LinkedIn headcount, specialties, and follower count \u2014 pure HTTP, no cookies required.\n\n### Setup\n1. Set `APIFY_TOKEN` in your n8n environment variables.\n2. Replace `domain` and `companyUrls` with your target competitors.\n3. Connect the final summary node to Slack, Notion, or Google Sheets.",
+        "height": 260,
+        "width": 440
+      },
+      "id": "note-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "sched-1",
+      "name": "Weekly Competitor Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/clearstream~google-ads-transparency-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domain\": \"hubspot.com\",\n  \"region\": \"US\",\n  \"maxAds\": 25\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-ads",
+      "name": "Fetch Competitor Google Ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/clearstream~linkedin-company-scraper-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companyUrls\": [\n    \"https://www.linkedin.com/company/hubspot/\"\n  ]\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-co",
+      "name": "Enrich LinkedIn Company Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-1",
+      "name": "Combine Ads & Company Intel",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        720,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Competitor Check": {
+      "main": [
+        [
+          {
+            "node": "Fetch Competitor Google Ads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enrich LinkedIn Company Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Competitor Google Ads": {
+      "main": [
+        [
+          {
+            "node": "Combine Ads & Company Intel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich LinkedIn Company Profile": {
+      "main": [
+        [
+          {
+            "node": "Combine Ads & Company Intel",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
