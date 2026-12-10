@@ -1,0 +1,182 @@
+{
+  "name": "Monitor ATS Job Openings and Post Digest to Slack with JobPostings API",
+  "description": "Polls active Greenhouse, Lever, Ashby, and Workday ATS job postings by role and keyword via JobPostings API (pure HTTP Request, zero custom nodes) and posts a formatted hiring digest to Slack.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q-1",
+              "name": "query",
+              "value": "staff backend engineer",
+              "type": "string"
+            },
+            {
+              "id": "loc-1",
+              "name": "location",
+              "value": "Remote",
+              "type": "string"
+            },
+            {
+              "id": "lim-1",
+              "name": "limit",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "set-search-params-2",
+      "name": "Set Hiring Watch Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.jobpostingsapi.com/v1/jobs/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "location",
+              "value": "={{ $json.location }}"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.limit }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOBPOSTINGS_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-jobpostings-3",
+      "name": "Search Active ATS Jobs (JobPostings API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.first().json.data?.jobs || $input.first().json.data || [];\nif (!Array.isArray(jobs) || jobs.length === 0) {\n  return [{ json: { hasJobs: false, digest: 'No new matching ATS roles in this window.' } }];\n}\nconst lines = jobs.slice(0, 10).map((j, idx) => `${idx + 1}. *${j.title || 'Role'}* at *${j.company_name || j.company || 'Company'}* (${j.location || 'Remote'}) \u2014 <${j.apply_url || j.url || 'https://jobpostingsapi.com'}|Apply>`);\nreturn [{ json: { hasJobs: true, count: jobs.length, digest: `*New Verified ATS Job Postings (${jobs.length})*\\n` + lines.join('\\n') } }];"
+      },
+      "id": "format-digest-4",
+      "name": "Format Hiring Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#hiring-signals",
+          "mode": "name"
+        },
+        "text": "={{ $json.digest }}",
+        "otherOptions": {}
+      },
+      "id": "slack-post-5",
+      "name": "Post Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Set Hiring Watch Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Hiring Watch Parameters": {
+      "main": [
+        [
+          {
+            "node": "Search Active ATS Jobs (JobPostings API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Active ATS Jobs (JobPostings API)": {
+      "main": [
+        [
+          {
+            "node": "Format Hiring Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Hiring Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
