@@ -1,0 +1,157 @@
+{
+  "name": "SignalDelta v1.1 — Zero-Proxy Stateful ATS Hiring-Signal Delta (Greenhouse + Ashby + Lever)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SignalDelta — Zero-Proxy ATS Hiring Signals\n**Who this is for:** B2B outbound agencies, RevOps & Clay builders who want weekly **NEW-only** hiring signals (`SOC 2`, `Snowflake`, `Salesforce`, Exec hires) without paying `$300–$2,000/mo` in credits or broken LinkedIn scrapers.\n\n### Quick Setup (2 minutes)\n1. Edit **Target Account Watchlist** with your target companies (or swap for Google Sheets / CRM).\n2. Enable **Push Clean Signal** and paste your Clay or Slack Webhook URL.\n3. **IMPORTANT (`staticData` rule):** Click **Activate** (top-right toggle). In n8n, `$getWorkflowStaticData('global')` persists snapshots across **active scheduled runs**, NOT manual 'Test workflow' clicks!\n4. Need 100–5,000+ domains with automatic `/careers` ATS discovery? See `github.com/pooonggg/signaldelta-n8n-clay-kit`.",
+        "height": 290,
+        "width": 520,
+        "color": 4
+      },
+      "id": "node-sticky-setup",
+      "name": "Setup & Production Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, -40]
+    },
+    {
+      "parameters": {
+        "content": "## Production Guardrails Built In\n- `fullResponse: true` keeps Lever's top-level JSON array inside `body` so 1 company = 1 item (prevents array item splitting).\n- Non-200 HTTP errors skip snapshot overwrite so temporary rate limits never wipe your baseline.",
+        "height": 150,
+        "width": 440,
+        "color": 6
+      },
+      "id": "node-sticky-guard",
+      "name": "Why Full Response Is Enabled",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [760, 60]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "node-schedule",
+      "name": "Weekly Monday 9AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Paste target companies here (or replace with Google Sheets / HubSpot / Clay Webhook)\nconst domains = [\n  { domain: 'stripe.com', slug: 'stripe', ats: 'greenhouse' },\n  { domain: 'figma.com', slug: 'figma', ats: 'greenhouse' },\n  { domain: 'linear.app', slug: 'linear', ats: 'ashby' },\n  { domain: 'ramp.com', slug: 'ramp', ats: 'ashby' },\n  { domain: 'palantir.com', slug: 'palantir', ats: 'lever' }\n];\n\nconst endpointFor = (d) => {\n  if (d.ats === 'greenhouse') return `https://boards-api.greenhouse.io/v1/boards/${d.slug}/jobs?content=true`;\n  if (d.ats === 'ashby') return `https://api.ashbyhq.com/posting-api/job-board/${d.slug}?includeCompensation=true`;\n  if (d.ats === 'lever') return `https://api.lever.co/v0/postings/${d.slug}?mode=json`;\n  return '';\n};\n\nreturn domains.map((d) => ({ json: { ...d, apiUrl: endpointFor(d) } }));"
+      },
+      "id": "node-watchlist",
+      "name": "Target Account Watchlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.apiUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "node-http-ats",
+      "name": "Fetch Public ATS JSON (Zero Proxy)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stateful Delta Engine + Tech-Stack & Executive Buying-Signal Extractor (v1.1)\n// fullResponse=true guarantees 1:1 index alignment even when Lever returns a top-level JSON array.\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenJobs) staticData.seenJobs = {};\n\nconst SIGNALS = {\n  SOC2: /\\bsoc\\s*2\\b/i,\n  ISO27001: /\\biso\\s*27001\\b/i,\n  HIPAA: /\\bhipaa\\b/i,\n  Snowflake: /\\bsnowflake\\b/i,\n  Databricks: /\\bdatabricks\\b/i,\n  Salesforce: /\\bsalesforce\\b/i,\n  HubSpot: /\\bhubspot\\b/i,\n  Klaviyo: /\\bklaviyo\\b/i,\n  Shopify: /\\bshopify\\b/i,\n  Kubernetes: /\\bkubernetes\\b|\\bk8s\\b/i,\n  NetSuite: /\\bnetsuite\\b/i,\n  Workday: /\\bworkday\\b/i,\n  AI_LLM: /\\bllm\\b|\\bgenerative ai\\b|\\bagentic\\b|\\bopenai\\b|\\banthropic\\b/i\n};\nconst EXEC_RE = /\\b(chief|cto|cfo|cro|cmo|ciso|vp|vice president|head of|director of)\\b/i;\n\nconst responses = $input.all();\nconst watchlist = $('Target Account Watchlist').all();\nconst emitted = [];\n\nfor (let i = 0; i < responses.length; i++) {\n  const meta = watchlist[i]?.json || {};\n  const resp = responses[i]?.json || {};\n  const statusCode = Number(resp.statusCode || 0);\n  const body = resp.body;\n  const domain = meta.domain || 'unknown';\n  const ats = meta.ats || 'unknown';\n\n  // Production safety guard: skip snapshot overwrite on transient HTTP errors\n  if (statusCode !== 200 || !body) continue;\n\n  const prevIds = new Set(staticData.seenJobs[domain] || []);\n  const isBaseline = !staticData.seenJobs[domain];\n\n  let rawJobs = [];\n  if (ats === 'greenhouse' && Array.isArray(body.jobs)) {\n    rawJobs = body.jobs.map((j) => ({\n      id: `gh:${j.id}`, title: j.title || '', text: j.content || '',\n      location: j.location?.name || '', url: j.absolute_url || ''\n    }));\n  } else if (ats === 'ashby' && Array.isArray(body.jobs)) {\n    rawJobs = body.jobs.map((j) => ({\n      id: `ashby:${j.id}`, title: j.title || '', text: j.descriptionPlain || '',\n      location: j.location || '', url: j.jobUrl || '',\n      salary: j.compensation?.compensationTierSummary || ''\n    }));\n  } else if (ats === 'lever' && Array.isArray(body)) {\n    rawJobs = body.map((j) => ({\n      id: `lever:${j.id}`, title: j.text || '', text: j.descriptionPlain || '',\n      location: j.categories?.location || '', url: j.hostedUrl || ''\n    }));\n  }\n\n  const currentIds = [];\n  for (const j of rawJobs) {\n    currentIds.push(j.id);\n    if (!prevIds.has(j.id)) {\n      const haystack = `${j.title} ${j.text}`;\n      const signals = Object.entries(SIGNALS).filter(([, re]) => re.test(haystack)).map(([k]) => k);\n      emitted.push({\n        json: {\n          event: isBaseline ? 'BASELINE' : 'NEW_HIRING_SIGNAL',\n          domain,\n          ats,\n          job_id: j.id,\n          title: j.title,\n          location: j.location,\n          is_exec_hire: EXEC_RE.test(j.title),\n          salary_band: j.salary || '',\n          buying_signals: signals,\n          url: j.url,\n          detected_at: new Date().toISOString()\n        }\n      });\n    }\n  }\n\n  if (currentIds.length > 0) {\n    staticData.seenJobs[domain] = currentIds;\n  }\n}\n\nreturn emitted;"
+      },
+      "id": "node-delta",
+      "name": "Stateful Delta & Signal Extractor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-new",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "NEW_HIRING_SIGNAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-filter-new",
+      "name": "Only Emit NEW Signals (Skip Baseline)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [1180, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.com/replace-with-your-clay-or-slack-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "node-webhook-out",
+      "name": "Push Clean Signal to Clay / Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1420, 320],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Weekly Monday 9AM Trigger": {
+      "main": [[{ "node": "Target Account Watchlist", "type": "main", "index": 0 }]]
+    },
+    "Target Account Watchlist": {
+      "main": [[{ "node": "Fetch Public ATS JSON (Zero Proxy)", "type": "main", "index": 0 }]]
+    },
+    "Fetch Public ATS JSON (Zero Proxy)": {
+      "main": [[{ "node": "Stateful Delta & Signal Extractor", "type": "main", "index": 0 }]]
+    },
+    "Stateful Delta & Signal Extractor": {
+      "main": [[{ "node": "Only Emit NEW Signals (Skip Baseline)", "type": "main", "index": 0 }]]
+    },
+    "Only Emit NEW Signals (Skip Baseline)": {
+      "main": [[{ "node": "Push Clean Signal to Clay / Slack Webhook", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "signaldelta-oss-v1.1"
+  }
+}
