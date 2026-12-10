@@ -401,7 +401,7 @@ This is the largest category with 17 AI and LLM templates for n8n. Templates inc
 
 ### How do I build WhatsApp chatbots with n8n?
 
-This section includes 7 WhatsApp and cross-channel messaging automation templates for n8n. Automate sales meeting preparation with AI and Apify, build WhatsApp chatbots, capture leads to Google Sheets with Hebrew (RTL) auto-replies, send escalating invoice reminders, or use one workflow to receive and send messages across WhatsApp, Instagram DM, and Facebook Messenger. Ideal for customer service, sales, and business communication workflows.
+This section includes 10 WhatsApp and cross-channel messaging automation templates for n8n. Automate sales meeting preparation with AI and Apify, build WhatsApp chatbots, capture leads to Google Sheets with Hebrew (RTL) auto-replies, send escalating invoice reminders, or use one workflow to receive and send messages across WhatsApp, Instagram DM, and Facebook Messenger. Ideal for customer service, sales, and business communication workflows.
 
 | Title | Description | Department | Link |
 |---|---|---|---|
@@ -414,6 +414,7 @@ This section includes 7 WhatsApp and cross-channel messaging automation template
 | LeadBot 24h - AI WhatsApp Lead Qualification Bot | AI-powered n8n workflow that captures WhatsApp leads, scores intent with AI, and routes hot prospects to sales — 24/7, no paid APIs. Self-hosted via n8n + free LLMs. | Sales/Customer Service | [Link to Template](./WhatsApp/LeadBot%2024h%20-%20AI%20WhatsApp%20Lead%20Qualification.json) |
 | Respond to WhatsApp Messages with AI Like a Pro! | This workflow enables professional AI-powered responses to WhatsApp messages. | Customer Service/AI/Communication | [Link to Template](./WhatsApp/Respond%20to%20WhatsApp%20Messages%20with%20AI%20Like%20a%20Pro!.json) |
 | Qualify WhatsApp leads with an AI agent on the Meta Cloud API with handoff and follow-ups | Verifies the Meta webhook signature, ignores duplicate deliveries, answers pricing and greetings in the customer's language, offers calendar slots for bookings, pauses the AI on complaints and alerts the team, and nudges quiet conversations with free text inside 24 hours or an approved template outside it. | Sales/Customer Service/AI | [Link to Template](./WhatsApp/Qualify%20WhatsApp%20leads%20with%20an%20AI%20agent%20on%20the%20Meta%20Cloud%20API%20with%20handoff%20and%20follow-ups.json) |
+| WhatsApp Webhook Auto-Reply and Group Filter with LoginWA | Receives incoming WhatsApp messages via webhook, ignores group chats (`@g.us`) and non-message events, and sends an automated reply using only built-in n8n nodes (Webhook, IF, HTTP Request) with full support for both standard numbers and WhatsApp `@lid` sender IDs. | Customer Service/Development | [Link to Template](./WhatsApp/WhatsApp%20Webhook%20Auto-Reply%20and%20Group%20Filter%20with%20LoginWA.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
