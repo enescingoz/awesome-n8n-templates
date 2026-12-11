@@ -1,0 +1,229 @@
+{
+  "name": "Daily AI Industry Intel Digest (Apify AI Feed Cleaner)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000001",
+      "name": "Daily 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1001-4000-8000-000000000002",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "resource": "actor",
+        "operation": "run",
+        "actorId": {
+          "__rl": true,
+          "value": "huanxi12301/ai-feed-cleaner",
+          "mode": "id",
+          "cachedResultName": "AI Feed & Web Cleaner"
+        },
+        "jsonParameters": true,
+        "inputJson": "{\n  \"urls\": [\n    { \"url\": \"https://docs.n8n.io/release-notes/\" },\n    { \"url\": \"https://blog.apify.com/\" }\n  ],\n  \"feedUrls\": [\n    \"https://openai.com/news/rss.xml\",\n    \"https://huggingface.co/blog/feed.xml\"\n  ],\n  \"outputFormat\": \"markdown_and_json\",\n  \"fastMode\": true,\n  \"maxPages\": 20,\n  \"maxCharsPerItem\": 6000,\n  \"maxRunSecs\": 240,\n  \"respectRobotsTxt\": true,\n  \"includeLinks\": true,\n  \"includeMetadata\": true,\n  \"timeoutSecs\": 12\n}",
+        "waitForFinish": true
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000003",
+      "name": "Apify - Run AI Feed Cleaner",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [500, 340],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_WITH_APIFY_CREDENTIAL_ID",
+          "name": "Apify account"
+        }
+      },
+      "notes": "Solves @apify/n8n-nodes-apify 300s sync timeout & token bloat via fastMode=true + maxCharsPerItem=6000 + maxRunSecs=240. For >50 URLs, set waitForFinish=false and use Apify Webhook or Wait + Get Dataset polling."
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "operation": "Get items",
+        "datasetId": "={{ $json.defaultDatasetId }}"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000004",
+      "name": "Apify - Get Cleaned Items",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [760, 340],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_WITH_APIFY_CREDENTIAL_ID",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawItems = $input.all().map(i => i.json);\nconst extracted = rawItems.filter(item => item.status === 'extracted' && item.title);\nconst seenHashes = new Set();\nconst unique = [];\n\nfor (const item of extracted) {\n  const key = item.contentHash || item.url;\n  if (!seenHashes.has(key)) {\n    seenHashes.add(key);\n    unique.push(item);\n  }\n}\n\nconst topItems = unique.slice(0, 12);\nconst lines = topItems.map((item, idx) => {\n  const desc = (item.description || '').slice(0, 180);\n  const tokens = item.estimatedTokens || 0;\n  return `${idx + 1}. **${item.title}** (~${tokens} tokens)\\n   ${item.url}\\n   ${desc}`;\n});\n\nconst digestMarkdown = topItems.length\n  ? `### Daily AI Industry Intel (${new Date().toISOString().slice(0, 10)})\\n\\nExtracted ${topItems.length} clean items:\\n\\n${lines.join('\\n\\n')}`\n  : '';\n\nreturn [{\n  json: {\n    itemCount: topItems.length,\n    skippedCount: rawItems.length - extracted.length,\n    digestMarkdown,\n    items: topItems\n  }\n}];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000005",
+      "name": "Format AI Intel Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-items",
+              "leftValue": "={{ $json.itemCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000006",
+      "name": "Has New Intel Items?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1260, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AI_DIGEST_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.digestMarkdown, itemCount: $json.itemCount }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000007",
+      "name": "Push Digest to Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1520, 240],
+      "notes": "Works with Slack, Discord, Mattermost, or any custom webhook endpoint."
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1001-4000-8000-000000000008",
+      "name": "Skip Empty Digest",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1520, 440]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Trigger": {
+      "main": [
+        [
+          {
+            "node": "Apify - Run AI Feed Cleaner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Apify - Run AI Feed Cleaner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify - Run AI Feed Cleaner": {
+      "main": [
+        [
+          {
+            "node": "Apify - Get Cleaned Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify - Get Cleaned Items": {
+      "main": [
+        [
+          {
+            "node": "Format AI Intel Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format AI Intel Digest": {
+      "main": [
+        [
+          {
+            "node": "Has New Intel Items?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has New Intel Items?": {
+      "main": [
+        [
+          {
+            "node": "Push Digest to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Empty Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    { "name": "ai" },
+    { "name": "apify" },
+    { "name": "rss" },
+    { "name": "digest" }
+  ]
+}
