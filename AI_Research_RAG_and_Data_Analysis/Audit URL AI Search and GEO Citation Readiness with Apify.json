@@ -1,0 +1,370 @@
+{
+  "name": "Audit URL AI Search and GEO Citation Readiness with Apify",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b71e9557-1999-4a4d-82e1-ba3c845f3966",
+      "name": "Submit Website URL",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {
+        "authentication": "none",
+        "formDescription": "Audit any public URL for ChatGPT, Claude, Perplexity, and Google AI Overviews citation readiness.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Website URL to Audit",
+              "fieldName": "targetUrl",
+              "fieldType": "text",
+              "placeholder": "https://ataflow-studio.pages.dev/en/",
+              "requiredField": true
+            },
+            {
+              "defaultValue": "true",
+              "fieldLabel": "Deep Crawler Check (robots.txt & llms.txt)",
+              "fieldName": "deepAudit",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "true"
+                  },
+                  {
+                    "option": "false"
+                  }
+                ]
+              },
+              "fieldType": "dropdown",
+              "requiredField": false
+            }
+          ]
+        },
+        "formTitle": "AI Search & GEO Citation Readiness Auditor",
+        "responseMode": "lastNode"
+      },
+      "webhookId": "93daceaa-1a1e-459d-bf5f-fcaede3aaf83"
+    },
+    {
+      "id": "b5b55a30-b1b9-4c32-b800-d99a83e928f5",
+      "name": "Validate Public URL",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "starts-http",
+              "leftValue": "={{ String($(\"Submit Website URL\").item.json.targetUrl ?? $(\"Submit Website URL\").item.json[\"Website URL to Audit\"] ?? \"\").trim().toLowerCase() }}",
+              "operator": {
+                "operation": "startsWith",
+                "type": "string"
+              },
+              "rightValue": "http"
+            },
+            {
+              "id": "no-localhost",
+              "leftValue": "={{ String($(\"Submit Website URL\").item.json.targetUrl ?? $(\"Submit Website URL\").item.json[\"Website URL to Audit\"] ?? \"\").toLowerCase() }}",
+              "operator": {
+                "operation": "notContains",
+                "type": "string"
+              },
+              "rightValue": "localhost"
+            },
+            {
+              "id": "no-loopback",
+              "leftValue": "={{ String($(\"Submit Website URL\").item.json.targetUrl ?? $(\"Submit Website URL\").item.json[\"Website URL to Audit\"] ?? \"\") }}",
+              "operator": {
+                "operation": "notContains",
+                "type": "string"
+              },
+              "rightValue": "127.0.0.1"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      }
+    },
+    {
+      "id": "15f1bd24-14c2-4119-bcdc-1f4c64c09fc6",
+      "name": "Show Invalid URL Notice",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        544
+      ],
+      "parameters": {
+        "completionMessage": "Please enter a public http:// or https:// URL. Private network or localhost addresses are blocked.",
+        "completionTitle": "Invalid Public URL",
+        "operation": "completion",
+        "respondWith": "text"
+      },
+      "webhookId": "2de19030-2e00-45d7-b4ee-914b539ee472"
+    },
+    {
+      "id": "dcb22ae2-e23b-44ee-8944-8c7d0d67f0b5",
+      "name": "Run GEO Citation Auditor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        320
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpBearerAuth",
+        "jsonBody": "={{ JSON.stringify({ url: $(\"Submit Website URL\").item.json.targetUrl ?? $(\"Submit Website URL\").item.json[\"Website URL to Audit\"], deep: ($(\"Submit Website URL\").item.json.deepAudit ?? $(\"Submit Website URL\").item.json[\"Deep Crawler Check (robots.txt & llms.txt)\"]) === \"true\" }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://api.apify.com/v2/acts/anhtuananh~ai-search-geo-citation-auditor-mcp/run-sync-get-dataset-items"
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Apify API Bearer Token"
+        }
+      }
+    },
+    {
+      "id": "777ecd90-1bc4-4e7a-bfbb-c0b63e21236f",
+      "name": "Check GEO Score Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "score-ge-75",
+              "leftValue": "={{ Number($(\"Run GEO Citation Auditor (Apify)\").item.json.geoScore ?? 0) }}",
+              "operator": {
+                "operation": "gte",
+                "type": "number"
+              },
+              "rightValue": 75
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      }
+    },
+    {
+      "id": "c5d19d18-93d7-4bd4-8fbf-cb0318d433ac",
+      "name": "Show Citation-Ready Report",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        912,
+        112
+      ],
+      "parameters": {
+        "completionMessage": "=Audited URL: {{ $(\"Run GEO Citation Auditor (Apify)\").item.json.url || $(\"Submit Website URL\").item.json.targetUrl || $(\"Submit Website URL\").item.json[\"Website URL to Audit\"] }}\nGEO Score: {{ $(\"Run GEO Citation Auditor (Apify)\").item.json.geoScore }}/100\n\nFull checklist & docs: https://ataflow-studio.pages.dev/docs/ai-search-geo-citation-auditor/",
+        "completionTitle": "=Citation Ready ({{ $(\"Run GEO Citation Auditor (Apify)\").item.json.geoScore }}/100 - Grade {{ $(\"Run GEO Citation Auditor (Apify)\").item.json.grade || \"A\" }})",
+        "operation": "completion",
+        "respondWith": "text"
+      },
+      "webhookId": "4871a55a-c3ef-4e5d-98c6-0f76123454bf"
+    },
+    {
+      "id": "992fcd05-4a39-4e01-a0a3-81644762051f",
+      "name": "Show Priority Remediation Plan",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        912,
+        336
+      ],
+      "parameters": {
+        "completionMessage": "=Audited URL: {{ $(\"Run GEO Citation Auditor (Apify)\").item.json.url || $(\"Submit Website URL\").item.json.targetUrl || $(\"Submit Website URL\").item.json[\"Website URL to Audit\"] }}\nPriority Fixes:\n{{ ($(\"Run GEO Citation Auditor (Apify)\").item.json.recommendations || [\"Allow GPTBot/ClaudeBot in robots.txt and add /llms.txt\"]).slice(0, 5).join(\"\\n- \") }}\n\nGEO Guide: https://ataflow-studio.pages.dev/docs/ai-search-geo-citation-auditor/geo-checklist/",
+        "completionTitle": "=Optimization Needed ({{ $(\"Run GEO Citation Auditor (Apify)\").item.json.geoScore ?? 0 }}/100)",
+        "operation": "completion",
+        "respondWith": "text"
+      },
+      "webhookId": "d4dce7d5-929b-4825-afd4-6fd0b4963da4"
+    },
+    {
+      "id": "56972288-9d2f-4965-aaa2-f059e8d67eeb",
+      "name": "Show Audit Error Guidance",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        496
+      ],
+      "parameters": {
+        "completionMessage": "=Error: {{ $json.error?.message || $json.message || \"Verify your Apify Bearer Auth token in n8n Credentials and confirm the target URL is publicly reachable.\" }}",
+        "completionTitle": "GEO Audit Request Failed",
+        "operation": "completion",
+        "respondWith": "text"
+      },
+      "webhookId": "8250deea-9a7a-4ae2-9581-65a2dd2937f0"
+    },
+    {
+      "id": "ce606099-6cde-41b5-84f9-87b11e94b935",
+      "name": "Overview Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        192
+      ],
+      "parameters": {
+        "color": 3,
+        "content": "### Audit URL AI Search & GEO Citation Readiness\n\n### How it works\n1. Submit any public URL via n8n Form Trigger with optional deep robots.txt/llms.txt inspection.\n2. Guard branch validates the scheme and blocks localhost targets.\n3. Apify GEO Citation Auditor runs synchronously (3 retries, continueErrorOutput).\n4. Score triage branches at >= 75 to present either a Citation-Ready report or prioritized remediation steps.\n\n### Setup\n1. Copy your Apify API token from console.apify.com.\n2. Bind a Bearer Auth (httpBearerAuth) credential to \"Run GEO Citation Auditor (Apify)\".\n3. Full documentation: https://ataflow-studio.pages.dev/docs/ai-search-geo-citation-auditor/n8n/\n\n### Customization\nRaise the score threshold from 75 to 85 or replace Form Completion with Slack/Gmail alerts.",
+        "height": 496,
+        "width": 416
+      }
+    },
+    {
+      "id": "64b76e3f-d7c0-4f4c-a9f9-dd00367ea22a",
+      "name": "Section 1 - URL Input & Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "content": "### 1. URL Input & Guard",
+        "height": 480,
+        "width": 384
+      }
+    },
+    {
+      "id": "bb833a18-09ba-4cff-9213-25391e58a8ab",
+      "name": "Section 2 - Apify GEO Citation Audit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "content": "### 2. Apify GEO Citation Audit",
+        "height": 272,
+        "width": 192
+      }
+    },
+    {
+      "id": "f06015f3-df39-4209-ab04-1dcf03ded828",
+      "name": "Section 3 - Score Triage & Report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        16
+      ],
+      "parameters": {
+        "color": 7,
+        "content": "### 3. Score Triage & Report",
+        "height": 640,
+        "width": 448
+      }
+    }
+  ],
+  "connections": {
+    "Submit Website URL": {
+      "main": [
+        [
+          {
+            "node": "Validate Public URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Public URL": {
+      "main": [
+        [
+          {
+            "node": "Run GEO Citation Auditor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Invalid URL Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run GEO Citation Auditor (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Check GEO Score Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Audit Error Guidance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check GEO Score Threshold": {
+      "main": [
+        [
+          {
+            "node": "Show Citation-Ready Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Priority Remediation Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
