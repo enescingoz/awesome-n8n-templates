@@ -1,4 +1,4 @@
-# Awesome n8n Templates
+<img width="1204" height="377" alt="image" src="https://github.com/user-attachments/assets/11c9688a-78eb-475c-b3d8-02dcd49733cb" /># Awesome n8n Templates
 
 > A curated collection of 280+ n8n workflow template files for Gmail, Telegram, OpenAI, WhatsApp, Slack, Discord, WordPress, Google Sheets, and dozens of other platforms. Review, configure, and test each workflow before use. Continuously updated as of August 2026.
 
@@ -525,10 +525,11 @@ This section contains 5 form and survey automation templates for n8n. Conduct AI
 
 ### What n8n templates exist for AI research, RAG, and data analysis?
 
-Explore 39 AI research, RAG, and data analysis templates for n8n -- the largest category in this collection. Templates cover deep research agents with Apify and OpenAI, autonomous web crawlers, RAG chatbots with Qdrant and Pinecone, TradingView chart analysis, Hugging Face paper summarization, financial document assistants, SEO keyword generation, sentiment analysis, visual regression testing, and vector database analysis for anomaly detection and KNN classification.
+Explore 40 AI research, RAG, and data analysis templates for n8n -- the largest category in this collection. Templates cover deep research agents with Apify and OpenAI, autonomous web crawlers, RAG chatbots with Qdrant and Pinecone, TradingView chart analysis, Hugging Face paper summarization, financial document assistants, SEO keyword generation, sentiment analysis, visual regression testing, and vector database analysis for anomaly detection and KNN classification.
 
 | Workflow Title | Description | Department | Link to Template |
 |---|---|---|---|
+| Jylus – Unified AI Memory, State, Search and Evidence | Integrates Jylus AI infrastructure with n8n for persistent memory, verified data storage and contextual evidence retrieval without additional LLM calls. | Engineering, AI Automation | [Link to Template](AI_Research_RAG_and_Data_Analysis/Jylus_n8n_workflow.json) |
 | Bilig WorkPaper MCP formula engine for n8n agents | Calls Bilig's public MCP endpoint from n8n to write a spreadsheet formula, calculate the result, and verify restored readback without Excel UI automation. | Engineering, AI Automation | [Link to Template](AI_Research_RAG_and_Data_Analysis/Bilig%20WorkPaper%20MCP%20formula%20engine%20for%20n8n%20agents.json) |
 | Analyze tradingview.com charts with Chrome extension, N8N and OpenAI | Analyzes TradingView charts using a Chrome extension, n8n, and OpenAI for automated insights. | Data Analysis | [Link to Template](./AI_Research_RAG_and_Data_Analysis/Analyze%20tradingview.com%20charts%20with%20Chrome%20extension,%20N8N%20and%20OpenAI.json) |
 | Automated Hugging Face Paper Summary Fetching & Categorization Workflow | Automates fetching, summarizing, and categorizing research papers from Hugging Face. | AI Research | [Link to Template](./AI_Research_RAG_and_Data_Analysis/Automated%20Hugging%20Face%20Paper%20Summary%20Fetching%20%26%20Categorization%20Workflow.json) |
