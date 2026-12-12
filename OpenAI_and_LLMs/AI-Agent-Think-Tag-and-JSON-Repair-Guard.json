@@ -1,0 +1,196 @@
+{
+  "name": "01 - DeepSeek <think> Tag Stripper & Strict JSON Repair (n8n#13149)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 — DeepSeek `<think>` Stripper & Strict JSON Repair\nFixes **n8n-io/n8n#13149** where reasoning models (DeepSeek-R1, QwQ, Claude extended thinking) emit `<think>...</think>` blocks or markdown code fences that break downstream JSON parsers.\n\n**Inputs:** `{ rawOutput, requiredKeys? }`\n**Outputs:** `{ ok, data, thinkStripped, thinkBlockCount, repaired, missingKeys, error }`\n\nPart of **n8n Agent Guard** (Free Starter Template 1/3).",
+        "height": 220,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-01-think-repair",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 40]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "trigger-01-think-repair",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const REASONING_PAIR_RE = /<(think|reasoning|thought|analysis)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi;\nconst UNCLOSED_OPEN_RE = /<(think|reasoning|thought|analysis)\\b[^>]*>[\\s\\S]*$/i;\nconst ORPHAN_CLOSE_RE = /^[\\s\\S]*?<\\/(think|reasoning|thought|analysis)\\s*>/i;\nconst FENCE_RE = /```(?:json|jsonc|javascript|js)?\\s*([\\s\\S]*?)```/gi;\n\nfunction stripThinkTags(rawText) {\n  if (typeof rawText !== 'string') {\n    return { cleaned: '', thinkBlocks: [], hadUnclosedThink: false };\n  }\n  let text = rawText.replace(/^\\uFEFF/, '');\n  const thinkBlocks = [];\n  let hadUnclosedThink = false;\n  text = text.replace(REASONING_PAIR_RE, (full) => {\n    thinkBlocks.push(full);\n    return '\\n';\n  });\n  if (ORPHAN_CLOSE_RE.test(text)) {\n    const m = text.match(ORPHAN_CLOSE_RE);\n    if (m) {\n      thinkBlocks.push(m[0]);\n      text = text.slice(m[0].length);\n      hadUnclosedThink = true;\n    }\n  }\n  if (UNCLOSED_OPEN_RE.test(text)) {\n    const m = text.match(UNCLOSED_OPEN_RE);\n    if (m) {\n      thinkBlocks.push(m[0]);\n      text = text.slice(0, m.index);\n      hadUnclosedThink = true;\n    }\n  }\n  return { cleaned: text.trim(), thinkBlocks, hadUnclosedThink };\n}\n\nfunction extractBalancedJsonCandidate(text) {\n  if (!text) return null;\n  const fencedMatches = [];\n  let match;\n  FENCE_RE.lastIndex = 0;\n  while ((match = FENCE_RE.exec(text)) !== null) {\n    if (match[1] && match[1].trim()) fencedMatches.push(match[1].trim());\n  }\n  const candidates = fencedMatches.length > 0 ? [...fencedMatches, text] : [text];\n  for (const source of candidates) {\n    const startObj = source.indexOf('{');\n    const startArr = source.indexOf('[');\n    let start = startObj !== -1 && startArr !== -1 ? Math.min(startObj, startArr) : Math.max(startObj, startArr);\n    if (start === -1) continue;\n    const stack = [];\n    let inString = false;\n    let escaped = false;\n    for (let i = start; i < source.length; i++) {\n      const ch = source[i];\n      if (inString) {\n        if (escaped) escaped = false;\n        else if (ch === '\\\\') escaped = true;\n        else if (ch === '\"') inString = false;\n        continue;\n      }\n      if (ch === '\"') inString = true;\n      else if (ch === '{' || ch === '[') stack.push(ch === '{' ? '}' : ']');\n      else if (ch === '}' || ch === ']') {\n        if (stack.length > 0 && stack[stack.length - 1] === ch) {\n          stack.pop();\n          if (stack.length === 0) return source.slice(start, i + 1);\n        }\n      }\n    }\n    if (stack.length > 0) {\n      let repaired = source.slice(start);\n      if (inString) repaired += '\"';\n      repaired = repaired.replace(/,\\s*$/, '');\n      while (stack.length > 0) repaired += stack.pop();\n      return repaired;\n    }\n  }\n  return null;\n}\n\nfunction sanitizeJsonSyntax(candidate) {\n  return candidate\n    .replace(/[\\u201C\\u201D]/g, '\"')\n    .replace(/[\\u2018\\u2019]/g, \"'\")\n    .replace(/,\\s*([}\\]])/g, '$1')\n    .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, '')\n    .trim();\n}\n\nfunction repairLlmJson(input, requiredKeys = []) {\n  if (input !== null && typeof input === 'object' && !Array.isArray(input)) {\n    const missing = requiredKeys.filter((k) => !(k in input));\n    return {\n      ok: missing.length === 0,\n      data: input,\n      rawText: JSON.stringify(input),\n      cleanedText: JSON.stringify(input),\n      thinkStripped: false,\n      thinkBlockCount: 0,\n      hadUnclosedThink: false,\n      repaired: false,\n      missingKeys: missing,\n      error: missing.length > 0 ? `Missing required keys: ${missing.join(', ')}` : null\n    };\n  }\n  const rawText = typeof input === 'string' ? input : String(input ?? '');\n  const { cleaned, thinkBlocks, hadUnclosedThink } = stripThinkTags(rawText);\n  const attempts = [];\n  const extracted = extractBalancedJsonCandidate(cleaned);\n  if (cleaned) attempts.push({ text: cleaned, repaired: false });\n  if (extracted && extracted !== cleaned) attempts.push({ text: extracted, repaired: true });\n  if (extracted) {\n    const sanitized = sanitizeJsonSyntax(extracted);\n    if (sanitized !== extracted) attempts.push({ text: sanitized, repaired: true });\n  } else if (cleaned) {\n    const sanitized = sanitizeJsonSyntax(cleaned);\n    if (sanitized !== cleaned) attempts.push({ text: sanitized, repaired: true });\n  }\n  let parsed = null;\n  let parseSuccess = false;\n  let wasRepaired = thinkBlocks.length > 0;\n  let lastErr = null;\n  for (const attempt of attempts) {\n    try {\n      parsed = JSON.parse(attempt.text);\n      parseSuccess = true;\n      wasRepaired = wasRepaired || attempt.repaired;\n      break;\n    } catch (err) {\n      lastErr = err;\n    }\n  }\n  if (!parseSuccess) {\n    return {\n      ok: false,\n      data: null,\n      rawText,\n      cleanedText: cleaned,\n      thinkStripped: thinkBlocks.length > 0,\n      thinkBlockCount: thinkBlocks.length,\n      hadUnclosedThink,\n      repaired: false,\n      missingKeys: requiredKeys,\n      error: lastErr ? lastErr.message : 'No valid JSON found in LLM output'\n    };\n  }\n  const missing = parsed && typeof parsed === 'object' && !Array.isArray(parsed)\n    ? requiredKeys.filter((k) => !(k in parsed))\n    : requiredKeys;\n  return {\n    ok: missing.length === 0,\n    data: parsed,\n    rawText,\n    cleanedText: cleaned,\n    thinkStripped: thinkBlocks.length > 0,\n    thinkBlockCount: thinkBlocks.length,\n    hadUnclosedThink,\n    repaired: wasRepaired,\n    missingKeys: missing,\n    error: missing.length > 0 ? `Missing required keys: ${missing.join(', ')}` : null\n  };\n}\n\nconst items = $input.all();\nreturn items.map((item) => {\n  const j = item.json || {};\n  const rawInput = j.rawOutput ?? j.output ?? j.text ?? j.response ?? j;\n  const reqKeys = Array.isArray(j.requiredKeys) ? j.requiredKeys : [];\n  return { json: repairLlmJson(rawInput, reqKeys) };\n});"
+      },
+      "id": "code-01-think-repair",
+      "name": "Strip Think Tags & Repair JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ok-true",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-01-valid-json",
+      "name": "Valid JSON Parsed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-data",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "object"
+            },
+            {
+              "id": "assign-think-stripped",
+              "name": "thinkStripped",
+              "value": "={{ $json.thinkStripped }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-01-success",
+      "name": "Return Repaired JSON",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-fail-ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-fail-err",
+              "name": "error",
+              "value": "={{ $json.error }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-fail-cleaned",
+              "name": "cleanedText",
+              "value": "={{ $json.cleanedText }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-01-failure",
+      "name": "Return Structured Parse Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 440]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Strip Think Tags & Repair JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strip Think Tags & Repair JSON": {
+      "main": [
+        [
+          {
+            "node": "Valid JSON Parsed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid JSON Parsed?": {
+      "main": [
+        [
+          {
+            "node": "Return Repaired JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Structured Parse Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01-think-tag-json-repair-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "n8n-agent-guard-01",
+  "tags": [
+    {
+      "name": "ai-agent"
+    },
+    {
+      "name": "deepseek"
+    },
+    {
+      "name": "json-repair"
+    }
+  ]
+}

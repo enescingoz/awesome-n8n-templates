@@ -1,0 +1,189 @@
+{
+  "name": "03 - Empty-Observation Cross-Check Guard (n8n#38870)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 — Empty-Observation Cross-Check Guard\nFixes **n8n-io/n8n#38870** where AI Agent `toolWorkflow`/`toolCode` intermittently returns `\"\"` despite successful execution.\n\nInspects `intermediateSteps` (or `directObservation`), recovers from an optional `cachedResults` map if available, and blocks silent hallucination by returning `guardAction: \"retry_or_halt\"` on unresolved empty observations.\n\nPart of **n8n Agent Guard** (Free Starter Template 3/3).",
+        "height": 230,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-03-empty-obs",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 40]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "trigger-03-empty-obs",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const EMPTY_PLACEHOLDERS = new Set([\n  '', 'null', 'undefined', 'no output', 'no output returned', 'there was no output', 'empty', '{}', '[]'\n]);\n\nfunction isEmptyObservation(observation) {\n  if (observation === null || observation === undefined) return true;\n  if (typeof observation === 'string') return EMPTY_PLACEHOLDERS.has(observation.trim().toLowerCase());\n  if (Array.isArray(observation)) return observation.length === 0;\n  if (typeof observation === 'object') return Object.keys(observation).length === 0;\n  return false;\n}\n\nfunction normalizeIntermediateSteps(steps) {\n  if (!Array.isArray(steps)) return [];\n  return steps.map((step, index) => ({\n    index,\n    tool: String(step?.action?.tool ?? step?.tool ?? step?.name ?? `tool_step_${index + 1}`),\n    input: step?.action?.toolInput ?? step?.input ?? step?.args ?? null,\n    observation: step?.observation ?? step?.output ?? step?.result ?? ''\n  }));\n}\n\nfunction crosscheck(j) {\n  const intermediateSteps = Array.isArray(j.intermediateSteps) ? j.intermediateSteps : [];\n  const directObservation = j.directObservation;\n  const toolName = String(j.toolName || 'tool_workflow');\n  const cachedResults = j.cachedResults && typeof j.cachedResults === 'object' ? j.cachedResults : {};\n  const requiredFields = Array.isArray(j.requiredFields) ? j.requiredFields : [];\n\n  const steps = intermediateSteps.length > 0\n    ? normalizeIntermediateSteps(intermediateSteps)\n    : directObservation !== undefined\n      ? [{ index: 0, tool: toolName, input: null, observation: directObservation }]\n      : [];\n\n  if (steps.length === 0) {\n    return {\n      status: 'no_tool_steps',\n      hasEmptyObservation: false,\n      recoveredCount: 0,\n      unresolvedCount: 0,\n      steps: [],\n      guardAction: 'pass',\n      summaryForAgent: 'No tool steps present to cross-check.'\n    };\n  }\n\n  let recoveredCount = 0;\n  let unresolvedCount = 0;\n  const checkedSteps = steps.map((step) => {\n    if (!isEmptyObservation(step.observation)) {\n      let missingFields = [];\n      if (requiredFields.length > 0) {\n        let parsed = step.observation;\n        if (typeof parsed === 'string') {\n          try { parsed = JSON.parse(parsed); } catch { parsed = null; }\n        }\n        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {\n          missingFields = requiredFields.filter((f) => !(f in parsed));\n        } else {\n          missingFields = [...requiredFields];\n        }\n      }\n      return {\n        ...step,\n        wasEmpty: false,\n        recoveredFromCache: false,\n        missingFields,\n        verifiedObservation: step.observation,\n        status: missingFields.length === 0 ? 'verified' : 'incomplete_observation'\n      };\n    }\n    const cached = cachedResults[step.tool];\n    if (cached !== undefined && !isEmptyObservation(cached)) {\n      recoveredCount += 1;\n      return {\n        ...step,\n        wasEmpty: true,\n        recoveredFromCache: true,\n        missingFields: [],\n        verifiedObservation: cached,\n        status: 'recovered_from_cache'\n      };\n    }\n    unresolvedCount += 1;\n    return {\n      ...step,\n      wasEmpty: true,\n      recoveredFromCache: false,\n      missingFields: [],\n      verifiedObservation: JSON.stringify({\n        guard_warning: 'empty_tool_observation',\n        tool: step.tool,\n        issue_ref: 'n8n#38870',\n        message: 'Tool returned an empty observation despite execution. Do NOT assume success or invent values; re-run the tool once or report verification failure.'\n      }),\n      status: 'empty_unresolved'\n    };\n  });\n\n  return {\n    status: unresolvedCount > 0 ? 'empty_detected' : recoveredCount > 0 ? 'recovered' : 'healthy',\n    hasEmptyObservation: checkedSteps.some((s) => s.wasEmpty),\n    recoveredCount,\n    unresolvedCount,\n    steps: checkedSteps,\n    guardAction: unresolvedCount > 0 ? 'retry_or_halt' : recoveredCount > 0 ? 'recovered_continue' : 'pass',\n    summaryForAgent: unresolvedCount > 0\n      ? `Cross-check detected ${unresolvedCount} empty tool observation(s). Retry tool or abort before answering.`\n      : recoveredCount > 0\n        ? `Recovered ${recoveredCount} empty tool observation(s) from execution cache.`\n        : `All ${checkedSteps.length} tool observation(s) verified non-empty.`\n  };\n}\n\nconst items = $input.all();\nreturn items.map((item) => ({ json: crosscheck(item.json || {}) }));"
+      },
+      "id": "code-03-crosscheck",
+      "name": "Cross-Check Tool Observations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-unresolved-zero",
+              "leftValue": "={{ $json.unresolvedCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-03-healthy",
+      "name": "Observation Healthy or Recovered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [720, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-03-ok",
+              "name": "guardAction",
+              "value": "={{ $json.guardAction }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-03-steps",
+              "name": "steps",
+              "value": "={{ $json.steps }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-03-pass",
+      "name": "Continue Agent Pipeline",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-03-halt",
+              "name": "guardAction",
+              "value": "retry_or_halt",
+              "type": "string"
+            },
+            {
+              "id": "assign-03-summary",
+              "name": "summaryForAgent",
+              "value": "={{ $json.summaryForAgent }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-03-unresolved",
+              "name": "unresolvedCount",
+              "value": "={{ $json.unresolvedCount }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-03-halt",
+      "name": "Emit Retry-or-Halt Directive",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 440]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Cross-Check Tool Observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cross-Check Tool Observations": {
+      "main": [
+        [
+          {
+            "node": "Observation Healthy or Recovered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Observation Healthy or Recovered?": {
+      "main": [
+        [
+          {
+            "node": "Continue Agent Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emit Retry-or-Halt Directive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "03-empty-observation-crosscheck-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "n8n-agent-guard-03",
+  "tags": [
+    {
+      "name": "ai-agent"
+    },
+    {
+      "name": "observability"
+    },
+    {
+      "name": "reliability"
+    }
+  ]
+}
