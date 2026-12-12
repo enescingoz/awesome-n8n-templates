@@ -1,0 +1,297 @@
+{
+  "id": "logbrewProductionIssueTriage",
+  "name": "LogBrew Production Issue Triage and Incident Alert",
+  "description": "Polls new production issues with n8n-nodes-logbrew, classifies severity and occurrence thresholds, dispatches incident alerts to a webhook when enabled, and records a triage audit log back to LogBrew.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000001",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -220
+      ],
+      "parameters": {
+        "content": "## LogBrew Production Issue Triage and Incident Alert\n\nPolls new error groups from LogBrew, evaluates severity and occurrence count against your rules, sends a structured JSON alert to your webhook (Slack, Discord, Teams, or incident endpoint), and writes a triage audit log back to LogBrew.\n\n### Setup\n1. On self-hosted n8n, install the community node `n8n-nodes-logbrew` under **Settings > Community Nodes**.\n2. Create a **LogBrew API** credential (`logBrewApi`) with an Automation API Token from https://logbrew.co/account/api and a project Ingest Key (used by **Log Triage Audit to LogBrew**).\n3. Pick your LogBrew project in **LogBrew Trigger (New Issue)**.\n4. In **Triage Config**, set `targetEnvironment`, `minOccurrenceThreshold`, and `alertWebhookUrl`. Keep `sendWebhook` set to `false` until you inspect a test run, then switch it to `true`.\n\n### Optional auto-resolve\nTo close an issue from a downstream deployment or ticket workflow, add a **LogBrew** node with `Resource: Issue`, `Operation: Resolve`, and `issueId` set to `={{ $json.id }}`.\n\nPackage source and docs: https://github.com/LogBrewCo/sdk/tree/main/apps/n8n and https://docs.logbrew.co/guides/n8n.",
+        "width": 520,
+        "height": 420
+      }
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000002",
+      "name": "LogBrew Trigger (New Issue)",
+      "type": "n8n-nodes-logbrew.logBrewTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        40
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "event": "issueCreated",
+        "projectId": "YOUR_LOGBREW_PROJECT_ID"
+      },
+      "credentials": {
+        "logBrewApi": {
+          "id": "YOUR_LOGBREW_CREDENTIAL_ID",
+          "name": "LogBrew API"
+        }
+      }
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000003",
+      "name": "Triage Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        40
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-env",
+              "name": "targetEnvironment",
+              "value": "production",
+              "type": "string"
+            },
+            {
+              "id": "cfg-threshold",
+              "name": "minOccurrenceThreshold",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-send",
+              "name": "sendWebhook",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-webhook",
+              "name": "alertWebhookUrl",
+              "value": "https://hooks.example.com/services/REPLACE_WITH_YOUR_WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000004",
+      "name": "Classify Issue Priority",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        40
+      ],
+      "parameters": {
+        "jsCode": "const severityOrder = { critical: 4, error: 3, warning: 2, info: 1, debug: 0 };\n\nreturn $input.all().map((item) => {\n  const d = item.json || {};\n  const severity = String(d.severity || 'error').toLowerCase();\n  const rank = severityOrder[severity] ?? 1;\n  const environment = String(d.environment || 'production');\n  const targetEnvironment = String(d.targetEnvironment || '').trim();\n  const occurrences = Number(d.occurrence_count || 0);\n  const minThreshold = Number(d.minOccurrenceThreshold ?? 5);\n  const isTargetEnv = targetEnvironment === '' || environment.toLowerCase() === targetEnvironment.toLowerCase();\n\n  const shouldPage = isTargetEnv && (rank >= 4 || (rank >= 3 && occurrences >= minThreshold));\n  const triageBucket = shouldPage ? 'page-oncall' : rank >= 3 ? 'backlog-triage' : 'low-priority';\n\n  const alertPayload = {\n    text: `[${severity.toUpperCase()}] ${d.title || 'Untitled issue'} (${d.service_name || 'unknown-service'} / ${environment}, ${occurrences} occurrences) ${d.url || ''}`.trim(),\n    issueId: d.id || '',\n    projectId: d.project_id || '',\n    title: d.title || '',\n    message: d.message || '',\n    severity,\n    status: d.status || 'unresolved',\n    triageBucket,\n    environment,\n    serviceName: d.service_name || '',\n    release: d.release || '',\n    occurrenceCount: occurrences,\n    firstSeenAt: d.first_seen_at || '',\n    lastSeenAt: d.last_seen_at || '',\n    issueUrl: d.url || ''\n  };\n\n  const triageAttributes = JSON.stringify({\n    issue_id: d.id || '',\n    triage_bucket: triageBucket,\n    severity,\n    occurrence_count: occurrences,\n    paged: shouldPage && d.sendWebhook === true\n  });\n\n  return {\n    json: {\n      ...d,\n      severity,\n      triageBucket,\n      shouldPage,\n      sendWebhook: d.sendWebhook === true,\n      alertPayload,\n      triageAttributes\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000005",
+      "name": "Page On-Call?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-page",
+              "leftValue": "={{ $json.shouldPage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-send",
+              "leftValue": "={{ $json.sendWebhook }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000006",
+      "name": "Send Incident Alert Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.alertWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.alertPayload) }}",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000007",
+      "name": "Log Triage Audit to LogBrew",
+      "type": "n8n-nodes-logbrew.logBrew",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -60
+      ],
+      "parameters": {
+        "resource": "log",
+        "operation": "send",
+        "projectId": "={{ $('Classify Issue Priority').item.json.project_id }}",
+        "message": "={{ 'Incident alert dispatched for issue ' + $('Classify Issue Priority').item.json.id + ': ' + $('Classify Issue Priority').item.json.title }}",
+        "level": "warning",
+        "serviceName": "n8n-incident-triage",
+        "release": "={{ $('Classify Issue Priority').item.json.release || 'workflow' }}",
+        "environment": "={{ $('Classify Issue Priority').item.json.environment || 'production' }}",
+        "additionalFields": {
+          "attributes": "={{ $('Classify Issue Priority').item.json.triageAttributes }}"
+        }
+      },
+      "credentials": {
+        "logBrewApi": {
+          "id": "YOUR_LOGBREW_CREDENTIAL_ID",
+          "name": "LogBrew API"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "f4c2a100-0000-4000-8000-000000000008",
+      "name": "Record Triage Result Only",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        160
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "LogBrew Trigger (New Issue)": {
+      "main": [
+        [
+          {
+            "node": "Triage Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Config": {
+      "main": [
+        [
+          {
+            "node": "Classify Issue Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Issue Priority": {
+      "main": [
+        [
+          {
+            "node": "Page On-Call?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page On-Call?": {
+      "main": [
+        [
+          {
+            "node": "Send Incident Alert Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Triage Result Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Incident Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Log Triage Audit to LogBrew",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "DevOps"
+    },
+    {
+      "name": "Observability"
+    },
+    {
+      "name": "Incident Response"
+    }
+  ]
+}
