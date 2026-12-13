@@ -1,0 +1,113 @@
+{
+  "name": "Fix Model Output Doesnt Fit Required Format",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { case_id: \"1_markdown_fence_single_quotes\", raw_llm_output: \"Sure! Here is the JSON:\\n```json\\n{'lead_name': 'Grace Hopper', email: 'grace@example.com', 'priority': 'high', 'score': '94', 'qualified': 'true',}\\n```\" } },\n  { json: { case_id: \"2_trailing_prose_and_booleans\", raw_llm_output: \"{\\\"lead_name\\\": \\\"Alan Turing\\\", \\\"email\\\": \\\"alan@bletchley.uk\\\", \\\"priority\\\": \\\"medium\\\", \\\"score\\\": \\\"88\\\", \\\"qualified\\\": \\\"yes\\\"} Hope this helps!\" } },\n  { json: { case_id: \"3_missing_required_email_rejected\", raw_llm_output: \"{\\\"lead_name\\\": \\\"Incomplete Lead\\\", \\\"priority\\\": \\\"low\\\", \\\"score\\\": 40, \\\"qualified\\\": false}\" } },\n  { json: { case_id: \"4_unknown_hallucinated_keys_stripped\", raw_llm_output: \"{\\\"lead_name\\\": \\\"Ada Lovelace\\\", \\\"email\\\": \\\"ada@analytical.org\\\", \\\"priority\\\": \\\"high\\\", \\\"score\\\": 99, \\\"qualified\\\": true, \\\"hallucinated_secret\\\": \\\"drop_me\\\"}\" } },\n  { json: { case_id: \"5_clean_valid_passthrough\", raw_llm_output: \"{\\\"lead_name\\\": \\\"Claude Shannon\\\", \\\"email\\\": \\\"shannon@bell.org\\\", \\\"priority\\\": \\\"high\\\", \\\"score\\\": 100, \\\"qualified\\\": true}\" } }\n];"
+      },
+      "id": "replay-cases-2",
+      "name": "5 Malformed LLM Replay Cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Zero-LLM JSON Schema Healer for n8n\nconst REQUIRED = [\"lead_name\", \"email\", \"priority\", \"score\", \"qualified\"];\nconst ALLOWED = new Set(REQUIRED);\nconst PRIORITIES = new Set([\"low\", \"medium\", \"high\"]);\n\nfunction extractJsonSlice(raw) {\n  let s = String(raw || \"\").trim();\n  const fence = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fence) s = fence[1].trim();\n  const start = s.indexOf(\"{\");\n  const end = s.lastIndexOf(\"}\");\n  if (start === -1 || end === -1 || end <= start) return null;\n  s = s.slice(start, end + 1);\n  s = s.replace(/([{,]\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s*:/g, '$1\"$2\":');\n  s = s.replace(/'([^'\\\\]*(?:\\\\.[^'\\\\]*)*)'/g, (_, inner) => '\"' + inner.replace(/\"/g, '\\\\\"') + '\"');\n  s = s.replace(/,\\s*([}\\]])/g, \"$1\");\n  return s;\n}\n\nreturn $input.all().map((item) => {\n  const raw = item.json.raw_llm_output;\n  const repairs = [];\n  const errors = [];\n  const sliced = extractJsonSlice(raw);\n  if (!sliced) {\n    return { json: { case_id: item.json.case_id, status: \"REJECT_UNPARSEABLE\", valid: false, healed_json: null, repairs, errors: [\"No JSON object found\"] } };\n  }\n  let obj;\n  try {\n    obj = JSON.parse(sliced);\n  } catch (e) {\n    return { json: { case_id: item.json.case_id, status: \"REJECT_UNPARSEABLE\", valid: false, healed_json: null, repairs, errors: [e.message] } };\n  }\n  if (sliced !== String(raw || \"\").trim()) repairs.push(\"extracted_and_normalized_json_syntax\");\n  for (const k of Object.keys(obj)) {\n    if (!ALLOWED.has(k)) { delete obj[k]; repairs.push(\"dropped_unknown:\" + k); }\n  }\n  if (typeof obj.priority === \"string\" && obj.priority !== obj.priority.toLowerCase()) {\n    obj.priority = obj.priority.toLowerCase();\n    repairs.push(\"lowercased_enum:priority\");\n  }\n  if (typeof obj.score === \"string\" && /^-?\\d+(\\.\\d+)?$/.test(obj.score.trim())) {\n    obj.score = Number(obj.score.trim());\n    repairs.push(\"coerced_number:score\");\n  }\n  if (typeof obj.qualified === \"string\") {\n    const v = obj.qualified.trim().toLowerCase();\n    if ([\"true\", \"yes\", \"1\"].includes(v)) { obj.qualified = true; repairs.push(\"coerced_boolean:qualified\"); }\n    else if ([\"false\", \"no\", \"0\"].includes(v)) { obj.qualified = false; repairs.push(\"coerced_boolean:qualified\"); }\n  }\n  const missing = REQUIRED.filter((k) => obj[k] === undefined || obj[k] === null || obj[k] === \"\");\n  if (missing.length) errors.push(\"missing_required:\" + missing.join(\",\"));\n  if (obj.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(String(obj.email))) errors.push(\"invalid_email\");\n  if (obj.priority && !PRIORITIES.has(obj.priority)) errors.push(\"invalid_enum:priority\");\n  if (typeof obj.score !== \"number\" || Number.isNaN(obj.score)) errors.push(\"invalid_type:score\");\n  if (typeof obj.qualified !== \"boolean\") errors.push(\"invalid_type:qualified\");\n  const valid = errors.length === 0;\n  const status = !valid ? \"REJECT_SCHEMA_VIOLATION\" : (repairs.length ? \"REPAIRED_VALID\" : \"VALID_AS_IS\");\n  return { json: { case_id: item.json.case_id, status, valid, healed_json: valid ? obj : null, repairs, errors } };\n});"
+      },
+      "id": "healer-code-3",
+      "name": "Deterministic JSON Schema Healer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid-1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-valid-4",
+      "name": "Route Valid vs Rejected",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "5 Malformed LLM Replay Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Malformed LLM Replay Cases": {
+      "main": [
+        [
+          {
+            "node": "Deterministic JSON Schema Healer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic JSON Schema Healer": {
+      "main": [
+        [
+          {
+            "node": "Route Valid vs Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
