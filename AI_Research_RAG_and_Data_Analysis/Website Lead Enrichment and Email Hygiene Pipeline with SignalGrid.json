@@ -1,0 +1,72 @@
+{
+  "name": "SignalGrid: Domain -> Contacts + Tech Stack + Verified Emails Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalgrid-api.vercel.app/api/v1/extract",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\"https://linear.app\", \"https://stripe.com\"],\n  \"mode\": \"lead_enrichment\",\n  \"maxPagesPerDomain\": 3,\n  \"includeAeoAudit\": true\n}"
+      },
+      "id": "extract-1",
+      "name": "FastWeb Extract Contacts & Tech",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.results || [];\nconst emails = rows.flatMap(r => (r.emails || []).map(e => e.email));\nreturn [{ json: { emails, enrichedDomains: rows } }];"
+      },
+      "id": "collect-emails",
+      "name": "Collect Extracted Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalgrid-api.vercel.app/api/v1/verify-email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ emails: $json.emails }) }}"
+      },
+      "id": "verify-1",
+      "name": "EmailGuard Verify Deliverability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "FastWeb Extract Contacts & Tech", "type": "main", "index": 0 }]] },
+    "FastWeb Extract Contacts & Tech": { "main": [[{ "node": "Collect Extracted Emails", "type": "main", "index": 0 }]] },
+    "Collect Extracted Emails": { "main": [[{ "node": "EmailGuard Verify Deliverability", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {}
+}

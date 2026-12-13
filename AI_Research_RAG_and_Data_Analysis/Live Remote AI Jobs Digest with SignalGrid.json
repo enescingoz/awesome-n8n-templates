@@ -1,0 +1,39 @@
+{
+  "name": "SignalGrid: Fresh High-Salary Remote AI Jobs Feed",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 12 }] } },
+      "id": "sched-jobs",
+      "name": "Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalgrid-api.vercel.app/api/v1/jobs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search_jobs\",\n  \"query\": \"AI Engineer OR LLM OR Machine Learning\",\n  \"workplaceType\": \"remote\",\n  \"minSalaryUsd\": 150000,\n  \"postedWithinDays\": 7,\n  \"maxResults\": 50\n}"
+      },
+      "id": "fetch-jobs",
+      "name": "Search Live ATS Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Every 12 Hours": { "main": [[{ "node": "Search Live ATS Jobs", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {}
+}
