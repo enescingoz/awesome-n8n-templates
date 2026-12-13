@@ -1,0 +1,233 @@
+{
+  "name": "Dental Invoice Generation with Google Sheets and Email",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "dental-invoice",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "db01-0001-4000-8000-000000000001",
+      "name": "Invoice Webhook (dental-invoice)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        320
+      ],
+      "webhookId": "dental-invoice"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $input.first().json;\nconst patientId = String(src.patient_id || '').trim();\nconst patientName = String(src.patient_name || '').trim();\nconst patientEmail = String(src.patient_email || '').toLowerCase().trim();\nif (!patientId || !patientName || patientEmail.indexOf('@') === -1) {\n  return [{ json: { error: 'invoice rejected: patient_id, patient_name and patient_email all required', received: src } }];\n}\nconst lines = Array.isArray(src.treatment_plan_lines) ? src.treatment_plan_lines : [];\nif (lines.length === 0) {\n  return [{ json: { error: 'invoice rejected: treatment_plan_lines must be a non-empty array', received: src } }];\n}\nconst fee = function (v) { const n = Number(v); return isFinite(n) ? n : 0; };\nconst allowedSum = lines.reduce(function (sum, line) { return sum + fee(line.insurance_allowed_fee); }, 0);\nconst respSum = lines.reduce(function (sum, line) { return sum + fee(line.patient_responsibility_fee); }, 0);\nconst grossSum = lines.reduce(function (sum, line) { return sum + fee(line.fee); }, 0);\nconst today = $now.toFormat('yyyyMMdd');\nconst seq = String(Math.floor(Math.random() * 9000) + 1000);\nconst invoice_id = 'INV-' + today + '-' + seq;\nconst dueDate = $now.plus({ days: 14 }).toISODate();\nconst rows = lines.map(function (line) {\n  return {\n    procedure_code: String(line.procedure_code || '').trim(),\n    procedure_description: String(line.procedure_description || '').trim(),\n    fee: fee(line.fee),\n    insurance_allowed_fee: fee(line.insurance_allowed_fee),\n    patient_responsibility_fee: fee(line.patient_responsibility_fee)\n  };\n});\nconst summaryHtml = '<div style=\"font-family:sans-serif;max-width:600px\"><p>Hello ' + esc(patientName) + ',</p><p>Your dental invoice ' + invoice_id + ' is ready.</p><table border=\"0\" cellpadding=\"6\" cellspacing=\"0\"><tr><th align=\"left\">Line</th><th align=\"left\">Procedure</th><th align=\"right\" style=\"text-align:right\">Fee</th><th align=\"right\" style=\"text-align:right\">Insurance Allowed</th><th align=\"right\" style=\"text-align:right\">You Owe</th></tr>' + rows.map(function (r, i) {\n  return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.procedure_code) + ' — ' + esc(r.procedure_description) + '</td><td style=\"text-align:right\">$' + r.fee.toFixed(2) + '</td><td style=\"text-align:right\">$' + r.insurance_allowed_fee.toFixed(2) + '</td><td style=\"text-align:right\">$' + r.patient_responsibility_fee.toFixed(2) + '</td></tr>';\n}).join('') + '<tr><td colspan=\"2\" style=\"text-align:right\"><b>Totals</b></td><td style=\"text-align:right\"><b>$' + grossSum.toFixed(2) + '</b></td><td style=\"text-align:right\"><b>$' + allowedSum.toFixed(2) + '</b></td><td style=\"text-align:right\"><b>$' + respSum.toFixed(2) + '</b></td></tr></table><p>Gross: $' + grossSum.toFixed(2) + ' | Insurance-allowed estimate: $' + allowedSum.toFixed(2) + ' | Patient responsibility: $' + respSum.toFixed(2) + '. Due ' + dueDate + '. Questions? Reply to this email.</p><p style=\"color:#666;font-size:12px\">Automated invoice from the Dental Clinic Invoice & Billing Studio (n8n). All figures are estimates; final amounts are set by your payer and patient contract.</p></div>';\nconst esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };\nreturn [{ json: {\n  invoice_id: invoice_id, patient_id: patientId, patient_name: patientName, patient_email: patientEmail,\n  treatment_plan_lines: rows, gross_fee_usd: grossSum, insurance_allowed_usd: allowedSum,\n  patient_responsibility_usd: respSum, currency: 'USD', status: 'SENT', due_date: dueDate, created_at: $now.toISOString(),\n  email_subject: 'Your dental invoice ' + invoice_id + ' is ready',\n  email_html: summaryHtml,\n  manager_slack: 'NEW INVOICE ' + invoice_id + ' — ' + patientName + ' (' + patientId + ') gross $' + grossSum.toFixed(2) + ' / insurance-est $' + allowedSum.toFixed(2) + ' / patient $' + respSum.toFixed(2) + ', due ' + dueDate\n} }];"
+      },
+      "id": "db01-0002-4000-8000-000000000002",
+      "name": "Validate + Compute Splits + Totals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "doesNotExist"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db01-0003-4000-8000-000000000003",
+      "name": "Invoice Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Invoices spreadsheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Invoices"
+        },
+        "resource": "row",
+        "operation": "append",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "id": "db01-0004-4000-8000-000000000004",
+      "name": "Append Invoices Row (status SENT)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        960,
+        200
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "reports@YOUR-CLINIC.example.com",
+        "toEmail": "={{ $json.patient_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "emailFormat": "html",
+        "text": "={{ $json.email_html }}",
+        "options": {}
+      },
+      "id": "db01-0005-4000-8000-000000000005",
+      "name": "Invoice Email to Patient",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "channel": "#billing-ops",
+        "text": "={{ $json.manager_slack }}",
+        "otherOptions": {}
+      },
+      "id": "db01-0006-4000-8000-000000000006",
+      "name": "Slack Copy to Practice Manager",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        420
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SLACK_BOT_TOKEN)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Dental Bill 01 — Invoice Generation\nWebhook POST `dental-invoice` receives `{ patient_id, patient_name, patient_email, treatment_plan_lines: [{ procedure_code, procedure_description, fee, insurance_allowed_fee, patient_responsibility_fee }] }`.\n\n- Missing `patient_id` / `patient_name` / `patient_email`, or an empty `treatment_plan_lines` → one visible rejected item, no sheet row, no email.\n- Otherwise: the Code node validates, computes gross / insurance-allowed / patient-responsibility splits, mints `INV-` + `yyyyMMdd` + 4 random digits locally (no external dependency), sets `status: SENT`, appends one row to the `Invoices` tab, emails the itemized invoice summary to the patient, and posts a copy to `#billing-ops` for the practice manager.\n\n**Before activating:** attach Google + SMTP + Slack credentials, set the Invoices spreadsheet id, create the `Invoices` tab with the headers in README §Google Sheets schema, and POST your practice data to the `dental-invoice` webhook URL.",
+        "height": 520,
+        "width": 700,
+        "color": 4
+      },
+      "id": "db01-0007-4000-8000-000000000007",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ]
+    }
+  ],
+  "connections": {
+    "Invoice Webhook (dental-invoice)": [
+      [
+        "Validate + Compute Splits + Totals"
+      ]
+    ],
+    "Validate + Compute Splits + Totals": [
+      [
+        "Invoice Valid?"
+      ]
+    ],
+    "Invoice Valid?": [
+      [
+        "Append Invoices Row (status SENT)",
+        "Invoice Email to Patient",
+        "Slack Copy to Practice Manager"
+      ],
+      []
+    ],
+    "Append Invoices Row (status SENT)": [
+      [
+        null
+      ]
+    ],
+    "Invoice Email to Patient": [
+      [
+        null
+      ]
+    ],
+    "Slack Copy to Practice Manager": [
+      [
+        null
+      ]
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Invoice Webhook (dental-invoice)": [
+      {
+        "json": {
+          "patient_id": "P-555-0101",
+          "patient_name": "Morgan Vale (fictional demo)",
+          "patient_email": "patient-555-0101@clinic.example.com",
+          "treatment_plan_lines": [
+            {
+              "procedure_code": "D0150",
+              "procedure_description": "Comprehensive oral evaluation - new patient",
+              "fee": 180,
+              "insurance_allowed_fee": 145,
+              "patient_responsibility_fee": 35
+            },
+            {
+              "procedure_code": "D0210",
+              "procedure_description": "Intraoral complete series of radiographs",
+              "fee": 160,
+              "insurance_allowed_fee": 120,
+              "patient_responsibility_fee": 40
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "dental"
+    },
+    {
+      "name": "invoice-generation"
+    }
+  ]
+}
