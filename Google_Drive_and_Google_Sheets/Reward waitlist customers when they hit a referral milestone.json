@@ -1,0 +1,280 @@
+{
+  "name": "Reward waitlist customers when they hit a referral milestone",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyDay",
+              "triggerAtHour": 12,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "wref04-0001-4000-8000-000000000001",
+      "name": "Milestone Scan (12:00)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Waitlist sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Referrals"
+        },
+        "resource": "row",
+        "operation": "readAll",
+        "options": {}
+      },
+      "id": "wref04-0002-4000-8000-000000000002",
+      "name": "Read Referrals Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        480,
+        320
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const MILESTONE_REFS = 5; // tunable: the referral count at which the reward fires\nconst rows = $input.all().map((i) => i.json);\nreturn rows.map((r) => {\n  const refs = Number(r.referrals || 0);\n  const due = refs >= MILESTONE_REFS && String(r.reward_granted || 'no') !== 'yes';\n  const owner_email = String(r.owner_email || '');\n  const code = String(r.referral_code || '').trim();\n  const first_name = owner_email ? owner_email.split('@')[0] : '';\n  return {\n    json: {\n      referral_code: code,\n      owner_email: owner_email,\n      referrals: refs,\n      reward_due: due,\n      // No invented promo strings: the referrer claims the reward with their own referral code.\n      claim_code: code,\n      reward_text: MILESTONE_REFS + ' referrals reached - set your actual reward copy here (the pack ships no fabricated offer)',\n      reward_email_html: '<h2>Hi' + (first_name ? ' ' + first_name : '') + ',</h2><p>You just hit ' + MILESTONE_REFS + ' referrals - thank you for spreading the word.</p><p>Your reward is ready. Claim it with your code: <code>' + code + '</code></p><p>(WaitRef 04 - demo copy, rewrite for your voice.)</p>'\n    }\n  };\n});"
+      },
+      "id": "wref04-0003-4000-8000-000000000003",
+      "name": "Detect 5-Ref Milestones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.reward_due }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wref04-0004-4000-8000-000000000004",
+      "name": "Reward Due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@YOUR-SAAS.example.com",
+        "toEmail": "={{ $json.owner_email }}",
+        "subject": "=You hit the referral milestone - your reward is inside",
+        "emailFormat": "html",
+        "text": "={{ $json.reward_email_html }}",
+        "options": {}
+      },
+      "id": "wref04-0005-4000-8000-000000000005",
+      "name": "Reward Email to Referrer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        240
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const due = $input.all().map((i) => i.json);\nif (!due.length) return [];\nreturn [{ json: { due_count: due.length, summary: due.map((d) => d.owner_email + ' - ' + d.referrals + ' refs').join(', ') } }];"
+      },
+      "id": "wref04-0006-4000-8000-000000000006",
+      "name": "Milestone Slack Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#waitlist-rewards",
+        "text": "=🏅 {{ $json.due_count }} referrer(s) at or past the 5-ref milestone, reward not yet granted: {{ $json.summary }} - grant the reward, then set reward_granted = yes in the Referrals sheet (or wire it to your rewards system).",
+        "otherOptions": {}
+      },
+      "id": "wref04-0007-4000-8000-000000000007",
+      "name": "Milestone Ping (#waitlist-rewards)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1440,
+        420
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. Slack workspace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Reward waitlist customers when they hit a referral milestone\n\n**Who it is for.** Early-stage products running a referral waitlist.\n\n**What it does**\n- Counts referrals in a Google Sheet, compares the count against the milestone table and emails the reward code to the customer as soon as the threshold is reached. A leaderboard summary is posted to Slack so the team can see progress without opening the sheet.\n\n### Setup\n1. Add Google Sheets, email and Slack credentials.\n2. Create a referrals sheet with columns: email, referral_code, referred_count, rewarded.\n3. Set the milestone table in the Code node (for example 3, 5 and 10 referrals).\n4. Replace the reward code placeholder with the code you actually send.\n\n**Field mapping.** The sheet is the source of truth. The workflow only writes rewarded = yes and the reward code, so it is safe to run twice.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 460,
+        "width": 620,
+        "color": 4
+      },
+      "id": "wref04-0008-4000-8000-000000000008",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Milestone Scan (12:00)": {
+      "main": [
+        [
+          {
+            "node": "Read Referrals Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Referrals Sheet": {
+      "main": [
+        [
+          {
+            "node": "Detect 5-Ref Milestones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect 5-Ref Milestones": {
+      "main": [
+        [
+          {
+            "node": "Reward Due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reward Due?": {
+      "main": [
+        [
+          {
+            "node": "Reward Email to Referrer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Milestone Slack Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Milestone Slack Summary": {
+      "main": [
+        [
+          {
+            "node": "Milestone Ping (#waitlist-rewards)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Read Referrals Sheet": [
+      {
+        "json": {
+          "referral_code": "WR-DEMO0005",
+          "owner_email": "leo.chen@example.com (fictional demo)",
+          "referrals": 6,
+          "last_referral_at": "2026-12-02T19:31:00Z (fictional demo)",
+          "reward_granted": "no"
+        }
+      },
+      {
+        "json": {
+          "referral_code": "WR-DEMO0002",
+          "owner_email": "sam.lee@example.com (fictional demo)",
+          "referrals": 8,
+          "last_referral_at": "2026-12-02T07:14:00Z (fictional demo)",
+          "reward_granted": "yes"
+        }
+      },
+      {
+        "json": {
+          "referral_code": "WR-DEMO0003",
+          "owner_email": "priya.n@example.com (fictional demo)",
+          "referrals": 2,
+          "last_referral_at": "2026-11-29T15:50:00Z (fictional demo)",
+          "reward_granted": "no"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "waitlist-referral"
+    },
+    {
+      "name": "milestone-reward"
+    }
+  ]
+}

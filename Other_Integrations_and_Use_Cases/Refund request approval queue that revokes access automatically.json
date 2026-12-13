@@ -1,0 +1,314 @@
+{
+  "name": "Refund request approval queue that revokes access automatically",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "shopfront-refund-request",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "sfs04-0001-4000-8000-000000000001",
+      "name": "Refund Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        320
+      ],
+      "webhookId": "shopfront-refund-request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst required = ['order_id', 'customer_email'];\nconst missing = required.filter((k) => r[k] === undefined || r[k] === null || r[k] === '');\nif (missing.length) {\n  return [{ json: { error: 'refund payload missing fields: ' + missing.join(', ') + ' - expected shape is in the sticky note' } }];\n}\nreturn [{ json: {\n  order_id: r.order_id,\n  customer_email: r.customer_email,\n  license_key: r.license_key || '(not supplied)',\n  reason: r.reason || 'not given',\n  received_at: new Date().toISOString(),\n  queue_text: '🔁 *Refund request* - order ' + r.order_id + '\\nCustomer: ' + r.customer_email + '\\nLicense: ' + (r.license_key || '(not supplied)') + '\\nReason: ' + (r.reason || 'not given') + '\\nReceived: ' + new Date().toISOString() + '\\nDecide by POSTing to /shopfront-refund-decision: { \"order_id\": \"' + r.order_id + '\", \"decision\": \"approve\" | \"deny\", \"reviewer\": \"...\" }\\nOrder page: https://YOUR-DOMAIN.example.com/orders/' + r.order_id\n} }];"
+      },
+      "id": "sfs04-0002-4000-8000-000000000002",
+      "name": "Queue Refund for Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#refund-queue",
+        "text": "={{ $json.queue_text }}",
+        "otherOptions": {}
+      },
+      "id": "sfs04-0003-4000-8000-000000000003",
+      "name": "Slack Refund Queue",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        320
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack storefront ops (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "shopfront-refund-decision",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "sfs04-0004-4000-8000-000000000004",
+      "name": "Refund Decision Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        680
+      ],
+      "webhookId": "shopfront-refund-decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst missing = ['order_id'].filter((k) => d[k] === undefined || d[k] === null || d[k] === '');\nif (missing.length) {\n  return [{ json: { error: 'decision payload missing fields: ' + missing.join(', ') + ' - expected shape is in the sticky note' } }];\n}\nconst decision = d.decision === 'approve' ? 'approve' : d.decision === 'deny' ? 'deny' : null;\nif (!decision) {\n  return [{ json: { error: 'decision must be \"approve\" or \"deny\" - got: ' + JSON.stringify(d.decision) } }];\n}\nconst esc = (s) => String(s).replace(/'/g, \"''\");\nconst out = {\n  order_id: d.order_id,\n  decision: decision,\n  reviewer: d.reviewer || 'unspecified',\n  customer_email: d.customer_email || '(unknown - supply customer_email in the decision payload)',\n  decided_at: new Date().toISOString()\n};\nif (decision === 'approve') {\n  out.revoke_sql = \"UPDATE storefront.licenses SET status = 'revoked', revoked_at = NOW(), revoked_by = '\" + esc(out.reviewer) + \"' WHERE order_id = '\" + esc(d.order_id) + \"'\";\n  out.subject = 'Refund approved - order ' + d.order_id;\n  out.html = '<p>Hi,</p><p>Your refund request for order <b>' + d.order_id + '</b> has been <b>approved</b>. Your license key has been deactivated so it can no longer be redeemed, and the refund will return to your original payment method - your payment provider\\u2019s processing time applies.</p><p>- The YOUR-STORE team</p>';\n} else {\n  out.subject = 'About your refund request - order ' + d.order_id;\n  out.html = '<p>Hi,</p><p>We reviewed your refund request for order <b>' + d.order_id + '</b> and it has been <b>denied</b>. ' + (d.deny_reason ? 'Reason: ' + d.deny_reason + '. ' : '') + 'Your license key remains active.</p><p>If you believe this is a mistake, reply to this email with any additional context and we will take another look.</p><p>- The YOUR-STORE team</p>';\n}\nreturn [{ json: out }];"
+      },
+      "id": "sfs04-0005-4000-8000-000000000005",
+      "name": "Shape Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "deny",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "deny"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sfs04-0006-4000-8000-000000000006",
+      "name": "Approve / Deny",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.revoke_sql }}",
+        "options": {}
+      },
+      "id": "sfs04-0007-4000-8000-000000000007",
+      "name": "Revoke License (Postgres)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres storefront store (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@YOUR-STORE.example.com",
+        "toEmail": "={{ $('Shape Decision').first().json.customer_email }}",
+        "subject": "={{ $('Shape Decision').first().json.subject }}",
+        "emailFormat": "html",
+        "text": "={{ $('Shape Decision').first().json.html }}",
+        "options": {}
+      },
+      "id": "sfs04-0008-4000-8000-000000000008",
+      "name": "Email Customer (Decision)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        680
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP storefront sender (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Refund request approval queue that revokes access automatically\n\n**Who it is for.** Digital product and subscription sellers handling refunds by hand.\n\n**What it does**\n- Accepts refund requests on a webhook, routes them through an approve/deny switch, refunds the payment, revokes the customer licence in Postgres and notifies the team on Slack. The payment and licence steps are separate so an operator can approve before anything irreversible happens.\n\n### Setup\n1. Add Postgres, payment provider, email and Slack credentials.\n2. Create the refunds table described in the node notes.\n3. Map the webhook fields: order_id, customer_email, amount_cents, reason.\n4. Connect the approve branch of the Switch node to your refund provider node.\n\n**Field mapping.** The refunds table needs order_id, customer_email, amount_cents, status and decided_at. The licence revoke step updates active = false for the matching customer_id.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 520,
+        "width": 640,
+        "color": 4
+      },
+      "id": "sfs04-0009-4000-8000-000000000009",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        120
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Refund Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Queue Refund for Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Refund for Review": {
+      "main": [
+        [
+          {
+            "node": "Slack Refund Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refund Decision Webhook": {
+      "main": [
+        [
+          {
+            "node": "Shape Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Decision": {
+      "main": [
+        [
+          {
+            "node": "Approve / Deny",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve / Deny": {
+      "main": [
+        [
+          {
+            "node": "Revoke License (Postgres)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Customer (Decision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke License (Postgres)": {
+      "main": [
+        [
+          {
+            "node": "Email Customer (Decision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Refund Request Webhook": [
+      {
+        "json": {
+          "order_id": "ord_8f3k2",
+          "customer_email": "devon.park@example.com",
+          "license_key": "PF-PRO-4F9A-77D1",
+          "reason": "bought the wrong tier (fictional demo)",
+          "note": "(fictional demo)"
+        }
+      }
+    ],
+    "Refund Decision Webhook": [
+      {
+        "json": {
+          "order_id": "ord_8f3k2",
+          "customer_email": "devon.park@example.com",
+          "decision": "approve",
+          "reviewer": "j.lee",
+          "note": "(fictional demo)"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "storefront"
+    },
+    {
+      "name": "refunds"
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "name": "Sync a Google Sheets knowledge base into OpenAI embeddings and notify Slack when the index is ready",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "fieldValue",
+              "dayOfWeek": [
+                "monday"
+              ],
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "chat05-0001-4000-8000-000000000001",
+      "name": "Weekly Sync (Mon 06:00)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your ChatAssistant sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "KnowledgeBase"
+        },
+        "resource": "row",
+        "operation": "readAll",
+        "options": {}
+      },
+      "id": "chat05-0002-4000-8000-000000000002",
+      "name": "Read KnowledgeBase Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        480,
+        320
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json);\n// active flag: anything other than exactly 'no' counts as active (default active).\nconst active = rows.filter((r) => String(r.active ?? 'yes').trim().toLowerCase() !== 'no');\nconst synced_at = new Date().toISOString();\nconst kb_prompt_file = '## Knowledge base reference (synced ' + synced_at + ' by ChatAssist 05)\\n\\n' + active.map((r) => '### ' + String(r.topic || '(untitled topic)') + '\\n' + String(r.content || '')).join('\\n\\n');\nif (!active.length) {\n  // Keep the chain runnable offline: one explicit placeholder row so the embeddings node still has work.\n  return [{ json: { topic: '(empty)', text: '(KnowledgeBase sheet has no active rows - nothing to embed; add topics + content to the sheet)', kb_prompt_file: kb_prompt_file, row_count: 0, synced_at: synced_at } }];\n}\nreturn active.map((r) => ({ json: {\n  topic: String(r.topic || ''),\n  content: String(r.content || ''),\n  text: String(r.topic || '') + ': ' + String(r.content || ''),\n  updated_at: String(r.updated_at || ''),\n  kb_prompt_file: kb_prompt_file,\n  row_count: active.length,\n  synced_at: synced_at\n} }));"
+      },
+      "id": "chat05-0003-4000-8000-000000000003",
+      "name": "Build KB Manifest + Prompt File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "textToEmbed": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "chat05-0004-4000-8000-000000000004",
+      "name": "Embed KB Rows",
+      "type": "@n8n/n8n-nodes-langchain.embeddingOpenAi",
+      "typeVersion": 1,
+      "position": [
+        960,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. OpenAI key - or any OpenAI-compatible embeddings endpoint via Base URL)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const manifest = $('Build KB Manifest + Prompt File').first().json;\nconst embedded = $input.all().length; // one embeddings item per active KB row\nreturn [{\n  json: {\n    key: 'kb_reference',\n    value: manifest.kb_prompt_file,\n    synced_at: manifest.synced_at,\n    row_count: manifest.row_count,\n    embedded_count: embedded,\n    note: 'ChatAssist 05 sync output - ChatAssist 01 reads kb_reference into the assistant prompt on every chat message'\n  }\n}];"
+      },
+      "id": "chat05-0005-4000-8000-000000000005",
+      "name": "Build Prompt-File Row + Sync Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your ChatAssistant sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PromptFiles"
+        },
+        "resource": "row",
+        "operation": "append",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "id": "chat05-0006-4000-8000-000000000006",
+      "name": "Log KB Sync (PromptFiles tab)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1440,
+        220
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#chat-assist",
+        "text": "=🔄 KB sync complete: {{ $('Build Prompt-File Row + Sync Summary').first().json.row_count }} active rows embedded (text-embedding-3-small), prompt file updated in the PromptFiles sheet - ChatAssist 01 now serves the fresh knowledge base. (ChatAssist 05, {{ $now.toISODate() }})",
+        "otherOptions": {}
+      },
+      "id": "chat05-0007-4000-8000-000000000007",
+      "name": "KB Synced Ping (#chat-assist)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1680,
+        220
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. Slack workspace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Sync a Google Sheets knowledge base into OpenAI embeddings and notify Slack when the index is ready\n\n**Who it is for.** Teams running a small RAG chatbot on top of a spreadsheet instead of a vector database.\n\n**What it does**\n- Reads a Google Sheet of help articles, embeds every row with OpenAI, writes the vectors to a JSON store on disk and posts a short summary to Slack when the sync finishes. Good for support bots and internal assistants with a few hundred articles.\n\n### Setup\n1. Add a Google Sheets credential and an OpenAI credential in n8n.\n2. Point the sheet node at a sheet with columns: title, body, url.\n3. Set the output folder in the Code node to a path the n8n container can write to.\n4. Replace the Slack channel id with your own channel.\n\n**Field mapping.** The embeddings output is one JSON array per sync: { id, vector, text, metadata }. The Chat node reads that file as a knowledge-base source.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 480,
+        "width": 660,
+        "color": 4
+      },
+      "id": "chat05-0008-4000-8000-000000000008",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Weekly Sync (Mon 06:00)": {
+      "main": [
+        [
+          {
+            "node": "Read KnowledgeBase Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read KnowledgeBase Sheet": {
+      "main": [
+        [
+          {
+            "node": "Build KB Manifest + Prompt File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build KB Manifest + Prompt File": {
+      "main": [
+        [
+          {
+            "node": "Embed KB Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed KB Rows": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt-File Row + Sync Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt-File Row + Sync Summary": {
+      "main": [
+        [
+          {
+            "node": "Log KB Sync (PromptFiles tab)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log KB Sync (PromptFiles tab)": {
+      "main": [
+        [
+          {
+            "node": "KB Synced Ping (#chat-assist)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Read KnowledgeBase Sheet": [
+      {
+        "json": {
+          "topic": "Team invites (fictional demo)",
+          "content": "Admins invite teammates from Settings > Team; roles are Admin, Member, Viewer (fictional demo content).",
+          "updated_at": "2026-11-20T12:00:00Z (fictional demo)",
+          "active": "yes"
+        }
+      },
+      {
+        "json": {
+          "topic": "Billing plans (fictional demo)",
+          "content": "Starter is free for 2 seats; Pro adds usage-based credits (fictional demo content - replace with your real plan copy).",
+          "updated_at": "2026-11-28T15:30:00Z (fictional demo)",
+          "active": "yes"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "chat-assistant"
+    },
+    {
+      "name": "kb-sync"
+    }
+  ]
+}

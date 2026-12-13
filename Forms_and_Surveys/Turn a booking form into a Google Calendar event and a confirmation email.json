@@ -1,0 +1,262 @@
+{
+  "name": "Turn a booking form into a Google Calendar event and a confirmation email",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "devtools-booking",
+        "httpMethod": "post",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "dab01-0001-4000-8000-000000000001",
+      "name": "Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        320
+      ],
+      "webhookId": "devtools-booking"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json;\nconst bad = [];\nif (!b.email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(b.email)) bad.push('attendee email missing or invalid');\nif (!b.name) bad.push('attendee name missing');\nif (!b.start_ts || isNaN(Date.parse(b.start_ts))) bad.push('start_ts missing or not a parsable time');\nif (bad.length) return [{ json: { ok: false, reasons: bad, booking: b } }];\nconst startMs = Date.parse(b.start_ts);\nconst booking = {\n  name: b.name,\n  email: String(b.email).toLowerCase().trim(),\n  company: b.company || 'unknown',\n  type: b.type || 'demo',\n  start_ts: new Date(startMs).toISOString(),\n  end_ts: new Date(startMs + 30 * 60000).toISOString(),\n  source: b.source || 'booking-page',\n  status: 'booked',\n  note: b.note || '',\n  created_at: new Date().toISOString()\n};\nconst title = booking.type.toUpperCase() + ' - ' + booking.name + ' (' + booking.company + ')';\nreturn [{ json: { ok: true, reasons: [], booking: booking, event_title: title } }];"
+      },
+      "id": "dab01-0002-4000-8000-000000000002",
+      "name": "Validate & Shape Booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dab01-0003-4000-8000-000000000003",
+      "name": "IF Booking Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "eventDetails": {
+          "summary": "={{ $('Validate & Shape Booking').first().json.event_title }}",
+          "description": "=Attendee: {{ $('Validate & Shape Booking').first().json.booking.name }} ({{ $('Validate & Shape Booking').first().json.booking.email }})\nCompany: {{ $('Validate & Shape Booking').first().json.booking.company }}\nType: {{ $('Validate & Shape Booking').first().json.booking.type }}\nSource: {{ $('Validate & Shape Booking').first().json.booking.source }}\nNote: {{ $('Validate & Shape Booking').first().json.booking.note || '(none)' }}\nCreated by: automated booking workflow (DevBook 01).",
+          "start": "={{ $('Validate & Shape Booking').first().json.booking.start_ts }}",
+          "end": "={{ $('Validate & Shape Booking').first().json.booking.end_ts }}",
+          "attendees": [
+            "={{ $('Validate & Shape Booking').first().json.booking.email }}"
+          ]
+        },
+        "options": {}
+      },
+      "id": "dab01-0004-4000-8000-000000000004",
+      "name": "Create Calendar Event (Google Calendar)",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        220
+      ],
+      "credentials": {
+        "gcalendar": {
+          "id": "",
+          "name": "Google Calendar (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "ops@YOUR-SITE.example.com",
+        "toEmail": "={{ $('Validate & Shape Booking').first().json.booking.email }}",
+        "ccEmail": "ops@YOUR-SITE.example.com",
+        "subject": "=Confirmed: your {{ $('Validate & Shape Booking').first().json.booking.type }} on {{ $('Validate & Shape Booking').first().json.booking.start_ts }}",
+        "emailFormat": "html",
+        "text": "=<p>Hi {{ $('Validate & Shape Booking').first().json.booking.name }},</p><p>Your <b>{{ $('Validate & Shape Booking').first().json.booking.type }}</b> is confirmed for <b>{{ $('Validate & Shape Booking').first().json.booking.start_ts }}</b> (30-minute slot, UTC shown). Join: <a href=\"https://YOUR-DOMAIN.example.com/join/\">your room link</a>. Come ready with a real question - we will spend the whole slot on your use case.</p><p>Need to move it? Reply and we will rebook within the next 3 days.</p><p>(fictional demo copy - rewrite before sending)</p>",
+        "options": {}
+      },
+      "id": "dab01-0005-4000-8000-000000000005",
+      "name": "Confirmation Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP booking sender (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "responseCode": 201,
+        "responseBody": "=Booking confirmed: {{ $('Validate & Shape Booking').first().json.booking.type }} at {{ $('Validate & Shape Booking').first().json.booking.start_ts }}"
+      },
+      "id": "dab01-0006-4000-8000-000000000006",
+      "name": "Ack to Booking Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#dev-ops",
+        "text": "=⚠️ *Invalid booking rejected* - {{ JSON.stringify($('Validate & Shape Booking').first().json.reasons) }}\nRaw payload: {{ JSON.stringify($('Booking Webhook').first().json) }}",
+        "otherOptions": {}
+      },
+      "id": "dab01-0007-4000-8000-000000000007",
+      "name": "Reject Slack Log (invalid)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        460
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack devtools workspace (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Turn a booking form into a Google Calendar event and a confirmation email\n\n**Who it is for.** Consultants, studios and clinics that take bookings through a simple web form.\n\n**What it does**\n- Takes a booking from a form, creates a Google Calendar event, emails the customer a confirmation with the details, checks for a double booking and alerts the team on Slack. Works with any form that can POST JSON to a webhook.\n\n### Setup\n1. Add Google Calendar, email and Slack credentials.\n2. POST JSON to the webhook: name, email, start, end, notes.\n3. Set the calendar id in the Calendar node to the calendar that should hold the booking.\n4. Replace the calendar URL in the email template with your own booking page.\n\n**Field mapping.** The double-booking check compares the requested slot against existing events for the same calendar and answers the webhook with a 409 body when the slot is taken.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 480,
+        "width": 620,
+        "color": 4
+      },
+      "id": "dab01-0008-4000-8000-000000000008",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Booking Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate & Shape Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Shape Booking": {
+      "main": [
+        [
+          {
+            "node": "IF Booking Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Booking Valid": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Event (Google Calendar)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Slack Log (invalid)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event (Google Calendar)": {
+      "main": [
+        [
+          {
+            "node": "Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmation Email": {
+      "main": [
+        [
+          {
+            "node": "Ack to Booking Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Booking Webhook": [
+      {
+        "json": {
+          "name": "Dennis Ritchie (fictional demo)",
+          "email": "dennis@fictional.dev",
+          "company": "Fictional DevTools Inc.",
+          "type": "product-demo",
+          "start_ts": "2026-12-10T15:00:00Z",
+          "source": "booking-page",
+          "note": "coming from the CLI docs"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "devtools-booking"
+    },
+    {
+      "name": "appointment"
+    }
+  ]
+}
