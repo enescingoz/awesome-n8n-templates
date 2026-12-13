@@ -1,0 +1,395 @@
+{
+  "name": "Dental Clinic Lead Capture and Instant Follow-up",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "dental-lead",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "dcl01-0001-4000-8000-000000000001",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validates the inbound dental lead and shapes it into the canonical row\n// shape used by every downstream workflow in this pack.\n// Rejects: missing email, missing phone, email without @, phone shorter than 7 digits.\nconst src = $input.first().json;\nconst body = src.body !== undefined && src.body !== null ? src.body : src;\nconst email = String(body.email || '').toLowerCase().trim();\nconst phoneRaw = String(body.phone || '').trim();\nconst phoneDigits = phoneRaw.replace(/[^0-9]/g, '');\nconst errors = [];\nif (!email) {\n  errors.push('email missing');\n} else if (email.indexOf('@') === -1) {\n  errors.push('email invalid');\n}\nif (!phoneRaw) {\n  errors.push('phone missing');\n} else if (phoneDigits.length < 7) {\n  errors.push('phone too short');\n}\nif (errors.length > 0) {\n  return [{ json: { rejected: true, errors: errors, received_at: new Date().toISOString(), source: String(body.source || 'unknown') } }];\n}\nconst firstName = String(body.first_name || '').trim();\nconst lastName = String(body.last_name || '').trim();\nconst fullName = String(body.name || '').trim() || (firstName + ' ' + lastName).trim();\nreturn [{\n  json: {\n    email: email,\n    phone: phoneDigits,\n    name: fullName,\n    treatment_interest: String(body.treatment_interest || '').trim().toLowerCase(),\n    message: String(body.message || '').trim(),\n    insurance_provider: String(body.insurance_provider || '').trim(),\n    source: String(body.source || 'website-form').trim(),\n    preferred_contact: String(body.preferred_contact || 'email').trim().toLowerCase(),\n    preferred_time: String(body.preferred_time || '').trim(),\n    received_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "dcl01-0002-4000-8000-000000000002",
+      "name": "Validate + Shape Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.rejected }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "isNotSet"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl01-0003-4000-8000-000000000003",
+      "name": "Lead Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Leads sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "resource": "row",
+        "operation": "readAll",
+        "options": {}
+      },
+      "id": "dcl01-0004-4000-8000-000000000004",
+      "name": "Read Leads Sheet (dedupe)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        960,
+        340
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dedupe against the existing Leads sheet, then score + tag the lead.\n//\n// Tags (exactly one treatment/visit class is set per lead):\n//   new-patient       - no treatment named yet, wants to see the practice\n//   treatment-interest - names a treatment (implants, braces, whitening, ...)\n//   emergency         - pain / swelling / broken tooth / knocked out / bleeding\n//   insurance         - asks about coverage, benefits or whether we take their plan\n//\n// lead_score is derived here from the submitted fields only - it is a routing\n// heuristic for the front desk, not a clinical judgement and not a probability.\n// Rules are deterministic and documented so you can edit them in one place.\nconst EMERGENCY_TERMS = ['pain', 'severe', 'swelling', 'swollen', 'bleeding', 'blood', 'knocked', 'broken tooth', 'abscess', 'infection', 'fever', 'emergency', 'urgent'];\nconst INSURANCE_TERMS = ['insurance', 'coverage', 'covered', 'benefit', 'benefits', 'policy', 'plan', 'medicare', 'medicaid', 'ppo', 'hmo', 'in-network', 'out of network'];\nconst TREATMENT_TERMS = ['implant', 'implants', 'braces', 'braces', 'aligner', 'aligners', 'whitening', 'whitening', 'veneer', 'veneers', 'crown', 'crowns', 'bridge', 'bridges', 'root canal', 'filling', 'fillings', 'extraction', 'extractions', 'wisdom', 'orthodontic', 'orthodontics', 'denture', 'denture', 'invisalign', 'invisalign', 'cleaning', 'scale', 'scaling'];\nconst NEW_PATIENT_TERMS = ['new patient', 'new-patient', 'first visit', 'first time', 'register', 'registration', 'new to the practice'];\n\nconst incoming = $('Validate + Shape Lead').first().json;\nconst existing = $input.all().map((i) => i.json);\nconst key = String(incoming.email || '').toLowerCase().trim();\nconst existingEmail = existing\n  .map((r) => String(r.email || '').toLowerCase().trim())\n  .filter((e) => e !== '');\nconst isDuplicate = existingEmail.indexOf(key) !== -1;\n\nconst haystack = [incoming.message, incoming.treatment_interest, incoming.insurance_provider]\n  .map((s) => String(s || '').toLowerCase())\n  .join(' ');\nconst hasTerm = (terms) => terms.some((t) => haystack.indexOf(t) !== -1);\n\nlet lead_tag = 'new-patient';\nif (hasTerm(EMERGENCY_TERMS)) {\n  lead_tag = 'emergency';\n} else if (hasTerm(INSURANCE_TERMS)) {\n  lead_tag = 'insurance';\n} else if (hasTerm(TREATMENT_TERMS)) {\n  lead_tag = 'treatment-interest';\n} else if (hasTerm(NEW_PATIENT_TERMS)) {\n  lead_tag = 'new-patient';\n}\n\n// Score: each matching signal adds points; cap at 100.\nlet lead_score = 10;\nconst reasons = [];\nif (hasTerm(EMERGENCY_TERMS)) {\n  lead_score += 60;\n  reasons.push('emergency language in message');\n}\nif (hasTerm(INSURANCE_TERMS)) {\n  lead_score += 15;\n  reasons.push('insurance question');\n}\nif (hasTerm(TREATMENT_TERMS)) {\n  lead_score += 20;\n  reasons.push('named treatment');\n}\nif (String(incoming.insurance_provider || '').trim() !== '') {\n  lead_score += 10;\n  reasons.push('insurance provider supplied');\n}\nif (String(incoming.preferred_time || '').trim() !== '') {\n  lead_score += 10;\n  reasons.push('preferred time supplied');\n}\nif (String(incoming.phone || '').trim() !== '') {\n  lead_score += 5;\n  reasons.push('phone supplied');\n}\nif (lead_score > 100) {\n  lead_score = 100;\n}\n\n// lead_id is minted locally - no external dependency, no PII in the id.\nconst raw = (Math.random().toString(36) + Math.random().toString(36)).replace(/[^a-z0-9]/g, '');\nconst lead_id = 'DCL-' + raw.slice(0, 8).toUpperCase();\n\nconst out = Object.assign({}, incoming, {\n  lead_id: lead_id,\n  lead_tag: lead_tag,\n  lead_score: lead_score,\n  score_reason: reasons.length > 0 ? reasons.join(' + ') : 'baseline score only',\n  is_duplicate: isDuplicate,\n  status: isDuplicate ? 'duplicate' : 'new',\n  replied: 'no',\n  stage_2h_sent: 'no',\n  stage_24h_sent: 'no',\n  stage_72h_sent: 'no',\n  last_touch_at: '',\n  booking_id: '',\n  booked_for: ''\n});\nreturn [{ json: out }];"
+      },
+      "id": "dcl01-0005-4000-8000-000000000005",
+      "name": "Dedupe + Score + Tag Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.is_duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "isNotSet"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl01-0006-4000-8000-000000000006",
+      "name": "Is Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Leads sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "resource": "row",
+        "operation": "append",
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "dcl01-0007-4000-8000-000000000007",
+      "name": "Append Lead to Leads Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1680,
+        220
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#front-desk",
+        "text": "=New {{ $json.lead_tag }} lead: {{ $json.name || 'name not given' }} ({{ $json.email }}) — score {{ $json.lead_score }} ({{ $json.score_reason }}). Treatment interest: {{ $json.treatment_interest || 'not stated' }}. Insurance: {{ $json.insurance_provider || 'not stated' }}. Preferred time: {{ $json.preferred_time || 'not stated' }}. Message: {{ $json.message || 'none' }}. lead_id {{ $json.lead_id }}. (DentalLead 01)",
+        "otherOptions": {}
+      },
+      "id": "dcl01-0008-4000-8000-000000000008",
+      "name": "Front Desk WhatsApp Ping",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. WhatsApp Cloud API bearer token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#front-desk",
+        "text": "=New {{ $json.lead_tag }} lead: {{ $json.name || 'name not given' }} ({{ $json.email }}) — score {{ $json.lead_score }} ({{ $json.score_reason }}). Treatment interest: {{ $json.treatment_interest || 'not stated' }}. Insurance: {{ $json.insurance_provider || 'not stated' }}. Preferred time: {{ $json.preferred_time || 'not stated' }}. Message: {{ $json.message || 'none' }}. lead_id {{ $json.lead_id }}. (DentalLead 01)",
+        "otherOptions": {}
+      },
+      "id": "dcl01-0009-4000-8000-000000000009",
+      "name": "Front Desk Email Ping",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        460
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dup-a1",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "dup-a2",
+              "name": "duplicate_handling",
+              "value": "duplicate email already in Leads sheet - not stored again, front desk not pinged",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl01-0010-4000-8000-000000000010",
+      "name": "Duplicate - Not Stored",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## DentalLead 01 — Lead Intake: Validate → Dedupe → Score/Tag → Store + Front Desk Ping\nYour website booking form (or any frontend) POSTs to this webhook:\n\n    {\n      \"email\": \"patient@example.com\",\n      \"phone\": \"+1 555 010 0100\",\n      \"first_name\": \"Alex\",\n      \"last_name\": \"Rivera\",\n      \"treatment_interest\": \"dental implants\",\n      \"message\": \"I have severe pain on my lower right side and need a new dentist\",\n      \"insurance_provider\": \"\",\n      \"source\": \"website-form\",\n      \"preferred_contact\": \"whatsapp\",\n      \"preferred_time\": \"2026-12-08 10:00\"\n    }\n\n**What it does:** validates the payload (email + phone required), reads the Leads sheet, drops the lead if that email is already there, otherwise scores + tags it (new-patient / treatment-interest / emergency / insurance), appends one row to the Leads sheet, and pings the front desk on WhatsApp AND email.\n\n**Before activating:**\n1. Create the Leads sheet with the headers in README §Google Sheets setup.\n2. Attach the Google + SMTP credentials and the WhatsApp Cloud API bearer token; set FRONT_DESK_EMAIL / FRONT_DESK_WHATSAPP_NUMBER / CLINIC_NAME in n8n env vars.\n3. Replace the WhatsApp phone number id and template name in the Front Desk WhatsApp Ping node with your own approved WhatsApp Business template.\n\nThe pinned payload on the webhook and the Leads-sheet read are fictional demo data (example.com address, 555-01xx phone, invented message) — run it end-to-end with credentials attached and you will see the exact sheet row and front-desk ping that would fire.",
+        "height": 520,
+        "width": 640,
+        "color": 4
+      },
+      "id": "dcl01-0011-4000-8000-000000000011",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate + Shape Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate + Shape Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Leads Sheet (dedupe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Read Leads Sheet (dedupe)": {
+      "main": [
+        [
+          {
+            "node": "Dedupe + Score + Tag Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe + Score + Tag Lead": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Append Lead to Leads Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Duplicate - Not Stored",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Lead to Leads Sheet": {
+      "main": [
+        [
+          {
+            "node": "Front Desk WhatsApp Ping",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Front Desk Email Ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Lead Webhook": [
+      {
+        "json": {
+          "body": {
+            "email": "alex.rivera@example.com (fictional demo)",
+            "phone": "+1 555 010 0142 (fictional demo)",
+            "first_name": "Alex (fictional demo)",
+            "last_name": "Rivera (fictional demo)",
+            "treatment_interest": "dental implants (fictional demo)",
+            "message": "I have severe pain on my lower right side and I am looking for a new dentist (fictional demo)",
+            "insurance_provider": "",
+            "source": "website-form (fictional demo)",
+            "preferred_contact": "whatsapp",
+            "preferred_time": "2026-12-08 10:00 (fictional demo)"
+          }
+        }
+      }
+    ],
+    "Read Leads Sheet (dedupe)": [
+      {
+        "json": {
+          "lead_id": "DCL-DEMO0001",
+          "email": "existing.patient@example.com (fictional demo)",
+          "name": "Existing Patient (fictional demo)",
+          "treatment_interest": "cleaning",
+          "lead_tag": "treatment-interest",
+          "lead_score": 30,
+          "status": "new",
+          "replied": "no",
+          "received_at": "2026-12-03T08:00:00Z (fictional demo)"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "dental-clinic"
+    },
+    {
+      "name": "lead-capture"
+    }
+  ]
+}

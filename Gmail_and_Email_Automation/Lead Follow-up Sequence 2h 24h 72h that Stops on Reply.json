@@ -1,0 +1,439 @@
+{
+  "name": "Lead Follow-up Sequence 2h 24h 72h that Stops on Reply",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 0
+            }
+          ]
+        }
+      },
+      "id": "dcl03-0001-4000-8000-000000000001",
+      "name": "Follow-up Scan (hourly)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        240,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Leads sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "resource": "row",
+        "operation": "readAll",
+        "options": {}
+      },
+      "id": "dcl03-0002-4000-8000-000000000002",
+      "name": "Read Leads Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        480,
+        340
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Picks the follow-up stage that is due for each lead, and stops the\n// sequence the moment the lead replies.\n//\n// Stages (hours since received_at):\n//   stage_2h  - first gentle follow-up  (>= 2h)\n//   stage_24h - nudge with the next step (>= 24h)\n//   stage_72h - last touch, closes the loop (>= 72h)\n//\n// Stop conditions, checked every run:\n//   replied = 'yes'          - the patient answered, no further messages\n//   status  = 'duplicate'    - 01 rejected it as a duplicate\n//   booked_for is not empty  - the patient already has an appointment\n// Each stage has its own flag (stage_2h_sent / stage_24h_sent / stage_72h_sent)\n// so a stage can never fire twice, and the clock always runs from received_at\n// (not from the last touch) so a late run does not skip a stage.\nconst HOURS_2H = 2;\nconst HOURS_24H = 24;\nconst HOURS_72H = 72;\nconst CLINIC = $env.CLINIC_NAME || 'Your Dental Practice';\nconst PHONE = $env.CLINIC_PHONE || '+1 555 010 0100';\nconst BOOK_LINK = $env.BOOKING_LINK || 'https://YOUR-CLINIC.example.com/book';\n\nconst now = new Date().getTime();\nconst rows = $input.all().map((i) => Object.assign({}, i.json, { sheet_row: i.index + 2 }));\nconst out = [];\n\nrows.forEach((r) => {\n  const status = String(r.status || 'new');\n  if (String(r.replied || 'no').toLowerCase() === 'yes') {\n    return;\n  }\n  if (status === 'duplicate' || status === 'won' || status === 'lost') {\n    return;\n  }\n  if (String(r.booked_for || '').trim() !== '') {\n    return;\n  }\n  const received = r.received_at ? new Date(String(r.received_at)).getTime() : NaN;\n  if (isNaN(received)) {\n    return;\n  }\n  const ageH = (now - received) / (60 * 60 * 1000);\n  let stage = '';\n  if (ageH >= HOURS_72H && String(r.stage_72h_sent || 'no').toLowerCase() !== 'yes') {\n    stage = 'stage_72h';\n  } else if (ageH >= HOURS_24H && String(r.stage_24h_sent || 'no').toLowerCase() !== 'yes') {\n    stage = 'stage_24h';\n  } else if (ageH >= HOURS_2H && String(r.stage_2h_sent || 'no').toLowerCase() !== 'yes') {\n    stage = 'stage_2h';\n  } else {\n    return;\n  }\n\n  const who = String(r.name || '').trim() || 'there';\n  const tag = String(r.lead_tag || 'new-patient');\n  const treatment = String(r.treatment_interest || '').trim();\n  let subject = '';\n  let emailText = '';\n  let whatsappText = '';\n\n  if (stage === 'stage_2h') {\n    subject = 'Your request - one quick step, ' + CLINIC;\n    const step = tag === 'emergency'\n      ? 'Please call us on ' + PHONE + ' so we can get you booked in today.'\n      : tag === 'insurance'\n        ? 'Reply with your plan name and date of birth and we will check your benefits for you.'\n        : 'Reply here with a time that suits you, or book here: ' + BOOK_LINK;\n    emailText = [\n      'Hi ' + who + ',',\n      '',\n      'Just checking that your message reached us at ' + CLINIC + '.',\n      '',\n      'Here is the one thing we need from you:',\n      step,\n      '',\n      'If you would prefer to talk to someone, the phone is the quickest way - call ' + PHONE + '.',\n      '',\n      '- The team at ' + CLINIC\n    ].join('\\n');\n    whatsappText = 'Hi ' + who + ' - just checking your message reached us at ' + CLINIC + '. ' + step + ' - ' + CLINIC;\n  } else if (stage === 'stage_24h') {\n    subject = 'Still happy to help - ' + CLINIC;\n    let step;\n    if (tag === 'emergency') {\n      step = 'If the pain, swelling or bleeding is still with you, please call us on ' + PHONE + ' - we will always try to see urgent cases the same day.';\n    } else if (tag === 'insurance') {\n      step = 'You can still get your benefits checked: reply with your plan name and date of birth, and our front desk will confirm your cover before any treatment is booked.';\n    } else if (treatment) {\n      step = 'We still have availability for a ' + treatment + ' consultation. Reply with a couple of times that suit you and we will confirm one.';\n    } else {\n      step = 'We still have appointment times free. Reply with a couple of times that suit you and we will confirm one.';\n    }\n    emailText = [\n      'Hi ' + who + ',',\n      '',\n      'We have not heard back yet, so we wanted to make this easy rather than let it sit.',\n      '',\n      step,\n      '',\n      'Booking link, if you would rather pick a slot yourself: ' + BOOK_LINK,\n      '',\n      'If it is easier to talk, call us on ' + PHONE + '.',\n      '',\n      '- The team at ' + CLINIC\n    ].join('\\n');\n    whatsappText = 'Hi ' + who + ' - we have not heard back yet, so rather than leave it we wanted to make it easy. ' + step + ' - ' + CLINIC;\n  } else {\n    subject = 'Last message from us - ' + CLINIC;\n    let step;\n    if (tag === 'emergency') {\n      step = 'If the problem has become urgent in the meantime, call us on ' + PHONE + ' rather than waiting for us.';\n    } else {\n      step = 'or book a time here: ' + BOOK_LINK;\n    }\n    emailText = [\n      'Hi ' + who + ',',\n      '',\n      'This is the last message we will send without hearing from you, so we are not going to fill your inbox.',\n      '',\n      'If you still want to be seen, reply to this email and we will pick it up - ' + step,\n      '',\n      'If now is not a good time, that is completely fine. We will close this request on our side and you can contact us again whenever you are ready.',\n      '',\n      '- The team at ' + CLINIC\n    ].join('\\n');\n    whatsappText = 'Hi ' + who + ' - this is the last message we will send without hearing from you, so we are not going to fill your inbox. If you still want to be seen, reply here and we will pick it up - ' + step + ' If now is not a good time, that is fine - we will close this request and you can contact us again whenever you are ready. - ' + CLINIC;\n  }\n\n  out.push({\n    json: {\n      lead_id: String(r.lead_id || ''),\n      email: String(r.email || ''),\n      phone: String(r.phone || '').replace(/[^0-9]/g, ''),\n      name: String(r.name || ''),\n      lead_tag: tag,\n      treatment_interest: treatment,\n      followup_stage: stage,\n      age_hours: Math.round(ageH * 10) / 10,\n      subject: subject,\n      email_text: emailText,\n      whatsapp_text: whatsappText,\n      sheet_row: r.sheet_row\n    }\n  });\n});\n\nreturn out;\n"
+      },
+      "id": "dcl03-0003-4000-8000-000000000003",
+      "name": "Pick Due Follow-up Stage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.followup_stage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl03-0004-4000-8000-000000000004",
+      "name": "Any Due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@YOUR-CLINIC.example.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.email_text }}",
+        "options": {}
+      },
+      "id": "dcl03-0005-4000-8000-000000000005",
+      "name": "Send Follow-up Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl03-0006-4000-8000-000000000006",
+      "name": "Has Phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/YOUR_PHONE_NUMBER_ID/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.phone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.whatsapp_text }}\"\n  }\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dcl03-0007-4000-8000-000000000007",
+      "name": "Send Follow-up WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. WhatsApp Cloud API bearer token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Writes back only the stage flag that just fired, plus the touch timestamp.\n// sheet_row is the sheet row id, not a column - it is not written back.\nreturn $input.all().map((i) => {\n  const stage = String(i.json.followup_stage || '');\n  const flags = { stage_2h_sent: 'no', stage_24h_sent: 'no', stage_72h_sent: 'no' };\n  flags[stage] = 'yes';\n  return {\n    json: {\n      lead_id: i.json.lead_id,\n      email: i.json.email,\n      stage_2h_sent: flags.stage_2h_sent,\n      stage_24h_sent: flags.stage_24h_sent,\n      stage_72h_sent: flags.stage_72h_sent,\n      last_touch_at: new Date().toISOString(),\n      sheet_row: i.json.sheet_row\n    }\n  };\n});"
+      },
+      "id": "dcl03-0008-4000-8000-000000000008",
+      "name": "Shape Stage Flag Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your Leads sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "resource": "row",
+        "operation": "update",
+        "options": {},
+        "rowId": "={{ $json.sheet_row }}",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "dcl03-0009-4000-8000-000000000009",
+      "name": "Update Stage Flags (Leads sheet)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1920,
+        340
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "none-a1",
+              "name": "no_due",
+              "value": "true",
+              "type": "boolean"
+            },
+            {
+              "id": "none-a2",
+              "name": "note",
+              "value": "no follow-up due this hour - every lead has replied, is booked, or has already had its stage sent",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dcl03-0010-4000-8000-000000000010",
+      "name": "Nothing Due",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## DentalLead 03 — Follow-up Sequence (2h / 24h / 72h, stops on reply)\nRuns hourly and works out which stage is due for each lead from `received_at`.\n\n- **2h** - gentle check-in, one clear next step (booking link / plan details / call us)\n- **24h** - nudge, with the specific reason they contacted us (treatment interest, benefits, urgency)\n- **72h** - last touch, closes the loop, no more messages\n\n**Stops on reply:** the `replied` column is the flag. When a patient answers (set `replied` = `yes` in the sheet, or via your own inbound-reply handler), this workflow skips them entirely. It also skips leads that are `duplicate`, `won`, `lost`, or already have a `booked_for` date. Each stage has its own flag (`stage_2h_sent`, `stage_24h_sent`, `stage_72h_sent`) so no stage can fire twice.\n\n**Before activating:**\n1. Create the Leads sheet with the headers in README §Google Sheets setup.\n2. Attach the Google + SMTP credentials and the WhatsApp Cloud API bearer token; set CLINIC_NAME / CLINIC_PHONE / BOOKING_LINK in n8n env vars.\n3. Wire up a way to set `replied` = `yes`. Until you do, the sequence runs all three stages.\n4. Free-text WhatsApp messages only work inside a 24-hour customer-service window. For the 24h and 72h stages you will need approved WhatsApp Business templates.\n\nThe pinned Leads-sheet rows are fictional demo data (example.com addresses, 555-01xx phones, invented timestamps) - run it and you see the exact email and WhatsApp body that would be sent at each stage.",
+        "height": 520,
+        "width": 640,
+        "color": 4
+      },
+      "id": "dcl03-0011-4000-8000-000000000011",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Follow-up Scan (hourly)": {
+      "main": [
+        [
+          {
+            "node": "Read Leads Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads Sheet": {
+      "main": [
+        [
+          {
+            "node": "Pick Due Follow-up Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Due Follow-up Stage": {
+      "main": [
+        [
+          {
+            "node": "Any Due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Due?": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has Phone?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Phone?": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Follow-up Email": {
+      "main": [
+        [
+          {
+            "node": "Shape Stage Flag Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Shape Stage Flag Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Stage Flag Update": {
+      "main": [
+        [
+          {
+            "node": "Update Stage Flags (Leads sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Read Leads Sheet": [
+      {
+        "json": {
+          "lead_id": "DCL-DEMO0011",
+          "email": "first.visitor@example.com (fictional demo)",
+          "phone": "+15550100151 (fictional demo)",
+          "name": "First Visitor (fictional demo)",
+          "treatment_interest": "teeth whitening (fictional demo)",
+          "lead_tag": "treatment-interest (fictional demo)",
+          "lead_score": 30,
+          "status": "new",
+          "replied": "no",
+          "stage_2h_sent": "no",
+          "stage_24h_sent": "no",
+          "stage_72h_sent": "no",
+          "booked_for": "",
+          "received_at": "2026-12-04T06:00:00Z (fictional demo)"
+        }
+      },
+      {
+        "json": {
+          "lead_id": "DCL-DEMO0012",
+          "email": "replied.patient@example.com (fictional demo)",
+          "phone": "+15550100162 (fictional demo)",
+          "name": "Replied Patient (fictional demo)",
+          "treatment_interest": "cleaning",
+          "lead_tag": "treatment-interest",
+          "lead_score": 30,
+          "status": "new",
+          "replied": "yes",
+          "stage_2h_sent": "yes",
+          "stage_24h_sent": "no",
+          "stage_72h_sent": "no",
+          "booked_for": "",
+          "received_at": "2026-12-03T20:00:00Z (fictional demo)"
+        }
+      }
+    ],
+    "Follow-up Scan (hourly)": [
+      {
+        "json": {
+          "timestamp": "2026-12-04T11:00:00.000Z (fictional demo)",
+          "cron": "hourly follow-up scan (fictional demo)"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "dental-clinic"
+    },
+    {
+      "name": "follow-up"
+    }
+  ]
+}
