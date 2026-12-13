@@ -1,0 +1,437 @@
+{
+  "name": "Rotate featured listings in a directory on a schedule",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "cronExpression": "0 7 * * 1",
+              "timezone": "America/New_York"
+            }
+          ]
+        }
+      },
+      "id": "ddl04-0001-4000-8000-000000000001",
+      "name": "Weekly Monday 07:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "PASTE-GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "value": "providers"
+        },
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "ddl04-0002-4000-8000-000000000002",
+      "name": "Read All Providers",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        480,
+        320
+      ],
+      "credentials": {
+        "googleSheets": {
+          "id": "",
+          "name": "Google Sheets dental directory (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Select eligible providers and rotate featured flag statelessly.\n// Eligible: status=active, profileComplete=true, contactOnFile=true, email present.\n// 3 slots, stateless ISO-week round-robin.\nconst rows = $('Read All Providers').all();\nconst today = new Date();\nconst isoWeek = getISOWeek(today);\n\nfunction getISOWeek(date) {\n  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));\n  const dayNum = d.getUTCDay() || 7;\n  d.setUTCDate(d.getUTCDate() + 4 - dayNum);\n  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));\n  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);\n}\n\nconst eligible = rows\n  .map(r => r.json)\n  .filter(row => {\n    const status = String(row.status ?? '').toLowerCase();\n    return status === 'active' &&\n           row.profileComplete === true &&\n           row.contactOnFile === true &&\n           String(row.email ?? '').trim() !== '';\n  })\n  .sort((a, b) => String(a.providerId ?? '').localeCompare(String(b.providerId ?? '')));\n\nconst slotCount = 3;\nconst total = eligible.length;\nlet newlyFeatured = [];\nlet unfeatured = [];\n\nif (total === 0) {\n  // No eligible providers\n  return [{ json: { isoWeek, totalEligible: 0, newlyFeatured: [], unfeatured: [], message: 'No eligible providers for featured rotation' } }];\n}\n\n// Stateless round-robin: starting index = isoWeek % total\nconst startIdx = isoWeek % total;\nconst featuredIndices = new Set();\nfor (let i = 0; i < slotCount; i++) {\n  featuredIndices.add((startIdx + i) % total);\n}\n\nfor (let i = 0; i < total; i++) {\n  const row = eligible[i];\n  const shouldBeFeatured = featuredIndices.has(i);\n  const wasFeatured = row.featured === true;\n  \n  if (shouldBeFeatured && !wasFeatured) {\n    newlyFeatured.push({ ...row, featuredSince: today.toISOString().split('T')[0] });\n  } else if (!shouldBeFeatured && wasFeatured) {\n    unfeatured.push({ ...row, featuredSince: '' });\n  }\n}\n\nreturn [{ json: { isoWeek, totalEligible: total, newlyFeatured, unfeatured } }];"
+      },
+      "id": "ddl04-0003-4000-8000-000000000003",
+      "name": "Compute Rotation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "ddl04-if-01",
+              "leftValue": "={{ $json.newlyFeatured.length > 0 || $json.unfeatured.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "ddl04-0004-4000-8000-000000000004",
+      "name": "If Any Changes",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build batch update payload for newly featured + unfeatured\nconst data = $input.first().json;\nconst updates = [];\nfor (const row of data.newlyFeatured) {\n  updates.push({\n    providerId: row.providerId,\n    featured: true,\n    featuredSince: row.featuredSince,\n  });\n}\nfor (const row of data.unfeatured) {\n  updates.push({\n    providerId: row.providerId,\n    featured: false,\n    featuredSince: '',\n  });\n}\nreturn [{ json: { updates, isoWeek: data.isoWeek, newlyFeatured: data.newlyFeatured, unfeatured: data.unfeatured } }];"
+      },
+      "id": "ddl04-0005-4000-8000-000000000005",
+      "name": "Build Featured Updates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "updateByLookup",
+        "documentId": {
+          "value": "PASTE-GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "value": "providers"
+        },
+        "keyColumn": "providerId",
+        "columnsMapping": {
+          "featured": "={{ $json.featured }}",
+          "featuredSince": "={{ $json.featuredSince }}"
+        },
+        "options": {}
+      },
+      "id": "ddl04-0006-4000-8000-000000000006",
+      "name": "Update Featured Flags",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1440,
+        240
+      ],
+      "credentials": {
+        "googleSheets": {
+          "id": "",
+          "name": "Google Sheets dental directory (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Notify newly featured providers via email\nconst data = $input.first().json;\nconst emails = [];\nfor (const row of data.newlyFeatured) {\n  emails.push({\n    to: row.email,\n    subject: `Dental Directory - You're Featured This Week!`,\n    html: `<p>Dear ${row.name.split(' ').pop()},</p>\n<p>Congratulations! Your practice <strong>${row.name}</strong> has been selected as a <strong>featured provider</strong> in the Dental Directory for this week (ISO week ${data.isoWeek}).</p>\n<p>Featured providers appear at the top of search results and on the homepage carousel.</p>\n<p>This placement rotates weekly among eligible providers. Your featured status is active through Sunday.</p>\n<p>- Dental Directory Operations</p>`, \n    providerId: row.providerId,\n    providerName: row.name,\n  });\n}\n// Notify unfeatured providers\nfor (const row of data.unfeatured) {\n  emails.push({\n    to: row.email,\n    subject: `Dental Directory - Featured Rotation Update`, \n    html: `<p>Dear ${row.name.split(' ').pop()},</p>\n<p>Your practice <strong>${row.name}</strong> has rotated out of the featured slot this week (ISO week ${data.isoWeek}).</p>\n<p>The featured placement rotates weekly among all eligible providers. You'll be eligible again in the rotation cycle.</p>\n<p>- Dental Directory Operations</p>`, \n    providerId: row.providerId,\n    providerName: row.name,\n  });\n}\nreturn [{ json: { emails, isoWeek: data.isoWeek, newlyFeatured: data.newlyFeatured, unfeatured: data.unfeatured } }];"
+      },
+      "id": "ddl04-0007-4000-8000-000000000007",
+      "name": "Build Rotation Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SET_IN_N8N (e.g. noreply@dentaldir.example)",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "ddl04-0008-4000-8000-000000000008",
+      "name": "Send Rotation Emails",
+      "type": "n8n-nodes-base.sendEmail",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        400
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SMTP_HOST/PORT/USER/PASS)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Summary for Slack\nconst data = $input.first().json;\nconst lines = [];\nlines.push(`DentalDir 04 - Featured Rotation (ISO Week ${data.isoWeek})`);\nlines.push(`Eligible: ${data.totalEligible} | Slots: 3`);\nif (data.newlyFeatured.length > 0) {\n  lines.push('🌟 Newly featured:');\n  for (const p of data.newlyFeatured) lines.push(`  • ${p.name} (${p.specialty})`);\n}\nif (data.unfeatured.length > 0) {\n  lines.push('🔄 Rotated out:');\n  for (const p of data.unfeatured) lines.push(`  • ${p.name} (${p.specialty})`);\n}\nif (data.newlyFeatured.length === 0 && data.unfeatured.length === 0) {\n  lines.push('No changes this week.');\n}\nreturn [{ json: { text: lines.join('\\n') } }];"
+      },
+      "id": "ddl04-0009-4000-8000-000000000009",
+      "name": "Build Rotation Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "channel": "#dental-directory-ops",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "ddl04-0010-4000-8000-000000000010",
+      "name": "Rotation Summary Ping (#dental-directory-ops)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1920,
+        320
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. SLACK_BOT_TOKEN)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Rotate featured listings in a directory on a schedule\n\n**Who it is for.** Marketplaces, job boards and local directories that need fair rotation.\n\n**What it does**\n- Reads directory entries from a database, rotates which entries are featured according to a score, refreshes expiry dates and writes the result back. Keeps a directory fair for small listings instead of letting one sponsor sit on top forever.\n\n### Setup\n1. Add your database credential and create the listings table described in the node notes.\n2. Set the number of featured slots and the rotation window in the Code node.\n3. Run once by hand to test the rotation before enabling the schedule.\n4. Set the Cron node to the frequency you want.\n\n**Field mapping.** The listings table needs id, title, score, featured, featured_until and expiry_date. The workflow updates featured and featured_until only.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 600,
+        "width": 720,
+        "color": 4
+      },
+      "id": "ddl04-0011-4000-8000-000000000011",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Weekly Monday 07:00 Trigger": [
+      {
+        "node": "Read All Providers",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Read All Providers": [
+      {
+        "node": "Compute Rotation",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Compute Rotation": [
+      {
+        "node": "If Any Changes",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "If Any Changes": [
+      {
+        "node": "Build Featured Updates",
+        "type": "main",
+        "index": 0
+      },
+      {
+        "node": "Build Rotation Emails",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Build Featured Updates": [
+      {
+        "node": "Update Featured Flags",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Update Featured Flags": [
+      {
+        "node": "Build Rotation Summary",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Build Rotation Emails": [
+      {
+        "node": "Send Rotation Emails",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Send Rotation Emails": [
+      {
+        "node": "Build Rotation Summary",
+        "type": "main",
+        "index": 0
+      }
+    ],
+    "Build Rotation Summary": [
+      {
+        "node": "Rotation Summary Ping (#dental-directory-ops)",
+        "type": "main",
+        "index": 0
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Read All Providers": [
+      {
+        "json": {
+          "providerId": "prov-001",
+          "name": "Dr. Alice Chen (fictional demo)",
+          "specialty": "General Dentistry",
+          "insuranceList": "Delta Dental, Cigna, Guardian",
+          "neighborhood": "Maplewood",
+          "phone": "555-0199",
+          "phoneNorm": "5550199",
+          "email": "dr.chen@mapledental.example",
+          "website": "https://mapledental.example.com",
+          "bio": "Family and cosmetic dentistry with 15 years experience",
+          "languages": "English, Mandarin",
+          "acceptsNewPatients": true,
+          "status": "active",
+          "featured": false,
+          "contactOnFile": true,
+          "profileComplete": true,
+          "refreshDate": "2026-12-10",
+          "createdAt": "2025-12-10T14:30:00.000Z",
+          "lastRefreshAt": "2025-12-10T14:30:00.000Z",
+          "featuredSince": ""
+        }
+      },
+      {
+        "json": {
+          "providerId": "prov-002",
+          "name": "Dr. Bob Martinez (fictional demo)",
+          "specialty": "Orthodontics",
+          "insuranceList": "Delta Dental, MetLife",
+          "neighborhood": "Riverside",
+          "phone": "555-0188",
+          "phoneNorm": "5550188",
+          "email": "dr.martinez@riversidesmiles.example",
+          "website": "https://riversidesmiles.example.com",
+          "bio": "Braces and aligners for all ages",
+          "languages": "English, Spanish",
+          "acceptsNewPatients": true,
+          "status": "active",
+          "featured": true,
+          "contactOnFile": true,
+          "profileComplete": true,
+          "refreshDate": "2026-12-04",
+          "createdAt": "2025-11-15T09:00:00.000Z",
+          "lastRefreshAt": "2025-11-15T09:00:00.000Z",
+          "featuredSince": "2026-11-20"
+        }
+      },
+      {
+        "json": {
+          "providerId": "prov-003",
+          "name": "Dr. Carol Kim (fictional demo)",
+          "specialty": "Pediatric Dentistry",
+          "insuranceList": "Guardian, Aetna, Cigna",
+          "neighborhood": "Parkview",
+          "phone": "555-0177",
+          "phoneNorm": "5550177",
+          "email": "dr.kim@parkviewortho.example",
+          "website": "https://parkviewortho.example.com",
+          "bio": "Gentle dental care for children",
+          "languages": "English, Korean",
+          "acceptsNewPatients": false,
+          "status": "active",
+          "featured": false,
+          "contactOnFile": true,
+          "profileComplete": true,
+          "refreshDate": "2026-11-28",
+          "createdAt": "2025-10-20T11:00:00.000Z",
+          "lastRefreshAt": "2025-10-20T11:00:00.000Z",
+          "featuredSince": ""
+        }
+      },
+      {
+        "json": {
+          "providerId": "prov-004",
+          "name": "Dr. David Park (fictional demo)",
+          "specialty": "Periodontics",
+          "insuranceList": "Delta Dental, Cigna",
+          "neighborhood": "Downtown",
+          "phone": "555-0166",
+          "phoneNorm": "5550166",
+          "email": "dr.park@downtownperio.example",
+          "website": "https://downtownperio.example.com",
+          "bio": "Gum health and implants",
+          "languages": "English",
+          "acceptsNewPatients": true,
+          "status": "active",
+          "featured": false,
+          "contactOnFile": false,
+          "profileComplete": false,
+          "refreshDate": "",
+          "createdAt": "2025-09-01T16:00:00.000Z",
+          "lastRefreshAt": "",
+          "featuredSince": ""
+        }
+      },
+      {
+        "json": {
+          "providerId": "prov-005",
+          "name": "Dr. Eva Rodriguez (fictional demo)",
+          "specialty": "Endodontics",
+          "insuranceList": "Cigna, Aetna, Guardian",
+          "neighborhood": "Westside",
+          "phone": "555-0155",
+          "phoneNorm": "5550155",
+          "email": "dr.rodriguez@westsideendo.example",
+          "website": "https://westsideendo.example.com",
+          "bio": "Root canal specialist",
+          "languages": "English, Spanish",
+          "acceptsNewPatients": true,
+          "status": "active",
+          "featured": false,
+          "contactOnFile": true,
+          "profileComplete": true,
+          "refreshDate": "2026-12-15",
+          "createdAt": "2025-08-15T10:00:00.000Z",
+          "lastRefreshAt": "2025-08-15T10:00:00.000Z",
+          "featuredSince": ""
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "dentaldir"
+    },
+    {
+      "name": "featured-rotation"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "name": "Log unanswered chat intents to a sheet and route them to Slack",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "chatassistant-unknown",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "chat02-0001-4000-8000-000000000001",
+      "name": "Unknown Intent Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        320
+      ],
+      "webhookId": "chatassistant-unknown"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $input.first().json;\nconst ts = new Date().toISOString();\n// message_id fallback is derived locally - never guess external ids.\nconst row = {\n  message_id: String(src.message_id || '').trim() || 'unknown-' + ts.replace(/[:.]/g, '-'),\n  user_email: String(src.user_email || 'unknown').toLowerCase().trim(),\n  question: String(src.question || '').slice(0, 500),\n  llm_reply: String(src.llm_reply || '').slice(0, 500),\n  intent: String(src.intent || ''),\n  source: String(src.source || 'webhook'),\n  status: 'open',\n  created_at: ts\n};\nreturn [{ json: row }];"
+      },
+      "id": "chat02-0002-4000-8000-000000000002",
+      "name": "Validate + Log Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_IN_N8N (e.g. your ChatAssistant sheet id)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Unknown Intents"
+        },
+        "resource": "row",
+        "operation": "append",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "id": "chat02-0003-4000-8000-000000000003",
+      "name": "Append Unknown Intents Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        720,
+        320
+      ],
+      "credentials": {
+        "gdriveOAuth2Api": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. GOOGLE service account)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#chat-unanswered",
+        "text": "=❓ Unknown intent from {{ $('Validate + Log Row').first().json.user_email }} (msg {{ $('Validate + Log Row').first().json.message_id }})\nQ: {{ $('Validate + Log Row').first().json.question }}\nModel said: {{ $('Validate + Log Row').first().json.llm_reply || '(no reply recorded)' }}\nFix loop: add a row to the Prompts or KnowledgeBase sheet (ChatAssist 05 syncs it into the assistant prompt), then set this log row to status=resolved. Logged by ChatAssist 02.",
+        "otherOptions": {}
+      },
+      "id": "chat02-0004-4000-8000-000000000004",
+      "name": "Ping #chat-unanswered",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        320
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "SET_IN_N8N (e.g. Slack workspace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Log unanswered chat intents to a sheet and route them to Slack\n\n**Who it is for.** Teams running a customer assistant who need to see what the bot cannot answer yet.\n\n**What it does**\n- Catches the intents the assistant could not answer, writes them to a Google Sheet with the original question and the session id, and posts them to a Slack channel for follow-up. Knowledge gaps become a backlog instead of disappearing into the chat log.\n\n### Setup\n1. Add Google Sheets and Slack credentials.\n2. Connect the AI Chat Model node to the model used by your assistant.\n3. Replace the Slack channel id with your own channel.\n4. Set the unanswered score threshold in the IF node.\n\n**Field mapping.** Each row records session_id, question, detected intent, score and first_seen, so repeated questions can be spotted and answered once.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 460,
+        "width": 640,
+        "color": 4
+      },
+      "id": "chat02-0005-4000-8000-000000000005",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Unknown Intent Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate + Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate + Log Row": {
+      "main": [
+        [
+          {
+            "node": "Append Unknown Intents Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ping #chat-unanswered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Unknown Intent Webhook": [
+      {
+        "json": {
+          "message_id": "msg-demo-002 (fictional demo)",
+          "user_email": "sam.lee@example.com (fictional demo)",
+          "question": "Can you integrate our internal CRM at acme-internal.example? (fictional demo)",
+          "llm_reply": "That is outside my current knowledge base - the team will follow up by email. (fictional demo)",
+          "intent": "crm-integration",
+          "source": "chatassistant-01 (fictional demo)"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "chat-assistant"
+    },
+    {
+      "name": "unknown-intent"
+    }
+  ]
+}

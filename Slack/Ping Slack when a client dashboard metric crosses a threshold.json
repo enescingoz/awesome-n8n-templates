@@ -1,0 +1,188 @@
+{
+  "name": "Ping Slack when a client dashboard metric crosses a threshold",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "clientdash-anomaly",
+        "httpMethod": "post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "pcd04-0001-4000-8000-000000000001",
+      "name": "Anomaly Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        320
+      ],
+      "webhookId": "clientdash-anomaly"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.anomaly_score }}",
+              "rightValue": 0.8,
+              "operator": {
+                "type": "number",
+                "operation": "greaterEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "pcd04-0002-4000-8000-000000000002",
+      "name": "IF Anomalous (score >= 0.8)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are the on-call analyst for PulseDesk, an AI SaaS platform. Given a metric anomaly, write exactly one plain-English sentence a client-success rep can forward to the client: what happened, how far it is off the 7-day baseline, and the single most likely next check. No preamble, no markdown, no invented numbers beyond the payload."
+            },
+            {
+              "role": "user",
+              "content": "=Client: {{ $json.client_name }} ({{ $json.client_slug }})\nMetric: {{ $json.metric }}\nCurrent: {{ $json.current_value }}\n7-day baseline: {{ $json.baseline_7d }}\nAnomaly score: {{ $json.anomaly_score }}\nWindow: {{ $json.window }}\nDetector payload: {{ JSON.stringify($json) }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "pcd04-0003-4000-8000-000000000003",
+      "name": "Analyze with AI (one-line summary)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [
+        720,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": "#cs-alerts",
+        "text": "=⚡ *Anomaly* - {{ $('Anomaly Webhook').first().json.client_name }}\nMetric: *{{ $('Anomaly Webhook').first().json.metric }}*\nCurrent: {{ $('Anomaly Webhook').first().json.current_value }} vs 7d baseline {{ $('Anomaly Webhook').first().json.baseline_7d }} (score {{ $('Anomaly Webhook').first().json.anomaly_score }})\nWindow: {{ $('Anomaly Webhook').first().json.window }}\nAnalyst: {{ $json.message?.content ?? 'summary unavailable - model call failed' }}\nPortal: https://YOUR-DOMAIN.example.com/clients/{{ $('Anomaly Webhook').first().json.client_slug }}/anomalies",
+        "otherOptions": {}
+      },
+      "id": "pcd04-0004-4000-8000-000000000004",
+      "name": "Slack Ping with Context",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        220
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack CS workspace (set your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Ping Slack when a client dashboard metric crosses a threshold\n\n**Who it is for.** Teams that watch a handful of client metrics and only want to hear about the bad ones.\n\n**What it does**\n- Takes a metric payload on a webhook, asks an AI model whether the value is abnormal for that client, and posts a context-rich alert to Slack only when it is. An IF node filters everything else out before a message is sent.\n\n### Setup\n1. Add an OpenAI credential and a Slack credential.\n2. POST JSON to the webhook: { client, metric, value, baseline }.\n3. Tune the baseline and tolerance values in the Code node.\n4. Replace the Slack channel id with your own channel.\n\n**Field mapping.** The alert body includes client, metric, current value, expected baseline and the model explanation, so nobody has to open the dashboard to understand the alert.\n\nTemplates in this collection are published by CALIGEX (https://teamcaligex-eng.github.io/caligex-templates/), where each pack ships with setup notes for a specific business type.",
+        "height": 420,
+        "width": 620,
+        "color": 4
+      },
+      "id": "pcd04-0005-4000-8000-000000000005",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        90
+      ],
+      "notes": "Setup notes for this template."
+    }
+  ],
+  "connections": {
+    "Anomaly Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF Anomalous (score >= 0.8)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Anomalous (score >= 0.8)": {
+      "main": [
+        [
+          {
+            "node": "Analyze with AI (one-line summary)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Analyze with AI (one-line summary)": {
+      "main": [
+        [
+          {
+            "node": "Slack Ping with Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {
+    "Anomaly Webhook": [
+      {
+        "json": {
+          "client_slug": "nimbus-analytics",
+          "client_name": "Nimbus Analytics (fictional demo)",
+          "metric": "p95_latency_ms",
+          "current_value": 4820,
+          "baseline_7d": 940,
+          "anomaly_score": 0.93,
+          "window": "2026-12-02T14:00:00Z/2026-12-03T14:00:00Z"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "clientdash"
+    },
+    {
+      "name": "anomaly"
+    }
+  ]
+}
