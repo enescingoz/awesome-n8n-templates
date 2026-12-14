@@ -1,0 +1,66 @@
+{
+  "name": "DACH B2B Lead Enrichment + EU VIES VAT Check (GDPR-Safe)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enrich-dach-company",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-1",
+      "name": "Incoming Domain Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/3DPrintHelmstedt~dach-company-enrichment/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"domains\": [\"{{ $json.body.domain }}\"], \"validateVatVies\": true, \"includeNaturalPersonNames\": false}"
+      },
+      "id": "http-dach-1",
+      "name": "Enrich DACH Impressum & VIES",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Incoming Domain Webhook": {
+      "main": [
+        [
+          {
+            "node": "Enrich DACH Impressum & VIES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
