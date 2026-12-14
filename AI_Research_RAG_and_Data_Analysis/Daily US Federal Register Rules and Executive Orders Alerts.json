@@ -1,0 +1,305 @@
+{
+  "name": "Daily US Federal Register Rules and Executive Orders Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily US Federal Register Rules & Executive Orders Alerts ($5/1k)\n**Setup (30 seconds):**\n1. Open **Config (Set Apify Token)** and replace `YOUR_APIFY_TOKEN` with your Apify token.\n2. Defaults poll the official U.S. Federal Register REST API (`federalregister.gov/api/v1`) for newly published **Executive Orders, Final Rules & Proposed Rules** (`documentTypes: [\"RULE\", \"PRORULE\", \"PRESDOCU\"]`, `daysBack: 7`, `onlyNew: true`) at `$0.005/document` (zero proxies, zero API key — vs `$300-$1,500+/mo` Bloomberg Government / FiscalNote / Regology).\n3. Optional: filter by `query` (e.g. `artificial intelligence`, `tariffs`, `stablecoin`), `agencies` (comma-separated acronyms or slugs like `SEC,FDA,FTC,EPA,DOD` — leave blank to include Presidential Executive Orders), `presidentialDocTypes` (e.g. `executive_order`), or set `significantOnly: true` for EO 12866 economically significant rules.\n4. Enable any alert channel you want: **Send Alert to Slack Webhook**, **Send Alert to Discord Webhook**, **Send Regulatory Alert Email** (attach SMTP credential), and/or **Append to Google Sheets**.\n\nActor: [US Federal Register Rules & Executive Orders API](https://apify.com/vimplement/federal-register-rules-executive-orders-api) · Free lookup: [vimplement-tools.pages.dev/federal-register](https://vimplement-tools.pages.dev/federal-register/)",
+        "height": 280,
+        "width": 730,
+        "color": 5
+      },
+      "id": "note-setup",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        370
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tok",
+              "name": "apifyToken",
+              "value": "={{ .APIFY_TOKEN }}",
+              "type": "string"
+            },
+            {
+              "id": "qry",
+              "name": "query",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "types",
+              "name": "documentTypes",
+              "value": "RULE,PRORULE,PRESDOCU",
+              "type": "string"
+            },
+            {
+              "id": "ptypes",
+              "name": "presidentialDocTypes",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ag",
+              "name": "agencies",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "sig",
+              "name": "significantOnly",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "days",
+              "name": "daysBack",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "maxd",
+              "name": "maxDocuments",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "slack",
+              "name": "slackWebhookUrl",
+              "value": "YOUR_SLACK_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "discord",
+              "name": "discordWebhookUrl",
+              "value": "YOUR_DISCORD_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "alertEmail",
+              "value": "YOUR_ALERT_EMAIL",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-config",
+      "name": "Config (Set Apify Token)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        370
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/vimplement~federal-register-rules-executive-orders-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Config (Set Apify Token)').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: String($json.query || '').trim(), documentTypes: ($json.documentTypes || 'RULE,PRORULE,PRESDOCU').split(',').map(s => s.trim().toUpperCase()).filter(Boolean), presidentialDocTypes: $json.presidentialDocTypes ? $json.presidentialDocTypes.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [], agencies: $json.agencies ? $json.agencies.split(',').map(s => s.trim()).filter(Boolean) : [], significantOnly: $json.significantOnly === true, daysBack: Number($json.daysBack) || 7, onlyNew: true, maxDocuments: Number($json.maxDocuments) || 50 }) }}"
+      },
+      "id": "fedreg-fetch",
+      "name": "Fetch New Federal Register Rules & EOs ($5/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        370
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items\n  .filter(i => i.json && i.json.documentNumber && i.json.title)\n  .map(i => {\n    const d = i.json;\n    const documentNumber = String(d.documentNumber);\n    const title = String(d.title);\n    const type = String(d.type || 'Document');\n    const subtype = d.subtype ? String(d.subtype) : '';\n    const executiveOrderNumber = d.executiveOrderNumber ? String(d.executiveOrderNumber) : null;\n    const publicationDate = d.publicationDate || '';\n    const effectiveOn = d.effectiveOn || '';\n    const commentsCloseOn = d.commentsCloseOn || '';\n    const agencies = Array.isArray(d.agencies) ? d.agencies.filter(Boolean) : [];\n    const agenciesLabel = agencies.length ? agencies.join(', ') : 'Federal Register';\n    const significant = d.significant === true;\n    const cfrReferences = Array.isArray(d.cfrReferences) ? d.cfrReferences.filter(Boolean) : [];\n    const citation = d.citation || '';\n    const htmlUrl = d.htmlUrl || '';\n    const pdfUrl = d.pdfUrl || '';\n    const badge = executiveOrderNumber ? `EO ${executiveOrderNumber}` : (subtype || type).toUpperCase();\n    const sigTag = significant ? ' [SIGNIFICANT]' : '';\n    const datesLine = [\n      publicationDate ? `Published: ${publicationDate}` : '',\n      effectiveOn ? `Effective: ${effectiveOn}` : '',\n      commentsCloseOn ? `Comments Close: ${commentsCloseOn}` : ''\n    ].filter(Boolean).join(' | ');\n    const slackText = [\n      `*[Federal Register · ${badge}${sigTag}]* *${title}*`,\n      `Agencies: *${agenciesLabel}* | Doc #: ${documentNumber}${citation ? ` (${citation})` : ''}`,\n      datesLine,\n      cfrReferences.length ? `CFR: ${cfrReferences.join(', ')}` : '',\n      htmlUrl ? `Full Text: ${htmlUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    const discordContent = [\n      `**[Federal Register · ${badge}${sigTag}] ${title}**`,\n      `Agencies: **${agenciesLabel}** | Doc #: ${documentNumber}${citation ? ` (${citation})` : ''}`,\n      datesLine,\n      cfrReferences.length ? `CFR: ${cfrReferences.join(', ')}` : '',\n      htmlUrl ? `Full Text: ${htmlUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    const emailSubject = `[Federal Register ${badge}${sigTag}] ${title.slice(0, 100)}`;\n    const emailBody = [\n      `US Federal Register Regulatory Alert`,\n      `Document: ${documentNumber}${citation ? ' (' + citation + ')' : ''}`,\n      `Type: ${badge}${significant ? ' — Economically Significant (EO 12866)' : ''}`,\n      `Title: ${title}`,\n      `Agencies: ${agenciesLabel}`,\n      datesLine,\n      cfrReferences.length ? `CFR References: ${cfrReferences.join(', ')}` : '',\n      htmlUrl ? `FederalRegister.gov: ${htmlUrl}` : '',\n      pdfUrl ? `Official PDF: ${pdfUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    return {\n      json: {\n        documentNumber,\n        title,\n        type,\n        subtype,\n        executiveOrderNumber,\n        publicationDate,\n        effectiveOn,\n        commentsCloseOn,\n        agencies: agenciesLabel,\n        significant,\n        cfrReferences: cfrReferences.join('; '),\n        citation,\n        htmlUrl,\n        pdfUrl,\n        slackText,\n        discordContent,\n        emailSubject,\n        emailBody\n      }\n    };\n  });"
+      },
+      "id": "format-alerts",
+      "name": "Format Regulatory Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        370
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}"
+      },
+      "id": "slack-alert",
+      "name": "Send Alert to Slack Webhook (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        150
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.discordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.discordContent }) }}"
+      },
+      "id": "discord-alert",
+      "name": "Send Alert to Discord Webhook (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        310
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@yourdomain.com",
+        "toEmail": "={{ $('Config (Set Apify Token)').first().json.alertEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.emailBody }}"
+      },
+      "id": "email-alert",
+      "name": "Send Regulatory Alert Email (Enable)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1260,
+        470
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Federal_Register_Alerts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "sheets-append",
+      "name": "Append to Google Sheets (Enable)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1260,
+        630
+      ],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config (Set Apify Token)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (Set Apify Token)": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Federal Register Rules & EOs ($5/1k)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New Federal Register Rules & EOs ($5/1k)": {
+      "main": [
+        [
+          {
+            "node": "Format Regulatory Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Regulatory Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Alert to Slack Webhook (Enable)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Alert to Discord Webhook (Enable)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Regulatory Alert Email (Enable)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to Google Sheets (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
