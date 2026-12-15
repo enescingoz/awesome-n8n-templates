@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** Shopify Best-Seller, Stockout & App Stack Monitor\n**Engine:** `dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — Shopify Best-Seller, Stockout & App Stack Monitor Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "2a87de12-db8b-53ab-b1bd-f097f2a35cbe",
+      "id": "27c55b09-05ce-523e-af76-af95d0e01afd",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Google_Sheets** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Google_Sheets / `shopify_catalog_history`) & Domain Diff\n- Queries prior snapshots from **Google_Sheets** (`shopify_catalog_history`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "0fff5305-941d-5317-8242-5e80bf76f6bb",
+      "id": "54e60696-f5e0-516c-80c6-512b17ca47a0",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **Gemini_Strategy_Analyst** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — Gemini_Strategy_Analyst + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "bbd83c57-bbf5-5bba-b88b-6f734a459798",
+      "id": "37b3432c-9257-529f-9d98-1c4aae4baea8",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** Slack_Critical_Card, Telegram_Instant_Alert, Gmail_Exec_HTML_Brief\n- **HIGH:** Notion_Competitor_Tracker\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Google_Sheets** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $0.50/1K products (~$0.035 per 50-SKU store audit + installed apps) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`shopify_catalog_history`)\n- **CRITICAL:** Slack_Critical_Card, Telegram_Instant_Alert, Gmail_Exec_HTML_Brief\n- **HIGH:** Notion_Competitor_Tracker\n- **ARCHIVE:** Upserts every processed record to **Google_Sheets** via `idempotencyKey`.\n- **Est. Unit Cost:** $0.50/1K products (~$0.035 per 50-SKU store audit + installed apps) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "feed6a2a-490f-5e61-95cf-84ac6c526486",
+      "id": "fbbc9f68-ffa3-57f5-92ff-7505b680ee56",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "1e247e4f-8325-5e91-bc34-751d756c5ba7",
+      "id": "940bd438-43cf-5bbb-ba83-29c30fbb5d25",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "3d23df38-1115-5329-b862-251db6ab1381",
+      "id": "2654ee3a-4cf3-5435-b722-40180f14eadc",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "940f187b-b943-5b46-a009-154719207c88",
+      "id": "5b1133e3-29b6-5c2f-b97b-47c8b10a427d",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,49 +117,49 @@
         "assignments": {
           "assignments": [
             {
-              "id": "d58b7a24-a812-5586-863d-098ccae7daff",
+              "id": "9180da38-9356-517f-be5a-f081b0572b5e",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "d23a4022-fbc4-500b-85c3-a471a9e34383",
+              "id": "2034954e-dd51-5b1d-9466-7284296f8bc4",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "cc8c19c4-63c5-51bd-9de1-249c9e3552b5",
+              "id": "62bb7e22-d855-521e-bf03-09cf6a8ebb26",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'shopify_catalog_history' }}",
               "type": "string"
             },
             {
-              "id": "7e120879-879f-5ebf-bdd8-886fd9416a78",
+              "id": "a70e133d-54b2-5842-a213-2b45cdd3b6af",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "216e68c9-08fa-51a7-8366-92e58ccc496b",
+              "id": "bf8c4d8c-4a43-530e-a00a-bba8be1a4be7",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "38f8092e-ff16-5a4b-b99b-0c3c055deb73",
+              "id": "da5495fd-e17a-5834-9a4e-c99c54ef895e",
               "name": "storeUrlsCsv",
               "value": "https://www.allbirds.com",
               "type": "string"
             },
             {
-              "id": "7f5b49d5-49ff-5376-beaa-8e10cf3023e7",
+              "id": "974724fc-ed12-5080-b7f9-4f9a434dbd6b",
               "name": "maxProductsPerStore",
               "value": 50,
               "type": "number"
             },
             {
-              "id": "230aee12-30ad-51b2-842b-e9f711e2581a",
+              "id": "900cacf9-dfa3-55dd-933d-17b91bc9428b",
               "name": "minSoldOutPct",
               "value": 30,
               "type": "number"
@@ -168,7 +168,7 @@
         },
         "options": {}
       },
-      "id": "bfca7387-225b-5d05-98dd-2b7d379a2b62",
+      "id": "4a28facc-a940-5064-be73-a06455709c5d",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -187,7 +187,7 @@
           },
           "conditions": [
             {
-              "id": "02cf9c86-55a1-5950-8851-9392e9f74993",
+              "id": "6281b39f-0d20-5475-ab6e-5037fe50fccd",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -200,7 +200,7 @@
           "combinator": "and"
         }
       },
-      "id": "0de381c7-5c54-5117-8372-d1b0a2f857ab",
+      "id": "3fe4579a-f135-5f88-a4ed-856af74c8e2a",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -211,9 +211,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"Shopify Best-Seller, Stockout & App Stack Monitor\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for Shopify Best-Seller, Stockout & App Stack Monitor (matches live Apify schema)\nconst samples = [\n  {\n    \"platform\": \"shopify\",\n    \"store_origin\": \"https://www.allbirds.com\",\n    \"product_id\": \"7204718084176\",\n    \"bestseller_rank\": 1,\n    \"title\": \"Allbirds Wool Slipper - Light Tan\",\n    \"price\": 78.0,\n    \"compare_at_price\": 115.0,\n    \"discount_pct\": 32.2,\n    \"in_stock\": false,\n    \"in_stock_variants\": 0,\n    \"total_variants\": 8,\n    \"installed_apps\": [\n      \"klaviyo\",\n      \"rebuy\",\n      \"gorgias\",\n      \"yotpo\"\n    ],\n    \"prev_avg_price\": 110.0,\n    \"prev_stdev\": 6.5\n  },\n  {\n    \"platform\": \"shopify\",\n    \"store_origin\": \"https://www.allbirds.com\",\n    \"product_id\": \"7204718084201\",\n    \"bestseller_rank\": 2,\n    \"title\": \"Tree Runner Go - Mist\",\n    \"price\": 120.0,\n    \"compare_at_price\": 120.0,\n    \"discount_pct\": 0.0,\n    \"in_stock\": true,\n    \"in_stock_variants\": 9,\n    \"total_variants\": 10,\n    \"installed_apps\": [\n      \"klaviyo\",\n      \"gorgias\"\n    ],\n    \"prev_avg_price\": 120.0,\n    \"prev_stdev\": 4.0\n  },\n  {\n    \"platform\": \"shopify\",\n    \"store_origin\": \"https://www.allbirds.com\",\n    \"product_id\": \"7204718084315\",\n    \"bestseller_rank\": 3,\n    \"title\": \"Wool Runner Mizzle - Natural Black\",\n    \"price\": 89.0,\n    \"compare_at_price\": 135.0,\n    \"discount_pct\": 34.1,\n    \"in_stock\": true,\n    \"in_stock_variants\": 2,\n    \"total_variants\": 12,\n    \"installed_apps\": [\n      \"klaviyo\",\n      \"rebuy\",\n      \"recharge\"\n    ],\n    \"prev_avg_price\": 132.0,\n    \"prev_stdev\": 7.2\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "1144f923-725b-5193-9497-d5d424ea564e",
+      "id": "f9de8cf8-0040-5416-9c81-7ac4c7acbc4c",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -227,7 +227,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "5e1eb234-cae2-576d-847f-8ef83ebd2a2e",
+      "id": "1d90f50d-cbf7-5bee-9fbd-c2ea45fe0956",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -241,7 +241,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "2e603b21-6517-5d21-9202-104827ed2d12",
+      "id": "2b9cc70f-3d57-5357-ab31-f85ee29f277b",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -261,7 +261,7 @@
           "timeout": 60000
         }
       },
-      "id": "ae21c4a2-104c-5f63-9b03-6bd5e65b5f83",
+      "id": "67ea964a-8462-559c-b792-0ec61cfed246",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -278,8 +278,8 @@
       "parameters": {
         "options": {}
       },
-      "id": "d3eea36d-9a75-5d41-be5b-17fc07533f54",
-      "name": "Aggregate_Normal_Rollup",
+      "id": "43efff65-92ec-5778-80fd-1c74e217744b",
+      "name": "Aggregate_Store_Catalog",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
@@ -291,9 +291,10 @@
       "parameters": {
         "operation": "read",
         "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "sheetName": "shopify_catalog_history",
         "options": {}
       },
-      "id": "453102e9-6dac-5a9f-b88c-18124519a8d0",
+      "id": "347434d9-e95e-5eb1-a0f4-1320b3f2bbf8",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -305,9 +306,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// Shopify Bestseller Stockout, Price Cut & Installed App Stack Diff Engine\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nlet hist = [];\ntry { hist = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst priceHist = new Map();\nfor (const h of hist) {\n  const k = String(h.product_id || h.entityId || '');\n  if (!k) continue;\n  const arr = priceHist.get(k) || [];\n  if (Number.isFinite(Number(h.price))) arr.push(Number(h.price));\n  priceHist.set(k, arr);\n}\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.product_id || r.handle || 'shopify_sku');\n  const price = Number(r.price || 0);\n  const comp = Number(r.compare_at_price || price);\n  const discountPct = comp > 0 ? Number((((comp - price) / comp) * 100).toFixed(1)) : Number(r.discount_pct || 0);\n  const totalVar = Math.max(1, Number(r.total_variants || 1));\n  const inStockVar = Number(r.in_stock_variants ?? (r.in_stock === false ? 0 : totalVar));\n  const soldOutRatePct = Number((((totalVar - inStockVar) / totalVar) * 100).toFixed(1));\n  const arr = priceHist.get(entityId) || [];\n  const moving_avg = arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : Number(r.prev_avg_price || price);\n  const stdev = Math.max(0.5, Number(r.prev_stdev || moving_avg * 0.06));\n  const z_score = Number(((price - moving_avg) / stdev).toFixed(2));\n  const rank = Number(r.bestseller_rank || 99);\n  let severity = 'NORMAL';\n  if ((rank <= 5 && soldOutRatePct >= 80) || Math.abs(z_score) >= zLimit || discountPct >= 30) severity = 'CRITICAL';\n  else if (soldOutRatePct >= 50 || discountPct >= 15) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, discount_pct: discountPct, soldOutRatePct, moving_avg: Number(moving_avg.toFixed(2)), z_score, severity,\n      state_diff: `Rank #${rank} | -${discountPct}% off | ${soldOutRatePct}% variants OOS (Z=${z_score}) | Apps: ${(r.installed_apps || []).join(',')}`,\n      idempotencyKey: `shopify-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "e4193d34-954a-529f-8ac2-ac735521ae88",
+      "id": "d3c6aa58-81d0-54a4-8cdf-686a2f5d9cf8",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -319,11 +320,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing Shopify Best-Seller, Stockout & App Stack Monitor. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are a DTC e-commerce merchandising director reviewing Shopify competitor SKU {{ $json.title }} ({{ $json.entityId }}). Signal: {{ $json.state_diff }}. Evaluate whether this is inventory liquidation, viral stockout, or paid-media flash promo, and output severity, confidence_score, and 3 Shopify counter-merchandising tactics in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "10df4dda-03ad-59d9-b3b2-c9d00f4e19f5",
+      "id": "1153d136-abfd-5b35-ad64-79b3ae3694f3",
       "name": "Gemini_Strategy_Analyst",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -340,7 +341,7 @@
           "temperature": 0.2
         }
       },
-      "id": "8fb53970-df78-5844-8261-5f4e600947da",
+      "id": "38b424d9-4f81-57c9-9d3c-0a98a605e239",
       "name": "Gemini_Strategy_Analyst_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -351,9 +352,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.94,\"merchandising_signal\":\"Top-5 viral stockout + 32% promo\",\"recommendedActions\":[\"Bid conquest search ads on OOS SKU keywords\",\"Launch comparison bundle with in-stock alternative\",\"Track restock date in Notion competitor tracker\"]}"
       },
-      "id": "b0cc2f28-50b1-532b-b6fb-d457e5b44fbf",
+      "id": "34c139f4-4ece-5a3c-b6de-8c023366bab6",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -364,9 +365,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for Shopify Best-Seller, Stockout & App Stack Monitor\nconst defaultTactics = [\"Launch exact-match conquest ads while competitor Top-5 SKU is OOS\", \"Audit variant size availability before adjusting store pricing\", \"Archive app-stack delta in 30-day merchandising ledger\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "4e3398c4-c8d3-5d57-b5fe-1b7a456593aa",
+      "id": "a3a41a2e-430f-55d5-bae3-34e128dbead7",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -427,7 +428,7 @@
           ]
         }
       },
-      "id": "4707cc7c-ffa3-5578-94f6-5fa5c80c0122",
+      "id": "eb6da70f-0590-5dad-a3a0-1f478b17f5ba",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -440,9 +441,16 @@
       "parameters": {
         "operation": "appendOrUpdate",
         "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "sheetName": "shopify_catalog_history",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "idempotencyKey"
+          ]
+        },
         "options": {}
       },
-      "id": "6f7d5a5d-7f27-5993-a2e7-37ff34cd3242",
+      "id": "cf4688c0-c05a-520e-920f-2abf9d0439bc",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -460,7 +468,7 @@
         "title": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "options": {}
       },
-      "id": "24aec6f0-5f34-5ebe-83cf-bd1ae4cb0b72",
+      "id": "1556457d-f4bd-5530-8e8d-e5dbbac98b9f",
       "name": "Notion_Competitor_Tracker",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
@@ -472,7 +480,7 @@
     },
     {
       "parameters": {},
-      "id": "70160805-7f20-513d-8cae-488e39a37f4a",
+      "id": "fe6bee0f-343c-5939-823f-3970254bd614",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -485,7 +493,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"Shopify Best-Seller, Stockout & App Stack Monitor\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "667f82e0-1b71-533f-b125-bacdc7c4abbf",
+      "id": "7d576fc2-7986-54da-a286-142cedef9ffc",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -503,7 +511,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "d2687adc-6387-5c89-a21d-61a918f34226",
+      "id": "ddfb6bc2-bfa4-531b-a12f-1c4b6e5bf436",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -522,7 +530,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "otherOptions": {}
       },
-      "id": "627d4328-9fe3-5e1c-b8df-98b2e35bf0d9",
+      "id": "1c0bd4c5-e665-50b8-81ad-9736bc9810d6",
       "name": "Slack_Critical_Card",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -540,7 +548,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "additionalFields": {}
       },
-      "id": "6191159c-0be1-571f-9cd1-0fe5aafbc502",
+      "id": "1b41567b-5b99-5610-b3e7-788ef66aaa7c",
       "name": "Telegram_Instant_Alert",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -559,7 +567,7 @@
         "message": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "options": {}
       },
-      "id": "927b1dcb-911d-58aa-9f81-d281efee2f2c",
+      "id": "a8f1b9df-3fa3-5a94-b4d5-2755d3f9d351",
       "name": "Gmail_Exec_HTML_Brief",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -627,7 +635,7 @@
       "main": [
         [
           {
-            "node": "Aggregate_Normal_Rollup",
+            "node": "Aggregate_Store_Catalog",
             "type": "main",
             "index": 0
           }
@@ -638,7 +646,7 @@
       "main": [
         [
           {
-            "node": "Aggregate_Normal_Rollup",
+            "node": "Aggregate_Store_Catalog",
             "type": "main",
             "index": 0
           }
@@ -681,7 +689,7 @@
         ]
       ]
     },
-    "Aggregate_Normal_Rollup": {
+    "Aggregate_Store_Catalog": {
       "main": [
         [
           {
@@ -825,19 +833,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "325644e7-0e78-5be4-b401-0dd83dd6e5df",
+  "versionId": "8cd0de80-84a1-5777-b801-6d3b85f4ff3c",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "16c04b93e9e858",
+  "id": "68bb1bc94c235b",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "shopify-intel"

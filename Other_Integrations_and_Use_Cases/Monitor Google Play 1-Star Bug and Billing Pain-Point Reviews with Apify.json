@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** App Store & Play 1-Star Bug/Churn Radar\n**Engine:** `dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — App Store & Play 1-Star Bug/Churn Radar Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "f9ea8575-5126-5c67-9a52-7e9995f4b2a3",
+      "id": "ccab676a-8c4b-594c-a250-3a547dbfeede",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Postgres_Review_Baseline** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Postgres_Review_Baseline / `gplay_1star_review_clusters`) & Domain Diff\n- Queries prior snapshots from **Postgres_Review_Baseline** (`gplay_1star_review_clusters`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "e87f8ea8-78ee-5fdf-bfbd-84e4fe7f58c0",
+      "id": "474c4086-5d1e-5e61-a5a3-15cfccfe55d7",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **OpenAI_Churn_RootCause_Agent** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — OpenAI_Churn_RootCause_Agent + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "761741cf-5a77-56ac-9743-c4912f178953",
+      "id": "d332bb0f-0d9d-5172-8ee7-df73ac0e05f7",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** Linear_Auto_Bug_Ticket, Slack_Crash_Spike_Alert\n- **HIGH:** Gmail_Product_Pain_Digest\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Postgres_Review_Baseline** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $0.15/1K reviews (~$0.035 per 100-review dual-app scan + pain report) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`gplay_1star_review_clusters`)\n- **CRITICAL:** Linear_Auto_Bug_Ticket, Slack_Crash_Spike_Alert\n- **HIGH:** Gmail_Product_Pain_Digest\n- **ARCHIVE:** Upserts every processed record to **Postgres_Review_Baseline** via `idempotencyKey`.\n- **Est. Unit Cost:** $0.15/1K reviews (~$0.035 per 100-review dual-app scan + pain report) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "32f0bdb3-6a60-5d48-99a3-215a2865ae43",
+      "id": "fda3cdc9-fd28-5539-aac0-28402a4fd5d0",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "4cfac572-d86b-5208-a8fc-15c8284846f9",
+      "id": "f08c6e40-56dc-5da9-aa54-43379e7d9a73",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "9c79b9c2-7f90-5659-ade3-b603bacc05f3",
+      "id": "4fda8995-bd50-5964-91e6-30d20014fe3c",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "021d9241-d603-58bd-b746-7dfa8573c6dd",
+      "id": "14a132f7-9cbc-5c27-844f-c4222fb9a9c1",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,55 +117,55 @@
         "assignments": {
           "assignments": [
             {
-              "id": "47854b8a-ccce-58c7-bbec-7af1448b7dfe",
+              "id": "733a995b-51a2-5632-87f4-dfb0b4f3dbc1",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "8ad8d91d-0822-53af-9efd-ed416e57c7ef",
+              "id": "ad08d737-4368-51a6-b4b3-4a07f6fa4ba6",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "8cbc6d91-bead-5918-b004-d3ece69988b0",
+              "id": "1c922b70-2c51-5f35-a41f-9929ae92cf86",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'gplay_1star_review_clusters' }}",
               "type": "string"
             },
             {
-              "id": "ad19ba85-d88c-58de-aba4-8e2bdfd0d73d",
+              "id": "e364d9c3-7c9a-5a0c-a820-803a58e74334",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "57453797-f772-564f-8b9a-d02f1626af6d",
+              "id": "33ef60de-524a-5215-abc2-db24cebef766",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "f5a5d214-028c-5754-b1be-a730202e4805",
+              "id": "5044fe03-5b33-5555-b403-74d0df72fbe8",
               "name": "packageIdsCsv",
               "value": "com.whatsapp,notion.id",
               "type": "string"
             },
             {
-              "id": "18fad2d0-5c0e-54b3-a921-430a965d6e81",
+              "id": "c71498a6-1779-5681-83a0-99e672f8eba1",
               "name": "country",
               "value": "us",
               "type": "string"
             },
             {
-              "id": "b7450f6a-96e0-5630-bc16-260b0bf3786d",
+              "id": "c61c3413-48e2-55ce-8da8-33bac8d63d75",
               "name": "maxReviewsPerApp",
               "value": 50,
               "type": "number"
             },
             {
-              "id": "6ad6bfdc-9a88-5e71-a724-9df8e83c540f",
+              "id": "cb30b8f6-a53f-54e0-ae26-6ee918be16a3",
               "name": "maxAlertRating",
               "value": 2,
               "type": "number"
@@ -174,7 +174,7 @@
         },
         "options": {}
       },
-      "id": "dd524d05-bfd6-525b-a8d8-7d5eec346a58",
+      "id": "706cefda-f4d6-54c2-bd27-622dd062b2b2",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -193,7 +193,7 @@
           },
           "conditions": [
             {
-              "id": "57e02064-727b-5e92-a0d3-c7efdbeda680",
+              "id": "e8f25890-1726-5d27-af1e-f59c61379ccf",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -206,7 +206,7 @@
           "combinator": "and"
         }
       },
-      "id": "afd1fbb1-5c5f-5313-9f82-7aa894f6de04",
+      "id": "c5fa16dd-79a8-5310-994c-2e1b4419ceec",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -217,9 +217,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"App Store & Play 1-Star Bug/Churn Radar\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for App Store & Play 1-Star Bug/Churn Radar (matches live Apify schema)\nconst samples = [\n  {\n    \"review_id\": \"gp:991042\",\n    \"app_id\": \"notion.id\",\n    \"app_version\": \"0.6.2810\",\n    \"rating\": 1,\n    \"device_model\": \"Galaxy S24\",\n    \"pain_cluster\": \"billing_double_charge\",\n    \"review_text\": \"Charged twice after upgrading to Plus plan and support ticket closed automatically.\",\n    \"thumbs_up\": 47,\n    \"prev_cluster_avg\": 6.0\n  },\n  {\n    \"review_id\": \"gp:991043\",\n    \"app_id\": \"notion.id\",\n    \"app_version\": \"0.6.2810\",\n    \"rating\": 1,\n    \"device_model\": \"Pixel 9\",\n    \"pain_cluster\": \"crash_on_offline_sync\",\n    \"review_text\": \"App freezes and crashes immediately on launch whenever airplane mode is active.\",\n    \"thumbs_up\": 63,\n    \"prev_cluster_avg\": 4.0\n  },\n  {\n    \"review_id\": \"gp:991044\",\n    \"app_id\": \"notion.id\",\n    \"app_version\": \"0.6.2809\",\n    \"rating\": 2,\n    \"device_model\": \"Galaxy Z Fold6\",\n    \"pain_cluster\": \"slow_table_render\",\n    \"review_text\": \"Database view takes 8 seconds to load 200 rows.\",\n    \"thumbs_up\": 12,\n    \"prev_cluster_avg\": 9.0\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "ee5e6929-13be-503c-9c5f-7fffc4765462",
+      "id": "38b10ddf-80b9-55ec-a6da-799293812f07",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -233,7 +233,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "f35f8a72-982c-541d-b8fe-37275603560a",
+      "id": "f52715a0-96ee-5423-b1f6-773d00528608",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -247,7 +247,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "f2d75cab-0716-5479-bf37-6f546f93b49b",
+      "id": "a5106b6d-17c7-535c-84eb-a827d0b7d619",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -267,7 +267,7 @@
           "timeout": 60000
         }
       },
-      "id": "98a233d2-8f26-5e52-9b08-17b599bcce7c",
+      "id": "ad9cd49d-0c73-5f81-b89f-82f8cc5349c5",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -284,7 +284,7 @@
       "parameters": {
         "options": {}
       },
-      "id": "4512d5aa-4181-59a3-b2b0-b73611b8a4e6",
+      "id": "51edbac2-df15-52d7-b118-0d4937a3870a",
       "name": "Summarize_Version_Crashes",
       "type": "n8n-nodes-base.summarize",
       "typeVersion": 1.1,
@@ -295,11 +295,11 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM gplay_1star_review_clusters WHERE captured_at >= NOW() - INTERVAL '30 days' ORDER BY captured_at DESC LIMIT 200;",
         "options": {}
       },
-      "id": "3d8338e7-58c5-5645-8827-5509055676f9",
+      "id": "71b2f814-9cbb-56ef-ae3b-7dffb213cfef",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -311,9 +311,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// Google Play 1-Star Crash & Billing Pain Cluster Spike Detector\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nlet hist = [];\ntry { hist = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst clusterCounts = {};\nfor (const x of rows) {\n  const c = String(x.json.pain_cluster || 'general_ux');\n  clusterCounts[c] = (clusterCounts[c] || 0) + 1;\n}\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.review_id || `${r.app_id}-${r.app_version}`);\n  const rating = Number(r.rating || 1);\n  const upvotes = Number(r.thumbs_up || 0);\n  const prevAvg = Math.max(1, Number(r.prev_cluster_avg || 5));\n  const painWeight = upvotes + (rating === 1 ? 20 : 5);\n  const z_score = Number(((painWeight - prevAvg * 3) / Math.max(4, prevAvg)).toFixed(2));\n  const isBillingOrCrash = /billing|crash|charge|login/i.test(`${r.pain_cluster} ${r.review_text}`);\n  let severity = 'NORMAL';\n  if ((rating === 1 && isBillingOrCrash && upvotes >= 25) || z_score >= 2.5) severity = 'CRITICAL';\n  else if (rating <= 2 && upvotes >= 10) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, pain_weight: painWeight, z_score, severity,\n      state_diff: `${r.app_id} v${r.app_version} | ${rating}-star [${r.pain_cluster}] | ${upvotes} upvotes (Z=${z_score})`,\n      idempotencyKey: `gplay-${entityId}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "4e98e10f-52fd-5e65-92d4-70d36ce0faf7",
+      "id": "a3930c7a-91fa-5901-93d1-7df01cb471db",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -325,11 +325,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing App Store & Play 1-Star Bug/Churn Radar. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are a mobile engineering PM triaging 1-star Google Play review {{ $json.review_text }} ({{ $json.state_diff }}). Classify root cause (crash/billing/auth/perf), assign severity, confidence_score, and 3 concrete Linear engineering ticket actions in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "12db1470-0a29-5fd0-8e7f-e022208a8c6d",
+      "id": "1998539c-a108-51bd-aa3b-6e24dff308a1",
       "name": "OpenAI_Churn_RootCause_Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -346,7 +346,7 @@
           "temperature": 0.2
         }
       },
-      "id": "a16c140e-0d13-5faa-981a-0d0d4aeff37e",
+      "id": "8cb5d503-e63d-5fa2-86c2-68a1e9f3b3d1",
       "name": "OpenAI_Churn_RootCause_Agent_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1,
@@ -357,9 +357,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.95,\"root_cause\":\"Offline SQLite sync deadlock on v0.6.2810\",\"recommendedActions\":[\"Open P1 Linear crash bug pinned to v0.6.2810\",\"Halt staged Play Console rollout at 20%\",\"Issue proactive refund macro for double-charge tickets\"]}"
       },
-      "id": "501df7fe-7cba-57ee-abbb-06ca8ae771ae",
+      "id": "01ba110b-afeb-5ba4-a77e-a3bd2cb67d03",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -370,9 +370,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for App Store & Play 1-Star Bug/Churn Radar\nconst defaultTactics = [\"Create P1 Linear ticket pinned to affected app_version and device_model\", \"Pause staged Play Store rollout until crash-free sessions exceed 99.5%\", \"Correlate billing complaints with Stripe/Play Billing webhook logs\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "4c9485e9-b460-5c76-8af8-e9f0fdef8cf9",
+      "id": "06594f83-6023-5f5a-a16c-3a1e3229960d",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -433,7 +433,7 @@
           ]
         }
       },
-      "id": "a697b2cb-e67b-5943-8bd7-bc2035fa5fe7",
+      "id": "01dac777-edf2-58f9-a2e6-4496682a40eb",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -444,11 +444,11 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "executeQuery",
+        "query": "INSERT INTO gplay_1star_review_clusters (idempotency_key, entity_id, severity, state_diff, payload_json, captured_at) VALUES ('{{ $json.idempotencyKey }}', '{{ $json.entityId }}', '{{ $json.severity }}', '{{ $json.state_diff }}', '{{ JSON.stringify($json) }}', NOW()) ON CONFLICT (idempotency_key) DO UPDATE SET severity = EXCLUDED.severity, state_diff = EXCLUDED.state_diff, captured_at = NOW();",
         "options": {}
       },
-      "id": "3abc4705-758f-5044-bf7c-fb477b3281c1",
+      "id": "b9ae8a4a-2899-5c3b-b656-a52e61808e35",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -467,7 +467,7 @@
         "message": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "options": {}
       },
-      "id": "5cd7c674-e61a-548b-8e7f-8b7fc3d1149b",
+      "id": "207618d2-d302-5f43-98c1-d4285f8f3008",
       "name": "Gmail_Product_Pain_Digest",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -479,7 +479,7 @@
     },
     {
       "parameters": {},
-      "id": "e532d337-6850-5e39-93dd-b986e075b4db",
+      "id": "7964c4af-630c-5ff8-aa8d-5e84f64ef985",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -492,7 +492,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"App Store & Play 1-Star Bug/Churn Radar\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "1d8c3da0-35bb-534d-acad-19376af5d101",
+      "id": "54e5f578-eba8-5663-b312-6744298de8d2",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -510,7 +510,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "2fcc77ab-1a2c-5be0-a8a2-e989dda26689",
+      "id": "541ce597-9d18-5897-beb0-0ecd9c136988",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -528,7 +528,7 @@
         "title": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "description": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}"
       },
-      "id": "2643e3ba-4200-5906-9486-45f3f50e2072",
+      "id": "80f0c0c7-a5ab-588c-ab82-3f2aec579a92",
       "name": "Linear_Auto_Bug_Ticket",
       "type": "n8n-nodes-base.linear",
       "typeVersion": 1,
@@ -547,7 +547,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "otherOptions": {}
       },
-      "id": "0d37ba89-0cce-5eba-a550-d65177ea5e7c",
+      "id": "c8ddc87c-3cee-5d30-afd8-64b26140b4bd",
       "name": "Slack_Crash_Spike_Alert",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -808,19 +808,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "28e47d6c-b61c-5a2e-8a73-28506595b6ce",
+  "versionId": "3f4d3e90-4b0e-5bb1-9786-22bdaaa4e0a2",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "abbd26e605eb5b",
+  "id": "973edab606a451",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "aso-product-intel"
