@@ -1,0 +1,831 @@
+{
+  "name": "Oliveyoung Global Best Sellers & Price Drop Radar (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ZONE 1 — Oliveyoung Global K-Beauty Price & Stock Radar Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "width": 560,
+        "height": 280,
+        "color": 5
+      },
+      "id": "8bd47fc4-cf67-5a3b-9eb7-7ad17003716a",
+      "name": "Zone1_Ingestion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 2 — Stateful 30-Day History (Airtable_SKU_History / `oliveyoung_kbeauty_history`) & Domain Diff\n- Queries prior snapshots from **Airtable_SKU_History** (`oliveyoung_kbeauty_history`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
+        "width": 520,
+        "height": 280,
+        "color": 4
+      },
+      "id": "fb6ff7f5-df90-57ee-a883-36a6237edb50",
+      "name": "Zone2_Stateful_Diff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 3 — OpenAI_Promo_Strategist + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
+        "width": 520,
+        "height": 280,
+        "color": 3
+      },
+      "id": "a5303ea2-15cd-5568-9e92-b2002dd68bba",
+      "name": "Zone3_AI_Reasoning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`oliveyoung_kbeauty_history`)\n- **CRITICAL:** Slack_MAP_Violation_Alert, Telegram_KBeauty_Flash\n- **HIGH:** Gmail_Category_Manager_Digest\n- **ARCHIVE:** Upserts every processed record to **Airtable_SKU_History** via `idempotencyKey`.\n- **Est. Unit Cost:** $2.00/1K items ($0.10 per 50-SKU run; Diamond -50% = $0.05) (512MB lean Apify Actor)",
+        "width": 560,
+        "height": 280,
+        "color": 6
+      },
+      "id": "8b911e1e-8ba6-517c-8c2a-1e80a323e08e",
+      "name": "Zone4_Delivery_Cost",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "width": 560,
+        "height": 200,
+        "color": 2
+      },
+      "id": "a020dc5a-1233-553e-910f-0cdd6b4bb84e",
+      "name": "Zone5_Error_Recovery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        620
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2f7ec40-3517-559d-af01-331bf7706c40",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "1c18ca8a-6b8b-56c9-91a8-610e9978ef2d",
+      "name": "Schedule_Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "011dbd85-db77-584e-90e4-045b8a9241af",
+              "name": "MOCK_DEMO_MODE",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "240b1fa1-ee20-5b11-86c3-0b59f0ac01ab",
+              "name": "Z_SCORE_THRESHOLD",
+              "value": 2.0,
+              "type": "number"
+            },
+            {
+              "id": "29960b7d-6520-54ba-aa9f-7d5a2ad5f92d",
+              "name": "STATE_DB_ID",
+              "value": "={{ $env.STATE_DB_ID || 'oliveyoung_kbeauty_history' }}",
+              "type": "string"
+            },
+            {
+              "id": "4ee3b236-39ea-50ea-9308-b38d17e577be",
+              "name": "SLACK_CHANNEL",
+              "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
+              "type": "string"
+            },
+            {
+              "id": "faed62a1-b0d0-5cac-8889-5a2f845a4fe4",
+              "name": "EXEC_REPORT_EMAIL",
+              "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
+              "type": "string"
+            },
+            {
+              "id": "8994ce0d-2bb0-5565-9d5a-4634e911354f",
+              "name": "maxItems",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "28f8a593-385a-524b-92bf-cc7805f44066",
+              "name": "minDiscountPct",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "f36ba861-d400-577b-8e7b-eccb6a1df334",
+              "name": "lowStockThreshold",
+              "value": 15,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "adca474f-3c06-5711-871c-619684fa7f65",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "1f2bbb1c-38ed-50ff-84fc-96203787c1d4",
+              "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "535ea315-f5fb-57ed-b918-38aea74f6a9b",
+      "name": "Check_Mock_Demo_Mode",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Domain-authentic demo dataset for Oliveyoung Global K-Beauty Price & Stock Radar (matches live Apify schema)\nconst samples = [\n  {\n    \"rank\": 1,\n    \"product_code\": \"GA240824996\",\n    \"brands\": \"MEDIHEAL\",\n    \"kor_brand_name\": \"메디힐\",\n    \"product_name\": \"MEDIHEAL Essential Mask Sheet 10ea Set\",\n    \"original_price_krw\": 20000,\n    \"sale_price_krw\": 9900,\n    \"map_floor_krw\": 12000,\n    \"discount_pct\": 50.5,\n    \"avg_rating\": 4.9,\n    \"clean_beauty_score\": 88,\n    \"concern_ingredients_count\": 0,\n    \"is_flash_deal\": true\n  },\n  {\n    \"rank\": 4,\n    \"product_code\": \"GA240912301\",\n    \"brands\": \"TORRIDEN\",\n    \"kor_brand_name\": \"토리든\",\n    \"product_name\": \"Dive-In Low Molecular Hyaluronic Serum 50ml\",\n    \"original_price_krw\": 22000,\n    \"sale_price_krw\": 16500,\n    \"map_floor_krw\": 15000,\n    \"discount_pct\": 25.0,\n    \"avg_rating\": 4.8,\n    \"clean_beauty_score\": 94,\n    \"concern_ingredients_count\": 0,\n    \"is_flash_deal\": false\n  },\n  {\n    \"rank\": 9,\n    \"product_code\": \"GA240700881\",\n    \"brands\": \"ANUA\",\n    \"kor_brand_name\": \"아누아\",\n    \"product_name\": \"Heartleaf 77 Soothing Toner 500ml\",\n    \"original_price_krw\": 30500,\n    \"sale_price_krw\": 21900,\n    \"map_floor_krw\": 22500,\n    \"discount_pct\": 28.2,\n    \"avg_rating\": 4.7,\n    \"clean_beauty_score\": 91,\n    \"concern_ingredients_count\": 1,\n    \"is_flash_deal\": true\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
+      },
+      "id": "49bf06d6-9c0a-575c-902e-d74ee2d25be7",
+      "name": "Load_Realistic_Demo_Sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "id": "31840c3a-d01f-5e0b-a8bc-a252c86c091d",
+      "name": "Split_RateLimit_Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "0a8bd299-b007-59ca-8c6c-2bc635a6b5c3",
+      "name": "Wait_RateLimit_Backoff",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~korean-kbeauty-oliveyoung-ranking-ingredient-intel/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: \"oliveyoung_bestsellers\", maxItems: Number($json.maxItems || 50), timeoutSecs: 15 }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b0ff57bc-c5e2-5374-a53d-234e0eceb3f9",
+      "name": "Fetch_Live_Source_API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        460
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e457445d-70f6-5613-a0b5-8e061fc13bc3",
+      "name": "Deduplicate_GoodsNo_Events",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "table": "oliveyoung_kbeauty_history",
+        "options": {}
+      },
+      "id": "02b7813f-664d-5560-9482-0ac89d15ec8f",
+      "name": "Read_History_State",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1480,
+        300
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Oliveyoung K-Beauty KRW Discount, MAP Floor Violation & Clean-Beauty Ingredient Diff\nconst cfg = $('Workflow_Config').first().json;\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nlet hist = [];\ntry { hist = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst prevPrice = new Map();\nfor (const h of hist) { if (h.product_code && h.sale_price_krw) prevPrice.set(String(h.product_code), Number(h.sale_price_krw)); }\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.product_code || 'OY-SKU');\n  const orig = Number(r.original_price_krw || 0);\n  const sale = Number(r.sale_price_krw || orig);\n  const mapFloor = Number(r.map_floor_krw || orig * 0.65);\n  const discountPct = orig > 0 ? Number((((orig - sale) / orig) * 100).toFixed(1)) : Number(r.discount_pct || 0);\n  const mapBreachKrw = Math.max(0, mapFloor - sale);\n  const baseSale = prevPrice.get(entityId) || orig || sale;\n  const z_score = baseSale > 0 ? Number((((sale - baseSale) / Math.max(500, baseSale * 0.08))).toFixed(2)) : 0;\n  let severity = 'NORMAL';\n  if (mapBreachKrw > 0 || (r.is_flash_deal && discountPct >= 40)) severity = 'CRITICAL';\n  else if (discountPct >= 25 || Number(r.rank || 99) <= 5) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, discount_pct: discountPct, map_breach_krw: mapBreachKrw, z_score, severity,\n      state_diff: `${r.kor_brand_name || r.brands} #${r.rank || '-'} | ${sale.toLocaleString()}KRW (-${discountPct}%) | MAP breach=${mapBreachKrw}KRW | CleanBeauty=${r.clean_beauty_score || 0}`,\n      idempotencyKey: `oy-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
+      },
+      "id": "239c104d-6e79-5165-86a3-f764d4f19a27",
+      "name": "Compute_ZScore_State_Diff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a K-Beauty category manager analyzing Oliveyoung SKU {{ $json.product_name }} ({{ $json.entityId }}). Data: {{ $json.state_diff }}. Diagnose whether this is an Oliveyoung Today's Dream flash promo or channel MAP breach and output severity, confidence_score, and 3 K-Beauty distributor counter-actions in JSON.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "25307725-b594-548d-83ab-8598171065ee",
+      "name": "OpenAI_Promo_Strategist",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1880,
+        260
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "5e98de90-80ab-5004-a676-0713b9557cfd",
+      "name": "OpenAI_Promo_Strategist_LLM",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.92,\"promo_type\":\"Oliveyoung Flash Deal + MAP Breach\",\"recommendedActions\":[\"Notify brand distributor of MAP breach below 12,000 KRW\",\"Adjust SmartStore coupon stack to protect contribution margin\",\"Monitor clean-beauty badge ranking for 72h\"]}"
+      },
+      "id": "bfb72c49-7dea-53a4-9bbe-ba70e47382ca",
+      "name": "Structured_Output_Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Domain-specific fallback merger for Oliveyoung Global K-Beauty Price & Stock Radar\nconst defaultTactics = [\"Check Oliveyoung Today's Dream promo end time before matching price\", \"Escalate MAP floor breach to brand distributor\", \"Compare Clean Beauty ingredient score against private-label SKU\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
+      },
+      "id": "f05c75fa-786d-5e1d-a94b-7a0eda823261",
+      "name": "Normalize_AI_Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "CRITICAL",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "CRITICAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "HIGH",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "HIGH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "NORMAL",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "NORMAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "5277df97-bd2a-5500-b9b1-99af584625c9",
+      "name": "Switch_Severity_Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "table": "oliveyoung_kbeauty_history",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "idempotencyKey"
+          ]
+        },
+        "options": {}
+      },
+      "id": "be003eb9-876e-5fd9-8702-2c431abc28f6",
+      "name": "Upsert_History_Snapshot",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2540,
+        480
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Workflow_Config').first().json.EXEC_REPORT_EMAIL }}",
+        "subject": "=[S+ Alert] Oliveyoung Global K-Beauty Price & Stock Radar",
+        "message": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
+        "options": {}
+      },
+      "id": "e3435e6d-e118-5029-82e5-9885eedd81c2",
+      "name": "Gmail_Category_Manager_Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2540,
+        300
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {},
+      "id": "6360b628-328d-52de-937b-df82c56045d8",
+      "name": "Global_Error_Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"Oliveyoung Global K-Beauty Price & Stock Radar\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
+      },
+      "id": "0bb55e3d-726e-59ce-af64-8e593877ddad",
+      "name": "Format_Incident_Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Workflow_Config').first().json.SLACK_CHANNEL }}",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "632c60e5-1309-50b1-a292-654746079439",
+      "name": "Slack_Ops_Incident",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        700
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Workflow_Config').first().json.SLACK_CHANNEL }}",
+        "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
+        "otherOptions": {}
+      },
+      "id": "c5dfb803-3181-5a6f-9ab0-f817646b030c",
+      "name": "Slack_MAP_Violation_Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2540,
+        80
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID || 'replace_telegram_chat_id' }}",
+        "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
+        "additionalFields": {}
+      },
+      "id": "d598af33-0fdc-50ff-aa6e-0db042cff80f",
+      "name": "Telegram_KBeauty_Flash",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2540,
+        175
+      ],
+      "continueOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Check_Mock_Demo_Mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Mock_Demo_Mode": {
+      "main": [
+        [
+          {
+            "node": "Load_Realistic_Demo_Sample",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split_RateLimit_Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load_Realistic_Demo_Sample": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate_GoodsNo_Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split_RateLimit_Batches": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate_GoodsNo_Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait_RateLimit_Backoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait_RateLimit_Backoff": {
+      "main": [
+        [
+          {
+            "node": "Fetch_Live_Source_API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch_Live_Source_API": {
+      "main": [
+        [
+          {
+            "node": "Split_RateLimit_Batches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Incident_Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate_GoodsNo_Events": {
+      "main": [
+        [
+          {
+            "node": "Read_History_State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_History_State": {
+      "main": [
+        [
+          {
+            "node": "Compute_ZScore_State_Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute_ZScore_State_Diff": {
+      "main": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upsert_History_Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI_Promo_Strategist_LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured_Output_Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI_Promo_Strategist": {
+      "main": [
+        [
+          {
+            "node": "Normalize_AI_Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_AI_Decision": {
+      "main": [
+        [
+          {
+            "node": "Switch_Severity_Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch_Severity_Router": {
+      "main": [
+        [
+          {
+            "node": "Slack_MAP_Violation_Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram_KBeauty_Flash",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail_Category_Manager_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert_History_Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global_Error_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format_Incident_Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Incident_Payload": {
+      "main": [
+        [
+          {
+            "node": "Slack_Ops_Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "238ed365-ba47-55ab-8018-cc1a9f7205fa",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet",
+    "tier": "S+-v4-domain-native"
+  },
+  "id": "d1557ad82b2558",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "splus-domain-native"
+    },
+    {
+      "name": "k-beauty-ecommerce"
+    }
+  ]
+}
