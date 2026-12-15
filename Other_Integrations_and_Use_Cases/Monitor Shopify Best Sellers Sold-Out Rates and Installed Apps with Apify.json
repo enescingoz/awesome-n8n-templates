@@ -1,0 +1,401 @@
+{
+  "name": "Shopify Best Sellers, Sold-Out & Installed Apps Radar (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify Best-Seller, Stockout & App Stack Monitor\n**Actor:** `dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor` (512 MB Browser-Free)\n**Est. Unit Cost:** $0.50/1K products (~$0.035 per 50-SKU store audit + installed apps)\n\n**Use Case:** Tracks competitor Shopify true best-selling rank, variant sold-out rates, 30-day new arrivals, and detected marketing/review apps.\n**Agency Packaging Idea:** Automate weekly D2C competitor merchandising & tech-stack intelligence digests for e-commerce retainers.",
+        "width": 520,
+        "height": 235,
+        "color": 5
+      },
+      "id": "2da79d0b-0af0-5aa6-a6c8-a0733234bbf3",
+      "name": "Note_Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "width": 520,
+        "height": 235,
+        "color": 4
+      },
+      "id": "135c5c51-8303-5721-97d7-df50eb607399",
+      "name": "Note_Setup_Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `soldOutRatePct >= minSoldOutPct OR isNew30d === true OR discountPct >= 20` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
+        "width": 540,
+        "height": 235,
+        "color": 6
+      },
+      "id": "b6759d55-131c-5911-8429-6d61553433f3",
+      "name": "Note_Routing_Safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3fa9bf91-c098-556a-9cd0-8149252a766e",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        310
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "e1625cf7-b84d-57ac-8abe-cc4b10e3ec7d",
+      "name": "Schedule_Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "081d8729-88e0-57e5-b058-7f3e955b0899",
+              "name": "storeUrlsCsv",
+              "value": "https://www.allbirds.com",
+              "type": "string"
+            },
+            {
+              "id": "ca8bf3d1-6532-5ce0-bf4f-8110e77ef88c",
+              "name": "maxProductsPerStore",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "e09de10e-33c8-54de-83d1-08f55ffd66ed",
+              "name": "minSoldOutPct",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "39b32954-f779-5ef7-bd04-01fe69baf845",
+              "name": "alertWebhookUrl",
+              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8bfd0885-740c-50f2-8e2c-70a2912e48cf",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~shopify-woocommerce-product-catalog-feed-extractor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storeUrls: String($json.storeUrlsCsv || \"https://www.allbirds.com\").split(\",\").map(s => s.trim()).filter(Boolean), sortBy: \"best-selling\", maxProductsPerStore: Number($json.maxProductsPerStore || 50), includeStoreIntelAudit: true, timeoutSecs: 18 }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "00285594-2430-5c53-8c38-917bd87f6ce9",
+      "name": "Run_Apify_Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        390
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst minSoldOut = Number(cfg.minSoldOutPct ?? 30);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const soldOut = Number(d.sold_out_rate_pct || 0);\n  const disc = Number(d.discount_pct || 0);\n  const isNew = Boolean(d.is_new_30d);\n  const reasons = [];\n  if (soldOut >= minSoldOut) reasons.push(`Sold-out ${soldOut}%`);\n  if (isNew) reasons.push('New arrival (30d)');\n  if (disc >= 20) reasons.push(`Discount ${disc}%`);\n  return {\n    json: {\n      rank: d.bestseller_rank ?? null,\n      platform: d.platform ?? 'shopify',\n      title: d.title ?? '',\n      vendor: d.vendor ?? '',\n      priceMin: d.price_min ?? null,\n      discountPct: disc,\n      soldOutRatePct: soldOut,\n      isNew30d: isNew,\n      installedApps: d.installed_apps ?? [],\n      url: d.product_url ?? '',\n      headline: `#${d.bestseller_rank ?? '-'} ${d.title ?? ''}`.trim(),\n      isAlert: reasons.length > 0,\n      alertReason: reasons.join(' | ')\n    }\n  };\n});"
+      },
+      "id": "2eb51261-b5ec-5dc0-987c-a48a6c349cce",
+      "name": "Normalize_and_Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "8b2b7ae1-f9d0-5598-831c-d273c6cf93a9",
+              "leftValue": "={{ $json.isAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "054f7bf3-c85c-5ace-a56b-d6688cd7a3b6",
+      "name": "Check_Alert_Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"Shopify Best-Seller, Stockout & App Stack Monitor\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+      },
+      "id": "98c81e76-362a-591e-a97c-5a5599395b88",
+      "name": "Build_Executive_Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "cc0a0704-6aa4-53d9-ae4b-f7b715f2c54e",
+      "name": "Send_Alert_Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
+      },
+      "id": "fe49bfdb-14a8-55b2-b4b7-5ccce5d021f8",
+      "name": "Format_Archive_Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+      },
+      "id": "72bbfbdd-6f94-5ce2-9ded-ef1bdc15eba7",
+      "name": "Format_Error_Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "df55e404-9dfb-5973-81ff-1a040cbd7449",
+      "name": "Send_Error_Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        600
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Run_Apify_Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run_Apify_Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize_and_Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Error_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_and_Score": {
+      "main": [
+        [
+          {
+            "node": "Check_Alert_Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format_Archive_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Alert_Threshold": {
+      "main": [
+        [
+          {
+            "node": "Build_Executive_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build_Executive_Digest": {
+      "main": [
+        [
+          {
+            "node": "Send_Alert_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Error_Alert": {
+      "main": [
+        [
+          {
+            "node": "Send_Error_Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30ed8634-6d8a-591c-af1f-853d9052ca92",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet"
+  },
+  "id": "c5bd61ed528f5c",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "apify"
+    },
+    {
+      "name": "shopify-intel"
+    }
+  ]
+}

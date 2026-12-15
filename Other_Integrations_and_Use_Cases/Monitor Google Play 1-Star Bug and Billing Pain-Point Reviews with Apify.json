@@ -1,0 +1,407 @@
+{
+  "name": "Google Play & App Store 1-Star Pain-Point Digest (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## App Store & Play 1-Star Bug/Churn Radar\n**Actor:** `dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel` (512 MB Browser-Free)\n**Est. Unit Cost:** $0.15/1K reviews (~$0.035 per 100-review dual-app scan + pain report)\n\n**Use Case:** Pulls low-rating competitor reviews from Google Play & Apple App Store with automated NLP pain tags (crash, billing, login, UX).\n**Agency Packaging Idea:** Provide daily QA crash alerts and competitor churn-mining briefs for mobile app studios and ASO agencies.",
+        "width": 520,
+        "height": 235,
+        "color": 5
+      },
+      "id": "d23b569a-6ef6-5d58-bf43-36f312bef69c",
+      "name": "Note_Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "width": 520,
+        "height": 235,
+        "color": 4
+      },
+      "id": "bb62fe9a-7a11-562c-bac8-c9b9a26c19f8",
+      "name": "Note_Setup_Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `rating <= maxAlertRating` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
+        "width": 540,
+        "height": 235,
+        "color": 6
+      },
+      "id": "4f827f3f-267d-514c-a009-1fd806f6a9ff",
+      "name": "Note_Routing_Safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c3205391-0a9f-5d2d-9bc3-fd231190f091",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        310
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "87078c1a-889c-594c-ac2c-d265c8062147",
+      "name": "Schedule_Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c55deba0-9b28-5325-93a1-c0f8ff3b7cd0",
+              "name": "packageIdsCsv",
+              "value": "com.whatsapp,notion.id",
+              "type": "string"
+            },
+            {
+              "id": "fb2ddc23-a10a-5eb0-84d1-f90bdf593587",
+              "name": "country",
+              "value": "us",
+              "type": "string"
+            },
+            {
+              "id": "62b87ec5-d678-54ec-b5a1-2dbb4907c155",
+              "name": "maxReviewsPerApp",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "9ac7201d-4b26-56b9-8c1d-717211d2966e",
+              "name": "maxAlertRating",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "fec0024c-df4e-5411-be18-94dcc63e47bb",
+              "name": "alertWebhookUrl",
+              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dd6b6e98-30f4-50ec-a1cc-9ae86cd7f6db",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~app-store-reviews-pain-points-aso-competitor-intel/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ googlePlayPackageIds: String($json.packageIdsCsv || \"com.whatsapp,notion.id\").split(\",\").map(s => s.trim()).filter(Boolean), countries: [String($json.country || \"us\")], maxReviewsPerApp: Number($json.maxReviewsPerApp || 50), outputMode: \"reviews\", includePainPointReport: true, timeoutSecs: 12 }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "66139579-a3b0-5deb-b010-c1d397295f45",
+      "name": "Run_Apify_Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        390
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst maxRating = Number(cfg.maxAlertRating ?? 2);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const rating = Number(d.rating ?? 5);\n  const isAlert = rating <= maxRating || Boolean(d.is_negative);\n  const snippet = String(d.content || '').slice(0, 140);\n  const tags = Array.isArray(d.pain_point_tags) ? d.pain_point_tags : [];\n  return {\n    json: {\n      store: d.store ?? 'google_play',\n      appId: d.app_id ?? '',\n      country: d.country ?? cfg.country,\n      rating,\n      version: d.version ?? '',\n      reviewedAt: d.reviewed_at ?? '',\n      thumbsUp: Number(d.thumbs_up || 0),\n      painTags: tags,\n      content: String(d.content || ''),\n      headline: `[${rating}★ ${d.app_id ?? ''}] ${snippet}`,\n      isAlert,\n      alertReason: tags.length ? `Pain tags: ${tags.join(', ')}` : `Low rating (${rating}★)`\n    }\n  };\n});"
+      },
+      "id": "847bb020-d1df-573f-b734-ad2f592493d5",
+      "name": "Normalize_and_Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "49e5a5f9-2343-5f70-b394-7aae9a43f56a",
+              "leftValue": "={{ $json.isAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f103e5d1-f558-538e-a8c7-47852300bc60",
+      "name": "Check_Alert_Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"App Store & Play 1-Star Bug/Churn Radar\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+      },
+      "id": "9ceaf0c6-cba4-5a50-917f-107086a1edf6",
+      "name": "Build_Executive_Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c8a331f3-8ef8-5893-9781-3014d7217dbe",
+      "name": "Send_Alert_Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
+      },
+      "id": "7da907ef-5c56-5afc-a912-d632fe4cc242",
+      "name": "Format_Archive_Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+      },
+      "id": "ecf15d5d-1766-51d9-902b-3e60be2c0fac",
+      "name": "Format_Error_Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "42cfb4d8-cf69-51d5-9690-1ec85c0f4aba",
+      "name": "Send_Error_Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        600
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Run_Apify_Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run_Apify_Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize_and_Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Error_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_and_Score": {
+      "main": [
+        [
+          {
+            "node": "Check_Alert_Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format_Archive_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Alert_Threshold": {
+      "main": [
+        [
+          {
+            "node": "Build_Executive_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build_Executive_Digest": {
+      "main": [
+        [
+          {
+            "node": "Send_Alert_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Error_Alert": {
+      "main": [
+        [
+          {
+            "node": "Send_Error_Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e3d05ec4-b3df-5154-9c7c-b7f5926053cb",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet"
+  },
+  "id": "d0d01d332ca25f",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "apify"
+    },
+    {
+      "name": "aso-product-intel"
+    }
+  ]
+}
