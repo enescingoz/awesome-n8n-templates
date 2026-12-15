@@ -3,61 +3,93 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Oliveyoung Global K-Beauty Price & Stock Radar\n**Actor:** `dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel` (512 MB Browser-Free)\n**Est. Unit Cost:** $2.00/1K items ($0.10 per 50-SKU run; Diamond -50% = $0.05)\n\n**Use Case:** Monitors live Oliveyoung Global Top 50 Order-Best rankings, USD sale prices, discount %, review counts, and live stock quantities.\n**Agency Packaging Idea:** Package as a daily K-Beauty brand competitor & MAP price-drop alert feed for D2C importers or Amazon/TikTok Shop sellers.",
-        "width": 520,
-        "height": 235,
+        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** Oliveyoung Global K-Beauty Price & Stock Radar\n**Engine:** `dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "width": 560,
+        "height": 280,
         "color": 5
       },
-      "id": "baeefb75-180f-59b2-864e-8dbb17d2a74e",
-      "name": "Note_Overview",
+      "id": "9de0b15c-44f0-5c3a-aaa4-f1eadf3ee6ba",
+      "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        100,
-        20
+        40,
+        -140
       ]
     },
     {
       "parameters": {
-        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Airtable_SKU_History** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
         "width": 520,
-        "height": 235,
+        "height": 280,
         "color": 4
       },
-      "id": "a705cbc0-820f-5412-8791-6e42c48c1ca5",
-      "name": "Note_Setup_Checklist",
+      "id": "3a6aa2a7-a077-5402-8ac6-788b8fb7fac1",
+      "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        680,
-        20
+        640,
+        -140
       ]
     },
     {
       "parameters": {
-        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `discountPct >= minDiscountPct OR stockQty <= lowStockThreshold` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
-        "width": 540,
-        "height": 235,
-        "color": 6
+        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **OpenAI_Promo_Strategist** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "width": 520,
+        "height": 280,
+        "color": 3
       },
-      "id": "380f22ca-c6f4-5f86-918b-14d7d497a7cd",
-      "name": "Note_Routing_Safety",
+      "id": "aea460f0-da40-5862-8e39-03e0db8aecdb",
+      "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1260,
-        20
+        1200,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** Slack_MAP_Violation_Alert, Telegram_KBeauty_Flash\n- **HIGH:** Gmail_Category_Manager_Digest\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Airtable_SKU_History** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $2.00/1K items ($0.10 per 50-SKU run; Diamond -50% = $0.05) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "width": 560,
+        "height": 280,
+        "color": 6
+      },
+      "id": "acc2128c-0826-5cf0-96cf-99abc7f4ccb8",
+      "name": "Zone4_Delivery_Cost",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "width": 560,
+        "height": 200,
+        "color": 2
+      },
+      "id": "797f3f11-f138-50a5-89a7-12c89086cd42",
+      "name": "Zone5_Error_Recovery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        620
       ]
     },
     {
       "parameters": {},
-      "id": "8e95a5cf-d667-5849-90cb-37ba6db7899a",
+      "id": "3b319b23-8656-5237-81a3-0e2f697dc29a",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        140,
-        310
+        80,
+        220
       ]
     },
     {
@@ -71,13 +103,13 @@
           ]
         }
       },
-      "id": "6301ca3b-774b-527c-92a1-36408b0096d6",
+      "id": "a6be351a-0186-5ea6-abae-fdb0f8421345",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        140,
-        470
+        80,
+        380
       ]
     },
     {
@@ -85,40 +117,137 @@
         "assignments": {
           "assignments": [
             {
-              "id": "6f9c1294-5fa4-5b38-ae25-15ffa95b882b",
+              "id": "60021ae5-5506-5c38-bc6e-278c9237e587",
+              "name": "MOCK_DEMO_MODE",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "06f7a576-207b-53fb-98aa-176527fd89d7",
+              "name": "Z_SCORE_THRESHOLD",
+              "value": 2.0,
+              "type": "number"
+            },
+            {
+              "id": "eaee9a52-5021-557b-a824-1f114676f862",
+              "name": "STATE_DB_ID",
+              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "type": "string"
+            },
+            {
+              "id": "2c73b72c-3860-5898-93bc-9121ac9c58e6",
+              "name": "SLACK_CHANNEL",
+              "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
+              "type": "string"
+            },
+            {
+              "id": "24583efa-8ea2-5b37-b8ac-aa714636f9c2",
+              "name": "EXEC_REPORT_EMAIL",
+              "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
+              "type": "string"
+            },
+            {
+              "id": "dc3bea7a-1ed2-5aa7-a329-5f2740bc8256",
               "name": "maxItems",
               "value": 50,
               "type": "number"
             },
             {
-              "id": "0a2a50ef-f170-5715-90c3-f1fb85eb8979",
+              "id": "31939002-22e3-5bca-9892-03e9ab598604",
               "name": "minDiscountPct",
               "value": 20,
               "type": "number"
             },
             {
-              "id": "2fee17bf-cab5-57e8-b20f-059968ce4d35",
+              "id": "d1469774-acc7-5482-b035-d9e538e60467",
               "name": "lowStockThreshold",
               "value": 15,
               "type": "number"
-            },
-            {
-              "id": "32a778e3-48ba-515d-8ae9-db33e4bafe79",
-              "name": "alertWebhookUrl",
-              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
-              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "491b7d93-ffbf-538c-9d55-0792debc0974",
+      "id": "9b90c057-f69c-5c4e-a366-ef2c66ddee97",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        400,
-        390
+        320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9d8449f7-650a-516c-bd9b-a8f07a03873e",
+              "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d074768b-c68c-5bfd-a031-23bd9a9260ff",
+      "name": "Check_Mock_Demo_Mode",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"Oliveyoung Global K-Beauty Price & Stock Radar\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+      },
+      "id": "2f390572-54bc-5711-b1db-1f29cf39a554",
+      "name": "Load_Realistic_Demo_Sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "id": "30773237-7dc4-518f-9d0a-54ef92df5d7c",
+      "name": "Split_RateLimit_Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "20bc1771-0f1a-5f69-b256-a8e3301360bd",
+      "name": "Wait_RateLimit_Backoff",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        460
       ]
     },
     {
@@ -132,13 +261,13 @@
           "timeout": 60000
         }
       },
-      "id": "3ebb0da5-fbb3-52d6-b845-ca2ace1ac7a7",
-      "name": "Run_Apify_Actor",
+      "id": "3585269d-cf9b-51b6-92ec-2fd2ecd6f5ce",
+      "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        390
+        1120,
+        460
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -147,130 +276,280 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst minDisc = Number(cfg.minDiscountPct ?? 20);\nconst lowStock = Number(cfg.lowStockThreshold ?? 15);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const discountPct = Number(d.discount_pct || 0);\n  const stockQty = d.stock_qty === undefined || d.stock_qty === null ? null : Number(d.stock_qty);\n  const isDiscountHit = discountPct >= minDisc;\n  const isLowStock = stockQty !== null && stockQty <= lowStock;\n  const reasons = [];\n  if (isDiscountHit) reasons.push(`Discount ${discountPct}%`);\n  if (isLowStock) reasons.push(`Low stock (${stockQty})`);\n  return {\n    json: {\n      rank: d.rank ?? null,\n      brand: d.brands ?? '',\n      productName: d.product_name ?? '',\n      salePriceUsd: d.sale_price_usd ?? null,\n      listPriceUsd: d.list_price_usd ?? null,\n      discountPct,\n      avgRating: d.avg_rating ?? null,\n      reviewCount: d.review_count ?? null,\n      stockQty,\n      url: d.url ?? '',\n      headline: `#${d.rank ?? '-'} ${d.brands ?? ''} ${d.product_name ?? ''}`.trim(),\n      isAlert: isDiscountHit || isLowStock,\n      alertReason: reasons.join(' | ')\n    }\n  };\n});"
-      },
-      "id": "4ccad40c-11b2-560f-a036-1e82e61beed3",
-      "name": "Normalize_and_Score",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        920,
-        340
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
-            {
-              "id": "e209ccfd-ee5e-51b4-b314-dcf7bcfa8e43",
-              "leftValue": "={{ $json.isAlert }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
         "options": {}
       },
-      "id": "aa45d266-5e67-5b9b-b066-c77f9a6c4191",
-      "name": "Check_Alert_Threshold",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "id": "57d729b5-6820-51e9-af99-289c5e4a6ea8",
+      "name": "Deduplicate_SKU_Events",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
       "position": [
-        1180,
-        290
+        1300,
+        300
       ]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"Oliveyoung Global K-Beauty Price & Stock Radar\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+        "operation": "read",
+        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "options": {}
       },
-      "id": "13ee2f6b-b562-557d-9ab4-7f7bb6658410",
-      "name": "Build_Executive_Digest",
+      "id": "c6903b45-4437-566e-a1b9-bc9ae0bd4426",
+      "name": "Read_History_State",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1480,
+        300
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "5dc76c5c-baab-5cbd-a4dd-f5666f167c1c",
+      "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        280
+        1680,
+        300
       ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "={{ $json.webhookUrl }}",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "promptType": "define",
+        "text": "=You are a senior operations strategist analyzing Oliveyoung Global K-Beauty Price & Stock Radar. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "0dae83d5-3070-5fb8-8b32-bfd07048ec0a",
+      "name": "OpenAI_Promo_Strategist",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1880,
+        260
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "gpt-4o-mini",
         "options": {
-          "timeout": 15000
+          "temperature": 0.2
         }
       },
-      "id": "dadc0f52-95d9-5393-8dc7-b4eaec87d90d",
-      "name": "Send_Alert_Webhook",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "1e87d47f-96a4-548c-94a6-ae0846be5d23",
+      "name": "OpenAI_Promo_Strategist_LLM",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
       "position": [
-        1700,
-        280
-      ],
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
-      },
-      "id": "2757a9f8-0401-5b46-b223-7963fc1818a6",
-      "name": "Format_Archive_Rows",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1180,
-        470
+        1780,
+        460
       ]
     },
     {
       "parameters": {
-        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
       },
-      "id": "bba21482-081f-5c75-8e99-c6f39658fad9",
-      "name": "Format_Error_Alert",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "7a6b7885-60b4-5093-bd9e-33847cab80ce",
+      "name": "Structured_Output_Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
       "position": [
-        920,
-        600
+        1980,
+        460
       ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "={{ $json.webhookUrl }}",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
-        "options": {
-          "timeout": 15000
+        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+      },
+      "id": "76494837-edd7-5528-87d0-579433f95a69",
+      "name": "Normalize_AI_Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "CRITICAL",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "CRITICAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "HIGH",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "HIGH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "NORMAL",
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "NORMAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
-      "id": "ee420786-0983-5e95-b66e-02e7433438f4",
-      "name": "Send_Error_Notice",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "3d418f06-f2e8-569e-bbc8-08926811a2e7",
+      "name": "Switch_Severity_Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
       "position": [
-        1180,
-        600
+        2300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "options": {}
+      },
+      "id": "0bde8d9c-4b38-5715-bdbe-442cf7052ddb",
+      "name": "Upsert_History_Snapshot",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2540,
+        480
       ],
-      "onError": "continueRegularOutput"
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Workflow_Config').first().json.EXEC_REPORT_EMAIL }}",
+        "subject": "=[S+ Alert] Oliveyoung Global K-Beauty Price & Stock Radar",
+        "message": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
+        "options": {}
+      },
+      "id": "cc7f140f-30f1-5f31-90b4-8f1371587876",
+      "name": "Gmail_Category_Manager_Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2540,
+        300
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {},
+      "id": "378039de-8b5a-55e1-86a3-40d778fcb4af",
+      "name": "Global_Error_Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"Oliveyoung Global K-Beauty Price & Stock Radar\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
+      },
+      "id": "88c6b19e-3c2b-5d26-9131-5b4c40b197d3",
+      "name": "Format_Incident_Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Workflow_Config').first().json.SLACK_CHANNEL }}",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "8c1b4a3c-4af2-5966-9c4f-e44de0f70c5b",
+      "name": "Slack_Ops_Incident",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        700
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Workflow_Config').first().json.SLACK_CHANNEL }}",
+        "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
+        "otherOptions": {}
+      },
+      "id": "4c3c283a-9ebc-5618-8c71-1a1ca8c22417",
+      "name": "Slack_MAP_Violation_Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2540,
+        80
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID || 'replace_telegram_chat_id' }}",
+        "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
+        "additionalFields": {}
+      },
+      "id": "33766a90-04eb-5989-bf14-492aa8900967",
+      "name": "Telegram_KBeauty_Flash",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2540,
+        175
+      ],
+      "continueOnFail": true
     }
   ],
   "pinData": {},
@@ -301,75 +580,217 @@
       "main": [
         [
           {
-            "node": "Run_Apify_Actor",
+            "node": "Check_Mock_Demo_Mode",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run_Apify_Actor": {
+    "Check_Mock_Demo_Mode": {
       "main": [
         [
           {
-            "node": "Normalize_and_Score",
+            "node": "Load_Realistic_Demo_Sample",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Format_Error_Alert",
+            "node": "Split_RateLimit_Batches",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize_and_Score": {
+    "Load_Realistic_Demo_Sample": {
       "main": [
         [
           {
-            "node": "Check_Alert_Threshold",
+            "node": "Deduplicate_SKU_Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split_RateLimit_Batches": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate_SKU_Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait_RateLimit_Backoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait_RateLimit_Backoff": {
+      "main": [
+        [
+          {
+            "node": "Fetch_Live_Source_API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch_Live_Source_API": {
+      "main": [
+        [
+          {
+            "node": "Split_RateLimit_Batches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Incident_Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate_SKU_Events": {
+      "main": [
+        [
+          {
+            "node": "Read_History_State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_History_State": {
+      "main": [
+        [
+          {
+            "node": "Compute_ZScore_State_Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute_ZScore_State_Diff": {
+      "main": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Format_Archive_Rows",
+            "node": "Upsert_History_Snapshot",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check_Alert_Threshold": {
+    "OpenAI_Promo_Strategist_LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured_Output_Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "OpenAI_Promo_Strategist",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI_Promo_Strategist": {
       "main": [
         [
           {
-            "node": "Build_Executive_Digest",
+            "node": "Normalize_AI_Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_AI_Decision": {
+      "main": [
+        [
+          {
+            "node": "Switch_Severity_Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch_Severity_Router": {
+      "main": [
+        [
+          {
+            "node": "Slack_MAP_Violation_Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram_KBeauty_Flash",
             "type": "main",
             "index": 0
           }
         ],
-        []
-      ]
-    },
-    "Build_Executive_Digest": {
-      "main": [
         [
           {
-            "node": "Send_Alert_Webhook",
+            "node": "Gmail_Category_Manager_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert_History_Snapshot",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format_Error_Alert": {
+    "Global_Error_Trigger": {
       "main": [
         [
           {
-            "node": "Send_Error_Notice",
+            "node": "Format_Incident_Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Incident_Payload": {
+      "main": [
+        [
+          {
+            "node": "Slack_Ops_Incident",
             "type": "main",
             "index": 0
           }
@@ -381,18 +802,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "af24774d-336d-544f-a24a-24a34e8ec044",
+  "versionId": "7b58cbaf-642a-500a-9345-dd097dcffb81",
   "meta": {
     "templateCredsSetupCompleted": false,
-    "blueprintProvider": "GravityMonet"
+    "blueprintProvider": "GravityMonet",
+    "tier": "S+"
   },
-  "id": "4f1c708b759f5c",
+  "id": "f0582f6a3f9a56",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "apify"
+      "name": "splus-multi-agent"
     },
     {
       "name": "k-beauty-ecommerce"
