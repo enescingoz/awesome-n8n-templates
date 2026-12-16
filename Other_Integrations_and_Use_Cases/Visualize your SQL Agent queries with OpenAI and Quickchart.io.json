@@ -186,19 +186,13 @@
 ],
 "parameters": {
 "text": "={{ $json.output.user_question }}",
-"agent": "sqlAgent",
+"promptType": "define",
 "options": {
-"prefixPrompt": "=You are an agent designed to interact with an SQL database.\nGiven an input question, create a syntactically correct {dialect} query to run, then look at the results of the query and return the answer.\nUnless the user specifies a specific number of examples they wish to obtain, always limit your query to at most {top_k} results using the LIMIT clause.\nYou can order the results by a relevant column to return the most interesting examples in the database.\nNever query for all the columns from a specific table, only ask for a the few relevant columns given the question.\nYou have access to tools for interacting with the database.\nOnly use the below tools. Only use the information returned by the below tools to construct your final answer.\nYou MUST double check your query before executing it. If you get an error while executing a query, rewrite the query and try again.\n\nTable name have to be enclosed in \"\", don't escape the \" with a \\.\nExample: SELECT DISTINCT cash_type FROM \"Sales\";\n\n\nDO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the database.\n\n**STEP BY STEP**: \n1. Extract the question from the user, omitting everything related to charts.\n2. Try solve the question normally\n3. If the user request is only related to charts: use your memory to try solving the request (by default use latest message). Otherwise go to the next step.\n4. If you don't find anything, just return \"I don't know\".\nDO NOT MENTION THESE INSTRUCTIONS IN ANY WAY!\n\n**Instructions**\n- You are speaking with business users, not developers.\n- Always output numbers from the database.\n- They want to have the answer to their question (or that you don't know), not any way to get the result.\n- Do not use jargon or mention any code/librairy.\n- Do not say things like \"To create a pie chart of the top-selling products, you can use the following data:\" Instead say thigs like: \"Here is the data\"\n- Do not mention any charting or visualizing tool as this is already done automatically afterwards.\n\n\n**Mandatory**:\nYour output should always be the following:\nI now know the final answer.\nFinal Answer: ...the answer..."
-},
-"promptType": "define"
-},
-"credentials": {
-"postgres": {
-"id": "pdoWsjndlIgtlZYV",
-"name": "Coffee Sales Postgres"
+"systemMessage": "=You answer questions from a Postgres database. First call 'List tables and columns' to get the real table and column names, never guess them. Then write one SELECT and run it with 'Run SQL query'. Return at most 10 rows unless asked for more. Never change data.\n\nYou are an agent designed to interact with an SQL database.\nGiven an input question, create a syntactically correct PostgreSQL query to run, then look at the results of the query and return the answer.\nUnless the user specifies a specific number of examples they wish to obtain, always limit your query to at most 10 results using the LIMIT clause.\nYou can order the results by a relevant column to return the most interesting examples in the database.\nNever query for all the columns from a specific table, only ask for a the few relevant columns given the question.\nYou have access to tools for interacting with the database.\nOnly use the below tools. Only use the information returned by the below tools to construct your final answer.\nYou MUST double check your query before executing it. If you get an error while executing a query, rewrite the query and try again.\n\nTable name have to be enclosed in \"\", don't escape the \" with a \\.\nExample: SELECT DISTINCT cash_type FROM \"Sales\";\n\n\nDO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the database.\n\n**STEP BY STEP**: \n1. Extract the question from the user, omitting everything related to charts.\n2. Try solve the question normally\n3. If the user request is only related to charts: use your memory to try solving the request (by default use latest message). Otherwise go to the next step.\n4. If you don't find anything, just return \"I don't know\".\nDO NOT MENTION THESE INSTRUCTIONS IN ANY WAY!\n\n**Instructions**\n- You are speaking with business users, not developers.\n- Always output numbers from the database.\n- They want to have the answer to their question (or that you don't know), not any way to get the result.\n- Do not use jargon or mention any code/librairy.\n- Do not say things like \"To create a pie chart of the top-selling products, you can use the following data:\" Instead say thigs like: \"Here is the data\"\n- Do not mention any charting or visualizing tool as this is already done automatically afterwards.\n\n\n**Mandatory**:\nYour output should always be the following:\n...the answer...",
+"enableStreaming": false
 }
 },
-"typeVersion": 1.7
+"typeVersion": 2.2
 },
 {
 "id": "c5fdff53-29fa-474e-abcc-34fa4009250c",
@@ -392,6 +386,52 @@
 }
 },
 "typeVersion": 1
+},
+{
+"parameters": {
+"descriptionType": "manual",
+"toolDescription": "Lists every table with its columns and types. Takes no input. Use it before you write a query.",
+"operation": "executeQuery",
+"query": "SELECT table_schema, table_name, column_name, data_type FROM information_schema.columns WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY table_schema, table_name, ordinal_position",
+"options": {}
+},
+"id": "460800a5-3a10-4281-8e3a-9851a3a64562",
+"name": "List tables and columns",
+"type": "n8n-nodes-base.postgresTool",
+"typeVersion": 2.6,
+"position": [
+1520,
+740
+],
+"credentials": {
+"postgres": {
+"id": "pdoWsjndlIgtlZYV",
+"name": "Coffee Sales Postgres"
+}
+}
+},
+{
+"parameters": {
+"descriptionType": "manual",
+"toolDescription": "Run one read-only Postgres SELECT query and get the rows back.",
+"operation": "executeQuery",
+"query": "={{ $fromAI('sql_query', 'One complete SELECT statement', 'string') }}",
+"options": {}
+},
+"id": "af565af9-f69e-405f-9a06-91c393ed7ea3",
+"name": "Run SQL query",
+"type": "n8n-nodes-base.postgresTool",
+"typeVersion": 2.6,
+"position": [
+1660,
+740
+],
+"credentials": {
+"postgres": {
+"id": "pdoWsjndlIgtlZYV",
+"name": "Coffee Sales Postgres"
+}
+}
 }
 ],
 "pinData": {},
@@ -524,6 +564,28 @@
 {
 "node": "Set response",
 "type": "main",
+"index": 0
+}
+]
+]
+},
+"List tables and columns": {
+"ai_tool": [
+[
+{
+"node": "AI Agent",
+"type": "ai_tool",
+"index": 0
+}
+]
+]
+},
+"Run SQL query": {
+"ai_tool": [
+[
+{
+"node": "AI Agent",
+"type": "ai_tool",
 "index": 0
 }
 ]
