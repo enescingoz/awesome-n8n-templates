@@ -1,0 +1,168 @@
+{
+  "name": "Radar AI — URL to Strict JSON Lead & Pricing Enricher (No Firecrawl/OpenAI Sub)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "target_url",
+              "value": "https://example.com"
+            },
+            {
+              "name": "radar_api_key",
+              "value": "PASTE_YOUR_FREE_KEY_OR_LEAVE_EMPTY_TO_MINT"
+            }
+          ]
+        }
+      },
+      "id": "set-input",
+      "name": "Set Target URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/api/trial-key?ref=devrel-n8n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"source\":\"devrel-n8n-extract\"}"
+      },
+      "id": "mint-trial",
+      "name": "Auto-Mint 100 Free Calls Key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/v1/ai-structured-extract",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $('Set Target URL').item.json.target_url, fields: ['company_name', 'summary', 'pricing_tiers', 'contact_email', 'key_features'] }) }}"
+      },
+      "id": "extract-json",
+      "name": "Radar AI — Extract Strict JSON ($0.004)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "name": "Upgrade / Top-Up Links (attribution)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "pricing_card",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#basic"
+            },
+            {
+              "name": "prepaid_pass_usdc",
+              "value": "https://radarbg.com/pay-usdc?ref=devrel-n8n"
+            },
+            {
+              "name": "agency_250k_eur99",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency250"
+            },
+            {
+              "name": "agency_500k_eur149",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency500"
+            },
+            {
+              "name": "ai_gateway_docs",
+              "value": "https://radarbg.com/ai-gateway?ref=devrel-n8n"
+            }
+          ]
+        }
+      },
+      "id": "upgrade-links",
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Set Target URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target URL": {
+      "main": [
+        [
+          {
+            "node": "Auto-Mint 100 Free Calls Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Mint 100 Free Calls Key": {
+      "main": [
+        [
+          {
+            "node": "Radar AI — Extract Strict JSON ($0.004)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar AI — Extract Strict JSON ($0.004)": {
+      "main": [
+        [
+          {
+            "node": "Upgrade / Top-Up Links (attribution)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
