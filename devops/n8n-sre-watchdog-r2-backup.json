@@ -1,0 +1,1090 @@
+{
+  "name": "Self-Hosted n8n Production SRE Watchdog (Readiness, TLS, R2 Backup Anomaly, Queue Mode & Anti-Fatigue)",
+  "nodes": [
+    {
+      "name": "Sticky Note — Walkthrough & Architecture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "sre-v2-sticky-walkthrough",
+      "position": [
+        -120,
+        -680
+      ],
+      "parameters": {
+        "content": "## Watch a self-hosted n8n instance\nEvery 15 minutes, check readiness, certificate records, backup metadata and queue dependencies. Alerts use the thresholds in **Config (Targets & SLA)**.\n\n**Before starting**\n- Use a staging host and a test Slack channel. The certificate lookup sends your hostname to crt.sh. Certificate records do not prove which certificate the server presents.\n- A smaller or older snapshot is a reason to investigate. Confirm recovery with a separate restore drill.\n- Keep secrets out of the config and exported JSON. Use n8n credentials. Leave optional escalation disabled when sharing.\n\nWalkthrough\n@[youtube](85Q2WB0Wk1I)",
+        "width": 940,
+        "height": 430,
+        "color": 4
+      }
+    },
+    {
+      "name": "Sticky Note — Setup, State Engine & Severity Matrix",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "sre-v2-sticky-setup",
+      "position": [
+        1460,
+        -680
+      ],
+      "parameters": {
+        "content": "## Set up the probes\n1. Set the readiness URL, domain, metrics URL, bucket, prefix and thresholds in **Config (Targets & SLA)**. Use internal metrics endpoints reachable by the worker.\n2. Connect read-only S3/R2, Postgres and Redis credentials. Set both Slack nodes to a test channel and attach a bot with chat:write.\n3. Configure the Google Sheets log or disable that node. Leave the optional escalation URL empty for the first run.\n4. Test manually with a recent snapshot, then a stale one. Check the alert destination before enabling the schedule.\n\n**Routing** — P1 and P2 go to Slack. P1 can escalate. Repeated alerts use the reminder interval. Recovery sends a resolved message. State persists between successful scheduled runs.",
+        "width": 1060,
+        "height": 430,
+        "color": 7
+      }
+    },
+    {
+      "name": "Sticky Note — Branch 1: Readiness & TLS",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "sre-v2-sticky-branch1",
+      "position": [
+        360,
+        -210
+      ],
+      "parameters": {
+        "content": "### Branch 1 · HTTPS Readiness SLA + TLS Certificate Expiry\nRuns HTTP readiness probe (with retries) and certificate-record lookup (`crt.sh` CT log or custom internal TLS JSON endpoint) in parallel. Flags HTTP ≠ 200 (`P1`), latency > `3000 ms` (`P2`), or cert expiry `< 14d` (`P2`) / `< 5d` (`P1`).",
+        "width": 920,
+        "height": 370,
+        "color": 6
+      }
+    },
+    {
+      "name": "Sticky Note — Branch 2: R2 Backup & Drop Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "sre-v2-sticky-branch2",
+      "position": [
+        360,
+        190
+      ],
+      "parameters": {
+        "content": "### Branch 2 · Cloudflare R2 / S3 Backup Freshness & Size-Drop Anomaly\nLists encrypted snapshots (`.tar.age`, `.dump`, `.sql.gz`) and catches silent backup failures: stale > `26h`, tiny `< 10KB`, or **> `40%` size drop vs previous snapshot** (investigate before relying on the backup).",
+        "width": 920,
+        "height": 220,
+        "color": 3
+      }
+    },
+    {
+      "name": "Sticky Note — Branch 3: Queue Mode, Postgres & Redis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "sre-v2-sticky-branch3",
+      "position": [
+        360,
+        440
+      ],
+      "parameters": {
+        "content": "### Branch 3 · Queue Mode Health (n8n `/metrics` + PostgreSQL + Redis)\nParallel fault-isolated probes: scrapes Prometheus queue backlog & RSS memory, inspects `pg_stat_activity` connection saturation & stuck queries (`> 5m`), and audits Redis `used_memory / maxmemory`.",
+        "width": 920,
+        "height": 480,
+        "color": 5
+      }
+    },
+    {
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "id": "sre-v2-trigger",
+      "position": [
+        -100,
+        270
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Config (Targets & SLA)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "sre-v2-config",
+      "position": [
+        120,
+        270
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-health-url",
+              "name": "healthcheckUrl",
+              "value": "https://n8n.example.com/healthz/readiness",
+              "type": "string"
+            },
+            {
+              "id": "cfg-domain",
+              "name": "targetDomain",
+              "value": "n8n.example.com",
+              "type": "string"
+            },
+            {
+              "id": "cfg-metrics-url",
+              "name": "metricsUrl",
+              "value": "https://n8n.example.com/metrics",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-latency",
+              "name": "maxLatencyMs",
+              "value": 3000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-tls-p2",
+              "name": "minTlsDaysP2",
+              "value": 14,
+              "type": "number"
+            },
+            {
+              "id": "cfg-tls-p1",
+              "name": "minTlsDaysP1",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-r2-bucket",
+              "name": "r2BucketName",
+              "value": "REPLACE_WITH_R2_BUCKET",
+              "type": "string"
+            },
+            {
+              "id": "cfg-r2-prefix",
+              "name": "backupPrefix",
+              "value": "n8n-prod/",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-age",
+              "name": "maxBackupAgeHours",
+              "value": 26,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-bytes",
+              "name": "minBackupBytes",
+              "value": 10240,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-drop",
+              "name": "maxBackupDropPct",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "cfg-pg-pct",
+              "name": "maxPgConnPct",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "cfg-redis-pct",
+              "name": "maxRedisMemPct",
+              "value": 85,
+              "type": "number"
+            },
+            {
+              "id": "cfg-backlog",
+              "name": "maxQueueBacklog",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "cfg-reminder",
+              "name": "repeatReminderMinutes",
+              "value": 180,
+              "type": "number"
+            },
+            {
+              "id": "cfg-p1-webhook",
+              "name": "pagerDutyOrDiscordWebhookUrl",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-started",
+              "name": "startedAtMs",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Probe n8n Readiness",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "sre-v2-probe-http",
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "url": "={{ $json.healthcheckUrl }}",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Inspect TLS Certificate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "sre-v2-probe-tls",
+      "position": [
+        440,
+        40
+      ],
+      "parameters": {
+        "url": "=https://crt.sh/?q={{ encodeURIComponent($json.targetDomain) }}&output=json",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "name": "Merge Readiness & TLS",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "id": "sre-v2-merge-b1",
+      "position": [
+        740,
+        -30
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "name": "Evaluate Readiness & TLS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "sre-v2-eval-b1",
+      "position": [
+        1040,
+        -30
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Config (Targets & SLA)').first().json;\nconst items = $input.all().map((i) => i.json || {});\nconst nowMs = Date.now();\nconst elapsedMs = Math.max(0, nowMs - Number(cfg.startedAtMs || nowMs));\n\n// Item 0: Readiness HTTP response; Item 1: TLS certificate lookup response\nconst httpRes = items[0] || {};\nconst tlsRes = items[1] || {};\n\n// 1. Evaluate HTTPS Readiness + Latency SLA\nconst statusCode = Number(httpRes.statusCode ?? httpRes.status ?? 0);\nconst httpErr = httpRes.error?.message || (statusCode === 0 ? (httpRes.message || 'unreachable') : '');\nconst httpOk = statusCode === 200 && !httpErr;\nconst maxLatencyMs = Number(cfg.maxLatencyMs || 3000);\nconst latencyOk = elapsedMs <= maxLatencyMs;\n\nconst readinessCheck = {\n  check: 'readiness',\n  ok: httpOk && latencyOk,\n  severity: !httpOk ? 'P1_CRITICAL' : (!latencyOk ? 'P2_DEGRADED' : 'OK'),\n  metrics: { statusCode, latencyMs: elapsedMs, maxLatencyMs },\n  summary: !httpOk\n    ? `Readiness FAIL (HTTP ${statusCode || 'ERR'}: ${String(httpErr).slice(0, 120)})`\n    : (!latencyOk\n      ? `Readiness SLOW (${elapsedMs}ms > ${maxLatencyMs}ms SLA)`\n      : `Readiness OK (HTTP 200 in ${elapsedMs}ms)`)\n};\n\n// 2. Evaluate TLS Certificate Expiry (< 14d P2, < 5d P1)\nconst minTlsDaysP2 = Number(cfg.minTlsDaysP2 || 14);\nconst minTlsDaysP1 = Number(cfg.minTlsDaysP1 || 5);\nlet tlsCheck;\nconst tlsErr = tlsRes.error?.message || (Number(tlsRes.statusCode ?? 200) >= 400 ? `HTTP ${tlsRes.statusCode}` : '');\n\nif (tlsErr) {\n  tlsCheck = {\n    check: 'tls_certificate',\n    ok: false,\n    severity: 'P2_DEGRADED',\n    metrics: { tlsDaysLeft: null },\n    summary: `TLS lookup WARN (${String(tlsErr).slice(0, 120)})`\n  };\n} else {\n  let payload = tlsRes.body ?? tlsRes;\n  if (typeof payload === 'string') {\n    try { payload = JSON.parse(payload); } catch { payload = null; }\n  }\n  const domain = String(cfg.targetDomain || '').toLowerCase().trim();\n  let expiryMs = null;\n\n  if (Array.isArray(payload)) {\n    const matching = payload\n      .filter((c) => {\n        const cn = String(c.common_name || '').toLowerCase();\n        const san = String(c.name_value || '').toLowerCase();\n        const notBefore = Date.parse(c.not_before || '');\n        const notAfter = Date.parse(c.not_after || '');\n        const matchesHost = !domain || cn === domain || san.split('\\n').includes(domain) || cn.endsWith('.' + domain) || san.includes('*.' + domain.split('.').slice(1).join('.'));\n        return matchesHost && Number.isFinite(notAfter) && (!Number.isFinite(notBefore) || notBefore <= nowMs);\n      })\n      .map((c) => Date.parse(c.not_after))\n      .sort((a, b) => b - a);\n    if (matching.length > 0) expiryMs = matching[0];\n  } else if (payload && typeof payload === 'object') {\n    const rawDate = payload.not_after || payload.valid_to || payload.expiresAt;\n    if (rawDate && Number.isFinite(Date.parse(rawDate))) expiryMs = Date.parse(rawDate);\n    else if (Number.isFinite(Number(payload.daysRemaining))) expiryMs = nowMs + Number(payload.daysRemaining) * 86400000;\n  }\n\n  if (expiryMs === null) {\n    tlsCheck = {\n      check: 'tls_certificate',\n      ok: false,\n      severity: 'P2_DEGRADED',\n      metrics: { tlsDaysLeft: null },\n      summary: `TLS cert NOT FOUND for ${domain || 'targetDomain'} (verify domain or internal TLS endpoint)`\n    };\n  } else {\n    const daysLeft = Number(((expiryMs - nowMs) / 86400000).toFixed(1));\n    const isP1 = daysLeft < minTlsDaysP1;\n    const isP2 = !isP1 && daysLeft < minTlsDaysP2;\n    tlsCheck = {\n      check: 'tls_certificate',\n      ok: !isP1 && !isP2,\n      severity: isP1 ? 'P1_CRITICAL' : (isP2 ? 'P2_DEGRADED' : 'OK'),\n      metrics: { tlsDaysLeft: daysLeft, expiresAt: new Date(expiryMs).toISOString() },\n      summary: isP1\n        ? `TLS EXPIRING CRITICAL (${daysLeft}d left < ${minTlsDaysP1}d for ${domain})`\n        : (isP2\n          ? `TLS RENEWAL WARNING (${daysLeft}d left < ${minTlsDaysP2}d for ${domain})`\n          : `TLS OK (${daysLeft}d remaining for ${domain})`)\n    };\n  }\n}\n\nreturn [{ json: readinessCheck }, { json: tlsCheck }];"
+      }
+    },
+    {
+      "name": "List R2 Backup Objects",
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "id": "sre-v2-s3-list",
+      "position": [
+        520,
+        270
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "getAll",
+        "bucketName": "={{ $json.r2BucketName }}",
+        "returnAll": true,
+        "options": {
+          "folderKey": "={{ $json.backupPrefix }}"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "name": "Audit Backup Freshness & Drop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "sre-v2-eval-b2",
+      "position": [
+        960,
+        270
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Config (Targets & SLA)').first().json;\nconst staticData = $getWorkflowStaticData('global');\nconst rows = $input.all().map((i) => i.json || {});\n\nconst err = rows.find((r) => r.error)?.error?.message || rows.find((r) => r.message && !r.Key)?.message;\nif (err) {\n  return [{\n    json: {\n      check: 'r2_backup',\n      ok: false,\n      severity: 'P1_CRITICAL',\n      metrics: { backupAgeHours: null, backupSizeKB: null, backupDropPct: null },\n      summary: `R2/S3 list FAIL: ${String(err).slice(0, 140)}`\n    }\n  }];\n}\n\nconst snapshots = rows\n  .filter((r) => typeof r.Key === 'string' && /\\.(tar\\.age|tar\\.gz|dump|sql\\.gz|bak)$/i.test(r.Key))\n  .map((r) => ({ key: r.Key, size: Number(r.Size ?? 0), ts: Date.parse(r.LastModified || '') }))\n  .filter((r) => Number.isFinite(r.ts))\n  .sort((a, b) => b.ts - a.ts);\n\nif (snapshots.length === 0) {\n  return [{\n    json: {\n      check: 'r2_backup',\n      ok: false,\n      severity: 'P1_CRITICAL',\n      metrics: { backupAgeHours: null, backupSizeKB: 0, backupDropPct: null },\n      summary: `Zero backup snapshots found in ${cfg.r2BucketName}/${cfg.backupPrefix}`\n    }\n  }];\n}\n\nconst latest = snapshots[0];\nconst prev = snapshots[1] || null;\nconst baselineBytes = prev ? prev.size : Number(staticData.lastGoodBackupBytes || 0);\n\nconst ageHours = Number(((Date.now() - latest.ts) / 3600000).toFixed(2));\nconst sizeKB = Number((latest.size / 1024).toFixed(1));\nconst maxAgeH = Number(cfg.maxBackupAgeHours || 26);\nconst minBytes = Number(cfg.minBackupBytes || 10240);\nconst maxDropPct = Number(cfg.maxBackupDropPct || 40);\n\nlet dropPct = 0;\nif (baselineBytes > 0 && latest.size < baselineBytes) {\n  dropPct = Number((((baselineBytes - latest.size) / baselineBytes) * 100).toFixed(1));\n}\n\nconst isFresh = ageHours <= maxAgeH;\nconst isNonEmpty = latest.size >= minBytes;\nconst isSizeStable = dropPct <= maxDropPct;\nconst allOk = isFresh && isNonEmpty && isSizeStable;\n\nif (allOk) {\n  staticData.lastGoodBackupBytes = latest.size;\n  staticData.lastGoodBackupKey = latest.key;\n}\n\nconst reasons = [];\nif (!isFresh) reasons.push(`STALE (${ageHours}h > ${maxAgeH}h)`);\nif (!isNonEmpty) reasons.push(`TRUNCATED (${latest.size}B < ${minBytes}B)`);\nif (!isSizeStable) reasons.push(`CORRUPTION RISK (-${dropPct}% vs ${(baselineBytes / 1024).toFixed(1)}KB prev > ${maxDropPct}% max drop)`);\n\nreturn [{\n  json: {\n    check: 'r2_backup',\n    ok: allOk,\n    severity: allOk ? 'OK' : 'P1_CRITICAL',\n    metrics: {\n      backupKey: latest.key,\n      backupAgeHours: ageHours,\n      backupSizeKB: sizeKB,\n      backupDropPct: dropPct\n    },\n    summary: allOk\n      ? `Backup OK (${latest.key}, ${ageHours}h old, ${sizeKB}KB, delta -${dropPct}%)`\n      : `Backup FAIL [${reasons.join(' | ')}] (${latest.key})`\n  }\n}];"
+      }
+    },
+    {
+      "name": "Scrape n8n Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "sre-v2-probe-metrics",
+      "position": [
+        440,
+        540
+      ],
+      "parameters": {
+        "url": "={{ $json.metricsUrl }}",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Query Postgres Connections",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "id": "sre-v2-probe-pg",
+      "position": [
+        440,
+        670
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  count(*)::int AS total_connections,\n  count(*) FILTER (WHERE state = 'active')::int AS active_connections,\n  count(*) FILTER (WHERE state = 'idle in transaction')::int AS idle_in_tx,\n  count(*) FILTER (WHERE state = 'active' AND now() - query_start > interval '5 minutes')::int AS stuck_queries,\n  (SELECT setting::int FROM pg_settings WHERE name = 'max_connections') AS max_connections\nFROM pg_stat_activity;",
+        "options": {}
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Inspect Redis Info",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "id": "sre-v2-probe-redis",
+      "position": [
+        440,
+        800
+      ],
+      "parameters": {
+        "operation": "info"
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Merge Queue Mode Probes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "id": "sre-v2-merge-b3",
+      "position": [
+        740,
+        670
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "name": "Evaluate Queue Mode Health",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "sre-v2-eval-b3",
+      "position": [
+        1040,
+        670
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Config (Targets & SLA)').first().json;\nconst items = $input.all().map((i) => i.json || {});\n\n// Input 0: n8n /metrics (Prometheus text), Input 1: Postgres pg_stat_activity, Input 2: Redis INFO\nconst metricsItem = items[0] || {};\nconst pgItem = items[1] || {};\nconst redisItem = items[2] || {};\n\nconst results = [];\n\n// 1. n8n /metrics Prometheus audit\nconst maxBacklog = Number(cfg.maxQueueBacklog || 100);\nconst mErr = metricsItem.error?.message || (Number(metricsItem.statusCode ?? 200) >= 400 ? `HTTP ${metricsItem.statusCode}` : '');\nif (mErr) {\n  results.push({\n    check: 'queue_metrics',\n    ok: false,\n    severity: 'P2_DEGRADED',\n    metrics: { queueBacklog: null, rssMB: null },\n    summary: `n8n /metrics WARN (${String(mErr).slice(0, 110)}) — enable N8N_METRICS=true`\n  });\n} else {\n  const body = String(metricsItem.body ?? metricsItem.data ?? '');\n  const pickMetric = (regex) => {\n    const m = body.match(regex);\n    return m ? Number(m[1]) : null;\n  };\n  const waitingJobs = pickMetric(/^n8n_scaling_mode_queue_jobs_waiting(?:\\{[^}]*\\})?\\s+([0-9.eE+-]+)/m)\n    ?? pickMetric(/^n8n_queue_jobs_waiting(?:\\{[^}]*\\})?\\s+([0-9.eE+-]+)/m)\n    ?? 0;\n  const rssBytes = pickMetric(/^process_resident_memory_bytes(?:\\{[^}]*\\})?\\s+([0-9.eE+-]+)/m);\n  const rssMB = rssBytes !== null ? Number((rssBytes / 1048576).toFixed(0)) : null;\n  const backlogOk = waitingJobs <= maxBacklog;\n  results.push({\n    check: 'queue_metrics',\n    ok: backlogOk,\n    severity: backlogOk ? 'OK' : 'P2_DEGRADED',\n    metrics: { queueBacklog: waitingJobs, rssMB },\n    summary: backlogOk\n      ? `Queue Metrics OK (backlog=${waitingJobs}${rssMB !== null ? `, rss=${rssMB}MB` : ''})`\n      : `Queue Backlog HIGH (${waitingJobs} waiting > ${maxBacklog}${rssMB !== null ? `, rss=${rssMB}MB` : ''})`\n  });\n}\n\n// 2. PostgreSQL pg_stat_activity audit\nconst maxPgConnPct = Number(cfg.maxPgConnPct || 80);\nconst pgErr = pgItem.error?.message || (pgItem.total_connections === undefined ? (pgItem.message || 'unreachable') : '');\nif (pgErr) {\n  results.push({\n    check: 'postgres',\n    ok: false,\n    severity: 'P1_CRITICAL',\n    metrics: { pgConnPct: null, pgStuckQueries: null },\n    summary: `Postgres FAIL (${String(pgErr).slice(0, 120)})`\n  });\n} else {\n  const total = Number(pgItem.total_connections || 0);\n  const active = Number(pgItem.active_connections || 0);\n  const idleTx = Number(pgItem.idle_in_tx || 0);\n  const stuck = Number(pgItem.stuck_queries || 0);\n  const maxConn = Math.max(1, Number(pgItem.max_connections || 100));\n  const connPct = Number(((total / maxConn) * 100).toFixed(1));\n  const isCritical = connPct >= 95 || stuck >= 3;\n  const isDegraded = !isCritical && (connPct > maxPgConnPct || stuck > 0 || idleTx > 10);\n  results.push({\n    check: 'postgres',\n    ok: !isCritical && !isDegraded,\n    severity: isCritical ? 'P1_CRITICAL' : (isDegraded ? 'P2_DEGRADED' : 'OK'),\n    metrics: { pgConnPct: connPct, pgActive: active, pgIdleInTx: idleTx, pgStuckQueries: stuck },\n    summary: isCritical\n      ? `Postgres CRITICAL (conn=${connPct}% [${total}/${maxConn}], stuck=${stuck}, idle_in_tx=${idleTx})`\n      : (isDegraded\n        ? `Postgres DEGRADED (conn=${connPct}% [${total}/${maxConn}], stuck=${stuck}, idle_in_tx=${idleTx})`\n        : `Postgres OK (conn=${connPct}% [${total}/${maxConn}], active=${active}, stuck=0)`)\n  });\n}\n\n// 3. Redis memory & queue store audit\nconst maxRedisMemPct = Number(cfg.maxRedisMemPct || 85);\nconst redisErr = redisItem.error?.message || '';\nif (redisErr) {\n  results.push({\n    check: 'redis',\n    ok: false,\n    severity: 'P1_CRITICAL',\n    metrics: { redisMemPct: null, redisUsedMB: null },\n    summary: `Redis FAIL (${String(redisErr).slice(0, 120)})`\n  });\n} else {\n  let infoObj = redisItem;\n  if (typeof redisItem.info === 'string') {\n    infoObj = {};\n    for (const line of redisItem.info.split(/\\r?\\n/)) {\n      const idx = line.indexOf(':');\n      if (idx > 0 && !line.startsWith('#')) infoObj[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();\n    }\n  }\n  const usedBytes = Number(infoObj.used_memory ?? 0);\n  const maxBytes = Number(infoObj.maxmemory ?? 0);\n  const usedMB = Number((usedBytes / 1048576).toFixed(1));\n  const memPct = maxBytes > 0 ? Number(((usedBytes / maxBytes) * 100).toFixed(1)) : 0;\n  const clients = Number(infoObj.connected_clients ?? 0);\n  const isCritical = maxBytes > 0 && memPct >= 95;\n  const isDegraded = !isCritical && maxBytes > 0 && memPct > maxRedisMemPct;\n  results.push({\n    check: 'redis',\n    ok: !isCritical && !isDegraded,\n    severity: isCritical ? 'P1_CRITICAL' : (isDegraded ? 'P2_DEGRADED' : 'OK'),\n    metrics: { redisMemPct: memPct, redisUsedMB: usedMB, redisClients: clients },\n    summary: isCritical\n      ? `Redis MEMORY CRITICAL (${memPct}% / ${usedMB}MB used, clients=${clients})`\n      : (isDegraded\n        ? `Redis MEMORY WARN (${memPct}% > ${maxRedisMemPct}%, ${usedMB}MB used, clients=${clients})`\n        : `Redis OK (${usedMB}MB used${maxBytes > 0 ? ` / ${memPct}%` : ''}, clients=${clients})`)\n  });\n}\n\nreturn results.map((r) => ({ json: r }));"
+      }
+    },
+    {
+      "name": "Merge All SRE Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "id": "sre-v2-merge-all",
+      "position": [
+        1460,
+        270
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "name": "State Engine & Anti-Fatigue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "sre-v2-state-engine",
+      "position": [
+        1700,
+        270
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Config (Targets & SLA)').first().json;\nconst staticData = $getWorkflowStaticData('global');\nconst checks = $input.all().map((i) => i.json || {});\nconst nowMs = Date.now();\nconst checkedAt = new Date(nowMs).toISOString();\n\nconst failures = checks.filter((c) => !c.ok);\nconst hasP1 = failures.some((c) => c.severity === 'P1_CRITICAL');\nconst severity = hasP1 ? 'P1_CRITICAL' : (failures.length > 0 ? 'P2_DEGRADED' : 'OK');\nconst fingerprint = failures.map((f) => `${f.check}:${f.severity}`).sort().join('|') || 'OK';\n\nconst prevSeverity = staticData.lastSeverity || 'OK';\nconst prevFingerprint = staticData.lastFingerprint || 'OK';\nconst lastAlertAtMs = Number(staticData.lastAlertAtMs || 0);\nconst incidentStartedAtMs = Number(staticData.incidentStartedAtMs || 0);\nconst repeatReminderMs = Number(cfg.repeatReminderMinutes || 180) * 60000;\n\nlet action = 'LOG_ONLY';\nlet transition = 'STEADY_OK';\nlet downtimeMinutes = 0;\n\nif (severity === 'OK') {\n  if (prevSeverity !== 'OK') {\n    action = 'NOTIFY_RESOLVED';\n    transition = 'RESOLVED';\n    downtimeMinutes = incidentStartedAtMs > 0 ? Math.max(1, Math.round((nowMs - incidentStartedAtMs) / 60000)) : 0;\n    staticData.lastSeverity = 'OK';\n    staticData.lastFingerprint = 'OK';\n    staticData.incidentStartedAtMs = 0;\n    staticData.lastAlertAtMs = nowMs;\n  } else {\n    action = 'LOG_ONLY';\n    transition = 'STEADY_OK';\n  }\n} else {\n  const isNew = prevSeverity === 'OK';\n  const isEscalated = (prevSeverity === 'P2_DEGRADED' && severity === 'P1_CRITICAL') || (prevFingerprint !== fingerprint);\n  const reminderDue = severity === 'P1_CRITICAL' && (nowMs - lastAlertAtMs >= repeatReminderMs);\n\n  if (isNew || isEscalated || reminderDue) {\n    action = severity === 'P1_CRITICAL' ? 'NOTIFY_P1' : 'NOTIFY_P2';\n    transition = isNew ? 'NEW_INCIDENT' : (isEscalated ? 'ESCALATED' : 'REMINDER');\n    if (isNew) staticData.incidentStartedAtMs = nowMs;\n    staticData.lastSeverity = severity;\n    staticData.lastFingerprint = fingerprint;\n    staticData.lastAlertAtMs = nowMs;\n  } else {\n    action = 'SUPPRESS_DUPLICATE';\n    transition = 'DEDUPLICATED';\n    staticData.lastSeverity = severity;\n    staticData.lastFingerprint = fingerprint;\n  }\n}\n\n// Flatten key telemetry for Google Sheets audit log\nconst mergedMetrics = {};\nfor (const c of checks) Object.assign(mergedMetrics, c.metrics || {});\nconst metrics = {\n  readinessMs: mergedMetrics.latencyMs ?? '',\n  tlsDaysLeft: mergedMetrics.tlsDaysLeft ?? '',\n  backupAgeHours: mergedMetrics.backupAgeHours ?? '',\n  backupSizeKB: mergedMetrics.backupSizeKB ?? '',\n  backupDropPct: mergedMetrics.backupDropPct ?? '',\n  pgConnPct: mergedMetrics.pgConnPct ?? '',\n  redisMemPct: mergedMetrics.redisMemPct ?? ''\n};\n\nconst icon = severity === 'P1_CRITICAL' ? '🚨' : (severity === 'P2_DEGRADED' ? '⚠️' : '✅');\nconst header = transition === 'RESOLVED'\n  ? `✅ [RESOLVED] Self-Hosted n8n SRE Watchdog (${cfg.targetDomain}) — Recovered after ${downtimeMinutes} min`\n  : `${icon} [${severity} · ${transition}] Self-Hosted n8n SRE Watchdog (${cfg.targetDomain})`;\n\nconst lines = checks.map((c) => `• [${c.severity}] ${c.summary}`).join('\\n');\nconst alertText = `${header}\\n${lines}\\nChecked: ${checkedAt}`;\nconst shortSummary = failures.length > 0\n  ? failures.map((f) => f.summary).join(' ; ')\n  : `All ${checks.length} SRE checks healthy`;\n\nconst webhookUrl = String(cfg.pagerDutyOrDiscordWebhookUrl || '').trim();\nconst hasP1Webhook = webhookUrl.startsWith('https://') && !webhookUrl.includes('REPLACE_WITH');\n\nreturn [{\n  json: {\n    severity,\n    previousSeverity: prevSeverity,\n    transition,\n    action,\n    fingerprint,\n    downtimeMinutes,\n    checkedAt,\n    alertText,\n    shortSummary,\n    targetDomain: cfg.targetDomain,\n    pagerDutyOrDiscordWebhookUrl: webhookUrl,\n    hasP1Webhook,\n    metrics\n  }\n}];"
+      }
+    },
+    {
+      "name": "Route by Severity & State",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "id": "sre-v2-switch",
+      "position": [
+        1940,
+        270
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-p1",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "NOTIFY_P1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "P1 Critical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-p2",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "NOTIFY_P2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "P2 Degraded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-resolved",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "NOTIFY_RESOLVED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Resolved"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "OK / Suppressed"
+        }
+      }
+    },
+    {
+      "name": "Notify Slack (P1 / P2 Alert)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "id": "sre-v2-slack-alert",
+      "position": [
+        2240,
+        10
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.alertText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      }
+    },
+    {
+      "name": "Has P1 Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "id": "sre-v2-if-p1-hook",
+      "position": [
+        2240,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-p1-hook",
+              "leftValue": "={{ $json.hasP1Webhook }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Escalate P1 (PagerDuty / Discord)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "sre-v2-p1-webhook",
+      "position": [
+        2500,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.pagerDutyOrDiscordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.alertText, text: $json.alertText, event_action: 'trigger', dedup_key: 'n8n-sre-' + $json.targetDomain, payload: { summary: $json.shortSummary, severity: 'critical', source: $json.targetDomain, timestamp: $json.checkedAt } }) }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Notify Slack (Auto-Resolved)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "id": "sre-v2-slack-resolved",
+      "position": [
+        2240,
+        350
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.alertText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      }
+    },
+    {
+      "name": "Log SLA Audit (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "id": "sre-v2-sheets-log",
+      "position": [
+        2240,
+        520
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "AuditLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.checkedAt }}",
+            "severity": "={{ $json.severity }}",
+            "transition": "={{ $json.transition }}",
+            "action": "={{ $json.action }}",
+            "readiness_ms": "={{ $json.metrics.readinessMs }}",
+            "tls_days_left": "={{ $json.metrics.tlsDaysLeft }}",
+            "backup_age_h": "={{ $json.metrics.backupAgeHours }}",
+            "backup_size_kb": "={{ $json.metrics.backupSizeKB }}",
+            "backup_drop_pct": "={{ $json.metrics.backupDropPct }}",
+            "pg_conn_pct": "={{ $json.metrics.pgConnPct }}",
+            "redis_mem_pct": "={{ $json.metrics.redisMemPct }}",
+            "summary": "={{ $json.shortSummary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transition",
+              "displayName": "transition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "readiness_ms",
+              "displayName": "readiness_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tls_days_left",
+              "displayName": "tls_days_left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "backup_age_h",
+              "displayName": "backup_age_h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "backup_size_kb",
+              "displayName": "backup_size_kb",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "backup_drop_pct",
+              "displayName": "backup_drop_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pg_conn_pct",
+              "displayName": "pg_conn_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "redis_mem_pct",
+              "displayName": "redis_mem_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Config (Targets & SLA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (Targets & SLA)": {
+      "main": [
+        [
+          {
+            "node": "Probe n8n Readiness",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Inspect TLS Certificate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "List R2 Backup Objects",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape n8n Metrics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Query Postgres Connections",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Inspect Redis Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe n8n Readiness": {
+      "main": [
+        [
+          {
+            "node": "Merge Readiness & TLS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Readiness & TLS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect TLS Certificate": {
+      "main": [
+        [
+          {
+            "node": "Merge Readiness & TLS",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge Readiness & TLS",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Readiness & TLS": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Readiness & TLS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Readiness & TLS": {
+      "main": [
+        [
+          {
+            "node": "Merge All SRE Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List R2 Backup Objects": {
+      "main": [
+        [
+          {
+            "node": "Audit Backup Freshness & Drop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit Backup Freshness & Drop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Backup Freshness & Drop": {
+      "main": [
+        [
+          {
+            "node": "Merge All SRE Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Scrape n8n Metrics": {
+      "main": [
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Postgres Connections": {
+      "main": [
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Inspect Redis Info": {
+      "main": [
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 2
+          }
+        ],
+        [
+          {
+            "node": "Merge Queue Mode Probes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Queue Mode Probes": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Queue Mode Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Queue Mode Health": {
+      "main": [
+        [
+          {
+            "node": "Merge All SRE Branches",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge All SRE Branches": {
+      "main": [
+        [
+          {
+            "node": "State Engine & Anti-Fatigue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State Engine & Anti-Fatigue": {
+      "main": [
+        [
+          {
+            "node": "Route by Severity & State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Severity & State": {
+      "main": [
+        [
+          {
+            "node": "Notify Slack (P1 / P2 Alert)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has P1 Webhook Configured?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Slack (P1 / P2 Alert)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Slack (Auto-Resolved)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log SLA Audit (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has P1 Webhook Configured?": {
+      "main": [
+        [
+          {
+            "node": "Escalate P1 (PagerDuty / Discord)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
