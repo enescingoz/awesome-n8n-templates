@@ -1,0 +1,170 @@
+{
+  "name": "Radar AI — Live Web Research + Multilingual Translation Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/api/trial-key?ref=devrel-n8n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"source\":\"devrel-n8n-serp-translate\"}"
+      },
+      "id": "mint-trial",
+      "name": "Auto-Mint 100 Free Calls Key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/v1/serp-live-search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"query\":\"latest AI agent frameworks 2026\",\"limit\":5,\"answer\":true}"
+      },
+      "id": "serp-search",
+      "name": "Radar Live Web SERP + Grounded Answer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/v1/ai-translate-rewrite",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Auto-Mint 100 Free Calls Key').item.json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.items[0].groundedAnswer || 'No summary', target_lang: 'German', mode: 'translate' }) }}"
+      },
+      "id": "translate-de",
+      "name": "Radar AI Translate to German ($0.002)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "name": "Upgrade / Top-Up Links (attribution)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "pricing_card",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#basic"
+            },
+            {
+              "name": "prepaid_pass_usdc",
+              "value": "https://radarbg.com/pay-usdc?ref=devrel-n8n"
+            },
+            {
+              "name": "agency_250k_eur99",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency250"
+            },
+            {
+              "name": "agency_500k_eur149",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency500"
+            },
+            {
+              "name": "ai_gateway_docs",
+              "value": "https://radarbg.com/ai-gateway?ref=devrel-n8n"
+            }
+          ]
+        }
+      },
+      "id": "upgrade-links",
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Auto-Mint 100 Free Calls Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Mint 100 Free Calls Key": {
+      "main": [
+        [
+          {
+            "node": "Radar Live Web SERP + Grounded Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar Live Web SERP + Grounded Answer": {
+      "main": [
+        [
+          {
+            "node": "Radar AI Translate to German ($0.002)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar AI Translate to German ($0.002)": {
+      "main": [
+        [
+          {
+            "node": "Upgrade / Top-Up Links (attribution)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
