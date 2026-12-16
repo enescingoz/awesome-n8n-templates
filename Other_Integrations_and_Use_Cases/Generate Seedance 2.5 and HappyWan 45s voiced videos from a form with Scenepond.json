@@ -1,0 +1,324 @@
+{
+  "name": "Generate Seedance 2.5 and HappyWan 45s voiced videos from a form with Scenepond",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Generate Voiced AI Videos (Seedance 2.5 & HappyWan 45s) via Scenepond API\n\n### Who this is for\nCreative, marketing, e-commerce, and short-drama studios that want a shareable n8n web form to generate 4–45 second voiced AI videos (`Seedance 2.5` and `HappyWan` lip-sync) without installing third-party community nodes.\n\n### Setup (2 minutes)\n1. Create a pay-per-second API key at `https://open.scenepond.ai` (docs: `https://open.scenepond.ai/en/integrations/n8n`).\n2. Open node **2. Submit Video Task (POST /v1/tasks)** -> **Credential for Bearer Auth** -> **Create New Credential** and paste your `sk-...` Bearer token, then select that same credential on nodes **3** and **4a**.\n3. Activate the workflow and share the **1. Video Prompt Form** Production URL with your team.\n\n### Built-in billing & reliability guards\n- `POST /v1/tasks` disables blind HTTP retries (`retryOnFail: false`) and sends an `Idempotency-Key` header per execution so network blips never double-charge.\n- Bounded polling stops after 120 cycles (~10 minutes) or surfaces structured failure messages immediately, then downloads the rendered `.mp4` binary ready for Google Drive, S3, Slack, or Telegram.",
+        "height": 300,
+        "width": 980,
+        "color": 4
+      },
+      "id": "a0010000-0000-4000-8000-000000000001",
+      "name": "Setup Guide (Sticky Note)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "formTitle": "Scenepond AI Video Generator (Seedance 2.5 & HappyWan 45s)",
+        "formDescription": "Select a video model, enter your scene and audio prompt (plus optional first-frame image URL), and download the rendered voiced MP4.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "scenepond-js/seedance-2.5/text-to-video" },
+                  { "option": "alibaba/happywan-jh/text-to-video" },
+                  { "option": "scenepond-js/seedance-2.5-flash/text-to-video" },
+                  { "option": "scenepond-js/seedance-2.5/image-to-video" },
+                  { "option": "alibaba/happywan-jh/image-to-video" },
+                  { "option": "bytedance/seedance-2.5/text-to-video" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Prompt",
+              "fieldType": "textarea",
+              "placeholder": "Slow dolly-in down a rain-soaked neon alley at dusk, footsteps splashing and distant thunder",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "First Frame Image URL (optional, for image-to-video)",
+              "fieldType": "text",
+              "placeholder": "https://... or scenepond-input://...",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "16:9" },
+                  { "option": "9:16" },
+                  { "option": "1:1" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Resolution",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "720p" },
+                  { "option": "480p" },
+                  { "option": "1080p" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Duration (seconds, Seedance 4-30s / HappyWan 4-45s)",
+              "fieldType": "number",
+              "placeholder": "5",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0010000-0000-4000-8000-000000000002",
+      "name": "1. Video Prompt Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [180, 380],
+      "webhookId": "scenepond-video-form-quickstart"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open.scenepond.ai/v1/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-{{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => {\n  const model = String($json['Model'] || 'scenepond-js/seedance-2.5/text-to-video').trim();\n  const imgUrl = String($json['First Frame Image URL (optional, for image-to-video)'] || '').trim();\n  const maxDur = model.includes('happywan') ? 45 : 30;\n  const params = {\n    prompt: String($json['Prompt'] || '').trim(),\n    aspect_ratio: String($json['Aspect Ratio'] || '16:9').trim(),\n    resolution: String($json['Resolution'] || '720p').trim(),\n    duration: Math.max(4, Math.min(maxDur, Number($json['Duration (seconds, Seedance 4-30s / HappyWan 4-45s)'] || 5)))\n  };\n  if (model.startsWith('bytedance/')) params.generate_audio = true;\n  if (imgUrl && model.endsWith('/image-to-video')) params.image_url = imgUrl;\n  return { model, parameters: params };\n})()) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "a0010000-0000-4000-8000-000000000003",
+      "name": "2. Submit Video Task (POST /v1/tasks)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 380],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "a0010000-0000-4000-8000-000000000004",
+      "name": "Wait (5s)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [680, 380],
+      "webhookId": "scenepond-video-poll-wait"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://open.scenepond.ai/v1/tasks/{{ encodeURIComponent($json.task_id || $json.data?.task_id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a0010000-0000-4000-8000-000000000005",
+      "name": "3. Poll Task Status (GET /v1/tasks/{id})",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 380],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "jsCode": "const task = $input.first().json;\nconst status = String(task.status || task.data?.status || '').toLowerCase();\nconst taskId = task.task_id || task.data?.task_id;\nconst staticData = $getWorkflowStaticData('global');\nconst key = `polls_${taskId}`;\nstaticData[key] = (staticData[key] || 0) + 1;\nconst polls = staticData[key];\nif (status === 'failed' || status === 'cancelled') {\n  delete staticData[key];\n  const err = task.error || {};\n  throw new Error(`Scenepond task ${status} (${taskId}): [${err.code || status}] ${err.message || ''}`);\n}\nif (status !== 'succeeded' && polls > 120) {\n  delete staticData[key];\n  throw new Error(`Timed out after 120 status polls for task ${taskId}; resume safely with GET /v1/tasks/${taskId}`);\n}\nif (status === 'succeeded') {\n  delete staticData[key];\n}\nreturn [{ json: { task_id: taskId, status, polls, progress: task.progress || 0 } }];"
+      },
+      "id": "a0010000-0000-4000-8000-000000000006",
+      "name": "Check Failure or Bounded Poll Limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 380]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-quick-done",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0010000-0000-4000-8000-000000000007",
+      "name": "status === succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1340, 380]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://open.scenepond.ai/v1/tasks/{{ encodeURIComponent($json.task_id) }}/artifacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a0010000-0000-4000-8000-000000000008",
+      "name": "4a. Fetch Artifact URLs (/artifacts)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 360],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($json.artifacts || $json.data?.artifacts)[0].content_url }}",
+        "authentication": "none",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video_mp4"
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "id": "a0010000-0000-4000-8000-000000000009",
+      "name": "4b. Download Rendered MP4 Binary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 360],
+      "retryOnFail": true,
+      "maxTries": 3
+    }
+  ],
+  "connections": {
+    "1. Video Prompt Form": {
+      "main": [
+        [
+          {
+            "node": "2. Submit Video Task (POST /v1/tasks)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Submit Video Task (POST /v1/tasks)": {
+      "main": [
+        [
+          {
+            "node": "Wait (5s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (5s)": {
+      "main": [
+        [
+          {
+            "node": "3. Poll Task Status (GET /v1/tasks/{id})",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Poll Task Status (GET /v1/tasks/{id})": {
+      "main": [
+        [
+          {
+            "node": "Check Failure or Bounded Poll Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Failure or Bounded Poll Limit": {
+      "main": [
+        [
+          {
+            "node": "status === succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "status === succeeded?": {
+      "main": [
+        [
+          {
+            "node": "4a. Fetch Artifact URLs (/artifacts)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (5s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4a. Fetch Artifact URLs (/artifacts)": {
+      "main": [
+        [
+          {
+            "node": "4b. Download Rendered MP4 Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
