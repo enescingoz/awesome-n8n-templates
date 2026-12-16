@@ -1,0 +1,133 @@
+{
+  "name": "Radar AI — Audio URL to Whisper Transcript & Bullet Summary ($0.005)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/api/trial-key?ref=devrel-n8n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"source\":\"devrel-n8n-whisper\"}"
+      },
+      "id": "mint-trial",
+      "name": "Auto-Mint 100 Free Calls Key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://radarbg.com/v1/ai-audio-transcribe",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"url\":\"https://raw.githubusercontent.com/ggerganov/whisper.cpp/master/samples/jfk.wav\",\"summarize\":true}"
+      },
+      "id": "whisper-transcribe",
+      "name": "Radar Whisper v3 Turbo + Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "name": "Upgrade / Top-Up Links (attribution)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "pricing_card",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#basic"
+            },
+            {
+              "name": "prepaid_pass_usdc",
+              "value": "https://radarbg.com/pay-usdc?ref=devrel-n8n"
+            },
+            {
+              "name": "agency_250k_eur99",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency250"
+            },
+            {
+              "name": "agency_500k_eur149",
+              "value": "https://radarbg.com/pricing?ref=devrel-n8n#agency500"
+            },
+            {
+              "name": "ai_gateway_docs",
+              "value": "https://radarbg.com/ai-gateway?ref=devrel-n8n"
+            }
+          ]
+        }
+      },
+      "id": "upgrade-links",
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Auto-Mint 100 Free Calls Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Mint 100 Free Calls Key": {
+      "main": [
+        [
+          {
+            "node": "Radar Whisper v3 Turbo + Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar Whisper v3 Turbo + Summary": {
+      "main": [
+        [
+          {
+            "node": "Upgrade / Top-Up Links (attribution)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
