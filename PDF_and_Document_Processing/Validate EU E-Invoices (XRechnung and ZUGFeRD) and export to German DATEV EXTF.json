@@ -1,0 +1,60 @@
+{
+  "name": "rlab.works — EU E-Invoice Validator & DATEV Export Pipeline (Free)",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "rlab-einvoice-intake", "responseMode": "lastNode" },
+      "id": "webhook-1",
+      "name": "Receive Invoice XML",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sente.in/v1/validate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ xmlContent: $json.body.xmlContent || $json.xmlContent, language: 'en' }) }}"
+      },
+      "id": "http-validate",
+      "name": "Validate EN 16931 (rlab.works)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{ $json.validation.valid }}", "value2": true }]
+        }
+      },
+      "id": "if-valid",
+      "name": "Is Invoice Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sente.in/v1/export/datev",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ direction: 'incoming', files: [{ filename: 'invoice.xml', xmlContent: $('Receive Invoice XML').item.json.body.xmlContent }] }) }}"
+      },
+      "id": "http-datev",
+      "name": "Export German DATEV EXTF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 220]
+    }
+  ],
+  "connections": {
+    "Receive Invoice XML": { "main": [[{ "node": "Validate EN 16931 (rlab.works)", "type": "main", "index": 0 }]] },
+    "Validate EN 16931 (rlab.works)": { "main": [[{ "node": "Is Invoice Valid?", "type": "main", "index": 0 }]] },
+    "Is Invoice Valid?": { "main": [[{ "node": "Export German DATEV EXTF", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "author": "rlab.works", "homepage": "https://sente.in" }
+}
