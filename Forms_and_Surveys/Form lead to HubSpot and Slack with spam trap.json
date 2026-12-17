@@ -1,0 +1,336 @@
+{
+  "name": "Form lead to HubSpot and Slack with spam trap",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "form-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "90a12456-696d-44a9-a163-0838fc0e35ac",
+      "name": "Form webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "b04d89bb-6fb4-4d41-a3e3-8c1e669512a0"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst name = String(b.name || '').trim().slice(0, 100);\nconst email = String(b.email || '').trim().toLowerCase();\nconst message = String(b.message || '').trim().slice(0, 1000);\nconst source = String(b.source || 'website-form').trim().slice(0, 50);\n// Honeypot: \"website\" is a hidden form field. People leave it empty; many bots fill it.\nconst spam = String(b.website || '').trim() !== '';\nconst emailOk = /^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]{2,}$/.test(email);\nconst errors = [];\nif (!name) errors.push('name is required');\nif (!emailOk) errors.push('a valid email is required');\nif (!message) errors.push('message is required');\n// Escape <, > and & so form text cannot trigger @channel or fake links in Slack, or add HTML to the CRM note.\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst slack = `New lead: ${esc(name)} (${esc(email)}) via ${esc(source)}: ${esc(message.slice(0, 200))}`;\nconst note = `Website enquiry via ${esc(source)}:<br>${esc(message).replace(/\\n/g, '<br>')}`;\nreturn [{ json: { spam, valid: errors.length === 0, errors, lead: { name, email, message, source, received_at: new Date().toISOString() }, slack, note } }];"
+      },
+      "id": "ad836fc7-2f8a-4af0-981f-b975459f6bbd",
+      "name": "Validate and clean",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9cdb14fb-4d68-4570-adbb-a7acdbe250b0",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ffa6e569-c699-4c27-b8b7-1d308eec34a3",
+      "name": "Valid lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $json.lead.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.lead.name }}",
+          "message": "={{ $json.lead.message }}"
+        }
+      },
+      "id": "67e0a279-ac9e-48d3-a43c-f3c37d90002d",
+      "name": "Create CRM contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#new-leads"
+        },
+        "text": "={{ $('Validate and clean').item.json.slack }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "93514992-025d-4acd-8ba8-1046178f66eb",
+      "name": "Notify Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1440,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, crm_id: $('Create CRM contact').item.json.vid } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "4aee2933-7cc0-46f6-ade3-d62334d0dd4f",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, errors: $json.errors } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "826fe5b2-eb10-44bc-91f2-337430afe27e",
+      "name": "Respond error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3e53193-bf8f-4d00-bb4a-b4793de2cc5c",
+              "leftValue": "={{ $json.spam }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74829def-958b-4246-9c20-ca6d44def8ff",
+      "name": "Spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "860865b5-1a7d-4074-affa-f9fe2fb7eaeb",
+      "name": "Ignore spam",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/notes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_timestamp: $('Validate and clean').item.json.lead.received_at, hs_note_body: $('Validate and clean').item.json.note }, associations: [{ to: { id: $json.vid }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+        "options": {}
+      },
+      "id": "0fea5c09-9617-4fc5-b55b-f529b1dd95e4",
+      "name": "Add CRM note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "content": "## Form lead to HubSpot and Slack\nBy LabHounds (Ahmad Hassan). Last tested December 8, 2026 on n8n 3.4.4 (self-hosted), HubSpot free CRM and Slack free.\n\n**Setup**\n1. Add a HubSpot app token credential to both HubSpot steps (Create CRM contact, Add CRM note).\n2. Add a Slack credential and set your channel in Notify Slack.\n3. POST JSON to the webhook: name, email, message, optional source, and a hidden field `website` that must stay empty (spam trap).\n\nFull setup, limits and test results: https://labhounds.com/n8n-form-to-hubspot-slack/",
+        "height": 420,
+        "width": 560
+      },
+      "id": "b7c1f0d2-5a3e-4c8e-9f41-2d6a7e90c513",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Form webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and clean": {
+      "main": [
+        [
+          {
+            "node": "Spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid lead?": {
+      "main": [
+        [
+          {
+            "node": "Create CRM contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create CRM contact": {
+      "main": [
+        [
+          {
+            "node": "Add CRM note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Slack": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spam?": {
+      "main": [
+        [
+          {
+            "node": "Ignore spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Valid lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add CRM note": {
+      "main": [
+        [
+          {
+            "node": "Notify Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
