@@ -1,0 +1,619 @@
+{
+  "name": "Muse Image 2 to Muse Video 2 Generation Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.beatapi.io/v1/images/tasks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.BEATAPI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "=muse-img-{{$execution.id}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"muse-image-2\",\n  \"prompt\": \"Keep the bottle exactly as it is. Place it on wet dark basalt stone with warm editorial rim lighting\",\n  \"images\": [\n    \"https://cdn.beatapi.io/samples/smart-bottle.png\"\n  ],\n  \"aspect_ratio\": \"9:16\"\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "create-image",
+      "name": "Step 1: Generate Keyframe (Muse Image 2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "wait-image",
+      "name": "Wait 5s (Image Poll)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.beatapi.io/v1/tasks/{{$json.data.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.BEATAPI_API_KEY}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "poll-image",
+      "name": "Poll Image Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "img-succeeded",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-image-ready",
+      "name": "Image Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "img-failed",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-image-failed",
+      "name": "Image Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Muse Image 2 task ' + ($json.data?.id || '') + ' failed (' + ($json.data?.error_code || 'failed') + '): ' + ($json.data?.error_message || 'inspect data.usage.credits_charged and credits_settled') }}"
+      },
+      "id": "stop-image-failed",
+      "name": "Stop and Error (Image Failed)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "img-in-progress",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "^(queued|processing)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "img-poll-limit",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-image-can-retry",
+      "name": "Image Poll Within Limit (<60 tries / 300s)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Muse Image 2 task ' + ($json.data?.id || '') + ' timed out or returned unexpected status (' + ($json.data?.status || 'unknown') + ') after 60 polls (300s).' }}"
+      },
+      "id": "stop-image-timeout",
+      "name": "Stop and Error (Image Poll Timeout)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.beatapi.io/v1/videos/tasks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.BEATAPI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "=muse-vid-{{$execution.id}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'muse-video-2', prompt: 'Slow macro orbit around the smart bottle from the first reference image as mist rises off wet stone, crisp water droplets and soft bass pulse', reference_images: [$json.data.output.url], duration: 10, aspect_ratio: '9:16' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "create-video",
+      "name": "Step 2: Generate Video (Muse Video 2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 8,
+        "unit": "seconds"
+      },
+      "id": "wait-video",
+      "name": "Wait 8s (Video Poll)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.beatapi.io/v1/tasks/{{$json.data.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.BEATAPI_API_KEY}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "poll-video",
+      "name": "Poll Video Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "vid-succeeded",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-video-succeeded",
+      "name": "Video Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1900,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "vid-failed",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-video-failed",
+      "name": "Video Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1900,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Muse Video 2 task ' + ($json.data?.id || '') + ' failed (' + ($json.data?.error_code || 'failed') + '): ' + ($json.data?.error_message || 'inspect data.usage.credits_charged and credits_settled') }}"
+      },
+      "id": "stop-video-failed",
+      "name": "Stop and Error (Video Failed)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "vid-in-progress",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "^(queued|processing)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "vid-poll-limit",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-video-can-retry",
+      "name": "Video Poll Within Limit (<75 tries / 600s)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2140,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Muse Video 2 task ' + ($json.data?.id || '') + ' timed out or returned unexpected status (' + ($json.data?.status || 'unknown') + ') after 75 polls (600s).' }}"
+      },
+      "id": "stop-video-timeout",
+      "name": "Stop and Error (Video Poll Timeout)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2380,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Muse Image 2 -> Muse Video 2 Pipeline\n\nTwo-stage image-to-video workflow using built-in n8n HTTP Request, Wait, IF, and Stop and Error nodes (no community nodes required).\n\n### Setup\n1. Set the `BEATAPI_API_KEY` environment variable in your n8n instance.\n2. Replace the sample `images` URL and prompt in Step 1 with your own input image and prompt.\n3. Run the workflow: Step 1 edits/generates a 9:16 keyframe via `muse-image-2`, polls until `succeeded`, and passes `data.output.url` into Step 2 (`muse-video-2`) as `reference_images` with bounded retry limits and `Idempotency-Key` headers.\n\nSource (MIT): https://github.com/BeatAPI/n8n-nodes-muse-video-2",
+        "height": 340,
+        "width": 440
+      },
+      "id": "setup-sticky-note",
+      "name": "Setup & Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Step 1: Generate Keyframe (Muse Image 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 1: Generate Keyframe (Muse Image 2)": {
+      "main": [
+        [
+          {
+            "node": "Wait 5s (Image Poll)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5s (Image Poll)": {
+      "main": [
+        [
+          {
+            "node": "Poll Image Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Image Task": {
+      "main": [
+        [
+          {
+            "node": "Image Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Step 2: Generate Video (Muse Video 2)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Image Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Failed?": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error (Image Failed)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Image Poll Within Limit (<60 tries / 300s)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Poll Within Limit (<60 tries / 300s)?": {
+      "main": [
+        [
+          {
+            "node": "Wait 5s (Image Poll)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error (Image Poll Timeout)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 2: Generate Video (Muse Video 2)": {
+      "main": [
+        [
+          {
+            "node": "Wait 8s (Video Poll)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 8s (Video Poll)": {
+      "main": [
+        [
+          {
+            "node": "Poll Video Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Video Task": {
+      "main": [
+        [
+          {
+            "node": "Video Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Succeeded?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Video Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Failed?": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error (Video Failed)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Video Poll Within Limit (<75 tries / 600s)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Poll Within Limit (<75 tries / 600s)?": {
+      "main": [
+        [
+          {
+            "node": "Wait 8s (Video Poll)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error (Video Poll Timeout)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
