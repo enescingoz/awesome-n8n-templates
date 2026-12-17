@@ -1,0 +1,484 @@
+{
+  "name": "Route uncertain evaluation results to manual review",
+  "description": "Compare a release target with the possible final pass rates. Keep a local review card when missing results could change the decision. Run manually with a read-only MCP call that sends only aggregate counts and two evidence flags.",
+  "nodes": [
+    {
+      "id": "0ee87615-ce7e-51d5-9458-b00d5bf394ac",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -220
+      ],
+      "parameters": {
+        "content": "## Route uncertain evaluation results to manual review\n\nUse one equally weighted pass or fail result per planned case. Deduplicate retries first. Skip this workflow when the plan size or pass count is unknown.\n\n**Try it**\n\n1. Edit **Evaluation counts**.\n2. Choose **Execute workflow**.\n3. Open the last completed step.\n\nThe example scores 72 of 80, with 100 planned. The full result can range from 72% to 92%.\n\n**Privacy**\n\nOnly three counts and two evidence flags go to the public read-only Hermes MCP service. No credentials or private logs. Set unknown flags to false. The calculation cannot verify the underlying evidence.",
+        "width": 390,
+        "height": 580,
+        "color": 4
+      }
+    },
+    {
+      "id": "677e2f44-a0cc-5e68-afa6-17f04f4f4d31",
+      "name": "Input guidance",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -210
+      ],
+      "parameters": {
+        "content": "### 1. Supply aggregate counts\nPlanned ≥ scored ≥ passed. Use whole counts up to 100,000. The plan must be positive. Set a whole percentage target from 0 to 100. The example uses 85.",
+        "width": 300,
+        "height": 400,
+        "color": 7
+      }
+    },
+    {
+      "id": "80883304-6ed7-566c-b718-a2e6486361f2",
+      "name": "Calculation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        510,
+        -210
+      ],
+      "parameters": {
+        "content": "### 2. Bound the outcome\nThe minimum counts all missing cases as failures. The maximum counts them as passes. These are bounds, not forecasts.",
+        "width": 300,
+        "height": 400,
+        "color": 5
+      }
+    },
+    {
+      "id": "6426d55e-2b68-5ce4-a14f-aebc870181a2",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "678bee02-4305-5a2f-86e0-38fac95b8896",
+      "name": "Evaluation counts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0d3830d9-422d-55db-ac75-c2db8ecf205d",
+              "name": "expected_cases",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "dd51f338-e8f7-5e6c-85ca-dbdac5e79ce2",
+              "name": "observed_cases",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "2a125500-2a5f-5f94-bd2a-fbcf9e7f7fc6",
+              "name": "observed_passes",
+              "value": 72,
+              "type": "number"
+            },
+            {
+              "id": "7d090e26-08f0-5851-bafb-465018f150b6",
+              "name": "independent_source_available",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "085099c7-79c8-5186-938a-e819c8d30c8e",
+              "name": "failures_inspected",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c7854dfd-2bdd-5ffb-889e-49bd1a237e48",
+              "name": "target_percent",
+              "value": 85,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c5d2e256-c3e0-5b26-b9eb-4ea7d4ba2ec8",
+      "name": "Calculate coverage",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://hermes-labs.ai/api/mcp",
+        "authentication": "none",
+        "tool": {
+          "__rl": true,
+          "value": "assess_evidence_coverage",
+          "mode": "list",
+          "cachedResultName": "assess_evidence_coverage"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { expected_cases: $json.expected_cases, observed_cases: $json.observed_cases, observed_passes: $json.observed_passes, independent_source_available: $json.independent_source_available, failures_inspected: $json.failures_inspected } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "9c7d1767-79ee-5bc3-9d49-b44fc7bd0625",
+      "name": "Read bounds",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        930,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eda46097-8db2-55c8-8043-460a2e92277c",
+              "name": "coverage",
+              "value": "={{ $json.structuredContent.coverage }}",
+              "type": "number"
+            },
+            {
+              "id": "fbbe4b7a-f9ed-5317-b40f-bb45cb1befa3",
+              "name": "missing_cases",
+              "value": "={{ $json.structuredContent.missing_cases }}",
+              "type": "number"
+            },
+            {
+              "id": "ad52fba0-4733-5b10-84ea-061c083bdaea",
+              "name": "minimum",
+              "value": "={{ $json.structuredContent.pass_rate_bounds.minimum }}",
+              "type": "number"
+            },
+            {
+              "id": "17c33126-0caa-51d2-b078-caa24d9fe04c",
+              "name": "maximum",
+              "value": "={{ $json.structuredContent.pass_rate_bounds.maximum }}",
+              "type": "number"
+            },
+            {
+              "id": "894c575c-d809-503d-a4e7-d68737b97e3b",
+              "name": "target_percent",
+              "value": "={{ $('Evaluation counts').first().json.target_percent }}",
+              "type": "number"
+            },
+            {
+              "id": "08d244f4-07ae-5825-8ab0-20f4f2da5a29",
+              "name": "expected_cases",
+              "value": "={{ $('Evaluation counts').first().json.expected_cases }}",
+              "type": "number"
+            },
+            {
+              "id": "adb1bdb4-a110-5b41-bb17-d85f5b7e3bf6",
+              "name": "observed_passes",
+              "value": "={{ $('Evaluation counts').first().json.observed_passes }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6ff80c7f-67c7-502e-9a76-9d4b0f5a80a4",
+      "name": "Interpretation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -210
+      ],
+      "parameters": {
+        "content": "### 3. Read the result\nFractions use the full plan. A minimum of 0.72 means 72%. The missing count does not distinguish skipped, ungraded and failed-to-run cases.",
+        "width": 310,
+        "height": 400,
+        "color": 7
+      }
+    },
+    {
+      "id": "db0f0443-f207-5a59-be84-9658528e623b",
+      "name": "Compare exact counts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1230,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const x = $json;\nconst valid = Number.isInteger(x.target_percent) && x.target_percent >= 0 && x.target_percent <= 100;\nconst cutoff = x.target_percent * x.expected_cases;\nconst status = !valid ? 'invalid_target' : x.observed_passes * 100 >= cutoff ? 'target_met' : (x.observed_passes + x.missing_cases) * 100 < cutoff ? 'target_missed' : 'unresolved';\nreturn {json: {...x, status, review_required: !valid || status === 'unresolved'}};"
+      }
+    },
+    {
+      "id": "e4a69171-2cf6-5506-9b25-f623088507cc",
+      "name": "Review required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b58dc6b-3b91-5609-a894-de5de166447a",
+              "leftValue": "={{ $json.review_required }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "926758c8-0931-5400-b93a-b311b84d239d",
+      "name": "Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        -210
+      ],
+      "parameters": {
+        "content": "### 4. Compare against the target\nA result at the threshold meets it. The workflow compares integer counts. An invalid target goes to review. The target stays local.",
+        "width": 460,
+        "height": 400,
+        "color": 6
+      }
+    },
+    {
+      "id": "05e15998-f9c7-5d6e-93cd-fd55298b92fd",
+      "name": "Manual review card",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1800,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c112f829-6733-5d2e-81db-e31fabbbdb42",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "e90a03a6-c936-552c-8af8-9a966ebd7a12",
+              "name": "missing_cases",
+              "value": "={{ $json.missing_cases }}",
+              "type": "number"
+            },
+            {
+              "id": "19af0d40-5255-56d0-b7c5-6dd999fa639d",
+              "name": "minimum",
+              "value": "={{ $json.minimum }}",
+              "type": "number"
+            },
+            {
+              "id": "5a3019ae-d687-5b45-bf03-51aa3f351019",
+              "name": "maximum",
+              "value": "={{ $json.maximum }}",
+              "type": "number"
+            },
+            {
+              "id": "47b04eb9-8c2f-57eb-b9dd-7d2c1f67cb3f",
+              "name": "target_percent",
+              "value": "={{ $json.target_percent }}",
+              "type": "number"
+            },
+            {
+              "id": "0902546a-91d8-519b-a673-f0752a4dc438",
+              "name": "next_step",
+              "value": "={{ $json.status === 'invalid_target' ? 'Enter a whole target percentage from 0 to 100.' : 'Reconcile the planned roster with scored IDs. Inspect the ' + $json.missing_cases + ' missing results before making a decision.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6aaed5c-f4b9-5a99-be82-a1c41c6427cb",
+      "name": "Report resolved threshold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1800,
+        130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53aaee3d-01e7-55fb-bd8d-ab33962b7892",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "02fba37c-dc4c-5551-92da-1c92531ffc76",
+              "name": "missing_cases",
+              "value": "={{ $json.missing_cases }}",
+              "type": "number"
+            },
+            {
+              "id": "4c929532-4d37-5f26-a609-de4f15cfb745",
+              "name": "minimum",
+              "value": "={{ $json.minimum }}",
+              "type": "number"
+            },
+            {
+              "id": "87ca9255-6666-58a5-88aa-0a4b2098e576",
+              "name": "maximum",
+              "value": "={{ $json.maximum }}",
+              "type": "number"
+            },
+            {
+              "id": "dbc79a9b-dc57-5c2e-a34b-d15d57b9b362",
+              "name": "target_percent",
+              "value": "={{ $json.target_percent }}",
+              "type": "number"
+            },
+            {
+              "id": "69f15fc6-1155-52d0-b86e-f21c478e506f",
+              "name": "next_step",
+              "value": "={{ 'Record the threshold outcome. Check evidence quality separately.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b4dc8a30-bb00-5bff-9bb6-73f4de3f21f3",
+      "name": "Handoff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1690,
+        -340
+      ],
+      "parameters": {
+        "content": "### 5. Review locally\nOpen the manual review card for the next step. It stays in the run output. No message or release action is triggered.",
+        "width": 400,
+        "height": 260,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Evaluation counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluation counts": {
+      "main": [
+        [
+          {
+            "node": "Calculate coverage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate coverage": {
+      "main": [
+        [
+          {
+            "node": "Read bounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read bounds": {
+      "main": [
+        [
+          {
+            "node": "Compare exact counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare exact counts": {
+      "main": [
+        [
+          {
+            "node": "Review required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review required?": {
+      "main": [
+        [
+          {
+            "node": "Manual review card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report resolved threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}
