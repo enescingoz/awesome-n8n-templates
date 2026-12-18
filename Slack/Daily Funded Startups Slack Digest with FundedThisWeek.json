@@ -1,0 +1,246 @@
+{
+  "name": "Daily Funded Startups Slack Digest with FundedThisWeek",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Funded Startups Slack Digest (FundedThisWeek)\n\nFetches daily verified U.S. SEC EDGAR Form D operating startup raises from FundedThisWeek's zero-auth JSON API (`https://fundedthisweek.com/data/newly-funded-this-week.json` — pooled funds and real-estate SPVs already stripped), filters for `$1M+` closed raises, deduplicates across runs by `accessionNumber`, and posts a formatted alert to Slack.\n\n### Setup (2 minutes)\n1. Set `SLACK_WEBHOOK_URL` in your n8n environment variables (`https://api.slack.com/messaging/webhooks`).\n2. Optionally adjust the minimum raise threshold (`1000000`) in the **Filter $1M+ Operating Raises** node.\n3. Activate the workflow (runs weekdays at 7:00 AM ET / 12:00 UTC).\n\nAPI Docs: https://fundedthisweek.com/startup-funding-api/ · Repo: https://github.com/DPWonder/fundedthisweek-open-data",
+        "height": 340,
+        "width": 520
+      },
+      "id": "f7a1b2c3-0001-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 12 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "f7a1b2c3-0002-4000-8000-000000000002",
+      "name": "Weekday Morning Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://fundedthisweek.com/data/newly-funded-this-week.json",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "f7a1b2c3-0003-4000-8000-000000000003",
+      "name": "Fetch FundedThisWeek JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "topOperatingRaises",
+        "options": {}
+      },
+      "id": "f7a1b2c3-0004-4000-8000-000000000004",
+      "name": "Split Operating Raises",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        700,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-op-co",
+              "leftValue": "={{ $json.isOperatingCompany }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            },
+            {
+              "id": "cond-min-sold",
+              "leftValue": "={{ Number($json.totalAmountSold || 0) }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f7a1b2c3-0005-4000-8000-000000000005",
+      "name": "Filter $1M+ Operating Raises",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.accessionNumber }}",
+        "options": {
+          "historySize": 1000
+        }
+      },
+      "id": "f7a1b2c3-0006-4000-8000-000000000006",
+      "name": "Deduplicate by Accession Number",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nif (!items.length) {\n  return [];\n}\n\nconst lines = items.slice(0, 15).map(({ json: r }) => {\n  const domain = r.websiteDomain ? ` (${r.websiteDomain})` : '';\n  const hiring = r.openRolesCount ? ` | ${r.openRolesCount} open roles (${r.atsProvider || 'ATS'})` : '';\n  const profile = `https://fundedthisweek.com/live/newly-funded-startups-this-week/#cik-${r.cik}`;\n  return `• *<${profile}|${r.companyName}>*${domain} — *${r.primaryAmountFormatted}* (${r.roundBand}) · ${r.sector} · ${r.locationDisplay} · ${r.capitalDeltaLabel}${hiring} (<${r.secFilingUrl}|SEC>)`;\n});\n\nconst header = `*New SEC Form D Operating Startup Raises ($1M+)* — ${items.length} newly detected`;\nconst footer = `_Source: <https://fundedthisweek.com|FundedThisWeek> (CC BY 4.0) · <https://fundedthisweek.com/data/clay-ready-operating-raises.csv|Clay CSV>_`;\n\nreturn [{\n  json: {\n    text: `${header}\\n${lines.join('\\n')}\\n${footer}`\n  }\n}];"
+      },
+      "id": "f7a1b2c3-0007-4000-8000-000000000007",
+      "name": "Format Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "f7a1b2c3-0008-4000-8000-000000000008",
+      "name": "Post Digest to Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1660,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Weekday Morning Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch FundedThisWeek JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch FundedThisWeek JSON": {
+      "main": [
+        [
+          {
+            "node": "Split Operating Raises",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Operating Raises": {
+      "main": [
+        [
+          {
+            "node": "Filter $1M+ Operating Raises",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter $1M+ Operating Raises": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate by Accession Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate by Accession Number": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Digest to Slack Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
