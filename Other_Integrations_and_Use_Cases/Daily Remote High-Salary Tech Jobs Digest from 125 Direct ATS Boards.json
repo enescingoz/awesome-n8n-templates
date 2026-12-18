@@ -1,0 +1,107 @@
+{
+  "name": "Daily High-Salary Tech & AI Job Alerts from 125+ Direct ATS Boards (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Direct ATS Jobs Alert (Greenhouse, Ashby, Lever, SmartRecruiters)\n\n**What it does:**\n1. Runs daily at 08:00 (or manually via Test Workflow).\n2. Queries 125+ live-verified AI, Fintech & DevTools official ATS JSON APIs via Apify (`$1.50 / 1,000 jobs`, zero startup fee, `$0` empty searches — Apify Free `$5/mo` covers ~3,300 jobs/month).\n3. Filters fresh roles (`postedWithinDays: 3`, `remoteOnly: true`, `minSalaryUsd: 180000`, customizable to any sector or specific `companies`).\n4. Formats a clean Slack / Telegram / Notion / Email Markdown digest with direct `applyUrl` links and salary ranges.\n\n**Setup (1 minute):**\n- Open **Fetch Direct ATS Jobs (Apify)** and replace `YOUR_APIFY_TOKEN` with your Apify token.\n- Connect your Slack, Telegram, Email, or Google Sheets node after **Build Daily Digest**.\n- Actor URL: https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api",
+        "height": 340,
+        "width": 540,
+        "color": 5
+      },
+      "id": "note-ats-setup-001",
+      "name": "Sticky Note — Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [120, 60]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule-ats-001",
+      "name": "Daily 8 AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [140, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dreamy_dobsonfly~apify-ats-jobs-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sectors\": [\"AI\", \"DevTools\", \"Data & Cloud\"],\n  \"keywords\": [\"engineer\", \"machine learning\", \"ai\"],\n  \"remoteOnly\": true,\n  \"minSalaryUsd\": 180000,\n  \"postedWithinDays\": 7,\n  \"includeDescriptions\": true,\n  \"maxJobs\": 25\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-apify-ats-001",
+      "name": "Fetch Direct ATS Jobs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json).filter(j => j && j.title && j.applyUrl);\nif (rows.length === 0) {\n  return [{ json: { count: 0, markdownDigest: 'No new matching ATS roles found today.' } }];\n}\nconst lines = rows.map((j, idx) => {\n  const comp = j.salaryMin || j.salaryMax\n    ? ` | $${Math.round((j.salaryMin || 0)/1000)}k-$${Math.round((j.salaryMax || j.salaryMin || 0)/1000)}k ${j.salaryCurrency || 'USD'}`\n    : '';\n  return `${idx + 1}. **${j.company}** (${j.ats}) — ${j.title}${comp} [${j.location || j.workplaceType}]\\n   Apply: ${j.applyUrl}`;\n});\nreturn [{\n  json: {\n    count: rows.length,\n    generatedAt: new Date().toISOString(),\n    markdownDigest: `Fresh Direct-ATS Jobs (${rows.length} matches)\\n\\n` + lines.join('\\n\\n')\n  }\n}];"
+      },
+      "id": "code-ats-digest-001",
+      "name": "Build Daily Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 460]
+    }
+  ],
+  "connections": {
+    "Daily 8 AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Direct ATS Jobs (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Direct ATS Jobs (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}
