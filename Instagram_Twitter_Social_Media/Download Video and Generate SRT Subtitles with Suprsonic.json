@@ -1,0 +1,121 @@
+{
+  "name": "Download Video and Generate SRT Subtitles with Suprsonic",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "video-url",
+              "name": "video_url",
+              "value": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-video-url",
+      "name": "Set Video URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://suprsonic.ai/v1/video/download",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.video_url, format: 'mp3', quality: '720' }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "download-audio",
+      "name": "Suprsonic: Download Video Audio (MP3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://suprsonic.ai/v1/audio/subtitle",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ audio_url: $json.data.download_url, format: 'srt' }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "generate-srt",
+      "name": "Suprsonic: Generate SRT Subtitles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Video URL": {
+      "main": [
+        [
+          {
+            "node": "Suprsonic: Download Video Audio (MP3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suprsonic: Download Video Audio (MP3)": {
+      "main": [
+        [
+          {
+            "node": "Suprsonic: Generate SRT Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
