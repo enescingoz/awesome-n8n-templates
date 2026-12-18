@@ -1,0 +1,142 @@
+{
+  "name": "Compare LinkedIn job salary floors",
+  "description": "Compare the lower and upper bounds of disclosed LinkedIn salaries with a target, separate uncertain pay periods and produce one row per job.",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "id": "2bc51b21-81c1-4cf8-bc60-ec507bc23a11",
+      "name": "Test manually"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{tensorustOfflineOnly:true}}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        200
+      ],
+      "id": "2bc51b21-81c1-4cf8-bc60-ec507bc23a12",
+      "name": "Mark offline sample"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/tensorust~linkedin-jobs-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "0.25"
+            },
+            {
+              "name": "timeout",
+              "value": "240"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\n    \"software engineer\"\n  ],\n  \"location\": \"United States\",\n  \"maxResultsPerQuery\": 10,\n  \"scrapeDetails\": true,\n  \"requireSalary\": true,\n  \"proxyConfiguration\": {\n    \"useApifyProxy\": true\n  }\n}",
+        "options": {
+          "timeout": 270000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        200
+      ],
+      "id": "2bc51b21-81c1-4cf8-bc60-ec507bc23a13",
+      "name": "Collect via linkedin-jobs-scraper",
+      "disabled": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Set the threshold here. Any live response replaces the sample completely.\nconst minimum = 90000\nconst DEMO = [\n  {\n    \"jobId\": \"job-1\",\n    \"title\": \"Software Engineer\",\n    \"companyName\": \"North\",\n    \"salaryNormalized\": {\n      \"annualMinUsd\": 95000,\n      \"annualMaxUsd\": 110000,\n      \"intervalGuessed\": false\n    }\n  },\n  {\n    \"jobId\": \"job-2\",\n    \"title\": \"Software Engineer\",\n    \"companyName\": \"East\",\n    \"salaryNormalized\": {\n      \"annualMinUsd\": 70000,\n      \"annualMaxUsd\": 110000,\n      \"intervalGuessed\": false\n    }\n  },\n  {\n    \"jobId\": \"job-3\",\n    \"title\": \"Software Engineer\",\n    \"companyName\": \"South\",\n    \"salaryNormalized\": {\n      \"annualMinUsd\": 62000,\n      \"annualMaxUsd\": 85000,\n      \"intervalGuessed\": false\n    }\n  },\n  {\n    \"jobId\": \"job-4\",\n    \"title\": \"Software Engineer\",\n    \"companyName\": \"West\",\n    \"salaryNormalized\": {\n      \"annualMinUsd\": 100000,\n      \"annualMaxUsd\": 130000,\n      \"intervalGuessed\": true\n    }\n  }\n];\nconst items = $input.all().map(item=>item.json)\nconst sample = items.length===1 && items[0].tensorustOfflineOnly === true\nconst rows = sample ? DEMO : items\nif (!rows.length || rows.every(r=>r.error || !Object.keys(r).length)) throw Error('No usable rows. Inspect the run in Apify Console before retrying.')\nconst source = sample ? 'FICTIONAL SAMPLE' : 'Apify'\n// Pure transforms shared by the in-browser tools and n8n examples.\nconst clean=v=>typeof v==='string'?v.trim():Number.isSafeInteger(v)?String(v):''\nconst seen=new Set()\nconst out=[]\nlet skipped=0\nif (!Number.isSafeInteger(minimum)||minimum<=0) throw Error('Set minimum to a positive annual amount in USD.')\nfor(const row of rows) {\n  const job=clean(row.jobId)\n  if(!job || row.error || row.resultType==='marketReport' || seen.has(job)){skipped++;continue}\n  seen.add(job)\n  const p=row.salaryNormalized??{}\n  const a=p.annualMinUsd, b=p.annualMaxUsd\n  const verified=p.intervalGuessed===false&&Number.isFinite(a)&&a>0&&Number.isFinite(b)&&a<=b\n  const result=!verified?'Verify pay':a>=minimum?'Meets floor':b>=minimum?'Ceiling only':'Below floor'\n  out.push({\n    source, jobId:job, employer:clean(row.companyName), role:clean(row.title), location:clean(row.location),\n    targetUsd:minimum, minUsd:verified?a:null, maxUsd:verified?b:null,\n    widthUsd:verified?Number((b-a).toFixed(2)):null,\n    spreadPct:verified?Number((100*(b-a)/a).toFixed(2)):null,\n    result, posting:/^\\d+$/.test(job)?'https://www.linkedin.com/jobs/view/'+job+'/':null\n  })\n}\nif(!out.length) throw Error('No job identifiers. Check the dataset and query before repeating a paid run.')\nout.sort((a,b)=>(b.minUsd??-1)-(a.minUsd??-1))\nreturn out.map(record=>({json:{...record,skippedRows:skipped}}))\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        710,
+        200
+      ],
+      "id": "2bc51b21-81c1-4cf8-bc60-ec507bc23a14",
+      "name": "Build audit table"
+    },
+    {
+      "parameters": {
+        "content": "## Compare LinkedIn job salary floors\n**Try it offline.** Execute once with the HTTP node disabled. Four fictional jobs demonstrate a matching floor, a ceiling-only match, a lower range and an uncertain pay period. Edit `minimum` in Build audit table to change the $90,000 target.\n\n**Optional paid collection.** Review [Actor pricing](https://apify.com/tensorust/linkedin-jobs-scraper/pricing). Tensorust maintains this template and earns from live Actor runs. In the HTTP node, set the role, location and result limit in JSON. Select an n8n Header Auth credential with name Authorization and a Bearer token. Enable the node only when ready to spend. The request sets maxTotalChargeUsd to 0.25. Check Apify Console before retrying a timeout.\n\n**Output.** Use a Filter node on result = Meets floor. A published range is not an offer. Review uncertain periods separately. Blank amounts stay blank.",
+        "width": 930,
+        "height": 330
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -30,
+        -180
+      ],
+      "id": "2bc51b21-81c1-4cf8-bc60-ec507bc23a15",
+      "name": "How to run"
+    }
+  ],
+  "connections": {
+    "Test manually": {
+      "main": [
+        [
+          {
+            "node": "Mark offline sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark offline sample": {
+      "main": [
+        [
+          {
+            "node": "Collect via linkedin-jobs-scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect via linkedin-jobs-scraper": {
+      "main": [
+        [
+          {
+            "node": "Build audit table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false
+}
