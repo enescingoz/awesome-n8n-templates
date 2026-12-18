@@ -1,5 +1,5 @@
 {
-  "name": "rlab.works — EU E-Invoice Validator & DATEV Export Pipeline (Free)",
+  "name": "EU E-Invoice Validator & DATEV Export Pipeline",
   "nodes": [
     {
       "parameters": { "httpMethod": "POST", "path": "rlab-einvoice-intake", "responseMode": "lastNode" },
@@ -18,7 +18,7 @@
         "jsonBody": "={{ JSON.stringify({ xmlContent: $json.body.xmlContent || $json.xmlContent, language: 'en' }) }}"
       },
       "id": "http-validate",
-      "name": "Validate EN 16931 (rlab.works)",
+      "name": "Validate EN 16931 Invoice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [500, 300]
@@ -51,10 +51,9 @@
     }
   ],
   "connections": {
-    "Receive Invoice XML": { "main": [[{ "node": "Validate EN 16931 (rlab.works)", "type": "main", "index": 0 }]] },
-    "Validate EN 16931 (rlab.works)": { "main": [[{ "node": "Is Invoice Valid?", "type": "main", "index": 0 }]] },
+    "Receive Invoice XML": { "main": [[{ "node": "Validate EN 16931 Invoice", "type": "main", "index": 0 }]] },
+    "Validate EN 16931 Invoice": { "main": [[{ "node": "Is Invoice Valid?", "type": "main", "index": 0 }]] },
     "Is Invoice Valid?": { "main": [[{ "node": "Export German DATEV EXTF", "type": "main", "index": 0 }], []] }
   },
-  "settings": { "executionOrder": "v1" },
-  "meta": { "author": "rlab.works", "homepage": "https://sente.in" }
+  "settings": { "executionOrder": "v1" }
 }
