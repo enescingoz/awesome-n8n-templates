@@ -1,0 +1,108 @@
+{
+  "name": "B2B Domain to Company Tech Stack and RDAP Enrichment",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Domain Enrichment Pipeline\n\nTurns raw company domains into tech stack, DNS MX mail provider, RDAP domain age, LinkedIn/social links, generic contacts, and AI crawler policy.\n\n1. Set `APIFY_TOKEN` in n8n environment variables.\n2. Edit the domains list (free plan supports up to 25 domains/run; use `plan: \"paid\"` for larger batches).\n\nActor docs: https://apify.com/lveronez2/domain-company-intel",
+        "height": 240,
+        "width": 380
+      },
+      "id": "d1ae3abe-a4af-41c7-ae89-f85a7178787a",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "97a141c2-db85-4253-9d04-e6b8e9325c3d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/lveronez2~domain-company-intel/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"domains\": [\"stripe.com\", \"vercel.com\", \"notion.so\"], \"plan\": \"free\", \"include\": [\"tech\", \"contacts\", \"linkedin\", \"dns\", \"domain_age\", \"ai_policy\"]}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "dbd1890d-c52c-40ee-b10a-7158760ac3dc",
+      "name": "Enrich Domains via Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const d = item.json;\n  return {\n    json: {\n      domain: d.domain,\n      reachable: d.reachable,\n      mail_provider: d.dns?.mail_provider || null,\n      technologies: (d.tech || []).join(', '),\n      domain_created: d.domain_age?.created || null,\n      linkedin_url: d.linkedin || null,\n      ai_policy_status: d.ai_policy?.status || null\n    }\n  };\n});"
+      },
+      "id": "a3a2dbfe-3ba3-47cf-a47a-f9addf3b1da0",
+      "name": "Flatten for CRM or Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Enrich Domains via Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domains via Apify": {
+      "main": [
+        [
+          {
+            "node": "Flatten for CRM or Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
