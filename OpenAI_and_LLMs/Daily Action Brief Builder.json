@@ -1,0 +1,354 @@
+{
+  "name": "Daily Action Brief Builder",
+  "description": "Turn messy notes into a structured daily action brief and save it as a dated Google Doc.",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## What this workflow does\nDaily Action Brief Builder is a beginner-friendly n8n workflow from the GetPrompting Free n8n Workflow Library. It turns a messy input into a structured output you can review, customize, and reuse.",
+        "height": 260,
+        "width": 380,
+        "color": 4
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-overview",
+      "name": "Sticky Note - What This Workflow Does",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup before running\n1. Import this workflow into n8n.\n2. Make sure Ollama is running locally.\n3. Confirm the Ollama model name matches a model on your machine.\n4. Connect Google Docs credentials if this workflow writes to Docs.",
+        "height": 260,
+        "width": 380,
+        "color": 6
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-setup",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        430,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Customize the inputs\nPaste messy working notes into the Set Workflow Inputs node.\n\nChange the brief format, priority rules, or Google Docs destination to match your daily review process.",
+        "height": 260,
+        "width": 380,
+        "color": 3
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-inputs",
+      "name": "Sticky Note - Customize Inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI step\nThe AI node should produce a practical first draft, not a final answer. If the output feels thin, improve the prompt instructions, use a stronger model, or add more source context.",
+        "height": 260,
+        "width": 380,
+        "color": 5
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-ai",
+      "name": "Sticky Note - AI Step",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1290,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Output\nCreates a dated Google Doc with a summary, priorities, parked ideas, and review notes.\n\nYou can replace the destination with Notion, Obsidian, email, Sheets, a database, or another tool you already use.",
+        "height": 260,
+        "width": 380,
+        "color": 2
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-output",
+      "name": "Sticky Note - Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Human review\nUse the output as a planning draft. Review tasks before acting on them.\n\nThis workflow is designed to keep a person in the loop. Review the result before you publish, send, submit, or archive it.",
+        "height": 260,
+        "width": 380,
+        "color": 7
+      },
+      "id": "GP-WF-001-daily-action-brief-builder-sticky-review",
+      "name": "Sticky Note - Human Review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2150,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d9c50694-efc4-4a05-9c55-75bc0e7255ce",
+      "name": "Manual Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "messy-notes",
+              "name": "messy_notes",
+              "value": "Need to finish the beginner n8n article draft today. Check the Downloads/GetPrompting Images folder for the feature image. Export the n8n workflow JSON and remove any private credential references before sharing it. Request indexing after the article is published. Turn the article into one useful X thread tomorrow. Instagram carousel can wait unless there is extra time.",
+              "type": "string"
+            },
+            {
+              "id": "workflow-context",
+              "name": "workflow_context",
+              "value": "GetPrompting content workflow. Goal is to turn messy article-production notes into a clean action list before publishing.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4758d90-45c8-4097-b539-bfc08e4573eb",
+      "name": "Set Messy Notes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const messyNotes = $json.messy_notes || '';\nconst workflowContext = $json.workflow_context || 'General work session';\n\nconst prompt = `You are helping turn messy working notes into a clean action list.\n\nContext:\n${workflowContext}\n\nMessy notes:\n${messyNotes}\n\nReturn ONLY valid JSON with this exact shape:\n{\n  \"summary\": \"One short plain-English summary of what these notes are about.\",\n  \"action_items\": [\n    {\n      \"task\": \"Clear action written as a task someone can do.\",\n      \"priority\": \"High | Medium | Low\",\n      \"category\": \"Content | SEO | Social | Admin | Product | Follow-up | Other\",\n      \"next_step\": \"The immediate next step the user can personally take.\",\n      \"status\": \"Review\"\n    }\n  ],\n  \"not_now\": [\"Things mentioned but not worth doing immediately.\"],\n  \"review_note\": \"Short reminder about what a human should check before acting.\"\n}\n\nRules:\n- Keep tasks practical, specific, and literal to the notes.\n- Do not invent people, tools, deadlines, or outside processes.\n- If the note says something is for later, distracting, or not urgent, put it in not_now instead of action_items.\n- Do not duplicate the same idea in action_items and not_now.\n- Keep next_step short and realistic. For example: \"Open Google Search Console and request indexing.\"\n- Do not include markdown.\n- Do not include text before or after the JSON.`;\n\nreturn [{ json: { messy_notes: messyNotes, workflow_context: workflowContext, prompt } }];"
+      },
+      "id": "ae104afd-d105-46a4-88f6-1ef49c3d8a37",
+      "name": "Build Action List Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.text || $json.response || $json.message?.content || $json.choices?.[0]?.message?.content || '';\nconst jsonMatch = raw.match(/\\{[\\s\\S]*\\}/);\n\nif (!jsonMatch) {\n  throw new Error(`No JSON object found in AI response: ${raw.slice(0, 300)}`);\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(jsonMatch[0]);\n} catch (error) {\n  throw new Error(`Could not parse AI JSON: ${error.message}`);\n}\n\nconst actionItems = Array.isArray(parsed.action_items) ? parsed.action_items : [];\nconst normalized = actionItems.map((item, index) => ({\n  number: index + 1,\n  task: String(item.task || '').trim(),\n  priority: String(item.priority || 'Medium').trim(),\n  category: String(item.category || 'Other').trim(),\n  next_step: String(item.next_step || '').trim(),\n  status: String(item.status || 'Review').trim()\n})).filter((item) => item.task);\n\nconst markdown = [\n  `# Reviewed Action List`,\n  ``,\n  `## Summary`,\n  parsed.summary || 'No summary returned.',\n  ``,\n  `## Actions`,\n  ...normalized.map((item) => `- [ ] ${item.task} (${item.priority}, ${item.category}) - Next: ${item.next_step}`),\n  ``,\n  `## Not Now`,\n  ...((parsed.not_now || []).length ? parsed.not_now.map((item) => `- ${item}`) : ['- Nothing parked for later.']),\n  ``,\n  `## Review Note`,\n  parsed.review_note || 'Review the tasks before acting.'\n].join('\\n');\n\nreturn [{\n  json: {\n    workflow_name: 'GetPrompting - Beginner Daily Action List Automation',\n    created_at: new Date().toISOString(),\n    summary: parsed.summary || '',\n    action_count: normalized.length,\n    action_items: normalized,\n    not_now: parsed.not_now || [],\n    review_note: parsed.review_note || '',\n    markdown_review: markdown\n  }\n}];"
+      },
+      "id": "b55d9744-e3e1-4525-9270-c0fdb4dc3d7e",
+      "name": "Review Action List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:8b",
+        "options": {}
+      },
+      "id": "814c591b-7452-4efd-bd18-1925a1179cdd",
+      "name": "Local Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        800,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "batching": {}
+      },
+      "id": "ff4dd24d-51e8-4f97-8d58-671c1d63f9c6",
+      "name": "Extract Tasks With AI",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date();\nconst date = today.toISOString().slice(0, 10);\nconst friendlyDate = today.toLocaleDateString('en-US', {\n  weekday: 'long',\n  year: 'numeric',\n  month: 'long',\n  day: 'numeric'\n});\n\nconst actions = Array.isArray($json.action_items) ? $json.action_items : [];\nconst notNow = Array.isArray($json.not_now) ? $json.not_now : [];\n\nconst body = [\n  `Daily Notes - ${friendlyDate}`,\n  '',\n  'Summary',\n  $json.summary || 'No summary returned.',\n  '',\n  'Action Items',\n  ...(actions.length\n    ? actions.map((item) => `- [ ] ${item.task} (${item.priority}, ${item.category}) - Next: ${item.next_step}`)\n    : ['- No action items returned.']),\n  '',\n  'Parked For Later',\n  ...(notNow.length ? notNow.map((item) => `- ${item}`) : ['- Nothing parked for later.']),\n  '',\n  'Human Review Note',\n  $json.review_note || 'Review these notes before acting.',\n  '',\n  'Source',\n  'Created by the GetPrompting beginner n8n daily action list workflow.'\n].join('\\n');\n\nreturn [{\n  json: {\n    ...$json,\n    document_title: `Daily Notes ${date} \ud83d\udcc5`,\n    document_body: body\n  }\n}];"
+      },
+      "id": "6f4cc3fd-9329-411d-b6fa-674920f469e8",
+      "name": "Prepare Google Doc",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "document",
+        "operation": "create",
+        "driveId": "myDrive",
+        "folderId": "default",
+        "title": "={{ $json.document_title }}"
+      },
+      "id": "828518f6-ccb6-48a7-98bb-9cb0ebf9fc40",
+      "name": "Create Daily Notes Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "document",
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "simple": true,
+        "actionsUi": {
+          "actionFields": [
+            {
+              "object": "text",
+              "action": "insert",
+              "insertSegment": "body",
+              "locationChoice": "endOfSegmentLocation",
+              "text": "={{ $node[\"Prepare Google Doc\"].json.document_body }}"
+            }
+          ]
+        },
+        "updateFields": {}
+      },
+      "id": "2df52d23-0984-47dd-8e4b-266d824e5031",
+      "name": "Write Notes To Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Start": {
+      "main": [
+        [
+          {
+            "node": "Set Messy Notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Messy Notes": {
+      "main": [
+        [
+          {
+            "node": "Build Action List Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Action List Prompt": {
+      "main": [
+        [
+          {
+            "node": "Extract Tasks With AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Tasks With AI": {
+      "main": [
+        [
+          {
+            "node": "Review Action List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Tasks With AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Action List": {
+      "main": [
+        [
+          {
+            "node": "Prepare Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Create Daily Notes Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Daily Notes Doc": {
+      "main": [
+        [
+          {
+            "node": "Write Notes To Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "tags": []
+}
