@@ -1,0 +1,336 @@
+{
+  "name": "GP-WF-011 - AI Support Ticket Triage",
+  "description": "Classify support tickets, suggest routing, identify review risks, and create a clean triage brief without sending replies automatically.",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## What this workflow does\nAI Support Ticket Triage is a beginner-friendly n8n workflow from the GetPrompting Free n8n Workflow Library. It turns a messy input into a structured output you can review, customize, and reuse.",
+        "height": 260,
+        "width": 380,
+        "color": 4
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-overview",
+      "name": "Sticky Note - What This Workflow Does",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup before running\n1. Import this workflow into n8n.\n2. Make sure Ollama is running locally.\n3. Confirm the Ollama model name matches a model on your machine.\n4. Connect Google Docs credentials if this workflow writes to Docs.",
+        "height": 260,
+        "width": 380,
+        "color": 6
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-setup",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        430,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Customize the inputs\nPaste a support request, customer message, or issue description.\n\nChange urgency rules, routing categories, escalation language, and response style.",
+        "height": 260,
+        "width": 380,
+        "color": 3
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-inputs",
+      "name": "Sticky Note - Customize Inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI step\nThe AI node should produce a practical first draft, not a final answer. If the output feels thin, improve the prompt instructions, use a stronger model, or add more source context.",
+        "height": 260,
+        "width": 380,
+        "color": 5
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-ai",
+      "name": "Sticky Note - AI Step",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1290,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Output\nReturns a structured triage summary with priority, likely issue, next action, and response draft.\n\nYou can replace the destination with Notion, Obsidian, email, Sheets, a database, or another tool you already use.",
+        "height": 260,
+        "width": 380,
+        "color": 2
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-output",
+      "name": "Sticky Note - Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Human review\nUse human judgment before escalating, closing, or replying to a customer.\n\nThis workflow is designed to keep a person in the loop. Review the result before you publish, send, submit, or archive it.",
+        "height": 260,
+        "width": 380,
+        "color": 7
+      },
+      "id": "GP-WF-011-ai-support-ticket-triage-sticky-review",
+      "name": "Sticky Note - Human Review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2150,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1b1f3411-4aca-49a0-9c73-bf24ef8c0110",
+      "name": "Manual Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "workflow_code_011",
+              "name": "workflow_code",
+              "value": "GP-WF-011",
+              "type": "string"
+            },
+            {
+              "id": "workflow_name_011",
+              "name": "workflow_name",
+              "value": "AI Support Ticket Triage",
+              "type": "string"
+            },
+            {
+              "id": "workflow_goal_011",
+              "name": "workflow_goal",
+              "value": "Turn a raw customer support ticket into a structured triage brief with category, urgency, routing, suggested response, risk flags, and human review notes.",
+              "type": "string"
+            },
+            {
+              "id": "ticket_subject_011",
+              "name": "ticket_subject",
+              "value": "Cannot log in after password reset",
+              "type": "string"
+            },
+            {
+              "id": "ticket_body_011",
+              "name": "ticket_body",
+              "value": "Hi team, I reset my password this morning but I still cannot log in. The app keeps sending me back to the login screen. I have a client demo in two hours and need access quickly. My account email is customer@example.com.",
+              "type": "string"
+            },
+            {
+              "id": "customer_tier_011",
+              "name": "customer_tier",
+              "value": "paid",
+              "type": "string"
+            },
+            {
+              "id": "source_channel_011",
+              "name": "source_channel",
+              "value": "support form",
+              "type": "string"
+            },
+            {
+              "id": "known_context_011",
+              "name": "known_context",
+              "value": "The customer says they reset their password and still cannot access the app. No internal logs or account status have been checked yet.",
+              "type": "string"
+            },
+            {
+              "id": "routing_options_011",
+              "name": "routing_options",
+              "value": "Account Access, Billing, Bug Report, Feature Request, How-To Question, Sales Question, Security Review, Human Review Needed",
+              "type": "string"
+            },
+            {
+              "id": "must_not_do_011",
+              "name": "must_not_do",
+              "value": "Do not promise a fix, do not claim the account was checked, do not send a customer response, do not expose private data, and do not skip human review when confidence is low.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2f97e7b5-3e32-4a9e-8c7c-cfce2fda0110",
+      "name": "Set Workflow Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = { ...$json };\n\nconst prompt = [\n  'You are a support operations triage assistant.',\n  '',\n  'Workflow: GP-WF-011 - AI Support Ticket Triage',\n  'Problem it solves: Support tickets arrive messy, urgent, and inconsistent. The team needs a quick first pass without letting AI make promises or send replies.',\n  'Main task: Convert the raw support ticket into a structured triage brief for a human support person.',\n  '',\n  'Input data:',\n  JSON.stringify(input, null, 2),\n  '',\n  'Triage rules:',\n  '- Classify the ticket using the provided routing options.',\n  '- Choose urgency based on user impact, time sensitivity, paid/customer tier, security risk, and missing context.',\n  '- Do not claim that logs, accounts, billing systems, or internal records were checked unless that evidence was provided.',\n  '- Do not promise a fix, refund, timeline, escalation, or outcome.',\n  '- Draft a suggested internal next action and a customer-facing draft response, but do not send anything.',\n  '- Use human_review_required when confidence is low, private data appears, billing/security/legal issues appear, or a promised outcome would be required.',\n  '- Keep the tone calm, clear, practical, and non-salesy.',\n  '',\n  'Return ONLY valid JSON in this exact shape:',\n  '{',\n  '  \"document_title\": \"Short triage brief title\",',\n  '  \"summary\": \"Plain-English summary of the ticket.\",',\n  '  \"category\": \"One routing category\",',\n  '  \"urgency\": \"low, normal, high, or urgent\",',\n  '  \"confidence\": 0.0,',\n  '  \"customer_sentiment\": \"calm, confused, frustrated, urgent, or unknown\",',\n  '  \"routing_recommendation\": \"Where this should go next\",',\n  '  \"reasoning\": [\"Short reason grounded in the ticket\"],',\n  '  \"risk_flags\": [\"Potential risk, privacy concern, promise risk, or missing context\"],',\n  '  \"internal_next_actions\": [\"Specific next action for the support team\"],',\n  '  \"suggested_customer_reply\": \"Draft reply for human review only.\",',\n  '  \"human_review_required\": true,',\n  '  \"review_note\": \"Short reminder for the human reviewer.\"',\n  '}',\n  '',\n  'Final reminder: output JSON only. No Markdown fence. No explanation before or after the JSON.'\n].join('\\n');\n\nreturn [{ json: { ...input, prompt } }];\n"
+      },
+      "id": "5a33cdce-3947-4a4d-b8e9-4bb5ccf80110",
+      "name": "Build AI Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "batching": {}
+      },
+      "id": "6b37674e-78a6-4ac3-970f-20d0ef920110",
+      "name": "Generate With AI",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:8b",
+        "options": {
+          "temperature": 0.1,
+          "format": "json"
+        }
+      },
+      "id": "8ed6ab21-a3a0-4ad7-bc3d-5b8662fc0110",
+      "name": "Local Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        800,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nfunction extractJson(value) {\n  if (value && typeof value === 'object' && (value.category || value.routing_recommendation || value.document_title)) {\n    return value;\n  }\n\n  const raw = String(value?.response || value?.text || value?.output || value?.result || value?.message?.content || '').trim();\n  if (!raw) throw new Error('AI did not return text or structured JSON.');\n\n  const cleaned = raw\n    .replace(/^\\`\\`\\`[a-zA-Z]*\\n?/, '')\n    .replace(/\\`\\`\\`$/, '')\n    .trim();\n\n  try {\n    return JSON.parse(cleaned);\n  } catch (_) {\n    const firstBrace = cleaned.indexOf('{');\n    const lastBrace = cleaned.lastIndexOf('}');\n    if (firstBrace >= 0 && lastBrace > firstBrace) {\n      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));\n    }\n  }\n\n  throw new Error('AI did not return usable JSON. Rerun the workflow or use a model that supports JSON output.');\n}\n\nfunction asList(value, fallback) {\n  if (Array.isArray(value)) {\n    const cleaned = value.map((entry) => String(entry).trim()).filter(Boolean);\n    if (cleaned.length) return cleaned;\n  }\n  if (typeof value === 'string' && value.trim()) {\n    return value.split('\\n').map((entry) => entry.replace(/^[-*]\\s*/, '').trim()).filter(Boolean);\n  }\n  return fallback;\n}\n\nfunction cleanText(value, fallback = '') {\n  return String(value || fallback)\n    .replace(/\\bguarantee\\b/gi, 'can help with')\n    .replace(/\\bpromise\\b/gi, 'can review')\n    .replace(/\\bwill fix\\b/gi, 'can investigate')\n    .replace(/\\b(our|the) team is working on resolving (the|this) issue\\b/gi, 'I will review this and follow up with the safest next step')\n    .replace(/\\bas quickly as possible\\b/gi, 'with the next safe update')\n    .replace(/\\s{3,}/g, ' ')\n    .trim();\n}\n\nfunction clampConfidence(value) {\n  const number = Number(value);\n  if (!Number.isFinite(number)) return 0.5;\n  return Math.max(0, Math.min(1, number));\n}\n\nfunction normalizeUrgency(value) {\n  const urgency = String(value || '').toLowerCase().trim();\n  if (['low', 'normal', 'high', 'urgent'].includes(urgency)) return urgency;\n  if (urgency.includes('critical') || urgency.includes('immediate')) return 'urgent';\n  if (urgency.includes('medium')) return 'normal';\n  return 'normal';\n}\n\nfunction bulletList(items) {\n  return asList(items, ['None added.']).map((entry) => '- ' + cleanText(entry)).join('\\n');\n}\n\nconst parsed = extractJson(item);\nconst confidence = clampConfidence(parsed.confidence);\nconst urgency = normalizeUrgency(parsed.urgency);\nconst riskFlags = asList(parsed.risk_flags, ['Human should verify account status before replying.']);\nconst reasoning = asList(parsed.reasoning, ['Ticket needs a first-pass support review.']);\nconst nextActions = asList(parsed.internal_next_actions, [\n  'Check the customer account status and recent password reset activity.',\n  'Confirm whether there are known login incidents.',\n  'Send a reviewed reply with a safe next step.'\n]);\n\nwhile (nextActions.length < 3) {\n  const fillIns = [\n    'Check the customer account status and recent password reset activity.',\n    'Confirm whether there are known login incidents.',\n    'Send a reviewed reply with a safe next step.'\n  ];\n  const next = fillIns.find((entry) => !nextActions.includes(entry));\n  if (!next) break;\n  nextActions.push(next);\n}\n\nconst highRisk = urgency === 'urgent'\n  || confidence < 0.7\n  || riskFlags.some((flag) => /security|privacy|billing|legal|refund|account|password|private/i.test(flag));\n\nconst humanReviewRequired = Boolean(parsed.human_review_required) || highRisk;\nconst route = humanReviewRequired ? 'Human Review Needed' : cleanText(parsed.routing_recommendation || parsed.category || 'Support Queue');\n\nconst markdown = [\n  '## Ticket Summary',\n  cleanText(parsed.summary, 'No summary returned.'),\n  '',\n  '## Triage Decision',\n  '- Category: ' + cleanText(parsed.category, 'Human Review Needed'),\n  '- Urgency: ' + urgency,\n  '- Confidence: ' + confidence.toFixed(2),\n  '- Customer sentiment: ' + cleanText(parsed.customer_sentiment, 'unknown'),\n  '- Recommended route: ' + route,\n  '- Human review required: ' + (humanReviewRequired ? 'Yes' : 'No'),\n  '',\n  '## Reasoning',\n  bulletList(reasoning),\n  '',\n  '## Risk Flags',\n  bulletList(riskFlags),\n  '',\n  '## Internal Next Actions',\n  bulletList(nextActions),\n  '',\n  '## Suggested Customer Reply',\n  '```text',\n  cleanText(parsed.suggested_customer_reply, 'Thanks for reaching out. I am going to review this and follow up with the safest next step.'),\n  '```'\n].join('\\n');\n\nreturn [{\n  json: {\n    workflow_name: 'GP-WF-011 - AI Support Ticket Triage',\n    created_at: new Date().toISOString(),\n    document_title: cleanText(parsed.document_title, 'AI Support Ticket Triage Brief'),\n    summary: cleanText(parsed.summary, 'Prepared a support ticket triage brief.'),\n    category: cleanText(parsed.category, 'Human Review Needed'),\n    urgency,\n    confidence,\n    customer_sentiment: cleanText(parsed.customer_sentiment, 'unknown'),\n    routing_recommendation: route,\n    human_review_required: humanReviewRequired,\n    risk_flags: riskFlags,\n    internal_next_actions: nextActions,\n    output_markdown: markdown,\n    review_note: cleanText(parsed.review_note, 'Review the triage decision before replying to the customer. This workflow drafts only and does not send messages.')\n  }\n}];\n"
+      },
+      "id": "9f5b6af9-4915-4c3b-9479-1446d4f80110",
+      "name": "Review AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date();\nconst date = today.toISOString().slice(0, 10);\nconst nextSteps = Array.isArray($json.internal_next_actions) ? $json.internal_next_actions : [];\n\nconst body = [\n  `# ${$json.document_title || 'AI Support Ticket Triage Brief'}`,\n  '',\n  `Created: ${date}`,\n  'Workflow: GP-WF-011 - AI Support Ticket Triage',\n  '',\n  '## Summary',\n  $json.summary || 'No summary returned.',\n  '',\n  $json.output_markdown || '',\n  '',\n  '## Next Steps',\n  ...(nextSteps.length ? nextSteps.map((step) => `- ${step}`) : ['- Review the ticket before replying.']),\n  '',\n  '## Human Review Note',\n  $json.review_note || 'Review before sending any customer-facing response.',\n  '',\n  'Source: GetPrompting Free Workflow Library'\n].join('\\n');\n\nreturn [{\n  json: {\n    ...$json,\n    document_title: `GP-WF-011 - AI Support Ticket Triage - ${date}`,\n    document_body: body\n  }\n}];\n"
+      },
+      "id": "cf71d122-2048-4a3a-bb9a-0ac76c670110",
+      "name": "Prepare Triage Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Start": {
+      "main": [
+        [
+          {
+            "node": "Set Workflow Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workflow Inputs": {
+      "main": [
+        [
+          {
+            "node": "Build AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build AI Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate With AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate With AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate With AI": {
+      "main": [
+        [
+          {
+            "node": "Review AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review AI Output": {
+      "main": [
+        [
+          {
+            "node": "Prepare Triage Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "tags": []
+}
