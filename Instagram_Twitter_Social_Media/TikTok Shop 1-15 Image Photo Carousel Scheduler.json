@@ -1,0 +1,276 @@
+{
+  "name": "TikTok Shop 1-15 Image Photo Carousel Scheduler (Official OpenAPI)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TikTok Shop 1–15 Image Photo Carousel Scheduler (via LINGTU AI OpenAPI v1.14.0)\n\n**What this template does:**\n- Verifies an authorized TikTok Shop creator (`GET /openapi/creatorAccount/pageList`).\n- Schedules a 1–15 image shoppable photo carousel with a product anchor (`POST /openapi/creatorPost/create` using `MULTI_PHOTO_ONE_ANCHOR`).\n- Polls publishing status (`GET /openapi/creatorPost/detail`).\n\n**Setup:**\n1. Create a Header Auth credential in n8n (`x-api-key: <YOUR_API_KEY>`).\n2. Supply `creatorId`, confirmed image `fileId`s, and `productId` in **Set Carousel Inputs**.\n3. Full OpenAPI guide: https://ailingtu.com/en/guides/n8n-tiktok-shop-automation-blueprint",
+        "height": 300,
+        "width": 540
+      },
+      "id": "lingtu-note-photo",
+      "name": "Workflow Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "lingtu-trigger-photo",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "photo-creator-id",
+              "name": "creatorId",
+              "value": "REPLACE_WITH_AUTHORIZED_CREATOR_ID",
+              "type": "string"
+            },
+            {
+              "id": "photo-primary-id",
+              "name": "primaryFileId",
+              "value": "REPLACE_WITH_FIRST_CONFIRMED_IMAGE_FILE_ID",
+              "type": "string"
+            },
+            {
+              "id": "photo-second-id",
+              "name": "secondFileId",
+              "value": "REPLACE_WITH_SECOND_CONFIRMED_IMAGE_FILE_ID",
+              "type": "string"
+            },
+            {
+              "id": "photo-product-id",
+              "name": "productId",
+              "value": "REPLACE_WITH_TIKTOK_SHOP_PRODUCT_ID",
+              "type": "string"
+            },
+            {
+              "id": "photo-product-title",
+              "name": "productTitle",
+              "value": "Shoppable Product Title",
+              "type": "string"
+            },
+            {
+              "id": "photo-product-source",
+              "name": "productSource",
+              "value": "SHOP",
+              "type": "string"
+            },
+            {
+              "id": "photo-post-title",
+              "name": "postTitle",
+              "value": "TikTok Shop product carousel showcase #tiktokshop",
+              "type": "string"
+            },
+            {
+              "id": "photo-scheduled-at",
+              "name": "scheduledAt",
+              "value": "={{ Date.now() + 3600 * 1000 * 4 }}",
+              "type": "number"
+            },
+            {
+              "id": "photo-scheduled-tz",
+              "name": "scheduledTz",
+              "value": "America/New_York",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-inputs-photo",
+      "name": "Set Carousel Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ailingtu.com/openapi/creatorAccount/pageList",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "pageSize",
+              "value": "20"
+            },
+            {
+              "name": "pageNumber",
+              "value": "1"
+            },
+            {
+              "name": "valid",
+              "value": "true"
+            },
+            {
+              "name": "authSource",
+              "value": "TIKTOK_SHOP_CREATOR"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-photo-check-creator",
+      "name": "1. Verify Photo-Enabled Creator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ailingtu.com/openapi/creatorPost/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"businessId\": \"{{ $('Set Carousel Inputs').item.json.primaryFileId }}\",\n  \"businessType\": \"FILE\",\n  \"creatorId\": \"{{ $('Set Carousel Inputs').item.json.creatorId }}\",\n  \"title\": \"{{ $('Set Carousel Inputs').item.json.postTitle }}\",\n  \"platform\": \"TIKTOK_SHOP\",\n  \"mediaType\": \"PHOTO\",\n  \"scheduledAt\": {{ $('Set Carousel Inputs').item.json.scheduledAt }},\n  \"scheduledTz\": \"{{ $('Set Carousel Inputs').item.json.scheduledTz }}\",\n  \"tiktokShopPhoto\": {\n    \"postType\": \"MULTI_PHOTO_ONE_ANCHOR\",\n    \"businessIds\": [\n      \"{{ $('Set Carousel Inputs').item.json.primaryFileId }}\",\n      \"{{ $('Set Carousel Inputs').item.json.secondFileId }}\"\n    ],\n    \"productLinks\": [\n      {\n        \"productId\": \"{{ $('Set Carousel Inputs').item.json.productId }}\",\n        \"title\": \"{{ $('Set Carousel Inputs').item.json.productTitle }}\",\n        \"source\": \"{{ $('Set Carousel Inputs').item.json.productSource }}\"\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "lingtu-photo-create-post",
+      "name": "2. Schedule 1-15 Image Photo Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "id": "lingtu-photo-wait",
+      "name": "3. Wait 20s Before Polling",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ailingtu.com/openapi/creatorPost/detail",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "postId",
+              "value": "={{ $('2. Schedule 1-15 Image Photo Post').item.json.data.postId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-photo-poll",
+      "name": "4. Verify Photo Post Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Carousel Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Carousel Inputs": {
+      "main": [
+        [
+          {
+            "node": "1. Verify Photo-Enabled Creator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Verify Photo-Enabled Creator": {
+      "main": [
+        [
+          {
+            "node": "2. Schedule 1-15 Image Photo Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Schedule 1-15 Image Photo Post": {
+      "main": [
+        [
+          {
+            "node": "3. Wait 20s Before Polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Wait 20s Before Polling": {
+      "main": [
+        [
+          {
+            "node": "4. Verify Photo Post Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateSource": "https://ailingtu.com/en/guides/n8n-tiktok-shop-automation-blueprint",
+    "openApiVersion": "1.14.0"
+  },
+  "tags": [
+    {
+      "name": "TikTok Shop"
+    },
+    {
+      "name": "Photo Carousel"
+    },
+    {
+      "name": "LINGTU AI"
+    }
+  ]
+}
