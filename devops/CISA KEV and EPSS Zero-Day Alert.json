@@ -1,0 +1,188 @@
+{
+  "name": "CISA KEV and EPSS Zero-Day Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "kev-epss-schedule",
+      "name": "Daily 08:00 UTC Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "kev-fetch",
+      "name": "Fetch Official CISA KEV Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const raw = $input.first().json;\nconst vulns = Array.isArray(raw.vulnerabilities) ? raw.vulnerabilities : [];\nconst rawDays = $env.KEV_LOOKBACK_DAYS;\nconst parsedDays = rawDays !== undefined && rawDays !== null && String(rawDays).trim() !== '' ? Number(rawDays) : 7;\nconst lookbackDays = Number.isFinite(parsedDays) && parsedDays >= 0 ? parsedDays : 7;\nconst cutoff = new Date(Date.now() - lookbackDays * 86400000).toISOString().slice(0, 10);\nconst seen = new Set();\nconst recent = vulns\n  .filter((v) => {\n    const id = String(v && v.cveID || '').trim();\n    if (!id || seen.has(id)) return false;\n    if (String(v.dateAdded || '') < cutoff) return false;\n    seen.add(id);\n    return true;\n  })\n  .sort((a, b) => {\n    const ra = String(a.knownRansomwareCampaignUse || '').toLowerCase() === 'known' ? 1 : 0;\n    const rb = String(b.knownRansomwareCampaignUse || '').toLowerCase() === 'known' ? 1 : 0;\n    if (rb !== ra) return rb - ra;\n    return String(b.dateAdded || '').localeCompare(String(a.dateAdded || ''));\n  });\nif (recent.length === 0) {\n  return [];\n}\nconst rawBatch = $env.EPSS_BATCH_SIZE;\nconst parsedBatch = rawBatch !== undefined && rawBatch !== null && String(rawBatch).trim() !== '' ? Number(rawBatch) : 50;\nconst batchSize = Number.isInteger(parsedBatch) && parsedBatch >= 1 && parsedBatch <= 100 ? parsedBatch : 50;\nconst batches = [];\nfor (let i = 0; i < recent.length; i += batchSize) {\n  const slice = recent.slice(i, i + batchSize);\n  batches.push({ json: { batch_index: batches.length + 1, total_batches: Math.ceil(recent.length / batchSize), total_eligible: recent.length, cve_list: slice.map((v) => String(v.cveID).trim()).join(','), items: slice } });\n}\nreturn batches;"
+      },
+      "id": "kev-filter",
+      "name": "Filter Recently Added KEV CVEs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.first.org/data/v1/epss?cve={{ encodeURIComponent($json.cve_list) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "id": "epss-fetch",
+      "name": "Enrich With FIRST.org EPSS Scores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const epssMap = {};\nfor (const inp of $input.all()) {\n  const rows = Array.isArray(inp.json?.data) ? inp.json.data : [];\n  for (const r of rows) {\n    if (r && r.cve) epssMap[String(r.cve).trim()] = r;\n  }\n}\nconst kevItems = $('Filter Recently Added KEV CVEs').all().flatMap((b) => Array.isArray(b.json?.items) ? b.json.items : []);\nconst rawMin = $env.MIN_EPSS_SCORE;\nconst parsedMin = rawMin !== undefined && rawMin !== null && String(rawMin).trim() !== '' ? Number(rawMin) : 0;\nconst minEpss = Number.isFinite(parsedMin) && parsedMin >= 0 ? parsedMin : 0;\nconst includeUnknownEpss = String($env.INCLUDE_UNKNOWN_EPSS ?? 'true').trim().toLowerCase() !== 'false';\nconst webhookUrl = String($env.ALERT_WEBHOOK_URL || '').trim();\nconst isDiscord = /^https:\\/\\/(?:(?:canary|ptb)\\.)?discord(?:app)?\\.com\\/api\\/webhooks\\//i.test(webhookUrl);\nconst isSlack = /^https:\\/\\/hooks\\.slack\\.com\\//i.test(webhookUrl);\nconst out = [];\nfor (const v of kevItems) {\n  const cveId = String(v.cveID || '').trim();\n  const e = epssMap[cveId];\n  const rawEpss = e ? e.epss : undefined;\n  const parsedEpss = rawEpss !== undefined && rawEpss !== null && String(rawEpss).trim() !== '' ? Number(rawEpss) : null;\n  const epssScore = parsedEpss !== null && Number.isFinite(parsedEpss) ? parsedEpss : null;\n  const ransomware = String(v.knownRansomwareCampaignUse || '').toLowerCase() === 'known';\n  if (!ransomware && minEpss > 0) {\n    if (epssScore === null && !includeUnknownEpss) continue;\n    if (epssScore !== null && epssScore < minEpss) continue;\n  }\n  const badge = ransomware ? '[RANSOMWARE KEV]' : '[CISA KEV]';\n  const epssLabel = epssScore === null ? 'Unknown (pending FIRST.org score)' : `${(epssScore * 100).toFixed(1)}%`;\n  const lines = [\n    `${badge} ${cveId} — ${v.vendorProject}: ${v.product}`,\n    `Title: ${v.vulnerabilityName}`,\n    `Added: ${v.dateAdded} | Due: ${v.dueDate} | EPSS: ${epssLabel}`,\n    `Action: ${v.requiredAction}`\n  ];\n  const alertText = lines.join('\\n');\n  const discordContent = alertText.length > 2000 ? `${alertText.slice(0, 1997)}...` : alertText;\n  const webhookPayload = isDiscord\n    ? { content: discordContent }\n    : isSlack\n      ? { text: alertText }\n      : {\n          text: alertText,\n          content: discordContent,\n          cve_id: cveId,\n          vendor: v.vendorProject,\n          product: v.product,\n          date_added: v.dateAdded,\n          due_date: v.dueDate,\n          known_ransomware: ransomware,\n          epss_score: epssScore,\n          epss_available: epssScore !== null\n        };\n  out.push({\n    json: {\n      cve_id: cveId,\n      vendor: v.vendorProject,\n      product: v.product,\n      date_added: v.dateAdded,\n      due_date: v.dueDate,\n      known_ransomware: ransomware,\n      epss_score: epssScore,\n      epss_available: epssScore !== null,\n      alert_text: alertText,\n      webhook_destination: isDiscord ? 'discord' : (isSlack ? 'slack' : 'generic'),\n      webhook_payload: webhookPayload\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "kev-format",
+      "name": "Correlate KEV + EPSS Alert Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.webhook_payload) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "kev-webhook",
+      "name": "Send Security Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 UTC Check": {
+      "main": [
+        [
+          {
+            "node": "Fetch Official CISA KEV Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Official CISA KEV Feed": {
+      "main": [
+        [
+          {
+            "node": "Filter Recently Added KEV CVEs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Recently Added KEV CVEs": {
+      "main": [
+        [
+          {
+            "node": "Enrich With FIRST.org EPSS Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich With FIRST.org EPSS Scores": {
+      "main": [
+        [
+          {
+            "node": "Correlate KEV + EPSS Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correlate KEV + EPSS Alert Payload": {
+      "main": [
+        [
+          {
+            "node": "Send Security Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
