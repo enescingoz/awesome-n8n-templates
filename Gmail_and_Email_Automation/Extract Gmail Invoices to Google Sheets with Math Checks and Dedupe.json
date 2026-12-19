@@ -1,0 +1,236 @@
+{
+  "name": "Extract Gmail Invoices to Google Sheets with Math Checks and Dedupe",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Gmail Invoice Extractor -> Google Sheets (Native Nodes, Any LLM)\n\n1. Connect Gmail OAuth2, Google Sheets OAuth2, and Header Auth (`Authorization: Bearer YOUR_KEY`).\n2. Edit `Set Config`: set `spreadsheet_id`, `llm_endpoint` (OpenAI, OpenRouter, Groq, or local Ollama `/v1/chat/completions`), `llm_model`, `max_tokens`, and `timeout_ms`.\n3. Create a tab named `Invoices` with columns: `logged_at,email_id,sender,subject,vendor,invoice_number,invoice_date,due_date,currency,subtotal,tax,total,math_mismatch,math_diff,category,summary,usage_tokens`.\n\nCSV template, dry-run Pin Data fixture, and free browser linter/provider swapper:\nhttps://github.com/talyami/n8n-invoice-extractor",
+        "height": 170,
+        "width": 440,
+        "color": 5
+      },
+      "id": "dbce1a7c-19af-44e4-a8fa-32aa7d0b7b44",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment (invoice OR receipt OR billing) -label:InvoiceLogged"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "4562c320-732b-45d5-a459-6de19c62900a",
+      "name": "Gmail Trigger (Invoices)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "847f2f1c-7082-4d37-abe9-d4172a7d903a",
+              "name": "llm_endpoint",
+              "value": "https://api.openai.com/v1/chat/completions",
+              "type": "string"
+            },
+            {
+              "id": "65aee7b4-d124-4d40-99e5-238fd64fa762",
+              "name": "llm_model",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "fdb552de-5bdd-4f24-83f2-107feebab223",
+              "name": "spreadsheet_id",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "eee87ab7-c9c5-4a80-8878-e372662ace6b",
+              "name": "drive_folder_id",
+              "value": "REPLACE_WITH_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "a1b2c3d4-1111-4000-8000-000000000001",
+              "name": "max_tokens",
+              "value": 600,
+              "type": "number"
+            },
+            {
+              "id": "a1b2c3d4-1111-4000-8000-000000000002",
+              "name": "timeout_ms",
+              "value": 30000,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "id": "52e01b69-8d99-4c7b-862f-e92cae86a736",
+      "name": "Set Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set Config').item.json.llm_endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Set Config').item.json.llm_model, max_tokens: Number($('Set Config').item.json.max_tokens || 600), response_format: { type: 'json_object' }, temperature: 0, messages: [ { role: 'system', content: 'Extract invoice fields as strict raw JSON (no markdown fences) with keys: vendor, invoice_number, invoice_date, due_date, currency, subtotal, tax, total, category, summary. Use empty string for missing text and 0 for missing numbers.' }, { role: 'user', content: 'Subject: ' + ($('Gmail Trigger (Invoices)').item.json.subject || '') + '\\nFrom: ' + ($('Gmail Trigger (Invoices)').item.json.from?.text || '') + '\\nBody:\\n' + ($('Gmail Trigger (Invoices)').item.json.text || '').slice(0, 6000) } ] }) }}",
+        "options": {
+          "timeout": "={{ $('Set Config').item.json.timeout_ms || 30000 }}"
+        }
+      },
+      "id": "24a400a1-d31e-49dc-9fa1-cdeafa93e0f4",
+      "name": "AI Extract Invoice JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst mails = $('Gmail Trigger (Invoices)').all();\nconst toNum = (v) => {\n  const n = Number(String(v ?? 0).replace(/[^0-9.-]/g, ''));\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nreturn items.map((item, idx) => {\n  const rawContent = item.json.choices?.[0]?.message?.content || '{}';\n  const cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  let parsed = {};\n  try { parsed = JSON.parse(cleaned); } catch (e) { parsed = { vendor: 'PARSE_ERROR', summary: rawContent }; }\n  const mail = (mails[idx] || mails[0])?.json || {};\n  const subtotal = toNum(parsed.subtotal);\n  const tax = toNum(parsed.tax);\n  const total = toNum(parsed.total);\n  const hasNumbers = subtotal > 0 || tax > 0 || total > 0;\n  const mathDiff = hasNumbers ? Number((total - (subtotal + tax)).toFixed(2)) : 0;\n  const mathMismatch = hasNumbers && Math.abs(mathDiff) > 0.02;\n  return {\n    json: {\n      logged_at: new Date().toISOString(),\n      email_id: mail.id || '',\n      sender: mail.from?.text || '',\n      subject: mail.subject || '',\n      vendor: parsed.vendor || '',\n      invoice_number: parsed.invoice_number || '',\n      invoice_date: parsed.invoice_date || '',\n      due_date: parsed.due_date || '',\n      currency: parsed.currency || 'USD',\n      subtotal,\n      tax,\n      total,\n      math_mismatch: mathMismatch,\n      math_diff: mathDiff,\n      category: parsed.category || 'Uncategorized',\n      summary: parsed.summary || '',\n      usage_tokens: item.json.usage?.total_tokens ?? ''\n    }\n  };\n});"
+      },
+      "id": "207f0ef9-cff2-4f57-96e7-d0a0569ec1d6",
+      "name": "Parse & Normalize Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Config').item.json.spreadsheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "email_id"
+          ],
+          "value": {}
+        }
+      },
+      "id": "0fa2b4d5-e01d-449c-817b-616c2b06315e",
+      "name": "Upsert to Google Sheets (Dedupe)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        80
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger (Invoices)": {
+      "main": [
+        [
+          {
+            "node": "Set Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Config": {
+      "main": [
+        [
+          {
+            "node": "AI Extract Invoice JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Extract Invoice JSON": {
+      "main": [
+        [
+          {
+            "node": "Parse & Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Normalize Fields": {
+      "main": [
+        [
+          {
+            "node": "Upsert to Google Sheets (Dedupe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "042c8c95-6671-4848-82e9-51a729c6fb61",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "ai-business-ops-pack-v1.1"
+  },
+  "tags": [
+    {
+      "name": "Finance"
+    },
+    {
+      "name": "AI"
+    },
+    {
+      "name": "Gmail"
+    }
+  ]
+}
