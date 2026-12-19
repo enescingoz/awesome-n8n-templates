@@ -1,0 +1,205 @@
+{
+  "name": "Public Pricing Watcher (Lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Public Pricing Watcher (Lite)\n\nFree, zero-API-key starter workflow that monitors a public product or SaaS pricing page.\n\n1. Update Target Pages with public URLs you are allowed to fetch.\n2. Set expectedPrice to your baseline number.\n3. Connect Changed Branch to Slack, Telegram, or Email.\n\nFor JS-rendered pricing tables, multi-tier diffs, and changelog tracking, swap the fetch/parse steps with Apify Actor: glirien_labs/saas-pricing-changelog-monitor or glirien_labs/ecom-price-intel.",
+        "height": 230,
+        "width": 430,
+        "color": 4
+      },
+      "id": "b2020001-0001-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2020001-0001-4000-8000-000000000002",
+      "name": "Run Once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "b2020001-0001-4000-8000-000000000003",
+      "name": "Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "const targets = [\n  {\n    label: \"Sample Book Store Page\",\n    url: \"https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html\",\n    expectedPrice: 51.77,\n    thresholdPct: 2\n  }\n];\nreturn targets.map((t) => ({ json: t }));"
+      },
+      "id": "b2020001-0001-4000-8000-000000000004",
+      "name": "Target Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "b2020001-0001-4000-8000-000000000005",
+      "name": "Fetch Public Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item) => {\n  const html = String(item.json.html || \"\");\n  const ldMatch = html.match(/\"price\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)/i);\n  const textOnly = html.replace(/<script[\\s\\S]*?<\\/script>/gi, \" \").replace(/<style[\\s\\S]*?<\\/style>/gi, \" \");\n  const curMatch = textOnly.match(/(?:US\\$|USD|\\$|£|€)\\s*([0-9]{1,6}(?:\\.[0-9]{1,2})?)/);\n  const detectedPrice = ldMatch ? Number(ldMatch[1]) : (curMatch ? Number(curMatch[1]) : null);\n  const expected = Number(item.json.expectedPrice);\n  const threshold = Number(item.json.thresholdPct || 2);\n  const deltaPct = detectedPrice !== null && expected ? Math.round(((detectedPrice - expected) / expected) * 10000) / 100 : null;\n  const changed = deltaPct !== null && Math.abs(deltaPct) >= threshold;\n  return {\n    json: {\n      label: item.json.label,\n      url: item.json.url,\n      detectedPrice,\n      expectedPrice: expected,\n      deltaPct,\n      changed,\n      checkedAt: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "b2020001-0001-4000-8000-000000000006",
+      "name": "Extract & Compare Price",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "price-changed-cond",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2020001-0001-4000-8000-000000000007",
+      "name": "Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Run Once": {
+      "main": [
+        [
+          {
+            "node": "Target Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 12 Hours": {
+      "main": [
+        [
+          {
+            "node": "Target Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target Pages": {
+      "main": [
+        [
+          {
+            "node": "Fetch Public Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Public Page": {
+      "main": [
+        [
+          {
+            "node": "Extract & Compare Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract & Compare Price": {
+      "main": [
+        [
+          {
+            "node": "Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

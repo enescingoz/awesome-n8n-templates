@@ -1,0 +1,154 @@
+{
+  "name": "HN Buying-Intent Radar (Lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## HN Buying-Intent Radar (Lite)\n\nFree, zero-API-key starter workflow using the public Hacker News Algolia search API.\n\n1. Edit the keywords in Query List to match your niche.\n2. Click Test Workflow to pull recent posts asking for alternatives or paid tools.\n3. Connect Output Ready to Slack, Discord, Email, or Google Sheets.\n\nNeed Reddit + HN combined scoring, pain-keyword extraction, and MCP support? Swap the HTTP node for the Apify Actor: glirien_labs/reddit-hn-buying-intent-finder.",
+        "height": 230,
+        "width": 430,
+        "color": 4
+      },
+      "id": "a1010001-0001-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1010001-0001-4000-8000-000000000002",
+      "name": "Run Once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "a1010001-0001-4000-8000-000000000003",
+      "name": "Every 12 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "const queries = [\n  \"looking for alternative to\",\n  \"willing to pay for\"\n];\nreturn queries.map((query) => ({\n  json: {\n    query,\n    searchUrl: `https://hn.algolia.com/api/v1/search_by_date?tags=(story,comment)&hitsPerPage=15&query=${encodeURIComponent(query)}`\n  }\n}));"
+      },
+      "id": "a1010001-0001-4000-8000-000000000004",
+      "name": "Query List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.searchUrl }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1010001-0001-4000-8000-000000000005",
+      "name": "Fetch HN Algolia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "const intentSignals = [\n  { word: \"alternative\", weight: 20 },\n  { word: \"willing to pay\", weight: 30 },\n  { word: \"pricing\", weight: 15 },\n  { word: \"expensive\", weight: 15 },\n  { word: \"switch from\", weight: 25 },\n  { word: \"looking for\", weight: 15 }\n];\n\nconst seen = new Set();\nconst leads = [];\n\nfor (const item of $input.all()) {\n  const hits = Array.isArray(item.json.hits) ? item.json.hits : [];\n  for (const hit of hits) {\n    const id = String(hit.objectID || \"\");\n    if (!id || seen.has(id)) continue;\n    seen.add(id);\n    const text = `${hit.title || \"\"} ${hit.story_title || \"\"} ${hit.comment_text || \"\"}`.replace(/<[^>]+>/g, \" \");\n    const lower = text.toLowerCase();\n    let score = 0;\n    const matched = [];\n    for (const sig of intentSignals) {\n      if (lower.includes(sig.word)) {\n        score += sig.weight;\n        matched.push(sig.word);\n      }\n    }\n    if (score >= 20) {\n      leads.push({\n        json: {\n          source: \"hackernews\",\n          objectID: id,\n          author: hit.author || \"unknown\",\n          createdAt: hit.created_at || null,\n          intentScore: Math.min(score, 100),\n          matchedSignals: matched,\n          excerpt: text.trim().slice(0, 280),\n          postUrl: `https://news.ycombinator.com/item?id=${id}`\n        }\n      });\n    }\n  }\n}\n\nleads.sort((a, b) => b.json.intentScore - a.json.intentScore);\nreturn leads.length ? leads : [{ json: { status: \"no_high_intent_hits_in_window\", checkedAt: new Date().toISOString() } }];"
+      },
+      "id": "a1010001-0001-4000-8000-000000000006",
+      "name": "Score Intent Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Run Once": {
+      "main": [
+        [
+          {
+            "node": "Query List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 12 Hours": {
+      "main": [
+        [
+          {
+            "node": "Query List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query List": {
+      "main": [
+        [
+          {
+            "node": "Fetch HN Algolia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch HN Algolia": {
+      "main": [
+        [
+          {
+            "node": "Score Intent Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
