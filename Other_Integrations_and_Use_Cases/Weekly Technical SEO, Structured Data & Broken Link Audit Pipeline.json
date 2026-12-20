@@ -1,0 +1,578 @@
+{
+  "name": "Weekly Technical SEO, Structured Data & Broken Link Audit Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replace with your approved public HTTPS targets. Use canonical paths without query strings.\nconst sites = [{ url: 'https://example.com/', enabled: true }];\nconst capMicroUsd = 5000000; // $5 per UTC month\nconst weekday = 1; // Sunday = 0, null = daily\n\nfunction host(url) {\n  if (typeof url !== 'string' || url.length > 2048) return '';\n  if (!url.startsWith('https://')) return '';\n  const match = /^https:\\/\\/([a-z0-9.-]+)(?:\\/[a-z0-9._~%+&=:@,;!$'()*\\/-]*)?$/i.exec(url);\n  const domain = match?.[1].toLowerCase();\n  if (!domain || domain.length > 253 || !/\\.[a-z]{2,63}$/.test(domain) ||\n      /\\.(local|internal|test|invalid|localhost|lan|home|arpa|onion)$/.test(domain) ||\n      !domain.split('.').every(s => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s))) return '';\n  return domain;\n}\nconst targets = sites.filter(t => t.enabled === true);\nif (!targets.length) return [];\nif (!targets.every(t => host(t.url)) || new Set(targets.map(t => t.url)).size !== targets.length)\n  throw new Error('Use distinct public HTTPS targets');\nconst runMicroUsd = targets.length * 85000;\nconst now = new Date();\nconst month = now.toISOString().slice(0,7);\nconst days = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();\nconst first = new Date(month+'-01T00:00:00Z').getUTCDay();\nconst runs = weekday === null ? days : Math.ceil((days - (weekday - first + 7) % 7) / 7);\nconst store = $getWorkflowStaticData('global');\nconst spent = store.budget?.month === month ? store.budget.reserved : 0;\nconst projected = Math.max(runs * runMicroUsd, spent + runMicroUsd);\nconst allowed = Number.isSafeInteger(capMicroUsd) && capMicroUsd > 0 && projected <= capMicroUsd;\nconst budget = { month, runs, runMicroUsd, projected, capMicroUsd, allowed };\nif (allowed) store.budget = { month, reserved: spent + runMicroUsd };\nif (!allowed) throw new Error('Monthly cap exceeded. Projected micro-USD ' + projected);\nreturn targets.map(({url}) => ({json:{url,domain:host(url),...budget}}));"
+      },
+      "id": "e3ff4726-81c0-4d62-8814-f6be4ba3c3cf",
+      "name": "Client URLs and monthly budget guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "04961e9b-f1aa-4840-8217-14c7e999aaa0",
+      "name": "Scheduled run",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -108
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e4729659-a28c-45b4-8f26-9afb9ecb278d",
+      "name": "Manual run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        108
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "ac6e4ca7-f78a-4890-bb13-9992915bec2a",
+      "name": "Site loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Site loop').item.json.url }}",
+        "authentication": "none",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          }
+        }
+      },
+      "id": "f01b5147-f15f-4dee-a0b1-bfbd321b824d",
+      "name": "Read public HTML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "729b1a07-a2b6-430b-9b3f-6ac8827d87b6",
+              "leftValue": "={{ $json.severity !== 'healthy' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86b4f272-6e7c-4059-a032-1403ff187588",
+      "name": "Severity requires attention?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/web/structured-data",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':web-structured-data:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { html: $json.statusCode === 200 && typeof $json.html === 'string' && $json.html.trim() && $json.html.length <= 1000000 && encodeURIComponent($json.html).replace(/%[0-9A-F]{2}/g,'x').length <= 1000000 && /<[a-z]/i.test($json.html) ? $json.html : (() => { throw new Error('Expected HTML within 1 MB') })() } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "ceb0cd82-a4f7-4e44-9878-34bcc463e829",
+      "name": "Structured data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/seo/audit",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':seo-audit:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { url: $('Site loop').item.json.url } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "b47f1acc-3332-49c9-b485-62bde136990e",
+      "name": "SEO audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/web/broken-links",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':web-broken-links:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { url: $('Site loop').item.json.url, max_links: 50 } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "819bf884-4d50-4344-bdcb-60e7f6e29065",
+      "name": "Broken links",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/web/security-headers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':web-security-headers:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { url: $('Site loop').item.json.url } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "3c956669-0f6e-4883-aa18-c2f24dd35e6f",
+      "name": "Security headers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function data(result) {\n  const body = result?.body;\n  if (result?.statusCode !== 200 || !body || typeof body !== 'object' || Array.isArray(body) || body.ok === false || body.error)\n    throw new Error('Check failed');\n  return body;\n}\nfunction score(n) {\n  if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error('Invalid score');\n  return n;\n}\nfunction readMetrics() {\n  const seo = data($('SEO audit').item.json);\n  const structured = data($('Structured data').item.json).data?.data;\n  const headers = data($('Security headers').item.json);\n  if (!Number.isInteger(seo.pageCount) || seo.pageCount < 1 || !Array.isArray(structured?.jsonLdErrors) ||\n      !Number.isInteger(headers.status) || headers.status < 200 || headers.status >= 400) throw new Error('Incomplete audit');\n  const schema = structured.completenessScore === null ? 0 : score(structured.completenessScore);\n  return {seo:score(seo.siteScore),schema,headers:score(headers.score),invalid:structured.jsonLdErrors.length};\n}\nconst {url} = $('Site loop').first(1,$runIndex).json;\ntry {\n  data($input.first().json);\n  const {seo,schema,headers,invalid} = readMetrics();\n  const broken = data($('Broken links').item.json).broken_count;\n  if (!Number.isInteger(broken) || broken < 0) throw new Error('Invalid link count');\n  const total = Math.round(0.5*seo + 0.2*schema + 0.15*headers + 0.15*Math.max(0,100-20*broken));\n  const week = Math.floor((Date.now()/86400000 + 3)/7);\n  const store = $getWorkflowStaticData('global');\n  const history = store.sites?.[url] ?? {};\n  const prior = history[week-1];\n  const delta = prior === undefined ? null : total-prior;\n  const severity = total < 60 || delta <= -10 || broken >= 5 ? 'critical'\n    : total < 80 || delta <= -5 || broken || invalid || schema === 0 ? 'warning' : 'healthy';\n  const updated = {[week]:total};\n  if (prior !== undefined) updated[week-1] = prior;\n  store.sites = {...store.sites,[url]:updated};\n  return [{json:{url,seo,schema,headers,invalid,broken,total,delta,severity}}];\n} catch {\n  return [{json:{url,severity:'operational',reason:'Incomplete audit. Check the page, API responses and credits. Prior score retained.'}}];\n}"
+      },
+      "id": "825b90b4-71ba-41a8-a85b-93f3871d051d",
+      "name": "Composite score and weekly delta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r = $input.first().json;\nconst trend = r.delta === null ? 'no prior week' : (r.delta > 0 ? '+' : '')+r.delta+' vs last week';\nconst text = ['*Weekly SEO | '+r.severity.toUpperCase()+'*',r.url,r.reason ?? [\n  '*Health* '+r.total+'/100 ('+trend+')',\n  'SEO '+r.seo+' | Schema '+r.schema+' | Headers '+r.headers,\n  'Broken links '+r.broken+' | JSON-LD errors '+r.invalid,\n  r.broken ? 'Repair dead destinations and rerun the source page.' : r.invalid || !r.schema ? 'Review structured markup.' : 'Review the lowest component and recent releases.'\n].join('\\n')].join('\\n');\nreturn [{json:{text}}];"
+      },
+      "id": "32da9415-0887-4585-bfd7-3904ae01aef8",
+      "name": "Markdown executive digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "abc57f06-8597-490d-b42b-5dc9d4039e1d",
+      "name": "Slack audit alerts",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly client audit | Mondays at 08:00 UTC\nUse final HTTPS page URLs you control. The first GET reads public HTML without credentials. Create **Header Auth** with name `Authorization` and value `Bearer vblc_...` using your own key. Select it on every VBL request. Keep secrets out of JSON. Connect Slack and set the cap before activation.\n\n**$0.085 per site** = $0.050 SEO + $0.005 markup + $0.020 links + $0.010 headers. The guard budgets for four or five Mondays per month.",
+        "width": 790,
+        "height": 320,
+        "color": 5
+      },
+      "id": "9557383e-4891-4764-a2b8-4b1865471586",
+      "name": "Guide 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -503.99999999999994
+      ]
+    }
+  ],
+  "connections": {
+    "Scheduled run": {
+      "main": [
+        [
+          {
+            "node": "Client URLs and monthly budget guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual run": {
+      "main": [
+        [
+          {
+            "node": "Client URLs and monthly budget guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client URLs and monthly budget guard": {
+      "main": [
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read public HTML": {
+      "main": [
+        [
+          {
+            "node": "Structured data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Site loop": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Read public HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured data": {
+      "main": [
+        [
+          {
+            "node": "SEO audit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO audit": {
+      "main": [
+        [
+          {
+            "node": "Broken links",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Broken links": {
+      "main": [
+        [
+          {
+            "node": "Security headers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Security headers": {
+      "main": [
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Composite score and weekly delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composite score and weekly delta": {
+      "main": [
+        [
+          {
+            "node": "Severity requires attention?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Severity requires attention?": {
+      "main": [
+        [
+          {
+            "node": "Markdown executive digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown executive digest": {
+      "main": [
+        [
+          {
+            "node": "Slack audit alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack audit alerts": {
+      "main": [
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}
