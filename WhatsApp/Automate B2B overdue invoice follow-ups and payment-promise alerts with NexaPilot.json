@@ -1,0 +1,61 @@
+{
+  "name": "NexaPilot — Daily Multi-Currency Overdue Invoice Summary & Escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekday 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://hynulduftdkfukmviljj.supabase.co/functions/v1/api/v1/invoices?status=overdue",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "fetch-overdue",
+      "name": "NexaPilot: Fetch Overdue Invoices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300],
+      "notes": "Set HTTP Header Auth credential: Name = Authorization, Value = Bearer np_live_YOUR_API_KEY"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Per-currency minimum escalation thresholds so JPY/TRY/INR balances are never compared against a flat USD threshold.\nconst MIN_ESCALATION_BY_CURRENCY = {\n  USD: 100,\n  EUR: 100,\n  GBP: 80,\n  TRY: 3500,\n  INR: 8000,\n  JPY: 15000,\n  AUD: 150,\n  CAD: 140,\n  CHF: 90,\n  AED: 370,\n  SGD: 135,\n  SEK: 1050,\n  NOK: 1100,\n  DKK: 700,\n  PLN: 400,\n  BRL: 550,\n  MXN: 1900,\n};\n\nconst items = $input.first().json.data || [];\nconst totals_by_currency = {};\nconst priority_invoices = [];\n\nfor (const inv of items) {\n  const cur = String(inv.currency || 'USD').toUpperCase();\n  const bal = Number(inv.balance ?? inv.amount ?? 0);\n  totals_by_currency[cur] = Number(((totals_by_currency[cur] || 0) + bal).toFixed(2));\n  const threshold = MIN_ESCALATION_BY_CURRENCY[cur] ?? 100;\n  if (bal >= threshold) {\n    priority_invoices.push({\n      id: inv.id,\n      number: inv.number,\n      currency: cur,\n      balance: bal,\n      days_overdue: Number(inv.days_overdue ?? 0),\n      threshold_applied: threshold,\n    });\n  }\n}\n\npriority_invoices.sort((a, b) => b.days_overdue - a.days_overdue || b.balance - a.balance);\n\nreturn [\n  {\n    json: {\n      overdue_count: items.length,\n      priority_count: priority_invoices.length,\n      totals_by_currency,\n      top_invoices: priority_invoices.slice(0, 10),\n    },\n  },\n];"
+      },
+      "id": "summarize-ar",
+      "name": "Summarize Multi-Currency Overdue AR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Weekday 9 AM Trigger": {
+      "main": [[{ "node": "NexaPilot: Fetch Overdue Invoices", "type": "main", "index": 0 }]]
+    },
+    "NexaPilot: Fetch Overdue Invoices": {
+      "main": [[{ "node": "Summarize Multi-Currency Overdue AR", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "nexapilot-n8n-ar-template"
+  },
+  "tags": ["accounts-receivable", "invoices", "whatsapp", "multi-currency", "nexapilot"]
+}
