@@ -1,17 +1,19 @@
 {
-  "name": "Jev Support Ticket Triage & Escalation",
+  "name": "JevModel System One Decision Triage Routing",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "jev-triage-webhook",
-        "responseMode": "onReceived"
+        "responseMode": "onReceived",
+        "authentication": "headerAuth"
       },
       "id": "webhook-trigger-1",
       "name": "Incoming Ticket Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 300]
+      "position": [220, 300],
+      "notes": "Set an inbound Header Auth credential for your ticket sender. POST JSON with a nonempty message and optional tier. The webhook acknowledges receipt immediately."
     },
     {
       "parameters": {
@@ -28,19 +30,20 @@
             },
             {
               "name": "Idempotency-Key",
-              "value": "=n8n-triage-{{ $execution.id }}-{{ $json.ticket_id || $itemIndex }}"
+              "value": "=n8n-triage-{{ $execution.id }}-{{ $itemIndex }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'jev-latest', state: `Tier: ${$json.tier || 'free'}\\nMessage: ${$json.message || ''}`, questions: { department: { type: 'choice', instructions: 'Route ticket to owning team.', criteria: { billing: 'Refunds, double charges, Stripe/WeChat receipts', technical: 'API errors, timeouts, SDK setup', account: 'Login, OTP, API keys' } }, urgency: { type: 'score', instructions: 'Rate customer urgency and impact.', criteria: ['routine', 'minor', 'high', 'critical_outage'] }, escalate_human: { type: 'noul', instructions: 'Does customer threaten chargeback or immediate escalation?' } } }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'jev-latest', state: `Tier: ${$json.body.tier || 'free'}\\nMessage: ${$json.body.message.trim()}`, questions: { department: { type: 'choice', instructions: 'Route ticket to owning team.', criteria: { billing: 'Refunds, double charges, Stripe/WeChat receipts', technical: 'API errors, timeouts, SDK setup', account: 'Login, OTP, API keys' } }, urgency: { type: 'score', instructions: 'Rate customer urgency and impact.', criteria: ['routine', 'minor', 'high', 'critical_outage'] }, escalate_human: { type: 'noul', instructions: 'Does customer threaten chargeback or immediate escalation?' } } }) }}"
       },
       "id": "jev-http-2",
       "name": "Jev SystemOne Triage",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [480, 300],
+      "notes": "Select a separate Header Auth credential named Authorization with value Bearer <your JevModel API key>. Only the tier and message are sent to JevModel."
     },
     {
       "parameters": {
@@ -55,7 +58,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $json.answers.escalate_human.probability }}",
+                    "leftValue": "={{ $json.answers.escalate_human.noul }}",
                     "rightValue": 0.65,
                     "operator": {
                       "type": "number",
@@ -77,7 +80,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $json.answers.department.value }}",
+                    "leftValue": "={{ $json.answers.department.choice }}",
                     "rightValue": "billing",
                     "operator": {
                       "type": "string",
@@ -85,7 +88,7 @@
                     }
                   },
                   {
-                    "leftValue": "={{ $json.answers.department.probability }}",
+                    "leftValue": "={{ $json.answers.department.confidence }}",
                     "rightValue": 0.8,
                     "operator": {
                       "type": "number",
@@ -107,7 +110,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $json.answers.department.value }}",
+                    "leftValue": "={{ $json.answers.department.choice }}",
                     "rightValue": "technical",
                     "operator": {
                       "type": "string",
@@ -130,7 +133,8 @@
       "name": "Route by Department & Probability",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
-      "position": [740, 300]
+      "position": [740, 300],
+      "notes": "Connect each output to your own queue. The extra output handles account issues and uncertain billing predictions."
     }
   ],
   "connections": {
