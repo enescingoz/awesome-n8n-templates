@@ -1,0 +1,167 @@
+{
+  "name": "Jev Support Ticket Triage & Escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jev-triage-webhook",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook-trigger-1",
+      "name": "Incoming Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jevmodel.org/v1/systemone",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-triage-{{ $execution.id }}-{{ $json.ticket_id || $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'jev-latest', state: `Tier: ${$json.tier || 'free'}\\nMessage: ${$json.message || ''}`, questions: { department: { type: 'choice', instructions: 'Route ticket to owning team.', criteria: { billing: 'Refunds, double charges, Stripe/WeChat receipts', technical: 'API errors, timeouts, SDK setup', account: 'Login, OTP, API keys' } }, urgency: { type: 'score', instructions: 'Rate customer urgency and impact.', criteria: ['routine', 'minor', 'high', 'critical_outage'] }, escalate_human: { type: 'noul', instructions: 'Does customer threaten chargeback or immediate escalation?' } } }) }}"
+      },
+      "id": "jev-http-2",
+      "name": "Jev SystemOne Triage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.answers.escalate_human.probability }}",
+                    "rightValue": 0.65,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Urgent Escalation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.answers.department.value }}",
+                    "rightValue": "billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.answers.department.probability }}",
+                    "rightValue": 0.8,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing Queue"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.answers.department.value }}",
+                    "rightValue": "technical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Engineering Queue"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-route-3",
+      "name": "Route by Department & Probability",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Incoming Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Jev SystemOne Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jev SystemOne Triage": {
+      "main": [
+        [
+          {
+            "node": "Route by Department & Probability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
