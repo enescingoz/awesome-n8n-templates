@@ -572,10 +572,19 @@ Explore 39 AI research, RAG, and data analysis templates for n8n -- the largest 
 | DataForge Lite - AI URL Data Extractor | POST any URL and extract structured data using OpenAI. Returns clean JSON output for easy integration with other workflows. | Data Extraction, AI Research | [Link to Template](AI_Research_RAG_and_Data_Analysis/DataForge%20Lite%20-%20AI%20URL%20Data%20Extractor.json) |
 | 🔍 Perplexity Research to HTML: AI-Powered Content Creation | Transforms Perplexity AI research into HTML content for AI-powered content creation. | Content Creation, AI Research | [Link to Template](./AI_Research_RAG_and_Data_Analysis/%F0%9F%94%8D%20Perplexity%20Research%20to%20HTML_%20AI-Powered%20Content%20Creation.json) |
 | Live Web Research Agent with Superhighway | Search the live web, get AI-ready results (title, URL, snippet) using Superhighway's free search API. No browser required — pure HTTP. | Research | [Link to Template](AI_Research_RAG_and_Data_Analysis/Live%20Web%20Research%20Agent%20with%20Superhighway.json) |
+| Polymarket & Kalshi Live Odds & Cross-Venue Spread Monitor | Browserless HTTP n8n workflow fetching normalized Polymarket & Kalshi YES/NO odds, 24h volume & cross-venue spreads (strips Kalshi combo parlays). | Finance, Data Analysis | [Link to Template](AI_Research_RAG_and_Data_Analysis/Polymarket_and_Kalshi_Live_Odds_Monitor.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
 <small>* Referral link — this project receives a commission on eligible purchases.</small>
+
+### HR & Recruitment
+
+Explore HR and recruitment automation templates for n8n.
+
+| Title | Description | Department | Link |
+|-------|-------------|------------|------|
+| Greenhouse, Ashby & Lever ATS Hiring & Disclosed Salary Alerts | Browserless HTTP n8n workflow that auto-detects Greenhouse, Ashby & Lever boards from bare company slugs and tracks open roles with disclosed salary bands. | Recruiting, Sales | [Link to Template](HR_and_Recruitment/ATS_Hiring_and_Disclosed_Salary_Alerts_Greenhouse_Ashby_Lever.json) |
 
 ### Other
 
