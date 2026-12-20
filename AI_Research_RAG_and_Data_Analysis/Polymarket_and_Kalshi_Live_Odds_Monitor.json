@@ -1,0 +1,54 @@
+{
+  "name": "ORDIRI: Polymarket & Kalshi Live Odds & Cross-Venue Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 1 }]
+        }
+      },
+      "id": "schedule-pm",
+      "name": "Hourly Odds Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ordiristudio~prediction-markets-odds-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"platforms\": [\"polymarket\", \"kalshi\"],\n  \"category\": \"all\",\n  \"sortBy\": \"volume24h\",\n  \"activeOnly\": true,\n  \"excludeComboParlays\": true,\n  \"maxMarketsPerPlatform\": 15,\n  \"findCrossVenueSpreads\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-pm",
+      "name": "Fetch Polymarket & Kalshi Odds (ORDIRI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(i => ({\n  json: {\n    type: i.json.recordType,\n    platform: i.json.platform,\n    question: i.json.question,\n    yesPct: i.json.yesImpliedPct,\n    volume24hUsd: i.json.volume24hUsd,\n    spread: i.json.spread ?? i.json.impliedSpreadPct,\n    url: i.json.marketUrl\n  }\n}));"
+      },
+      "id": "format-odds",
+      "name": "Normalize Market Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Hourly Odds Trigger": { "main": [[{ "node": "Fetch Polymarket & Kalshi Odds (ORDIRI)", "type": "main", "index": 0 }]] },
+    "Fetch Polymarket & Kalshi Odds (ORDIRI)": { "main": [[{ "node": "Normalize Market Signals", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
