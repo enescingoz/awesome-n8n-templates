@@ -1,212 +1,210 @@
 {
-    "name":  "SaaS Pricing and Changelog SHA-256 Diff Alert",
-    "nodes":  [
-                  {
-                      "id":  "ap-01-schedule",
-                      "name":  "Weekly Monday 08:00 UTC",
-                      "type":  "n8n-nodes-base.scheduleTrigger",
-                      "typeVersion":  1.2,
-                      "position":  [
-                                       180,
-                                       300
-                                   ],
-                      "parameters":  {
-                                         "rule":  {
-                                                      "interval":  [
-                                                                       {
-                                                                           "field":  "weeks",
-                                                                           "triggerAtDay":  [
-                                                                                                1
-                                                                                            ],
-                                                                           "triggerAtHour":  8
-                                                                       }
-                                                                   ]
-                                                  }
-                                     }
-                  },
-                  {
-                      "id":  "ap-01-run-actor",
-                      "name":  "Run Pricing \u0026 Changelog Actor",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.2,
-                      "position":  [
-                                       420,
-                                       300
-                                   ],
-                      "parameters":  {
-                                         "method":  "POST",
-                                         "url":  "=https://api.apify.com/v2/acts/{{ $env.APIFY_USERNAME }}~ai-pricing-changelog-extractor/runs?waitForFinish=60\u0026maxTotalChargeUsd=0.10\u0026memory=512",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "Authorization",
-                                                                                         "value":  "=Bearer {{ $env.APIFY_TOKEN }}"
-                                                                                     },
-                                                                                     {
-                                                                                         "name":  "Content-Type",
-                                                                                         "value":  "application/json"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "sendBody":  true,
-                                         "specifyBody":  "json",
-                                         "jsonBody":  "={\"domains\":[\"polar.sh\"],\"extractPricing\":true,\"extractChangelog\":true,\"extractLlmsTxt\":false,\"extractDocsMarkdown\":false,\"maxPagesPerDomain\":4,\"includeRawMarkdown\":false}",
-                                         "options":  {
-                                                         "timeout":  90000
-                                                     }
-                                     }
-                  },
-                  {
-                      "id":  "ap-01-fetch-items",
-                      "name":  "Fetch Dataset Items",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.2,
-                      "position":  [
-                                       660,
-                                       300
-                                   ],
-                      "parameters":  {
-                                         "method":  "GET",
-                                         "url":  "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "Authorization",
-                                                                                         "value":  "=Bearer {{ $env.APIFY_TOKEN }}"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "options":  {
-                                                         "timeout":  30000
-                                                     }
-                                     }
-                  },
-                  {
-                      "id":  "ap-01-hash-diff",
-                      "name":  "Compare SHA-256 contentHash",
-                      "type":  "n8n-nodes-base.code",
-                      "typeVersion":  2,
-                      "position":  [
-                                       900,
-                                       300
-                                   ],
-                      "parameters":  {
-                                         "jsCode":  "const state = $getWorkflowStaticData(\u0027global\u0027);\nstate.hashes = state.hashes || {};\nconst changed = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  if (!row || !row.contentHash) continue;\n  if (row.recordType === \u0027discovery_summary\u0027) continue;\n  const key = `${row.recordType || \u0027page\u0027}::${row.url || row.sourceUrl || row.domain || \u0027unknown\u0027}`;\n  const prevHash = state.hashes[key];\n  if (prevHash !== row.contentHash) {\n    changed.push({\n      json: {\n        key,\n        recordType: row.recordType,\n        url: row.url || row.sourceUrl || null,\n        previousHash: prevHash || null,\n        newHash: row.contentHash,\n        isFirstSeen: !prevHash,\n        summary: row.title || row.domain || key,\n        plansCount: Array.isArray(row.pricingPlans) ? row.pricingPlans.length : undefined,\n        entriesCount: Array.isArray(row.changelogEntries) ? row.changelogEntries.length : undefined,\n        fetchedAt: row.fetchedAt || new Date().toISOString()\n      }\n    });\n    state.hashes[key] = row.contentHash;\n  }\n}\n\nreturn changed;"
-                                     }
-                  },
-                  {
-                      "id":  "ap-01-if-changed",
-                      "name":  "Has Unseen Change?",
-                      "type":  "n8n-nodes-base.if",
-                      "typeVersion":  2,
-                      "position":  [
-                                       1140,
-                                       300
-                                   ],
-                      "parameters":  {
-                                         "conditions":  {
-                                                            "boolean":  [
-                                                                            {
-                                                                                "value1":  "={{ Boolean($json.newHash) \u0026\u0026 !$json.isFirstSeen }}",
-                                                                                "value2":  true
-                                                                            }
-                                                                        ]
-                                                        }
-                                     }
-                  },
-                  {
-                      "id":  "ap-01-notify",
-                      "name":  "Send Alert Webhook (Slack / Discord)",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.2,
-                      "position":  [
-                                       1380,
-                                       260
-                                   ],
-                      "parameters":  {
-                                         "method":  "POST",
-                                         "url":  "={{ $env.ALERT_WEBHOOK_URL }}",
-                                         "sendBody":  true,
-                                         "specifyBody":  "json",
-                                         "jsonBody":  "={{ JSON.stringify({ text: `[Pricing/Changelog Change] ${$json.recordType} updated at ${$json.url} (${$json.previousHash?.slice(0,12)} -\u003e ${$json.newHash?.slice(0,12)})`, detail: $json }) }}"
-                                     }
-                  }
+  "name": "SaaS Pricing and Changelog SHA-256 Diff Alert",
+  "nodes": [
+    {
+      "id": "ap-01-schedule",
+      "name": "Weekly Monday 08:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
               ],
-    "connections":  {
-                        "Weekly Monday 08:00 UTC":  {
-                                                        "main":  [
-                                                                     [
-                                                                         {
-                                                                             "node":  "Run Pricing \u0026 Changelog Actor",
-                                                                             "type":  "main",
-                                                                             "index":  0
-                                                                         }
-                                                                     ]
-                                                                 ]
-                                                    },
-                        "Run Pricing \u0026 Changelog Actor":  {
-                                                                   "main":  [
-                                                                                [
-                                                                                    {
-                                                                                        "node":  "Fetch Dataset Items",
-                                                                                        "type":  "main",
-                                                                                        "index":  0
-                                                                                    }
-                                                                                ]
-                                                                            ]
-                                                               },
-                        "Fetch Dataset Items":  {
-                                                    "main":  [
-                                                                 [
-                                                                     {
-                                                                         "node":  "Compare SHA-256 contentHash",
-                                                                         "type":  "main",
-                                                                         "index":  0
-                                                                     }
-                                                                 ]
-                                                             ]
-                                                },
-                        "Compare SHA-256 contentHash":  {
-                                                            "main":  [
-                                                                         [
-                                                                             {
-                                                                                 "node":  "Has Unseen Change?",
-                                                                                 "type":  "main",
-                                                                                 "index":  0
-                                                                             }
-                                                                         ]
-                                                                     ]
-                                                        },
-                        "Has Unseen Change?":  {
-                                                   "main":  [
-                                                                [
-                                                                    {
-                                                                        "node":  "Send Alert Webhook (Slack / Discord)",
-                                                                        "type":  "main",
-                                                                        "index":  0
-                                                                    }
-                                                                ],
-                                                                [
-
-                                                                ]
-                                                            ]
-                                               }
-                    },
-    "active":  false,
-    "settings":  {
-                     "executionOrder":  "v1"
-                 },
-    "tags":  [
-                 {
-                     "name":  "apify"
-                 },
-                 {
-                     "name":  "pricing-monitor"
-                 },
-                 {
-                     "name":  "sha256-diff"
-                 }
-             ]
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-01-run-actor",
+      "name": "Run Pricing & Changelog Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $env.APIFY_USERNAME }}~ai-pricing-changelog-extractor/runs?waitForFinish=60&maxTotalChargeUsd=0.10&memory=512",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"domains\":[\"polar.sh\"],\"extractPricing\":true,\"extractChangelog\":true,\"extractLlmsTxt\":false,\"extractDocsMarkdown\":false,\"maxPagesPerDomain\":4,\"includeRawMarkdown\":false}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    },
+    {
+      "id": "ap-01-fetch-items",
+      "name": "Fetch Dataset Items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "ap-01-hash-diff",
+      "name": "Compare SHA-256 contentHash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.hashes = state.hashes || {};\nconst changed = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  if (!row || !row.contentHash) continue;\n  if (row.recordType === 'discovery_summary') continue;\n  const key = `${row.recordType || 'page'}::${row.url || row.sourceUrl || row.domain || 'unknown'}`;\n  const prevHash = state.hashes[key];\n  if (prevHash !== row.contentHash) {\n    changed.push({\n      json: {\n        key,\n        recordType: row.recordType,\n        url: row.url || row.sourceUrl || null,\n        previousHash: prevHash || null,\n        newHash: row.contentHash,\n        isFirstSeen: !prevHash,\n        summary: row.title || row.domain || key,\n        plansCount: Array.isArray(row.pricingPlans) ? row.pricingPlans.length : undefined,\n        entriesCount: Array.isArray(row.changelogEntries) ? row.changelogEntries.length : undefined,\n        fetchedAt: row.fetchedAt || new Date().toISOString()\n      }\n    });\n    state.hashes[key] = row.contentHash;\n  }\n}\n\nreturn changed;"
+      }
+    },
+    {
+      "id": "ap-01-if-changed",
+      "name": "Has Unseen Change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($json.newHash) && !$json.isFirstSeen }}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-01-notify",
+      "name": "Send Alert Webhook (Slack / Discord)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `[Pricing/Changelog Change] ${$json.recordType} updated at ${$json.url} (${$json.previousHash?.slice(0,12)} -> ${$json.newHash?.slice(0,12)})`, detail: $json }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Monday 08:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Run Pricing & Changelog Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Pricing & Changelog Actor": {
+      "main": [
+        [
+          {
+            "node": "Fetch Dataset Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Dataset Items": {
+      "main": [
+        [
+          {
+            "node": "Compare SHA-256 contentHash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare SHA-256 contentHash": {
+      "main": [
+        [
+          {
+            "node": "Has Unseen Change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Unseen Change?": {
+      "main": [
+        [
+          {
+            "node": "Send Alert Webhook (Slack / Discord)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "pricing-monitor"
+    },
+    {
+      "name": "sha256-diff"
+    }
+  ]
 }
