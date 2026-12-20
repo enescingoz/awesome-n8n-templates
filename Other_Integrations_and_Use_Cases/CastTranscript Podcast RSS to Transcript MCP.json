@@ -1,5 +1,5 @@
 {
-  "name": "CastTranscript — Podcast RSS to Pre-Resolved Transcript Queue",
+  "name": "CastTranscript Podcast RSS to Transcript MCP",
   "nodes": [
     {
       "parameters": {
@@ -10,13 +10,14 @@
             }
           ]
         },
-        "feedUrl": "https://feeds.transistor.fm/example-podcast"
+        "feedUrl": "https://feeds.simplecast.com/Sl5CSM3S"
       },
       "id": "rss-trigger",
       "name": "Podcast RSS Trigger",
       "type": "n8n-nodes-base.rssFeedReadTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [240, 300],
+      "notes": "Replace this example with a public podcast RSS feed URL. The feed address is shared with CastTranscript. Do not use a private feed or a signed URL."
     },
     {
       "parameters": {
@@ -33,14 +34,15 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'find_podcast_episode', arguments: { url: $json.link || $json.enclosure?.url } } }) }}",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'find_podcast_episode', arguments: { url: $('Podcast RSS Trigger').params.feedUrl } } }) }}",
         "options": {}
       },
       "id": "resolve-casttranscript",
       "name": "Resolve Episode via CastTranscript MCP",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300]
+      "position": [520, 300],
+      "notes": "Resolve the public feed itself. Episode links may point to a generic website, and enclosures may be raw audio files."
     },
     {
       "parameters": {
@@ -55,14 +57,20 @@
             {
               "id": "transcribe-url",
               "name": "casttranscript_url",
-              "value": "={{ 'https://casttranscript.com/?url=' + encodeURIComponent($('Podcast RSS Trigger').item.json.link || '') + '&utm_source=n8n' }}",
+              "value": "={{ $json.result?.content?.[0]?.text && !$json.result.isError && !$json.error ? 'https://casttranscript.com/?url=' + encodeURIComponent($('Podcast RSS Trigger').params.feedUrl) + '#transcribe' : '' }}",
               "type": "string"
             },
             {
               "id": "mcp-payload",
               "name": "resolved_details",
-              "value": "={{ $json.result?.content?.[0]?.text || '' }}",
+              "value": "={{ $json.result?.isError || $json.error ? '' : ($json.result?.content?.[0]?.text || '') }}",
               "type": "string"
+            },
+            {
+              "id": "resolution-error",
+              "name": "resolution_error",
+              "type": "string",
+              "value": "={{ $json.error?.message || ($json.result?.isError ? $json.result.content?.[0]?.text || 'Podcast resolution failed' : '') || (!$json.result?.content?.[0]?.text ? 'Empty MCP response' : '') }}"
             }
           ]
         },
@@ -72,7 +80,8 @@
       "name": "Build Ready-to-Transcribe Handoff",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [800, 300]
+      "position": [800, 300],
+      "notes": "Select the episode by title on the linked page. Transcription starts only when you request it there. Check resolution_error if no link is returned."
     }
   ],
   "connections": {
