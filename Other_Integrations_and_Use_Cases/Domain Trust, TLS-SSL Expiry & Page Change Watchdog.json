@@ -1,0 +1,533 @@
+{
+  "name": "Domain Trust, TLS/SSL Expiry & Page Change Watchdog",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replace with your approved public HTTPS targets. Use canonical paths without query strings.\nconst watches = [{ url: 'https://example.com/', enabled: true }];\nconst capMicroUsd = 5000000; // $5 per UTC month\nconst weekday = null; // Sunday = 0, null = daily\n\nfunction host(url) {\n  if (typeof url !== 'string' || url.length > 2048) return '';\n  if (!url.startsWith('https://')) return '';\n  const match = /^https:\\/\\/([a-z0-9.-]+)(?:\\/[a-z0-9._~%+&=:@,;!$'()*\\/-]*)?$/i.exec(url);\n  const domain = match?.[1].toLowerCase();\n  if (!domain || domain.length > 253 || !/\\.[a-z]{2,63}$/.test(domain) ||\n      /\\.(local|internal|test|invalid|localhost|lan|home|arpa|onion)$/.test(domain) ||\n      !domain.split('.').every(s => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s))) return '';\n  return domain;\n}\nconst targets = watches.filter(t => t.enabled === true);\nif (!targets.length) return [];\nif (!targets.every(t => host(t.url)) || new Set(targets.map(t => t.url)).size !== targets.length)\n  return [{json:{allowed:false,error:'Use distinct public HTTPS targets'}}];\nconst runMicroUsd = targets.length * 20000;\nconst now = new Date();\nconst month = now.toISOString().slice(0,7);\nconst days = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();\nconst first = new Date(month+'-01T00:00:00Z').getUTCDay();\nconst runs = weekday === null ? days : Math.ceil((days - (weekday - first + 7) % 7) / 7);\nconst store = $getWorkflowStaticData('global');\nconst spent = store.budget?.month === month ? store.budget.reserved : 0;\nconst projected = Math.max(runs * runMicroUsd, spent + runMicroUsd);\nconst allowed = Number.isSafeInteger(capMicroUsd) && capMicroUsd > 0 && projected <= capMicroUsd;\nconst budget = { month, runs, runMicroUsd, projected, capMicroUsd, allowed };\nif (allowed) store.budget = { month, reserved: spent + runMicroUsd };\nif (!allowed) return [{json:{...budget,error:'Monthly budget exceeded'}}];\nreturn targets.map(({url}) => ({json:{url,domain:host(url),...budget,previous:store.watches?.[url] ?? null}}));"
+      },
+      "id": "28f26bc0-62ad-43f5-b72c-ad932f37b4ef",
+      "name": "Monitored pages and monthly budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a879bfae-2194-4687-b293-17144e189977",
+      "name": "Scheduled run",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -108
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "160f012c-219a-4f73-bb0f-15364a3ae799",
+      "name": "Manual run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        108
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a09a3d77-c80c-4313-a34d-a470a64821e5",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3a3d61d-695c-4450-95e0-e722920452f7",
+      "name": "Budget Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "f0b576b5-bc73-4899-919e-90b5c86360b4",
+      "name": "Site loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/sec/domain-posture",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':sec-domain-posture:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { domain: $json.domain } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "4d470d72-62d5-4a85-b651-747855e49654",
+      "name": "Domain posture",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16b423d0-1d7f-4731-855e-a03cd13b5b5a",
+              "leftValue": "={{ $json.severity !== 'healthy' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "178f8d68-7c26-4436-b777-3b6503b4b47e",
+      "name": "Alert severity?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/watch/dns-ssl-delta",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':watch-dns-ssl-delta:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { domain: $('Site loop').item.json.domain, watch_key: 'n8n-' + $workflow.id } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "5ad11620-b61b-4199-8a8c-c953b3e42081",
+      "name": "DNS and SSL delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/web/diff",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':web-diff:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { url: $('Site loop').item.json.url, ...($('Site loop').item.json.previous?.sha ? { previous_sha256: $('Site loop').item.json.previous.sha } : {}) } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a3fc98ca-de0d-4973-aead-093667df683c",
+      "name": "Page diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function data(result) {\n  const body = result?.body;\n  if (result?.statusCode !== 200 || !body || typeof body !== 'object' || Array.isArray(body) || body.ok === false || body.error)\n    throw new Error('Check failed');\n  return body;\n}\nfunction score(n) {\n  if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error('Invalid score');\n  return n;\n}\nconst {domain,url,previous} = $('Site loop').first(1,$runIndex).json;\ntry {\n  const diff = data($input.first().json).data;\n  const watch = data($('DNS and SSL delta').item.json).data;\n  const verdict = data($('Domain posture').item.json).data?.verdict;\n  if (typeof verdict !== 'string' || !verdict || watch?.domain !== domain ||\n      !watch.dns || typeof watch.dns !== 'object' || Array.isArray(watch.dns) ||\n      !Object.keys(watch.dns).length || typeof watch.changed !== 'boolean' ||\n      typeof diff?.current_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(diff.current_sha256))\n    throw new Error('Missing baseline');\n  const days = watch.ssl?.days_remaining;\n  if (watch.ssl_error || !Number.isFinite(days) || typeof watch.ssl.authorized !== 'boolean')\n    return [{json:{url,severity:'critical',reasons:['TLS verification unavailable. Inspect the certificate. Baseline retained.']}}];\n  const dns = JSON.stringify(Object.keys(watch.dns).sort().map(k => {\n    const entries = watch.dns[k];\n    if (!Array.isArray(entries)) throw new Error('Invalid records');\n    return [k,entries.map(v => JSON.stringify(v)).sort()];\n  }));\n  const sha = diff.current_sha256;\n  const reasons = [];\n  const critical = days < 14 || !watch.ssl.authorized || verdict === 'block';\n  if (!watch.ssl.authorized) reasons.push('Certificate untrusted');\n  if (days < 30) reasons.push('TLS lifetime '+days+' days');\n  if (verdict !== 'allow') reasons.push('Review domain trust posture');\n  if (previous && previous.dns !== dns) reasons.push('DNS records changed');\n  if (!watch.first_seen && watch.changed) reasons.push('Provider detected a DNS or certificate change');\n  if (previous && previous.sha !== sha) reasons.push('Page content changed');\n  const severity = critical ? 'critical' : reasons.length ? 'warning' : 'healthy';\n  const store = $getWorkflowStaticData('global');\n  store.watches = {...store.watches,[url]:{dns,sha}};\n  return [{json:{url,days,severity,reasons}}];\n} catch {\n  return [{json:{url,severity:'operational',reasons:['Check incomplete. Inspect API access and DNS. Baseline retained.']}}];\n}"
+      },
+      "id": "2fe76af9-047f-4eda-a51b-4d3a9c2756ca",
+      "name": "Evaluate TLS expiry and detect drift",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {allowed,error,severity,reasons,url} = $input.first().json;\nif (allowed === false) throw new Error('Budget Guard: ' + error);\nconst action = severity === 'critical' ? 'Verify trust and renewal now.' : 'Review results against planned changes.';\nreturn [{json:{text:['*Watchdog | '+severity.toUpperCase()+'*',url,...reasons.map(s => '- '+s),action].join('\\n')}}];"
+      },
+      "id": "27751fad-c00e-4a8d-a4df-752312a80f56",
+      "name": "Format alert payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "45a65569-f693-4725-a828-1c14bca59cd9",
+      "name": "Slack watchdog alerts",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Domain watch | daily at 06:00 UTC\nEnter canonical page URLs in Monitored pages. Each host is derived from its URL. Create **Header Auth** with name `Authorization` and value `Bearer vblc_...` using your own key. Select it on every VBL request. Keep secrets out of JSON. Choose your Slack destination.\n\n**$0.020 per domain and page** = $0.010 posture + $0.005 DNS and SSL + $0.005 diff. Budget for up to 31 runs per target each month.",
+        "width": 760,
+        "height": 305,
+        "color": 5
+      },
+      "id": "622e8a04-eaf4-4c4c-bbce-0d5be56b048a",
+      "name": "Guide 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -503.99999999999994
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Escalation rules\nUnder 14 days is critical. From 14 to under 30 days is a warning. The first complete run seeds the page fingerprint and DNS records. Keep the same credit key for continuity.",
+        "width": 550,
+        "height": 225,
+        "color": 3
+      },
+      "id": "f9ad5157-a645-426e-922a-854340c213f1",
+      "name": "Guide 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -360
+      ]
+    }
+  ],
+  "connections": {
+    "Scheduled run": {
+      "main": [
+        [
+          {
+            "node": "Monitored pages and monthly budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual run": {
+      "main": [
+        [
+          {
+            "node": "Monitored pages and monthly budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitored pages and monthly budget": {
+      "main": [
+        [
+          {
+            "node": "Budget Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Budget Guard": {
+      "main": [
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format alert payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domain posture": {
+      "main": [
+        [
+          {
+            "node": "DNS and SSL delta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate TLS expiry and detect drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Site loop": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Domain posture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DNS and SSL delta": {
+      "main": [
+        [
+          {
+            "node": "Page diff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate TLS expiry and detect drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page diff": {
+      "main": [
+        [
+          {
+            "node": "Evaluate TLS expiry and detect drift",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate TLS expiry and detect drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate TLS expiry and detect drift": {
+      "main": [
+        [
+          {
+            "node": "Alert severity?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert severity?": {
+      "main": [
+        [
+          {
+            "node": "Format alert payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert payload": {
+      "main": [
+        [
+          {
+            "node": "Slack watchdog alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack watchdog alerts": {
+      "main": [
+        [
+          {
+            "node": "Site loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}
