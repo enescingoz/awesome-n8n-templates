@@ -1,0 +1,109 @@
+{
+  "name": "CastTranscript — Podcast RSS to Pre-Resolved Transcript Queue",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://feeds.transistor.fm/example-podcast"
+      },
+      "id": "rss-trigger",
+      "name": "Podcast RSS Trigger",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://casttranscript.com/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'find_podcast_episode', arguments: { url: $json.link || $json.enclosure?.url } } }) }}",
+        "options": {}
+      },
+      "id": "resolve-casttranscript",
+      "name": "Resolve Episode via CastTranscript MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "title",
+              "name": "episode_title",
+              "value": "={{ $('Podcast RSS Trigger').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "transcribe-url",
+              "name": "casttranscript_url",
+              "value": "={{ 'https://casttranscript.com/?url=' + encodeURIComponent($('Podcast RSS Trigger').item.json.link || '') + '&utm_source=n8n' }}",
+              "type": "string"
+            },
+            {
+              "id": "mcp-payload",
+              "name": "resolved_details",
+              "value": "={{ $json.result?.content?.[0]?.text || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-output",
+      "name": "Build Ready-to-Transcribe Handoff",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Podcast RSS Trigger": {
+      "main": [
+        [
+          {
+            "node": "Resolve Episode via CastTranscript MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Episode via CastTranscript MCP": {
+      "main": [
+        [
+          {
+            "node": "Build Ready-to-Transcribe Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
