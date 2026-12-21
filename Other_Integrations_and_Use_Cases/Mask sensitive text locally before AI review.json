@@ -1,0 +1,147 @@
+{
+  "name": "Mask sensitive text locally before AI review",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f988ae9d-e661-5038-8ec9-95115e55e302",
+      "name": "Start offline demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9cfab963-47b1-5e46-b567-a2c4203901cb",
+      "name": "Six sample messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Synthetic excerpts: DASTA German Business Text Masking Pilot v1.0, DASTA GmbH, 2026. CC BY 4.0. Text fields only.\n// https://huggingface.co/datasets/Dasta-GmbH/german-business-text-masking · https://creativecommons.org/licenses/by/4.0/\nconst messages = [\n  \"An kasse@example.org senden, Kopie an kasse@example.org.\",\n  \"Bitte Lea Beispiel informieren und team+service@example.org in Kopie setzen.\",\n  \"Im Protokoll von Projekt Nordlicht steht der Fehler E48.\",\n  \"Freigabe durch Kim Testfall aus dem Lager.\",\n  \"Kundennummer: K-483; bitte Angebot aktualisieren.\",\n  \"Bitte leitung@example.org über 198.51.100.27 informieren.\"\n];\nreturn messages.map(text => ({json: {text}}));"
+      }
+    },
+    {
+      "id": "1f99d56f-5561-56e4-9b1e-bcb7e3957c94",
+      "name": "Mask local text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// DASTA GmbH · CC BY 4.0 (collection edition). Edit these literal phrases here, never in the incoming message.\nconst terms = ['Projekt Nordlicht', 'Projekt Bernstein', 'Tom Muster', 'Lea Beispiel'];\nconst input = $input.all();\nif (input.length > 100) throw new Error('Use at most 100 messages per run.');\nif (!Array.isArray(terms) || terms.length > 32 ||\n    terms.some(t => typeof t !== 'string' || !t.trim() || t.length > 128))\n  throw new Error('Check the local list of terms.');\n\n// Inline browser rules adapted for the n8n task runner.\n// DASTA GmbH · CC BY 4.0 (collection edition) · Extract of the local browser check, 2026-12-21.\nconst labels = {\n  PERSON: /\\b(?:name|full name|vorname|nachname|ansprechpartner(?:in)?|contact person|kontaktperson|mitarbeiter(?:in)?)\\b/gi,\n  ADDRESS: /\\b(?:anschrift|adresse|straße|strasse|address|street)\\b/gi,\n  BIRTH: /\\b(?:geburtsdatum|geboren am|date of birth|dob)\\b/gi,\n  ID: /\\b(?:kunden(?:nummer|[- ]?nr\\.?)|personalnummer|customer[ -]?(?:id|number)|employee[ -]?id|steuer[- ]?id|tax id|versicherungsnummer)(?!\\w)/gi\n};\n// Limit address segments and separators to keep scanning predictable.\nconst rules = {\n  EMAIL: /[\\p{L}\\p{M}\\d.!#$%&'*+/=?^_\\x60{|}~-]{1,128}@[\\p{L}\\p{M}\\d_-]+(?:\\.[\\p{L}\\p{M}\\d_-]+)+/gu,\n  IBAN: /\\b(?:DE(?:[ -]?\\d){20}|AT(?:[ -]?\\d){18}|CH(?:[ -]?\\d){7}(?:[ -]?[A-Z0-9]){12})(?!\\w)/gi,\n  IP: /\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g,\n  PHONE: /(?<![\\w.])(?!0[1-9][.\\/-](?:0[1-9]|1[0-2])[.\\/-]\\d{4}\\b)(?:\\+|00|0|\\(0)(?:[\\t ()./\\-]{0,4}\\d){6,20}(?!\\d)/g\n};\n\nfunction find(text, extra) {\n  const ranges = [];\n  const add = (start,end,type) => ranges.push({start,end,type});\n  for (const [type,label] of Object.entries(labels)) {\n    const field = new RegExp(label.source + '[ \\\\t]*[:=][ \\\\t]*([^;|\\\\r\\\\n]+)', 'gi');\n    for (const m of text.matchAll(field)) {\n      const end = m.index + m[0].length;\n      if (m[1].trim()) add(end-m[1].length,end-(m[1].length-m[1].trimEnd().length),type);\n    }\n  }\n  for (const [type,rule] of Object.entries(rules)) {\n    for (const m of text.matchAll(rule)) {\n      if (type==='IP' && m[0].split('.').some(x=>Number(x)>255)) continue;\n      add(m.index,m.index+m[0].length,type);\n    }\n  }\n  // The runner may not expose URL. Recognise standard hex IPv6 forms locally.\n  for (const m of text.matchAll(/[a-f0-9:.]{2,}/gi)) {\n    const ip=m[0].replace(/\\.+$/,'');\n    if (ip.length>39 || ip.includes('.') || !ip.includes(':')) continue;\n    const halves=ip.split('::');\n    const parts=halves.flatMap(h=>h ? h.split(':') : []);\n    if (halves.length>2 || parts.some(p=>!/^[0-9a-f]{1,4}$/i.test(p))) continue;\n    if (halves.length===2 ? parts.length<8 : parts.length===8)\n      add(m.index,m.index+ip.length,'IP');\n  }\n  for (const term of new Set(extra)) {\n    const escaped=term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');\n    const literal=new RegExp(escaped,'giu');\n    let match;\n    while ((match=literal.exec(text))) {\n      add(match.index,match.index+match[0].length,'CUSTOM');\n      // Keep overlapping hits, including at a Unicode code point boundary.\n      literal.lastIndex=match.index+(match[0].codePointAt(0)>65535?2:1);\n      if (ranges.length>30000) throw new RangeError();\n    }\n  }\n  const spans=[];\n  for (const hit of ranges.sort((a,b)=>a.start-b.start||b.end-a.end)) {\n    const last=spans.at(-1);\n    if (!last || hit.start>=last.end) spans.push(hit);\n    else if (hit.end>last.end) {\n      last.end=hit.end;\n      last.type='COMBINED';\n    }\n  }\n  if (spans.length>2500) throw new RangeError();\n  return spans;\n}\n\n\nreturn input.map((item, index) => {\n  const hold = reason => ({json: {reason}, pairedItem: {item:index}});\n  const text = item.json?.text;\n  if (typeof text !== 'string' || text.length > 8000 || !text.trim() ||\n      /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/u.test(text)) return hold('INVALID_INPUT');\n  let spans;\n  try { spans = find(text, terms); } catch { return hold('CHECK_FAILED'); }\n  if (!spans.length) return hold('NO_MATCH');\n  const seen = new Map(), counts = {};\n  let offset = 0, draft = '';\n  for (const {start,end,type} of spans) {\n    const value = text.slice(start,end);\n    const key = type + ':' + value;\n    if (!seen.has(key)) {\n      counts[type] = (counts[type] || 0) + 1;\n      seen.set(key, '[' + type + '_' + counts[type] + ']');\n    }\n    draft += text.slice(offset,start) + seen.get(key);\n    offset = end;\n  }\n  draft += text.slice(offset);\n  return {json:{draft, replacements:spans.length}, pairedItem:{item:index}};\n});\n"
+      }
+    },
+    {
+      "id": "3c29df66-f21e-5788-ae08-9611f611201f",
+      "name": "Prepare manual review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        770,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Only expose selected fields. Never include the source, matched values or lookup table.\nreturn $input.all().map(({json}, index) => {\n  const review = {message: index + 1, approved: false};\n  if (typeof json.draft === 'string' && json.draft.trim() &&\n      Number.isSafeInteger(json.replacements) && json.replacements > 0) {\n    review.status = 'REVIEW';\n    review.maskedText = json.draft;\n    review.replacements = json.replacements;\n  } else {\n    review.status = 'HOLD';\n    review.reason = ['NO_MATCH','INVALID_INPUT'].includes(json.reason) ? json.reason : 'CHECK_FAILED';\n  }\n  return {json:review, pairedItem:{item:index}};\n});\n"
+      }
+    },
+    {
+      "id": "850b012b-247d-5ab1-b886-2e871e31b63d",
+      "name": "Workshop overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -270
+      ],
+      "parameters": {
+        "width": 500,
+        "height": 900,
+        "color": 1,
+        "content": "### How it works\nTest local masking before sharing any text with an AI tool. Six fictional German messages cover repeated emails, named contacts, project terms, a customer number and an IP address. A Code node merges overlaps and replaces recognised values. A second node prepares review drafts only. Nothing is sent or approved.\n\n### Setup\nImport into an empty self-hosted n8n workflow with JavaScript Code nodes enabled. Run manually. Open Prepare manual review. Expect five REVIEW drafts and one HOLD without text. Compare the first draft with the first sample. Two matching addresses get the same placeholder.\n\n### Customization\nIn Mask local text, add the fictional name Kim Testfall to the terms array. Run again and check the fourth result. Try another fictional example. Never use real data in this exercise. Inputs can remain visible in n8n. Rules can miss names or hide too much. Read every draft and never connect it directly to an AI service.\n\nDASTA GmbH · 2026 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Adapted notes for this collection. [Original workflow](https://github.com/DASTA-GmbH/datenschutz-mcp/tree/main/examples/n8n)\n\nText fields from [DASTA German Business Text Masking Pilot v1.0](https://huggingface.co/datasets/Dasta-GmbH/german-business-text-masking), DASTA GmbH, 2026, CC BY 4.0. Cases DE-09, DE-13, DE-18, DE-23, DE-07 and DE-29."
+      }
+    },
+    {
+      "id": "3f4901cf-e02a-5690-ba1d-5df7b263800d",
+      "name": "Local input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -70,
+        -50
+      ],
+      "parameters": {
+        "width": 505,
+        "height": 400,
+        "color": 7,
+        "content": "## 1. Start with fictional data\nEach item has a text field. Input messages stay visible in the editor. No accounts or credentials needed."
+      }
+    },
+    {
+      "id": "a8c7800c-2e82-5cf6-b9c7-20033612a5a5",
+      "name": "Local processing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        450,
+        -50
+      ],
+      "parameters": {
+        "width": 555,
+        "height": 400,
+        "color": 7,
+        "content": "## 2. Inspect every result\nREVIEW means a draft, not permission to send. HOLD omits the text when there is no match or the input is invalid. No automatic release."
+      }
+    }
+  ],
+  "connections": {
+    "Start offline demo": {
+      "main": [
+        [
+          {
+            "node": "Six sample messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Six sample messages": {
+      "main": [
+        [
+          {
+            "node": "Mask local text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mask local text": {
+      "main": [
+        [
+          {
+            "node": "Prepare manual review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
+  },
+  "description": "Mask patterns in six fictional German messages locally. Produce review drafts or hold a message without sending it."
+}
