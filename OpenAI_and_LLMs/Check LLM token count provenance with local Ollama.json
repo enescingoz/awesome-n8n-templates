@@ -1,0 +1,313 @@
+{
+  "id": "neoDemoProv00001",
+  "name": "Check LLM token count provenance with local Ollama",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// SYNTHETIC data only -- fictitious tickets, no customer data.\nreturn [\n  { json: { ticket_id: 'SYN-001', text: 'I was charged twice for my December invoice.' } },\n  { json: { ticket_id: 'SYN-002', text: 'The export button returns an error 500 since this morning.' } },\n  { json: { ticket_id: 'SYN-003', text: 'Can you tell me where your offices are located?' } },\n];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Synthetic tickets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One timestamp per item, taken immediately before the model call.\nreturn $input.all().map(i => ({ json: { ...i.json, startedAt: Date.now() } }));"
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Timer A",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:0.5b', stream: false, messages: [{ role: 'user', content: 'Classify this synthetic support ticket as billing, technical or other. Answer in one word.\\n\\nTicket: ' + $json.text }] }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "A - OpenAI-compatible endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Timer A').item.json.startedAt }}",
+        "modelName": "qwen2.5:0.5b",
+        "submit": false,
+        "additional": {
+          "llmResponse": "={{ $json.choices[0].message.content }}"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "NeoMundi A",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One timestamp per item, taken immediately before the model call.\nreturn $input.all().map(i => ({ json: { ...i.json, startedAt: Date.now() } }));"
+      },
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "Timer B",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5:0.5b', stream: false, messages: [{ role: 'user', content: 'Classify this synthetic support ticket as billing, technical or other. Answer in one word.\\n\\nTicket: ' + $json.text }] }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "B - Native endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        60,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Timer B').item.json.startedAt }}",
+        "modelName": "qwen2.5:0.5b",
+        "submit": false,
+        "additional": {
+          "llmResponse": "={{ $json.message.content }}"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "NeoMundi B",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        280,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One timestamp per item, taken immediately before the model call.\nreturn $input.all().map(i => ({ json: { ...i.json, startedAt: Date.now() } }));"
+      },
+      "id": "b2000000-0000-4000-8000-000000000009",
+      "name": "Timer C",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Classify this synthetic support ticket as billing, technical or other. Answer in one word.\\n\\nTicket: ' + $json.text }}"
+      },
+      "id": "b2000000-0000-4000-8000-000000000010",
+      "name": "C - Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:0.5b",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000011",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        60,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Timer C').item.json.startedAt }}",
+        "modelName": "qwen2.5:0.5b",
+        "submit": false,
+        "additional": {
+          "llmResponse": "={{ $json.text }}"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000012",
+      "name": "NeoMundi C",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        280,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Synthetic tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic tickets": {
+      "main": [
+        [
+          {
+            "node": "Timer A",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Timer B",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Timer C",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer A": {
+      "main": [
+        [
+          {
+            "node": "A - OpenAI-compatible endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A - OpenAI-compatible endpoint": {
+      "main": [
+        [
+          {
+            "node": "NeoMundi A",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer B": {
+      "main": [
+        [
+          {
+            "node": "B - Native endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "B - Native endpoint": {
+      "main": [
+        [
+          {
+            "node": "NeoMundi B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer C": {
+      "main": [
+        [
+          {
+            "node": "C - Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "C - Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "NeoMundi C",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "C - Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
