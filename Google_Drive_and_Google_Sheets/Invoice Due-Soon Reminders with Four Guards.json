@@ -1,0 +1,273 @@
+{
+  "name": "Invoice Due-Soon Reminders with Four Guards",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Invoice Due-Soon Reminders with Four Guards\n\nEvery morning at 08:00 this reads the **Invoices** tab in Google Sheets and sends one friendly reminder for each Open invoice due within dueSoonDays (default 3 days, today included).\n\nFour guards stop repeat emails and bad sends: Status must be Open, DueAt must fall inside the window, ReminderStage must be 0, and ClientEmail must look valid. After the email goes out, ReminderStage becomes 1 and LastRemindedAt is written.\n\nSetup: create a tab named Invoices with columns InvoiceID, ClientName, ClientEmail, Project, Amount, Currency, DueAt, Status, ReminderStage, LastRemindedAt. Open Config and set businessName, ownerName, ownerEmail, sheetId, currency, dueSoonDays and paymentInstructions. Connect Google Sheets (OAuth2) on both Google Sheets nodes and Gmail (OAuth2) on Send Reminder. Paid, Void and past-due rows are skipped here.",
+        "height": 300,
+        "width": 780,
+        "color": 4
+      },
+      "id": "6282e5c1-9817-5425-908f-405fc8f37efe",
+      "name": "Note: wf03",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "11298463-bf0c-57b1-bbc1-1b3a37d3b79d",
+      "name": "Daily 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af72cf63-5606-5326-9e8d-409e7eb224cb",
+              "name": "businessName",
+              "value": "Your Studio",
+              "type": "string"
+            },
+            {
+              "id": "ad3b25e1-6bcd-5422-92f3-55265d22e9c4",
+              "name": "ownerName",
+              "value": "Owner Name",
+              "type": "string"
+            },
+            {
+              "id": "73c021f9-2359-5628-a0e2-2fbd1d86a05d",
+              "name": "ownerEmail",
+              "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "5f758d6f-57b4-57f7-a20a-196672e16adf",
+              "name": "sheetId",
+              "value": "PASTE_GOOGLE_SHEET_ID_HERE",
+              "type": "string"
+            },
+            {
+              "id": "e5a54f76-7d9f-59dd-affc-69ad2f49d4ef",
+              "name": "currency",
+              "value": "USD",
+              "type": "string"
+            },
+            {
+              "id": "3b647da5-256a-5918-bc37-7a83ebf65761",
+              "name": "dueSoonDays",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "c19422f4-0db6-5a90-99a0-24ea3755956c",
+              "name": "paymentInstructions",
+              "value": "Bank transfer: Account name / IBAN / reference (edit this in Config)",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "29f782af-f9ce-5348-96bc-ac55dfa9b8df",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Edit these values before the first run"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "be1db7ff-1522-5b1e-8f2a-13674d53a179",
+      "name": "Read Invoices",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Sheet tab: Invoices"
+    },
+    {
+      "parameters": {
+        "jsCode": "const CUR = { USD: '$', EUR: '\\u20ac', GBP: '\\u00a3', KRW: '\\u20a9', JPY: '\\u00a5', AUD: 'A$', CAD: 'C$', INR: '\\u20b9' };\nconst DAY = 86400000;\nfunction money(value, currency) {\n  const cur = String(currency || 'USD').toUpperCase();\n  const n = Number(value) || 0;\n  const dec = (cur === 'KRW' || cur === 'JPY') ? 0 : 2;\n  const fixed = Math.abs(n).toFixed(dec);\n  const parts = fixed.split('.');\n  parts[0] = parts[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\n  return (n < 0 ? '-' : '') + (CUR[cur] || cur + ' ') + parts.join('.');\n}\nfunction parseDay(value) {\n  if (value === undefined || value === null || value === '') return null;\n  if (typeof value === 'number' && isFinite(value) && value > 20000 && value < 80000) {\n    return Date.UTC(1899, 11, 30) + Math.round(value) * DAY;\n  }\n  const s = String(value).trim();\n  let m = s.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})/);\n  if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));\n  m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);\n  if (m) return Date.UTC(Number(m[3]), Number(m[1]) - 1, Number(m[2]));\n  const t = Date.parse(s);\n  if (isNaN(t)) return null;\n  const d = new Date(t);\n  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());\n}\nfunction todayUTC() {\n  const now = new Date();\n  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());\n}\nfunction isoDay(ms) {\n  const d = new Date(ms);\n  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');\n}\nfunction monthLabel(year, monthIndex) {\n  const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];\n  return names[monthIndex] + ' ' + year;\n}\n\nconst cfg = $('Config').first().json;\nconst rows = $input.all().map(i => i.json);\nconst today = todayUTC();\nconst todayIso = isoDay(today);\nconst windowDays = Number(cfg.dueSoonDays) || 3;\nconst cur = cfg.currency || 'USD';\nconst biz = String(cfg.businessName || 'Your Studio').trim() || 'Your Studio';\nconst me = String(cfg.ownerName || '').trim();\nconst sign = me ? (me + '\\n' + biz) : biz;\nconst pay = String(cfg.paymentInstructions || '').trim();\nconst out = [];\nfor (const row of rows) {\n  const status = String(row.Status || '').trim().toLowerCase();\n  if (status !== 'open') continue;\n  const due = parseDay(row.DueAt);\n  if (due === null) continue;\n  const daysUntil = Math.round((due - today) / DAY);\n  if (daysUntil < 0 || daysUntil > windowDays) continue;\n  const stage = Number(row.ReminderStage) || 0;\n  if (stage >= 1) continue;\n  const email = String(row.ClientEmail || '').trim();\n  if (!/.+@.+\\..+/.test(email)) continue;\n  const firstName = String(row.ClientName || '').trim().split(/\\s+/)[0] || 'there';\n  const invoiceId = String(row.InvoiceID || '').trim();\n  const amount = money(row.Amount, row.Currency || cur);\n  const dueIso = isoDay(due);\n  const when = daysUntil === 0 ? 'today' : ('in ' + daysUntil + ' ' + (daysUntil === 1 ? 'day' : 'days'));\n  const subject = 'Friendly reminder: invoice ' + invoiceId + ' is due ' + (daysUntil === 0 ? 'today' : 'on ' + dueIso);\n  const body = 'Hi ' + firstName + ',\\n\\n'\n    + 'A quick reminder that invoice ' + invoiceId + ' for ' + amount + ' (' + (String(row.Project || '').trim() || 'our work together') + ') is due ' + when + ', on ' + dueIso + '.\\n\\n'\n    + (pay ? 'How to pay:\\n' + pay + '\\n\\n' : '')\n    + 'If the payment is already on its way, thank you and please ignore this note.\\n\\n'\n    + 'Best,\\n' + sign;\n  out.push({ json: {\n    invoiceId: invoiceId,\n    clientName: String(row.ClientName || '').trim(),\n    to: email,\n    subject: subject,\n    message: body,\n    amountText: amount,\n    reminderStage: 1,\n    daysUntilDue: daysUntil,\n    dueIso: dueIso,\n    todayIso: todayIso,\n    kind: 'due_soon'\n  } });\n}\nreturn out;\n",
+        "options": {}
+      },
+      "id": "45514ea0-9db8-529e-99c1-fc52190f2082",
+      "name": "Pick Due-Soon Invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "={{ $('Config').first().json.ownerName }}"
+        }
+      },
+      "id": "659a76fc-ce4c-58a6-b830-14960a4fddc7",
+      "name": "Send Reminder",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Pick a Gmail OAuth2 credential before activating."
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "InvoiceID": "={{ $('Pick Due-Soon Invoices').item.json.invoiceId }}",
+            "ReminderStage": "={{ $('Pick Due-Soon Invoices').item.json.reminderStage }}",
+            "LastRemindedAt": "={{ $('Pick Due-Soon Invoices').item.json.todayIso }}"
+          },
+          "matchingColumns": [
+            "InvoiceID"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "09bb15f0-c84f-591a-99ad-6547f5f70690",
+      "name": "Update Invoice Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "Updates the row that matches InvoiceID."
+    }
+  ],
+  "connections": {
+    "Daily 8am": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Invoices": {
+      "main": [
+        [
+          {
+            "node": "Pick Due-Soon Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Due-Soon Invoices": {
+      "main": [
+        [
+          {
+            "node": "Send Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reminder": {
+      "main": [
+        [
+          {
+            "node": "Update Invoice Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
