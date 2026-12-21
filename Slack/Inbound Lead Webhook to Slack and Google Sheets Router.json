@@ -1,0 +1,181 @@
+{
+  "name": "FlowPacks Free Starter #02 — Inbound Lead Webhook to Slack & Google Sheets Router",
+  "nodes": [
+    {
+      "id": "fps02-node-1",
+      "name": "Inbound Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flowpacks-lead-router",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": false
+        }
+      }
+    },
+    {
+      "id": "fps02-node-2",
+      "name": "Normalize & Score Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst email = String(body.email || '').trim().toLowerCase();\nconst domain = email.includes('@') ? email.split('@')[1] : '';\nconst freeProviders = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'naver.com']);\nconst isWorkEmail = Boolean(domain && !freeProviders.has(domain));\nconst budgetUsd = Number(body.budget_usd ?? body.budget ?? 0);\nconst priority = isWorkEmail && budgetUsd >= 2000 ? 'HIGH' : isWorkEmail ? 'MEDIUM' : 'STANDARD';\nreturn [{ json: {\n  leadId: `LEAD-${Date.now()}`,\n  name: body.name || 'New Lead',\n  email,\n  domain,\n  company: body.company || domain || 'Unknown',\n  isWorkEmail,\n  budgetUsd,\n  priority,\n  source: body.utm_source || body.source || 'website',\n  message: String(body.message || body.notes || '').slice(0, 1000),\n  receivedAt: new Date().toISOString()\n}}];"
+      }
+    },
+    {
+      "id": "fps02-node-3",
+      "name": "Is High-Priority Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "fps02-node-4",
+      "name": "Alert #sales-inbound in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [960, 200],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "channel": {
+          "__rl": true,
+          "value": "#sales-inbound",
+          "mode": "name"
+        },
+        "text": "={{ `🔥 *HIGH-PRIORITY LEAD* (${$json.company})\\n*Name:* ${$json.name} <${$json.email}>\\n*Budget:* $${$json.budgetUsd} | *Source:* ${$json.source}\\n*Message:* ${$json.message || 'N/A'}` }}"
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_SLACK_CRED_ID",
+          "name": "Slack Bot"
+        }
+      }
+    },
+    {
+      "id": "fps02-node-5",
+      "name": "Append Lead to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [960, 380],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_LEADS_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "InboundLeads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.receivedAt }}",
+            "LeadID": "={{ $json.leadId }}",
+            "Priority": "={{ $json.priority }}",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "BudgetUSD": "={{ $json.budgetUsd }}",
+            "Source": "={{ $json.source }}",
+            "Message": "={{ $json.message }}"
+          }
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_SHEETS_CRED_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Score Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Score Lead": {
+      "main": [
+        [
+          {
+            "node": "Is High-Priority Lead?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append Lead to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is High-Priority Lead?": {
+      "main": [
+        [
+          {
+            "node": "Alert #sales-inbound in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "versionId": "fps02-v1-2026",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "flowpacks-starter-02",
+    "flowpacksBlueprintId": "fp-free-02",
+    "flowpacksVersion": "1.0.0"
+  },
+  "tags": [
+    { "name": "FlowPacks" },
+    { "name": "Lead Ops" },
+    { "name": "Free Starter" }
+  ]
+}
