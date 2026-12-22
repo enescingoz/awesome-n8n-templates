@@ -1,0 +1,185 @@
+{
+  "name": "Deduplicate multi-location Greenhouse jobs by ID and export to CSV",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2a83a1df-4e7c-4cb1-a744-82da43fccd7f",
+      "name": "Start export",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dececed2-dd2e-4afa-83d4-2fd062cb60ed",
+              "name": "board",
+              "type": "string",
+              "value": "datadog"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ee0b68f-5689-458e-89b5-3de7a5494786",
+      "name": "Choose Greenhouse board",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://boards-api.greenhouse.io/v1/boards/{{ encodeURIComponent($json.board.trim()) }}/jobs",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f11bc8cd-743a-485e-ab31-0524fcd77aba",
+      "name": "Read published jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        490,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const board = $('Choose Greenhouse board').first().json.board.trim();\nconst jobs = $input.first().json.jobs;\nif (!Array.isArray(jobs)) throw new Error('Expected a Greenhouse jobs array.');\nif (!jobs.length) throw new Error('This board has no published posts. No file was written.');\nconst roles = new Map();\nfor (const j of jobs) {\n  if (!j || !/^\\d+$/.test(String(j.id)) || !j.title) throw new Error('Missing post ID or title.');\n  const id = j.internal_job_id ? 'job:' + j.internal_job_id : 'post:' + j.id;\n  const key = board + ':' + id;\n  if (!roles.has(key)) roles.set(key, new Map());\n  roles.get(key).set(String(j.id), {\n    title: j.title, city: j.location?.name || 'Unspecified',\n    url: /^https:\\/\\//i.test(j.absolute_url || '') ? j.absolute_url : ''\n  });\n}\nconst clean = v => /^[\\s]*[=+@-]/.test(v) ? \"'\" + v : v;\nreturn Array.from(roles, ([roleKey, byPost]) => {\n  const posts = [...byPost.values()];\n  const unique = k => [...new Set(posts.map(p => p[k]))].join(' | ');\n  return {json: {\n    roleKey: clean(roleKey), title: clean(unique('title')), locations: clean(unique('city')),\n    postingCount: posts.length, postIds: [...byPost.keys()].join(' | '),\n    applicationLinks: posts.map(p => p.url).join(' | '),\n    locationLinks: clean(posts.map(p => p.city + ' → ' + p.url).join(' | '))\n  }};\n});"
+      },
+      "id": "81ffb6fe-df81-41f6-923d-0636b6f8ed52",
+      "name": "Group posts by internal job ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        770,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "greenhouse-roles.csv",
+          "headerRow": true
+        }
+      },
+      "id": "e9dd130f-fda9-4132-ae9e-1571da46e041",
+      "name": "Download grouped roles as CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1050,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "width": 470,
+        "height": 720,
+        "color": 1,
+        "content": "### How it works\nJob board editors can use this manual workflow to compare postings across cities. It reads one public Greenhouse board and creates a CSV with one row per internal job ID. Posts that lack this ID stay separate. A shared title alone never merges jobs.\n\n### Setup\n1. Open **Choose Greenhouse board**. Try datadog or enter the last segment of a public board URL you have permission to access. Use the token alone.\n2. Click **Execute workflow**. No credentials or paid services are required.\n3. Open the final node's **Binary** tab and download the CSV. Check locationLinks to match each city to its application page.\n\n### Customization\nChange the file name in the last node. Each run creates a fresh snapshot."
+      },
+      "id": "2a486526-9517-4d23-9c58-1f2464647488",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -530,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 705,
+        "height": 500,
+        "color": 7,
+        "content": "## Read one public job board\nUse a board token without slashes. If the request fails, check the token or retry later. An empty board stops the export."
+      },
+      "id": "9670d9ad-b3d6-4a1b-be99-337000b7bacc",
+      "name": "Select one board",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -25,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "width": 575,
+        "height": 500,
+        "color": 7,
+        "content": "## Keep each location and link\nReview postingCount before interpreting the results. Several postings can describe one role. The CSV does not measure hiring headcount."
+      },
+      "id": "ba2bc1f3-1955-4486-b84c-3e0f2ae8c8da",
+      "name": "Review groups",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        710,
+        -32
+      ]
+    }
+  ],
+  "connections": {
+    "Start export": {
+      "main": [
+        [
+          {
+            "node": "Choose Greenhouse board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Greenhouse board": {
+      "main": [
+        [
+          {
+            "node": "Read published jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read published jobs": {
+      "main": [
+        [
+          {
+            "node": "Group posts by internal job ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group posts by internal job ID": {
+      "main": [
+        [
+          {
+            "node": "Download grouped roles as CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "description": "Export one public Greenhouse board to CSV, grouping postings by internal job ID and keeping each location with its application link."
+}
