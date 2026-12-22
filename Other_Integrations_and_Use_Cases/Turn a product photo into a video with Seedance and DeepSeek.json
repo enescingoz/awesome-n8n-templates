@@ -1,0 +1,445 @@
+{
+  "name": "Turn a product photo into a video with Seedance and DeepSeek",
+  "nodes": [
+    {
+      "id": "read-me",
+      "name": "Read Me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        20
+      ],
+      "parameters": {
+        "content": "## Turn a product photo into a video\n\nFor online sellers who have product photos but no videos. Uses built-in nodes only, on n8n Cloud or self-hosted.\n\n### How it works\n1. A form takes a product name, a public photo link and a video shape.\n2. DeepSeek writes one camera move for the product.\n3. Seedance makes a 5 second video that starts from your photo.\n4. The workflow checks every 15 seconds until the video is ready.\n5. The form gives you the video, or tells you what went wrong.\n\n### Setup\n1. [Create a NodeHelix key](https://nodehelix.io/register?utm_source=n8n&utm_medium=template) and add balance. Videos are charged per second. [Current prices](https://nodehelix.io/pricing?utm_source=n8n&utm_medium=template).\n2. Make a **Bearer Auth** credential and paste the key as the token.\n3. Choose it in **Write Video Idea**, **Start Video** and **Check Video**.\n4. Run the workflow and open the form.\n\n### Customization\nChange the video length and size in **Start Video**. Change the style of the camera move in **Write Video Idea**.\n\n### Limits\n- The photo link must be public.\n- Photos with a clear real face are refused. A refused video is refunded.",
+        "width": 440,
+        "height": 880
+      }
+    },
+    {
+      "id": "a3f1c0de-0001-4a00-8000-000000000002",
+      "name": "Note Result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1370,
+        60
+      ],
+      "parameters": {
+        "content": "## 4. Result\nGives the finished video in the form, or shows the reason if it failed.",
+        "width": 490,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "a3f1c0de-0001-4a00-8000-000000000001",
+      "name": "Note Form",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        60
+      ],
+      "parameters": {
+        "content": "## 1. Form\nCollects the product name, photo link and video shape.",
+        "width": 210,
+        "height": 420,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-idea",
+      "name": "Note Idea",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        190,
+        60
+      ],
+      "parameters": {
+        "content": "## 2. Idea\nDeepSeek writes the camera move.",
+        "width": 220,
+        "height": 420,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-video",
+      "name": "Note Video",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        430,
+        60
+      ],
+      "parameters": {
+        "content": "## 3. Video\nSeedance animates the photo. The loop checks every 15 seconds and gives up after 15 minutes. Leave *Retry On Fail* off for **Start Video**: a retry makes and charges a new video.",
+        "width": 920,
+        "height": 420,
+        "color": 7
+      }
+    },
+    {
+      "id": "product-form",
+      "name": "Product Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Turn a product photo into a video",
+        "formDescription": "Making the video usually takes a few minutes. Keep this page open.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product name",
+              "placeholder": "Ceramic coffee mug",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Photo link",
+              "placeholder": "https://example.com/mug.jpg",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video shape",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "1:1"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "product-photo-video"
+    },
+    {
+      "id": "write-video-idea",
+      "name": "Write Video Idea",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://nodehelix.io/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'deepseek-v4.1-flash', max_tokens: 2000, messages: [{ role: 'user', content: 'Write one sentence describing a 5 second product video of: ' + $json['Product name'] + '. The first frame is the product photo. Describe one slow camera move and the light. Keep the product unchanged. No people, no text on screen. Reply with the sentence only.' }] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "start-video",
+      "name": "Start Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://nodehelix.io/api/v1/videos/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'seedance-2.0-mini', prompt: $json.choices[0].message.content, duration_seconds: 5, resolution: '720p', aspect_ratio: $('Product Form').item.json['Video shape'], image_url: $('Product Form').item.json['Photo link'] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "wait-15-seconds",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "webhookId": "product-photo-video-wait"
+    },
+    {
+      "id": "check-video",
+      "name": "Check Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "url": "=https://nodehelix.io/api/v1/videos/generations/{{ $('Start Video').first().json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      }
+    },
+    {
+      "id": "still-working",
+      "name": "Still Working?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c0",
+              "leftValue": "={{ ['queued','running'].includes($json.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c1",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "ready",
+      "name": "Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c0",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "download-video",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "give-video",
+      "name": "Give Video",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        200
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Your video is ready",
+        "completionMessage": "The download starts by itself.",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "webhookId": "product-photo-video-end"
+    },
+    {
+      "id": "show-problem",
+      "name": "Show Problem",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        480
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "The video is not ready",
+        "completionMessage": "={{ $json.error_message || ('Status: ' + $json.status + '. Job ID: ' + $json.id) }}",
+        "options": {}
+      },
+      "webhookId": "product-photo-video-problem"
+    }
+  ],
+  "connections": {
+    "Product Form": {
+      "main": [
+        [
+          {
+            "node": "Write Video Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Video Idea": {
+      "main": [
+        [
+          {
+            "node": "Start Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Video": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Check Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Video": {
+      "main": [
+        [
+          {
+            "node": "Still Working?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Working?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready?": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Give Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
