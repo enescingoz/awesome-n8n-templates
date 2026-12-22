@@ -25,7 +25,7 @@
           ]
         }
       },
-      "id": "set-video-url",
+      "id": "set-url",
       "name": "Set Video URL",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -42,12 +42,12 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $json.video_url, format: 'mp3', quality: '720' }) }}",
+        "jsonBody": "={{ JSON.stringify({ url: $('Set Video URL').item.json.video_url, format: 'mp3', quality: '720' }) }}",
         "options": {
-          "timeout": 90000
+          "timeout": 120000
         }
       },
-      "id": "download-audio",
+      "id": "suprsonic-download",
       "name": "Suprsonic: Download Video Audio (MP3)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -58,8 +58,54 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "still-running",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "processing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "still-running",
+      "name": "Still downloading?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.data.retry_after_seconds }}",
+        "unit": "seconds"
+      },
+      "id": "wait",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        500
+      ]
+    },
+    {
+      "parameters": {
         "method": "POST",
-        "url": "https://suprsonic.ai/v1/audio/subtitle",
+        "url": "https://suprsonic.ai/v1/subtitles/generate",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -69,13 +115,13 @@
           "timeout": 90000
         }
       },
-      "id": "generate-srt",
+      "id": "suprsonic-srt",
       "name": "Suprsonic: Generate SRT Subtitles",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        940,
-        300
+        1160,
+        400
       ]
     }
   ],
@@ -106,7 +152,36 @@
       "main": [
         [
           {
+            "node": "Still downloading?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still downloading?": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Suprsonic: Generate SRT Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Suprsonic: Download Video Audio (MP3)",
             "type": "main",
             "index": 0
           }
