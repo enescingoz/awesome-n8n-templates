@@ -1,0 +1,125 @@
+{
+  "name": "Nano (XNO) payment received alert to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Nano (XNO) payment alert (public node, no API key)\n\nChecks a Nano account every 5 minutes and sends a Telegram message for each new incoming payment, with the amount in XNO, the sender and a link to the block on the Nanexplorer explorer.\n\n**Setup**\n1. In *Get account history*, replace the example address with your own `nano_...` address.\n2. Add your Telegram credential to *Send Telegram alert* and set your chat id (replace YOUR_TELEGRAM_CHAT_ID).\n3. Activate the workflow. The first run only remembers the newest block, so old payments are not announced.\n\n**How it works**\nThe HTTP node POSTs the standard `account_history` RPC call to SomeNano's public node (`https://node.somenano.com/proxy`, no key); you can use your own node instead. Amounts come in raw (1 XNO = 10^30 raw) and are converted exactly with BigInt. A payment that was sent but not yet received by the wallet (\"receivable\") appears once the wallet receives it.\n\nDocs: https://docs.nano.org/commands/rpc-protocol/#account_history",
+        "height": 520,
+        "width": 420
+      },
+      "id": "a7d1c0de-0001-4a00-8a00-000000000001",
+      "name": "About this template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "a7d1c0de-0002-4a00-8a00-000000000002",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        120,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://node.somenano.com/proxy",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"action\": \"account_history\", \"account\": \"nano_1nanode8ngaakzbck8smq6ru9bethqwyehomf79sae1k7xd47dkidjqzffeg\", \"count\": \"20\"}",
+        "options": {}
+      },
+      "id": "a7d1c0de-0003-4a00-8a00-000000000003",
+      "name": "Get account history",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the node's account_history answer into one item per NEW incoming payment.\n// The hash of the newest block already seen is kept in the workflow's static data\n// (saved only for active, i.e. scheduled, executions), so each payment is announced once.\nconst RAW_PER_XNO = 10n ** 30n;\nconst toXno = (raw) => {\n  const value = BigInt(raw || '0');\n  const fraction = (value % RAW_PER_XNO).toString().padStart(30, '0').slice(0, 6).replace(/0+$/, '');\n  const xno = `${value / RAW_PER_XNO}${fraction ? '.' + fraction : ''}`;\n  return xno === '0' && value > 0n ? 'less than 0.000001' : xno;\n};\n\nconst answer = $input.first().json;\nif (answer.error) {\n  throw new Error(`Nano node answered: ${answer.error}`);\n}\nconst history = Array.isArray(answer.history) ? answer.history : [];\nconst state = $getWorkflowStaticData('global');\nconst lastSeen = state.lastSeenHash;\n\n// account_history lists the newest block first: stop at the last one already seen.\nconst fresh = [];\nfor (const block of history) {\n  if (block.hash === lastSeen) break;\n  fresh.push(block);\n}\nif (history.length) state.lastSeenHash = history[0].hash;\n\n// On the very first run, only remember where we are: do not announce old payments.\nif (!lastSeen) return [];\n\nreturn fresh\n  .filter((block) => block.type === 'receive')\n  .reverse()\n  .map((block) => ({\n    json: {\n      amount: toXno(block.amount),\n      from: block.account,\n      hash: block.hash,\n      time: new Date(Number(block.local_timestamp) * 1000).toISOString(),\n      explorer: `https://nanexplorer.com/nano/block/${block.hash}`,\n    },\n  }));\n"
+      },
+      "id": "a7d1c0de-0004-4a00-8a00-000000000004",
+      "name": "New incoming payments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=Received {{ $json.amount }} XNO\n\nFrom: {{ $json.from }}\nAt: {{ $json.time }}\nBlock: {{ $json.explorer }}",
+        "additionalFields": {}
+      },
+      "id": "a7d1c0de-0005-4a00-8a00-000000000005",
+      "name": "Send Telegram alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get account history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get account history": {
+      "main": [
+        [
+          {
+            "node": "New incoming payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New incoming payments": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
