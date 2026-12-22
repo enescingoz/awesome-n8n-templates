@@ -7,13 +7,45 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -440,
-        100
+        -500,
+        20
       ],
       "parameters": {
-        "content": "## Turn a product photo into a video\n\nFor online sellers who have product photos but no videos. Fill in a form with a product name and a photo link. You get back a 5 second video that starts from your photo. Works on n8n Cloud and self-hosted, with built-in nodes only.\n\n### Set up\n1. [Create a NodeHelix key](https://nodehelix.io/register?utm_source=n8n&utm_medium=template) and add balance.\n2. Make a **Bearer Auth** credential and paste the key as the token.\n3. Choose it in **Write Video Idea**, **Start Video** and **Check Video**.\n4. Run the workflow and open the form.\n\n### Limits\n- The photo link must be public.\n- Photos with a clear real face are refused. A refused video is refunded and the form shows the reason.\n- One video per form entry, 5 seconds, 720p. Change length and size in **Start Video**.\n\nVideos are charged per second. [Current prices](https://nodehelix.io/pricing?utm_source=n8n&utm_medium=template).",
-        "width": 400,
-        "height": 640
+        "content": "## Turn a product photo into a video\n\nFor online sellers who have product photos but no videos. Uses built-in nodes only, on n8n Cloud or self-hosted.\n\n### How it works\n1. A form takes a product name, a public photo link and a video shape.\n2. DeepSeek writes one camera move for the product.\n3. Seedance makes a 5 second video that starts from your photo.\n4. The workflow checks every 15 seconds until the video is ready.\n5. The form gives you the video, or tells you what went wrong.\n\n### Setup\n1. [Create a NodeHelix key](https://nodehelix.io/register?utm_source=n8n&utm_medium=template) and add balance. Videos are charged per second. [Current prices](https://nodehelix.io/pricing?utm_source=n8n&utm_medium=template).\n2. Make a **Bearer Auth** credential and paste the key as the token.\n3. Choose it in **Write Video Idea**, **Start Video** and **Check Video**.\n4. Run the workflow and open the form.\n\n### Customization\nChange the video length and size in **Start Video**. Change the style of the camera move in **Write Video Idea**.\n\n### Limits\n- The photo link must be public.\n- Photos with a clear real face are refused. A refused video is refunded.",
+        "width": 440,
+        "height": 880
+      }
+    },
+    {
+      "id": "a3f1c0de-0001-4a00-8000-000000000002",
+      "name": "Note Result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1370,
+        60
+      ],
+      "parameters": {
+        "content": "## 4. Result\nGives the finished video in the form, or shows the reason if it failed.",
+        "width": 490,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "a3f1c0de-0001-4a00-8000-000000000001",
+      "name": "Note Form",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        60
+      ],
+      "parameters": {
+        "content": "## 1. Form\nCollects the product name, photo link and video shape.",
+        "width": 210,
+        "height": 420,
+        "color": 7
       }
     },
     {
@@ -23,13 +55,13 @@
       "typeVersion": 1,
       "position": [
         190,
-        140
+        60
       ],
       "parameters": {
-        "content": "### 1. Idea\nDeepSeek writes the camera move.",
+        "content": "## 2. Idea\nDeepSeek writes the camera move.",
         "width": 220,
-        "height": 340,
-        "color": 5
+        "height": 420,
+        "color": 7
       }
     },
     {
@@ -39,13 +71,13 @@
       "typeVersion": 1,
       "position": [
         430,
-        140
+        60
       ],
       "parameters": {
-        "content": "### 2. Video\nSeedance animates the photo. The loop checks every 15 seconds and gives up after 15 minutes. Leave *Retry On Fail* off for **Start Video**: a retry makes and charges a new video.",
-        "width": 940,
-        "height": 340,
-        "color": 4
+        "content": "## 3. Video\nSeedance animates the photo. The loop checks every 15 seconds and gives up after 15 minutes. Leave *Retry On Fail* off for **Start Video**: a retry makes and charges a new video.",
+        "width": 920,
+        "height": 420,
+        "color": 7
       }
     },
     {
