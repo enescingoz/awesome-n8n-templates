@@ -1,0 +1,153 @@
+{
+  "name": "LeadRadar Lite - Zero-API Local Business Scraper (OpenStreetMap)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## LeadRadar Lite — Zero-API Local Business Scraper\nExtracts local businesses for any city and category using free public **OpenStreetMap Nominatim + Overpass API** (no paid Apify or Google Places API key required), normalizes contact fields, and exports an Excel `.xlsx` file.\n\n- Documentation & updates: https://github.com/Seve11en/leadradar-n8n-free-scraper\n- Configure `city`, `radius_meters`, and `category` in `01_Config_Lite` and click Execute.",
+        "height": 200,
+        "width": 720,
+        "color": 4
+      },
+      "id": "911ce9d3-8741-5953-9d2b-b3f4ad9b56de",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-200, -100]
+    },
+    {
+      "parameters": {},
+      "id": "2d7d84fa-e1e7-541e-baad-15fbec253d80",
+      "name": "00_Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-200, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a76c396f-63df-5d83-86a7-8572e5c85d8e",
+              "name": "city",
+              "value": "Madrid, Spain",
+              "type": "string"
+            },
+            {
+              "id": "e7c15225-3364-532b-b4fe-4aa5ba928fd1",
+              "name": "radius_meters",
+              "value": 3000,
+              "type": "number"
+            },
+            {
+              "id": "6e8a7305-238d-57d0-ad9a-7311e37587d0",
+              "name": "category",
+              "value": "dentist",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a6429dd-c193-59d9-b015-d9769b606c72",
+      "name": "01_Config_Lite",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [20, 200]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://nominatim.openstreetmap.org/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "={{ $json.city }}" },
+            { "name": "format", "value": "json" },
+            { "name": "limit", "value": "1" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "User-Agent", "value": "LeadRadarLite-n8n/1.0" }
+          ]
+        },
+        "options": { "timeout": 20000 }
+      },
+      "id": "47a2e6fe-c2e7-5d6d-991b-f0b16d9157f2",
+      "name": "02_Geocode_OSM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('01_Config_Lite').first().json;\nconst geo = $input.first()?.json;\nif (!geo || !geo.lat || !geo.lon) {\n  throw new Error('City not found. Edit city in 01_Config_Lite.');\n}\nconst radius = Math.min(Math.max(parseInt(cfg.radius_meters || 3000, 10), 500), 10000);\nconst cat = String(cfg.category || 'restaurant').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');\nconst query = `[out:json][timeout:30];(nwr[\"amenity\"=\"${cat}\"](around:${radius},${geo.lat},${geo.lon});nwr[\"shop\"=\"${cat}\"](around:${radius},${geo.lat},${geo.lon}););out center tags 50;`;\nreturn [{ json: { overpass_query: query, city: geo.display_name || cfg.city } }];"
+      },
+      "id": "eaacc97c-f0bf-52ec-8c73-93a77a65b485",
+      "name": "03_Build_Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://overpass-api.de/api/interpreter",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "data", "value": "={{ $json.overpass_query }}" }
+          ]
+        },
+        "options": { "timeout": 45000 }
+      },
+      "id": "ac06ab92-d8a5-57fb-8433-49bfe353a116",
+      "name": "04_Fetch_OSM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const elements = $input.first()?.json?.elements || [];\nconst rows = [];\nfor (const el of elements.slice(0, 20)) {\n  const t = el.tags || {};\n  if (!t.name) continue;\n  const lat = el.lat ?? el.center?.lat ?? '';\n  const lon = el.lon ?? el.center?.lon ?? '';\n  rows.push({\n    json: {\n      Business_Name: t.name,\n      Category: t.amenity || t.shop || '',\n      Phone: t.phone || t['contact:phone'] || '',\n      Website: t.website || t['contact:website'] || '',\n      OSM_Email: t.email || t['contact:email'] || '',\n      Google_Maps: lat && lon ? `https://www.google.com/maps/search/?api=1&query=${lat},${lon}` : ''\n    }\n  });\n}\nreturn rows.length ? rows : [{ json: { Business_Name: 'NO_RESULTS_FOUND' } }];"
+      },
+      "id": "cc18bb79-8723-5add-ae28-d1ffd6d3e178",
+      "name": "05_Format_Basic_Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "putOutputFileInField": "data",
+        "options": {
+          "fileName": "={{ 'LeadRadar_Lite_' + $now.format('yyyy-MM-dd') + '.xlsx' }}",
+          "sheetName": "Leads_Lite",
+          "headerRow": true,
+          "compression": false
+        }
+      },
+      "id": "bb5a3c72-0c7e-5b3d-8d4d-63704e91f166",
+      "name": "06_Export_Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1120, 200]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "00_Start": { "main": [[{ "node": "01_Config_Lite", "type": "main", "index": 0 }]] },
+    "01_Config_Lite": { "main": [[{ "node": "02_Geocode_OSM", "type": "main", "index": 0 }]] },
+    "02_Geocode_OSM": { "main": [[{ "node": "03_Build_Query", "type": "main", "index": 0 }]] },
+    "03_Build_Query": { "main": [[{ "node": "04_Fetch_OSM", "type": "main", "index": 0 }]] },
+    "04_Fetch_OSM": { "main": [[{ "node": "05_Format_Basic_Leads", "type": "main", "index": 0 }]] },
+    "05_Format_Basic_Leads": { "main": [[{ "node": "06_Export_Excel", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true },
+  "tags": []
+}
