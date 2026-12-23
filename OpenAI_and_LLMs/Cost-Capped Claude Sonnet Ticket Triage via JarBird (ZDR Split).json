@@ -1,0 +1,388 @@
+{
+  "name": "Cost-Capped Claude Sonnet Ticket Triage via JarBird (ZDR Split)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## JarBird Cost-Capped Claude Sonnet Router (with ZDR Split)\n\n**Setup:**\n1. Set environment variable `JARBIRD_API_KEY` (get a key at https://jarbird.com/app/signup).\n2. Optionally set `TICKET_COST_CAP_USD` (default `0.01`, post-response alert threshold per ticket).\n\n**Privacy & ZDR Split:**\n- Ordinary discount relays can see and may log prompts/responses.\n- Tickets flagged `contains_pii: true` OR matching email/SSN/card/API-key patterns automatically route to `Claude Sonnet via JarBird (ZDR List)` with `{\"provider\": {\"zdr\": true}}` (OpenRouter list price, off discount relays).\n- Public / non-PII tickets route to `Claude Sonnet via JarBird (Spot Relay)`.\n- Review https://jarbird.com/safety/ before deploying to production.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Setup & Privacy Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jarbird-ticket-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "jarbird-ticket-triage-v1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body ?? $input.first().json;\nconst ticketId = String(payload.ticket_id ?? 'unknown');\nconst subject = String(payload.subject ?? '');\nconst body = String(payload.body ?? '');\nconst combined = `${subject}\\n${body}`;\n\n// Conservative PII & secret detectors to keep sensitive payloads off discount relays.\nconst patterns = [\n  { name: 'email', re: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i },\n  { name: 'ssn', re: /\\b\\d{3}-\\d{2}-\\d{4}\\b/ },\n  { name: 'payment_card', re: /\\b(?:\\d[ -]*?){13,19}\\b/ },\n  { name: 'secret_token', re: /\\b(?:sk-[a-zA-Z0-9_-]{12,}|ghp_[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16})\\b/ },\n];\n\nconst matchedSignals = patterns.filter((p) => p.re.test(combined)).map((p) => p.name);\nconst explicitPii = Boolean(payload.contains_pii);\nconst requiresZdr = explicitPii || matchedSignals.length > 0;\n\nreturn [\n  {\n    json: {\n      ticket_id: ticketId,\n      subject,\n      body,\n      customer_tier: String(payload.customer_tier ?? 'standard'),\n      requires_zdr: requiresZdr,\n      routing_lane: requiresZdr ? 'zdr_list' : 'discount_relay',\n      pii_signals: explicitPii ? ['explicit_flag', ...matchedSignals] : matchedSignals,\n      model: String(payload.model ?? 'anthropic/claude-sonnet-5.5'),\n      max_tokens: Number(payload.max_tokens ?? 300),\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Classify PII & Routing Lane",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-zdr-split",
+              "leftValue": "={{ $json.requires_zdr }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Sensitive or PII?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jarbird.com/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.JARBIRD_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Title",
+              "value": "n8n Ticket Triage (ZDR)"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, max_tokens: $json.max_tokens, temperature: 0, provider: { zdr: true }, messages: [ { role: 'system', content: 'Classify the inbound B2B ticket into JSON with keys: priority (P1|P2|P3), category (billing|bug|feature|sales), summary (1 sentence).' }, { role: 'user', content: `Subject: ${$json.subject}\\n\\nBody: ${$json.body}` } ] }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Claude Sonnet via JarBird (ZDR List)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jarbird.com/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.JARBIRD_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Title",
+              "value": "n8n Ticket Triage (Spot Relay)"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, max_tokens: $json.max_tokens, temperature: 0, messages: [ { role: 'system', content: 'Classify the inbound B2B ticket into JSON with keys: priority (P1|P2|P3), category (billing|bug|feature|sales), summary (1 sentence).' }, { role: 'user', content: `Subject: ${$json.subject}\\n\\nBody: ${$json.body}` } ] }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Claude Sonnet via JarBird (Spot Relay)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst ticket = $('Classify PII & Routing Lane').first().json;\nconst capUsd = Number($env.TICKET_COST_CAP_USD || 0.01);\n\nconst content = response?.choices?.[0]?.message?.content ?? '';\nconst usage = response?.usage ?? {};\nconst billedUsd = typeof usage.cost === 'number' ? usage.cost : null;\nconst baselineUsd = typeof usage?.cost_details?.baseline_cost === 'number'\n  ? usage.cost_details.baseline_cost\n  : null;\nconst deltaUsd = (billedUsd !== null && baselineUsd !== null)\n  ? Number((baselineUsd - billedUsd).toFixed(8))\n  : null;\nconst costCapExceeded = billedUsd !== null && billedUsd > capUsd;\n\nreturn [\n  {\n    json: {\n      ticket_id: ticket.ticket_id,\n      routing_lane: ticket.routing_lane,\n      requires_zdr: ticket.requires_zdr,\n      pii_signals: ticket.pii_signals,\n      model: response?.model ?? ticket.model,\n      triage_output: content,\n      receipt: {\n        prompt_tokens: usage.prompt_tokens ?? null,\n        completion_tokens: usage.completion_tokens ?? null,\n        billed_usd: billedUsd,\n        baseline_list_usd: baselineUsd,\n        delta_vs_list_usd: deltaUsd,\n        cost_cap_usd: capUsd,\n        cost_cap_exceeded: costCapExceeded,\n      },\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Extract Triage & Cost Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-cost-cap",
+              "leftValue": "={{ $json.receipt.cost_cap_exceeded }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Cost Cap Exceeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-alert",
+              "name": "alert",
+              "value": "=Ticket {{ $json.ticket_id }} exceeded post-response cost threshold ({{ $json.receipt.billed_usd }} USD > {{ $json.receipt.cost_cap_usd }} USD)",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Format Cost Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1720,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Respond With Cost Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Respond Normal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1720,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Classify PII & Routing Lane",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify PII & Routing Lane": {
+      "main": [
+        [
+          {
+            "node": "Sensitive or PII?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sensitive or PII?": {
+      "main": [
+        [
+          {
+            "node": "Claude Sonnet via JarBird (ZDR List)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claude Sonnet via JarBird (Spot Relay)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Sonnet via JarBird (ZDR List)": {
+      "main": [
+        [
+          {
+            "node": "Extract Triage & Cost Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Sonnet via JarBird (Spot Relay)": {
+      "main": [
+        [
+          {
+            "node": "Extract Triage & Cost Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Triage & Cost Receipt": {
+      "main": [
+        [
+          {
+            "node": "Cost Cap Exceeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cost Cap Exceeded?": {
+      "main": [
+        [
+          {
+            "node": "Format Cost Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Cost Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond With Cost Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1c0f8d90-2b3e-4f19-a6d8-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "jarbird-community-template-v1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "JarBird"
+    },
+    {
+      "name": "Claude"
+    },
+    {
+      "name": "Cost Optimization"
+    },
+    {
+      "name": "ZDR"
+    }
+  ]
+}
