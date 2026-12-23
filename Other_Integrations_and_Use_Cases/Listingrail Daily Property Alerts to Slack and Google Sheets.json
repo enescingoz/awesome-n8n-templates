@@ -1,0 +1,363 @@
+{
+  "name": "Listingrail Daily Property Alerts to Slack and Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Listingrail Daily Property Alerts (22 Portals, 13 Countries)\n\n### Who is it for\nReal estate investors, property managers, relocation teams, and proptech analysts tracking new listings and price cuts on Zillow, Redfin, Zumper, Rightmove, Zoopla, Idealista, Funda, ImmoScout24, and 14 more portals.\n\n### How it works\n1. Runs every morning at 07:00 and reads your search settings from the **Set Search Config** node.\n2. Calls `POST https://listingrail.com/v1/listings/search` using built-in HTTP Request (works on n8n Cloud and self-hosted n8n with zero community nodes).\n3. Compares returned listings against workflow static data by `source:id` to emit only **new listings** and **price drops** (with `drop_amount` and `drop_percent`).\n4. Formats a Slack digest and optionally logs every alert to Google Sheets or a custom webhook.\n\n### How to set up\n1. Get a free Listingrail API key (250 credits/month, no card): https://listingrail.com/#key\n2. Create a **Header Auth** credential in n8n: Name `Authorization`, Value `Bearer re_YOUR_KEY`, and select it on **Search Listingrail API**.\n3. Edit `source`, `location`, `type`, `maxPrice`, `minBeds`, and `limit` in **Set Search Config**.\n4. Enable **Send Slack Alert** or **Append to Google Sheets**, pick your credentials, and **Activate** the workflow (static data persists only on active workflows).\n\n### Requirements & Cost\n1 credit = 1 listing returned. Empty searches and failed portal reads cost 0 credits. Full docs: https://listingrail.com/docs/",
+        "height": 340,
+        "width": 680,
+        "color": 4
+      },
+      "id": "lr-note-overview",
+      "name": "Overview and Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Schedule & Search Settings\nEdit `source` (e.g. `zillow`, `rightmove`, `idealista`, `zumper`), `location`, `type`, and optional filters in **Set Search Config**.",
+        "height": 110,
+        "width": 440,
+        "color": 7
+      },
+      "id": "lr-note-step1",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Fetch & Dedupe\nCalls Listingrail and compares each listing id against `$getWorkflowStaticData('global').listingrailSeen` so only new listings and price cuts trigger alerts.",
+        "height": 110,
+        "width": 460,
+        "color": 7
+      },
+      "id": "lr-note-step2",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 3: Deliver Alerts\nSlack, Google Sheets, and Custom Webhook nodes start disabled so you can test safely before turning on your preferred destination.",
+        "height": 110,
+        "width": 500,
+        "color": 7
+      },
+      "id": "lr-note-step3",
+      "name": "Step 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "lr-schedule-trigger",
+      "name": "Daily at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-source",
+              "name": "source",
+              "value": "zillow",
+              "type": "string"
+            },
+            {
+              "id": "cfg-location",
+              "name": "location",
+              "value": "Austin, TX",
+              "type": "string"
+            },
+            {
+              "id": "cfg-type",
+              "name": "type",
+              "value": "sale",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-price",
+              "name": "maxPrice",
+              "value": 550000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-beds",
+              "name": "minBeds",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "cfg-limit",
+              "name": "limit",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-drop-pct",
+              "name": "minDropPercent",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-notify-rises",
+              "name": "includePriceRises",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-webhook-url",
+              "name": "webhookUrl",
+              "value": "https://example.com/webhook/listingrail-alerts",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lr-set-config",
+      "name": "Set Search Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://listingrail.com/v1/listings/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: $json.source, location: $json.location, type: $json.type, maxPrice: $json.maxPrice || undefined, minBeds: $json.minBeds || undefined, limit: $json.limit || 25 }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "lr-http-search",
+      "name": "Search Listingrail API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.listingrailSeen || typeof staticData.listingrailSeen !== 'object') {\n  staticData.listingrailSeen = {};\n}\nconst seen = staticData.listingrailSeen;\nconst cfg = $('Set Search Config').first().json;\nconst payload = $input.first().json || {};\nconst listings = Array.isArray(payload.listings) ? payload.listings : [];\nconst minDropPct = Number(cfg.minDropPercent ?? 0);\nconst includeRises = Boolean(cfg.includePriceRises);\nconst nowIso = new Date().toISOString();\nconst alerts = [];\n\nfor (const item of listings) {\n  const source = item.source || payload.source || cfg.source;\n  const id = String(item.id || item.url || '');\n  if (!id) continue;\n  const key = `${source}:${id}`;\n  const price = typeof item.price === 'number' ? item.price : null;\n  const prev = seen[key];\n\n  let status = null;\n  let previousPrice = null;\n  let dropAmount = null;\n  let dropPercent = null;\n\n  if (!prev) {\n    status = 'new';\n  } else if (price !== null && typeof prev.price === 'number' && price !== prev.price) {\n    previousPrice = prev.price;\n    if (price < prev.price) {\n      dropAmount = Number((prev.price - price).toFixed(2));\n      dropPercent = prev.price > 0 ? Number(((dropAmount / prev.price) * 100).toFixed(2)) : 0;\n      if (dropPercent >= minDropPct) {\n        status = 'price_drop';\n      }\n    } else if (includeRises) {\n      status = 'price_rise';\n    }\n  }\n\n  seen[key] = {\n    price,\n    last_seen: nowIso,\n    first_seen: prev ? prev.first_seen : nowIso,\n  };\n\n  if (status) {\n    alerts.push({\n      json: {\n        status,\n        id,\n        source,\n        location: payload.location || cfg.location,\n        price,\n        previous_price: previousPrice,\n        drop_amount: dropAmount,\n        drop_percent: dropPercent,\n        currency: item.currency || null,\n        beds: item.beds ?? null,\n        baths: item.baths ?? null,\n        area: item.area ?? null,\n        area_unit: item.area_unit || null,\n        address: item.address || item.title || 'Unknown address',\n        url: item.url || null,\n        seen_at: nowIso,\n        credits_remaining: payload.credits_remaining ?? null,\n      },\n    });\n  }\n}\n\n// Keep static store bounded to 5,000 most recent keys\nconst allKeys = Object.keys(seen);\nif (allKeys.length > 5000) {\n  allKeys\n    .sort((a, b) => String(seen[a].last_seen || '').localeCompare(String(seen[b].last_seen || '')))\n    .slice(0, allKeys.length - 5000)\n    .forEach((k) => delete seen[k]);\n}\n\nreturn alerts;"
+      },
+      "id": "lr-code-dedupe",
+      "name": "Detect New Listings & Price Drops",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((i) => i.json);\nif (items.length === 0) return [];\nconst first = items[0];\nconst newItems = items.filter((i) => i.status === 'new');\nconst dropItems = items.filter((i) => i.status === 'price_drop');\nconst lines = [\n  `*Listingrail Alert: ${first.source} (${first.location})*`,\n  `${newItems.length} new listing(s), ${dropItems.length} price drop(s)`,\n  '',\n];\nfor (const row of items.slice(0, 15)) {\n  const tag = row.status === 'price_drop'\n    ? `DROP -${row.drop_percent}% (${row.previous_price} -> ${row.price} ${row.currency || ''})`\n    : `NEW ${row.price ?? 'n/a'} ${row.currency || ''}`;\n  const beds = row.beds != null ? `${row.beds}bd` : '';\n  lines.push(`* [${tag.trim()}] ${row.address} ${beds} ${row.url || ''}`.trim());\n}\nif (items.length > 15) {\n  lines.push(`...and ${items.length - 15} more alerts.`);\n}\nreturn [{\n  json: {\n    source: first.source,\n    location: first.location,\n    total_alerts: items.length,\n    new_count: newItems.length,\n    price_drop_count: dropItems.length,\n    slack_text: lines.join('\\n'),\n    alerts: items,\n  },\n}];"
+      },
+      "id": "lr-code-digest",
+      "name": "Format Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "text": "={{ $json.slack_text }}",
+        "otherOptions": {}
+      },
+      "id": "lr-slack-notify",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -20
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Alerts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "lr-sheets-append",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        780,
+        120
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set Search Config').first().json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "lr-custom-webhook",
+      "name": "POST Custom Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        120
+      ],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Daily at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set Search Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Config": {
+      "main": [
+        [
+          {
+            "node": "Search Listingrail API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Listingrail API": {
+      "main": [
+        [
+          {
+            "node": "Detect New Listings & Price Drops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect New Listings & Price Drops": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "POST Custom Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "real-estate"
+    },
+    {
+      "name": "listingrail"
+    },
+    {
+      "name": "price-alerts"
+    }
+  ]
+}
