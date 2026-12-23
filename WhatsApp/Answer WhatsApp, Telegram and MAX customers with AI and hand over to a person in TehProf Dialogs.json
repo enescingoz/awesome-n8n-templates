@@ -1,0 +1,397 @@
+{
+  "name": "Answer WhatsApp, Telegram and MAX customers with AI and hand over to a person in TehProf Dialogs",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dialogs-ai",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "dialogs-webhook",
+      "name": "Dialogs webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "dialogs-ai"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the exact text that TehProf Dialogs signed: timestamp.delivery_id.raw_body\nconst item = $input.first();\nconst raw = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8');\nconst h = item.json.headers;\nconst ts = h['x-dialogs-timestamp'] ?? '';\nconst delivery = h['x-dialogs-delivery-id'] ?? '';\nreturn [{ json: { raw, ts, delivery, sent: h['x-dialogs-signature-v2'] ?? '', signed: `${ts}.${delivery}.${raw}` } }];"
+      },
+      "id": "read-delivery",
+      "name": "Read delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signed }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "id": "sign",
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Drop anything not signed by TehProf Dialogs, then keep only new texts from customers\nconst d = $input.first().json;\nconst fresh = Math.abs(Date.now() / 1000 - Number(d.ts)) <= 300;\nconst signed = d.sent.split(',').map((s) => s.trim()).includes(`sha256=${d.signature}`);\nif (!d.ts || !fresh || !signed) return [];\nreturn (JSON.parse(d.raw).messages ?? [])\n  .filter((m) => m.event === 'message.created' && m.direction === 'incoming' && m.source === 'customer')\n  .filter((m) => m.text && !m.metadata?.notice)\n  // in a WhatsApp group the sender differs from the chat: do not answer there\n  .filter((m) => !(m.chat_type === 'whatsapp' && m.sender_phone && m.sender_phone !== m.chat_id))\n  .map((m) => ({ json: m }));"
+      },
+      "id": "customer-texts-only",
+      "name": "Customer texts only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.message_id }}",
+        "options": {}
+      },
+      "id": "skip-repeats",
+      "name": "Skip repeats",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You answer customers of our company in a messenger. Reply in the customer's language, in one to three short sentences.\nUse only these facts:\n{{ $json.company_facts }}\nNever invent prices, dates or promises. If the facts do not answer the question, or the customer asks for a person, return exactly one word: HUMAN"
+        }
+      },
+      "id": "write-an-answer",
+      "name": "Write an answer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1380,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "openai-model",
+      "name": "OpenAI model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.channel_id + ':' + $json.chat_id }}",
+        "contextWindowLength": 10
+      },
+      "id": "chat-memory",
+      "name": "Chat memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1520,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// No answer in the facts, a request for a person or a failed model: send the handover text instead\nconst m = $('Your settings').item.json;\nconst answer = String($json.output ?? '').trim();\nconst human = !answer || /\\bHUMAN\\b/.test(answer);\nreturn { json: { ...m, human, reply: human ? m.handover_text : answer } };"
+      },
+      "id": "prepare-reply",
+      "name": "Prepare reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dialogs.tehprof.kz/api/v1/gw/messages/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel_id: $json.channel_id, chat_type: $json.chat_type, chat_id: $json.chat_id, client_msg_id: \"n8n-\" + $json.message_id, text: $json.reply }) }}",
+        "options": {}
+      },
+      "id": "send-reply",
+      "name": "Send reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "facts",
+              "name": "company_facts",
+              "type": "string",
+              "value": "- We are open Monday to Friday, 9:00 to 18:00.\n- Delivery inside the city takes one day.\n- Prices: https://example.com/prices"
+            },
+            {
+              "id": "handover",
+              "name": "handover_text",
+              "type": "string",
+              "value": "Thank you! A colleague will reply to you here soon."
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "your-settings",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps sales and support teams answer customers who write to a company number in WhatsApp, Telegram or MAX. [TehProf Dialogs](https://dialogs.tehprof.kz/?lang=en&utm_source=n8n&utm_medium=template&utm_content=ai-reply-bot) delivers every new message to the webhook. The workflow checks the signature, skips repeated deliveries and ignores groups, service notices and its own messages.\n\nAn AI agent answers in the customer's language from your facts and remembers the last ten messages of the chat. If the facts have no answer, the customer asks for a person or the model fails, the customer gets your handover text. The team sees the whole conversation in the shared inbox and in Bitrix24, Kommo or 1C.\n\n### Setup\n1. In TehProf Dialogs open **Settings → API** and create a key with the permissions *see lines*, *send messages* and *manage webhooks*. Tick the lines the bot may use.\n2. Create a **Header Auth** credential (`Authorization`: `Bearer gw_…`) and select it in **Send reply**.\n3. Publish the workflow and register its production URL with `PUT https://dialogs.tehprof.kz/api/v1/gw/webhook/`. A ready command is in the [examples repository](https://github.com/tehprof/tehprof-dialogs-api-examples).\n4. Put the returned `hmac_secret` into a **Crypto** credential (field *Hmac Secret*) and select it in **Sign**.\n5. Select your OpenAI credential in **OpenAI model**.\n6. Write your facts and handover text in **Your settings**.\n7. Send a test message from another phone.\n\n### Customization\nReplace the OpenAI node with any other chat model.\n\n### Limitations\nThe bot answers text only. It does not know when a colleague is already replying, so agree on working hours or lines for it. Tested on n8n 3.7.5.",
+        "width": 500,
+        "height": 820,
+        "color": 3
+      },
+      "id": "overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Accept only genuine customer messages\nChecks the signature and its age, then keeps new texts from customers.",
+        "width": 880,
+        "height": 360,
+        "color": 7
+      },
+      "id": "section-1",
+      "name": "Section 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Skip repeats, add your facts\nThe same message is never answered twice.",
+        "width": 440,
+        "height": 360,
+        "color": 7
+      },
+      "id": "section-2",
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        850,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Answer or hand over\nNo answer in the facts means a colleague takes over.",
+        "width": 640,
+        "height": 560,
+        "color": 7
+      },
+      "id": "section-3",
+      "name": "Section 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Reply in the same chat",
+        "width": 240,
+        "height": 360,
+        "color": 7
+      },
+      "id": "section-4",
+      "name": "Section 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1950,
+        -180
+      ]
+    }
+  ],
+  "connections": {
+    "Dialogs webhook": {
+      "main": [
+        [
+          {
+            "node": "Read delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read delivery": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign": {
+      "main": [
+        [
+          {
+            "node": "Customer texts only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer texts only": {
+      "main": [
+        [
+          {
+            "node": "Skip repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip repeats": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write an answer": {
+      "main": [
+        [
+          {
+            "node": "Prepare reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare reply": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write an answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Write an answer",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Write an answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
