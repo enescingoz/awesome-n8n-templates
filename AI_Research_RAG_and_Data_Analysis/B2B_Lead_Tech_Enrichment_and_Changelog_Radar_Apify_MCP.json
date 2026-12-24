@@ -1,0 +1,121 @@
+{
+  "name": "B2B Lead Tech-Stack Enrichment & Competitor Changelog Radar (Apify MCP)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "domains",
+              "value": "stripe.com,linear.app,vercel.com"
+            },
+            {
+              "name": "changelog_url",
+              "value": "https://linear.app/changelog"
+            }
+          ]
+        }
+      },
+      "id": "set-targets-2",
+      "name": "Set Target Domains & Feed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/chenzhiwei951~company-lead-tech-enricher/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"domains\": {{ $json.domains.split(',').map(d => d.trim()) }}, \"maxPagesPerDomain\": 3}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-enrich-3",
+      "name": "Apify: Enrich B2B Domains & 40+ Tech Stack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/chenzhiwei951~sitemap-rss-changelog-monitor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"urls\": [\"{{ $json.changelog_url }}\"], \"days\": 14, \"maxItems\": 25}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-changelog-4",
+      "name": "Apify: Monitor Competitor Sitemap & Changelog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Target Domains & Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Domains & Feed": {
+      "main": [
+        [
+          {
+            "node": "Apify: Enrich B2B Domains & 40+ Tech Stack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apify: Monitor Competitor Sitemap & Changelog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "ai-agent-data-tools-mcp-v1"
+  }
+}
