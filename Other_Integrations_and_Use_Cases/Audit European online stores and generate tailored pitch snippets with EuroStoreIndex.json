@@ -1,0 +1,164 @@
+{
+  "name": "EuroStoreIndex — EU Store Audit & Cold Pitch Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## EuroStoreIndex — EU Store Audit & Pitch Generator\n\nZero API key required.\n\n1. Replace the sample domains in **Seed EU Store Domains** with your own prospect list (Google Sheets, HubSpot, Airtable, or CSV).\n2. Each domain is audited via `GET https://eurostoreindex.com/api/grade?domain=...`.\n3. Stores scoring **below 70** are routed to **Draft Personalized Cold Pitch**.\n\nNeed thousands of verified EU stores at once? Export bulk CSVs from €49 at https://eurostoreindex.com/explorer",
+        "height": 230,
+        "width": 420
+      },
+      "id": "note-audit-01",
+      "name": "Workflow Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 40]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-01",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const domains = [\n  'pccomponentes.com',\n  'tiendanimal.es',\n  'tradeinn.com',\n  'bergfreunde.de',\n  'coolblue.nl'\n];\n\nreturn domains.map((domain) => ({ json: { domain } }));"
+      },
+      "id": "code-domains-01",
+      "name": "Seed EU Store Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://eurostoreindex.com/api/grade",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "http-grade-01",
+      "name": "Grade Store (EuroStoreIndex)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-score-lt-70",
+              "leftValue": "={{ Number($json.totalScore ?? $json.score ?? 100) }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-low-score-01",
+      "name": "Filter Score < 70",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [960, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const d = item.json;\n  const domain = d.domain || d.row?.domain || 'unknown-store';\n  const country = d.countryName || d.country || d.row?.country || 'Europe';\n  const platform = d.platform || d.row?.platform || 'your e-commerce platform';\n  const score = d.totalScore ?? d.score ?? null;\n  const grade = d.letterGrade || d.grade || 'C';\n  const rawGaps = d.gaps || d.revenueGaps || d.revenue_gaps || [];\n  const gaps = Array.isArray(rawGaps)\n    ? rawGaps.map((g) => (typeof g === 'string' ? g : g.title || g.detail || '')).filter(Boolean)\n    : [];\n\n  const pitch = d.pitchSnippet || d.pitch_snippet || (\n    `Hi ${domain} team — noticed you're running ${platform} in ${country}.\\n` +\n    `We ran a quick stack audit (score ${score ?? 'N/A'}/100) and spotted ${gaps.length || 'a couple of'} revenue gaps: ${gaps.slice(0, 2).join('; ') || 'BNPL checkout and lifecycle email automation'}.\\n` +\n    `Happy to share a 2-minute teardown of how similar ${country} merchants lift conversion — worth a look?`\n  );\n\n  const segHref = d.similarSegment?.explorerHref || d.similarSegment?.href || '/explorer';\n\n  results.push({\n    json: {\n      domain,\n      country,\n      platform,\n      score,\n      grade,\n      country_percentile: d.countryPercentile ?? null,\n      revenue_gaps: gaps,\n      cold_pitch: pitch,\n      similar_stores_url: segHref.startsWith('http') ? segHref : `https://eurostoreindex.com${segHref}`\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "code-pitch-01",
+      "name": "Draft Personalized Cold Pitch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1220, 260]
+    }
+  ],
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Seed EU Store Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seed EU Store Domains": {
+      "main": [
+        [
+          {
+            "node": "Grade Store (EuroStoreIndex)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grade Store (EuroStoreIndex)": {
+      "main": [
+        [
+          {
+            "node": "Filter Score < 70",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Score < 70": {
+      "main": [
+        [
+          {
+            "node": "Draft Personalized Cold Pitch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "eurostoreindex"
+    },
+    {
+      "name": "lead-generation"
+    }
+  ]
+}
