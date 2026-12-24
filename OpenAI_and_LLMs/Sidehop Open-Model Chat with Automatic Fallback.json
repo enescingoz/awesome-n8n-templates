@@ -1,0 +1,151 @@
+{
+  "name": "Sidehop Open-Model Chat with Automatic Fallback",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sidehop open-model chat with automatic fallback\n\n**What it does:** answers chat messages with `glm-5.3` on Sidehop. If that call errors, the Basic LLM Chain retries the same message on `deepseek-v4.1-flash`. Both models go through one OpenAI-compatible key and one Base URL (`https://api.sidehop.com/v1`).\n\n### Setup\n1. Create a key at https://sidehop.com/dashboard/keys/\n2. **Credentials > New > OpenAI**. API Key: your Sidehop key. Base URL: `https://api.sidehop.com/v1`. Select this credential in both model nodes.\n3. Click **Open chat** and send a message.\n\n### Change models\nSet any model ID from https://sidehop.com/models/ in the two model nodes, for example `kimi-k3.1-pro`, `qwen4-35b-a3b`, or an uncensored model such as `deepseek-v4.1-flash-uncensored`.\n\nhttps://sidehop.com",
+        "height": 520,
+        "width": 440,
+        "color": 4
+      },
+      "id": "5d1e7a40-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5d1e7a40-0000-4000-8000-000000000002",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5d1e7a40-0000-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "needsFallback": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a concise, helpful assistant. Answer in plain text."
+            }
+          ]
+        }
+      },
+      "id": "5d1e7a40-0000-4000-8000-000000000003",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "glm-5.3"
+        },
+        "options": {}
+      },
+      "id": "5d1e7a40-0000-4000-8000-000000000004",
+      "name": "Sidehop GLM 5.3 (primary)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Sidehop (OpenAI-compatible)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "deepseek-v4.1-flash"
+        },
+        "options": {}
+      },
+      "id": "5d1e7a40-0000-4000-8000-000000000005",
+      "name": "Sidehop DeepSeek V4.1 Flash (fallback)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Sidehop (OpenAI-compatible)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sidehop GLM 5.3 (primary)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sidehop DeepSeek V4.1 Flash (fallback)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Sidehop"
+    }
+  ]
+}
