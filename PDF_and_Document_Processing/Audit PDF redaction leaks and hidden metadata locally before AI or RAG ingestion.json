@@ -1,0 +1,298 @@
+{
+  "name": "Audit PDF redaction leaks and hidden metadata locally before AI or RAG ingestion",
+  "nodes": [
+    {
+      "id": "Sticky Note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -140
+      ],
+      "parameters": {
+        "color": 1,
+        "width": 540,
+        "height": 760,
+        "content": "## Audit PDF redaction leaks & hidden metadata locally\n\n**Who it is for**\nTeams running n8n PDF, legal, HR, compliance, or RAG pipelines who want to verify that a redacted PDF does not still contain selectable text under black-box rectangles, residual DocInfo/XMP author metadata, or incremental `%%EOF` revision history before sending the file to an LLM or external recipient.\n\n**How it works**\n1. **Receive PDF Webhook** accepts a POST JSON payload with `pdf_base64` (required, <= 5 MiB), optional `filename`, optional `canary` (a redacted string to prove is absent), and optional `fail_on` (`high` | `medium` | `low`, default `high`).\n2. **Validate Request & Build MCP Payload** rejects empty/invalid requests early and builds a JSON-RPC 2.0 `tools/call` payload for `audit_pdf_bytes_locally`.\n3. **Audit PDF Locally via Sophon MCP** posts the bytes to your local/self-hosted MIT Sophon MCP server (`http://127.0.0.1:3333/mcp`) \u2014 zero cloud uploads and zero external API keys.\n4. **Evaluate Risk Threshold** reads `risk_level` (`clean` / `low` / `medium` / `high`) and signals (`possible_overlay_redaction_risk`, `canary_found_in_bytes`, `info_metadata`, `has_xmp_metadata`, `incremental_updates`).\n5. **Block on Risk?** responds `422` with the structured findings when risk reaches `fail_on`, or `200` when clean so downstream AI/RAG steps can proceed safely.\n\n**How to set it up (zero API keys, 100% local)**\n- Run the MIT-licensed Sophon MCP server locally alongside self-hosted n8n:\n  `git clone https://github.com/Sophon-LLC/sophon-mcp && cd sophon-mcp && node src/index.mjs --http --port 3333`\n  (or via the included `Dockerfile`).\n- Optional: set `SOPHON_MCP_URL` in n8n env vars if running on another internal container hostname (default `http://127.0.0.1:3333/mcp`).\n- No third-party cloud API keys or paid accounts are required.\n\n**How to customise it**\n- Connect a Slack/Email alert node before **Respond 422 Blocked**, or chain the **Passed** branch directly into your RAG embedding / Drive upload workflow.\n\n*Disclosure: I am affiliated with Sophon LLC, the maintainer of the MIT-licensed Sophon MCP server (https://github.com/Sophon-LLC/sophon-mcp).*"
+      }
+    },
+    {
+      "id": "node-webhook",
+      "name": "Receive PDF Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        40,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pdf-redaction-audit",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-validate",
+      "name": "Validate Request & Build MCP Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = (input && typeof input.body === 'object' && input.body !== null) ? input.body : input;\nconst pdfBase64 = typeof body.pdf_base64 === 'string' ? body.pdf_base64.trim() : '';\nconst filename = typeof body.filename === 'string' && body.filename.trim() ? body.filename.trim() : 'document.pdf';\nconst canary = typeof body.canary === 'string' ? body.canary : '';\nconst rawFailOn = String(body.fail_on || 'high').toLowerCase();\nconst failOn = ['high', 'medium', 'low'].includes(rawFailOn) ? rawFailOn : 'high';\n\nif (!pdfBase64) {\n  return [{ json: { valid: false, error: 'Missing required field: pdf_base64', filename, fail_on: failOn } }];\n}\n\nconst args = { pdf_base64: pdfBase64 };\nif (canary) args.canary = canary;\n\nreturn [{\n  json: {\n    valid: true,\n    filename,\n    fail_on: failOn,\n    mcp_payload: {\n      jsonrpc: '2.0',\n      id: 1,\n      method: 'tools/call',\n      params: {\n        name: 'audit_pdf_bytes_locally',\n        arguments: args\n      }\n    }\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "node-if-valid",
+      "name": "Input Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        520,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-resp-invalid",
+      "name": "Respond 422 Invalid Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        380
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'invalid_request', error: $json.error }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "node-mcp-http",
+      "name": "Audit PDF Locally via Sophon MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SOPHON_MCP_URL || 'http://127.0.0.1:3333/mcp' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.mcp_payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "node-eval",
+      "name": "Evaluate Risk Threshold",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const reqMeta = $('Validate Request & Build MCP Payload').first().json;\nconst rpc = $input.first().json || {};\nconst res = rpc.result || {};\nlet audit = res.structuredContent;\nif (!audit && Array.isArray(res.content) && res.content[0] && res.content[0].text) {\n  try { audit = JSON.parse(res.content[0].text); } catch { audit = {}; }\n}\naudit = audit || {};\n\nconst rank = { clean: 0, low: 1, medium: 2, high: 3 };\nconst riskLevel = String(audit.risk_level || 'high').toLowerCase();\nconst threshold = reqMeta.fail_on || 'high';\nconst blocked = Boolean(res.isError) || (rank[riskLevel] ?? 3) >= (rank[threshold] ?? 3);\n\nreturn [{\n  json: {\n    filename: reqMeta.filename,\n    fail_on: threshold,\n    risk_level: riskLevel,\n    blocked,\n    findings: audit.findings || [],\n    signals: audit.signals || {},\n    note: audit.note || null\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "node-if-risk",
+      "name": "Block on Risk?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-risk",
+              "leftValue": "={{ $json.blocked }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-resp-blocked",
+      "name": "Respond 422 Blocked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        20
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'blocked', filename: $json.filename, risk_level: $json.risk_level, fail_on: $json.fail_on, findings: $json.findings, signals: $json.signals }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "node-resp-clean",
+      "name": "Respond 200 Clean",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        220
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'passed', filename: $json.filename, risk_level: $json.risk_level, fail_on: $json.fail_on, signals: $json.signals }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive PDF Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Request & Build MCP Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request & Build MCP Payload": {
+      "main": [
+        [
+          {
+            "node": "Input Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Valid?": {
+      "main": [
+        [
+          {
+            "node": "Audit PDF Locally via Sophon MCP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 422 Invalid Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit PDF Locally via Sophon MCP": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Risk Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Risk Threshold": {
+      "main": [
+        [
+          {
+            "node": "Block on Risk?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Block on Risk?": {
+      "main": [
+        [
+          {
+            "node": "Respond 422 Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 Clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Zero-API-key, offline PDF redaction-leak and hidden metadata gate for self-hosted n8n using the MIT Sophon MCP server before AI/RAG ingestion or sharing."
+  }
+}
