@@ -1,0 +1,311 @@
+{
+  "name": "SEC EDGAR Form D Startup Funding Alerts (Apify -> Google Sheets + Telegram & Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEC EDGAR Form D Startup Funding Alerts\n\n**Powered by:** [SEC EDGAR Form D MCP Actor on Apify](https://apify.com/neyugn/sec-edgar-form-d-mcp) (Zero proxies · Official SEC XML)\n\n### 3-Minute Setup\n1. Set `APIFY_TOKEN` in your n8n environment variables (or switch the HTTP Request node to n8n HTTP Header Auth credentials).\n2. Replace `REPLACE_WITH_GOOGLE_SHEET_ID` in **Upsert Startup Funding Sheet** with your Google Sheet ID (`FundingFeed` tab with columns: `accessionNumber`, `fileDate`, `entityName`, `industryGroup`, `totalAmountSoldUsd`, `totalOfferingAmountUsd`, `totalInvestors`, `location`, `leadExecutives`, `xmlUrl`).\n3. Configure your Telegram (`TELEGRAM_ALERT_CHAT_ID`) and/or Slack channel credential, or disable whichever alert channel you don't use.\n\n*Tip: `excludePooledFunds: true` filters out VC/PE investment funds so only operating startups trigger alerts.*",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "node-sticky-setup",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "Daily 08:00 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst endDate = now.toISOString().slice(0, 10);\nconst start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\nconst startDate = start.toISOString().slice(0, 10);\nconst rawMin = $env && $env.MIN_FUNDING_USD !== undefined && String($env.MIN_FUNDING_USD).trim() !== '' ? Number($env.MIN_FUNDING_USD) : 500000;\nconst minAmountSoldUsd = Number.isFinite(rawMin) && rawMin >= 0 ? rawMin : 500000;\nconst rawMax = $env && $env.MAX_FORM_D_FILINGS !== undefined && String($env.MAX_FORM_D_FILINGS).trim() !== '' ? Number($env.MAX_FORM_D_FILINGS) : 25;\nconst maxFilings = Number.isFinite(rawMax) && rawMax > 0 ? Math.min(Math.floor(rawMax), 50) : 25;\nreturn [{\n  json: {\n    apifyInput: {\n      startDate,\n      endDate,\n      forms: ['D', 'D/A'],\n      maxFilings,\n      minAmountSoldUsd,\n      excludePooledFunds: true\n    }\n  }\n}];"
+      },
+      "id": "node-build-input",
+      "name": "Build Date Window & Apify Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/neyugn~sec-edgar-form-d-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.apifyInput) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "node-run-apify-edgar",
+      "name": "Run SEC EDGAR Form D Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawMin = $env && $env.MIN_FUNDING_USD !== undefined && String($env.MIN_FUNDING_USD).trim() !== '' ? Number($env.MIN_FUNDING_USD) : 500000;\nconst minSold = Number.isFinite(rawMin) && rawMin >= 0 ? rawMin : 500000;\nconst rawItems = $input.all().map((i) => i.json);\nconst seen = new Set();\nconst qualifying = [];\n\nfor (const f of rawItems) {\n  if (!f || !f.entityName || !f.accessionNumber) continue;\n  if (seen.has(f.accessionNumber)) continue;\n  seen.add(f.accessionNumber);\n\n  const industry = String(f.industryGroup || 'Unknown');\n  if (industry.toLowerCase().includes('pooled investment fund')) continue;\n\n  const sold = Number(f.totalAmountSoldUsd || 0);\n  if (sold < minSold) continue;\n\n  const execs = Array.isArray(f.executives)\n    ? f.executives.slice(0, 2).map((e) => e.name).filter(Boolean).join(', ')\n    : '';\n  const location = [f.city, f.stateOrCountry].filter(Boolean).join(', ');\n  const soldFormatted = `$${sold.toLocaleString('en-US')}`;\n\n  qualifying.push({\n    json: {\n      is_qualifying: true,\n      accessionNumber: f.accessionNumber,\n      fileDate: f.fileDate || '',\n      formType: f.formType || 'D',\n      entityName: f.entityName,\n      industryGroup: industry,\n      totalAmountSoldUsd: sold,\n      totalOfferingAmountUsd: f.totalOfferingAmountUsd ?? null,\n      totalInvestors: f.totalInvestors ?? 0,\n      location,\n      leadExecutives: execs,\n      xmlUrl: f.xmlUrl || '',\n      alertText: `[SEC Form ${f.formType || 'D'}] ${f.entityName} (${industry}) raised ${soldFormatted} (${f.totalInvestors ?? 0} investors) | ${location} | Execs: ${execs || 'N/A'} | ${f.xmlUrl || ''}`\n    }\n  });\n}\n\nif (qualifying.length === 0) {\n  return [{ json: { is_qualifying: false } }];\n}\nreturn qualifying;"
+      },
+      "id": "node-filter-startups",
+      "name": "Filter Operating Startups & Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-is-qualifying",
+              "leftValue": "={{ $json.is_qualifying }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-qualifying",
+      "name": "Has Qualifying Funding Rounds?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FundingFeed",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "accessionNumber"
+          ],
+          "value": {
+            "accessionNumber": "={{ $json.accessionNumber }}",
+            "fileDate": "={{ $json.fileDate }}",
+            "entityName": "={{ $json.entityName }}",
+            "industryGroup": "={{ $json.industryGroup }}",
+            "totalAmountSoldUsd": "={{ $json.totalAmountSoldUsd }}",
+            "totalOfferingAmountUsd": "={{ $json.totalOfferingAmountUsd }}",
+            "totalInvestors": "={{ $json.totalInvestors }}",
+            "location": "={{ $json.location }}",
+            "leadExecutives": "={{ $json.leadExecutives }}",
+            "xmlUrl": "={{ $json.xmlUrl }}"
+          }
+        }
+      },
+      "id": "node-upsert-sheets",
+      "name": "Upsert Startup Funding Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1480,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_ALERT_CHAT_ID || 'REPLACE_WITH_CHAT_ID' }}",
+        "text": "={{ $('Filter Operating Startups & Dedupe').item.json.alertText }}"
+      },
+      "id": "node-telegram-alert",
+      "name": "Notify Deal-Flow on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1740,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $('Filter Operating Startups & Dedupe').item.json.alertText }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-alert",
+      "name": "Notify Deal-Flow on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1740,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-noop-none",
+      "name": "No Qualifying Filings",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 UTC Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Date Window & Apify Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Date Window & Apify Input": {
+      "main": [
+        [
+          {
+            "node": "Run SEC EDGAR Form D Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SEC EDGAR Form D Actor": {
+      "main": [
+        [
+          {
+            "node": "Filter Operating Startups & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Operating Startups & Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Has Qualifying Funding Rounds?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Qualifying Funding Rounds?": {
+      "main": [
+        [
+          {
+            "node": "Upsert Startup Funding Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Qualifying Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Startup Funding Sheet": {
+      "main": [
+        [
+          {
+            "node": "Notify Deal-Flow on Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Deal-Flow on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
