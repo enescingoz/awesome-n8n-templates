@@ -1,0 +1,282 @@
+{
+  "name": "Software Release Notes & Changelog Card Generator (Binary PNG)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps SaaS teams, open-source maintainers, and developer advocates generate deterministic 1200x675 release announcement PNG cards for GitHub Releases, Discord, Slack, and X. Run it manually with sample release notes or trigger it from an incoming JSON webhook. It normalizes the version badge, release date, headline, and three bullet highlights, calls LocaFact Render (`POST https://locafact.com/v1/render`), and outputs a binary PNG file while isolating HTTP failures on a dedicated error branch.\n\n### Setup\nNo account or API key is required for immediate testing. Click Execute workflow to render a watermarked preview PNG from the built-in sample release (anonymous free previews support up to 50 watermarked renders/month; rate-limited to 60 renders/hour per IP). To accept automated release payloads, activate the workflow and POST JSON fields (`version`, `title`, `item1`, `item2`, `item3`) to **Receive Release Webhook**. For watermark-free production cards, add an n8n Header Auth credential (`Name: X-API-Key`) on **Render Changelog Card PNG**—never hardcode keys. Pricing: $39 one-time for 3,000 watermark-free renders, never expires (no monthly refill).\n\n### Customization\nEdit **Set Release Version & Highlights** to update default release text, `brand`, `theme` (`dark`, `light`, `midnight`, `warm`), or `accent` hex color, or switch `template` to `og-saas` for a 1200x630 OpenGraph layout. Route the binary PNG output to Discord, Slack, or X, and connect **Capture Changelog Render Error** to your alerting channel.",
+        "height": 540,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-changelog",
+      "name": "Workflow Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger and prepare release notes\nAccepts manual one-click preview runs or JSON webhook payloads and maps version, date, title, and three highlights into clean template fields.",
+        "height": 440,
+        "width": 580,
+        "color": 7
+      },
+      "id": "sticky-stage-changelog-1",
+      "name": "Stage 1 Note — Trigger & Prepare Release Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Render release PNG and isolate errors\nGenerates a deterministic binary PNG via LocaFact Render and forwards failed HTTP responses to a structured error summary node.",
+        "height": 440,
+        "width": 580,
+        "color": 7
+      },
+      "id": "sticky-stage-changelog-2",
+      "name": "Stage 2 Note — Render Card & Handle Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger-changelog-1",
+      "name": "Run Release Card Preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "release-changelog-card",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger-changelog-2",
+      "name": "Receive Release Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chg-template",
+              "name": "template",
+              "value": "changelog-card",
+              "type": "string"
+            },
+            {
+              "id": "chg-version",
+              "name": "version",
+              "value": "={{ ($json.body?.version || $json.version || 'v2.4.0').slice(0, 12) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-date",
+              "name": "date",
+              "value": "={{ ($json.body?.date || $json.date || 'December 2026').slice(0, 24) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-title",
+              "name": "title",
+              "value": "={{ ($json.body?.title || $json.title || 'Batch Render API & Streamable MCP Support').slice(0, 72) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-item1",
+              "name": "item1",
+              "value": "={{ ($json.body?.item1 || $json.item1 || 'Render deterministic social cards from structured JSON').slice(0, 68) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-item2",
+              "name": "item2",
+              "value": "={{ ($json.body?.item2 || $json.item2 || 'Connect Claude Desktop and Cursor via Streamable HTTP MCP').slice(0, 68) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-item3",
+              "name": "item3",
+              "value": "={{ ($json.body?.item3 || $json.item3 || 'Bundled Inter and JetBrains Mono fonts with zero headless Chrome').slice(0, 68) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-brand",
+              "name": "brand",
+              "value": "={{ ($json.body?.brand || $json.brand || 'LocaFact Changelog').slice(0, 30) }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-theme",
+              "name": "theme",
+              "value": "={{ $json.body?.theme || $json.theme || 'dark' }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-accent",
+              "name": "accent",
+              "value": "={{ $json.body?.accent || $json.accent || '#10b981' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-changelog-fields-3",
+      "name": "Set Release Version & Highlights",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://locafact.com/v1/render",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: $json.template, format: \"png\", response: \"binary\", params: { version: $json.version, date: $json.date, title: $json.title, item1: $json.item1, item2: $json.item2, item3: $json.item3, brand: $json.brand, theme: $json.theme, accent: $json.accent } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "http-render-changelog-4",
+      "name": "Render Changelog Card PNG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        260
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chg-err-status",
+              "name": "status",
+              "value": "render_failed",
+              "type": "string"
+            },
+            {
+              "id": "chg-err-version",
+              "name": "release_version",
+              "value": "={{ $('Set Release Version & Highlights').item.json.version }}",
+              "type": "string"
+            },
+            {
+              "id": "chg-err-msg",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || $json.message || 'Changelog render request failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-changelog-error-5",
+      "name": "Capture Changelog Render Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Run Release Card Preview": {
+      "main": [
+        [
+          {
+            "node": "Set Release Version & Highlights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Release Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Release Version & Highlights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Release Version & Highlights": {
+      "main": [
+        [
+          {
+            "node": "Render Changelog Card PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Changelog Card PNG": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Capture Changelog Render Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

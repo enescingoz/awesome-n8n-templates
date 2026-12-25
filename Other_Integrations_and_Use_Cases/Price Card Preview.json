@@ -1,0 +1,261 @@
+{
+  "name": "E-Commerce SKU & Discount Price Card Preview (Binary PNG)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps e-commerce operators, agencies, and growth marketers preview deterministic 1200x628 sale and coupon banners without headless browsers or AI text typos. Triggered manually, it loads sample SKU pricing and promo code fields in a single configuration node, sends structured JSON to LocaFact Render (`POST https://locafact.com/v1/render`), and returns a binary PNG file ready for Shopify, Meta ads, email campaigns, or Google Drive. Failed HTTP calls branch to an error summary node so batches remain easy to inspect.\n\n### Setup\nNo credentials or signup are required to run this preview. Click Execute workflow immediately to generate a watermarked 1200x628 PNG card using the built-in sample product (anonymous free previews support up to 50 watermarked renders/month; rate-limited to 60 renders/hour per IP). Only deterministic SVG templates with bundled Inter and JetBrains Mono fonts are rendered—no generative product photography. For watermark-free production banners, attach an n8n Header Auth credential (`Name: X-API-Key`) on **Render Price Promo PNG** without hardcoding secrets. Pricing: $39 one-time for 3,000 watermark-free renders, never expires (no monthly refill).\n\n### Customization\nUpdate **Configure Sample SKU & Discount** with your product title, strikethrough `oldPrice`, sale `newPrice`, `discount`, promo `code`, `brand`, `theme`, and `accent` hex color. Swap the manual trigger for Shopify, WooCommerce, or Google Sheets to render entire catalogs, and connect **Capture Promo Render Failure** to Slack or email alerts.",
+        "height": 540,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-price",
+      "name": "Workflow Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Prepare SKU and promo fields\nStarts on demand and centralizes product headline, original price, sale price, discount badge, and promo code in one editable node.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      },
+      "id": "sticky-stage-price-1",
+      "name": "Stage 1 Note — Define Sample SKU Data",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Generate promo PNG and catch errors\nPosts structured SKU fields to LocaFact Render for a binary 1200x628 PNG and routes HTTP failures to a dedicated error summary branch.",
+        "height": 440,
+        "width": 580,
+        "color": 7
+      },
+      "id": "sticky-stage-price-2",
+      "name": "Stage 2 Note — Render Banner & Handle Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger-price-1",
+      "name": "Run Price Card Preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "price-template",
+              "name": "template",
+              "value": "ecommerce-promo",
+              "type": "string"
+            },
+            {
+              "id": "price-brand",
+              "name": "brand",
+              "value": "ROASTCRAFT STUDIO",
+              "type": "string"
+            },
+            {
+              "id": "price-title",
+              "name": "title",
+              "value": "Minimalist Ceramic Pour-Over Set",
+              "type": "string"
+            },
+            {
+              "id": "price-subtitle",
+              "name": "subtitle",
+              "value": "Hand-glazed stoneware dripper and insulated server. Free express shipping.",
+              "type": "string"
+            },
+            {
+              "id": "price-discount",
+              "name": "discount",
+              "value": "40% OFF",
+              "type": "string"
+            },
+            {
+              "id": "price-old",
+              "name": "oldPrice",
+              "value": "$89",
+              "type": "string"
+            },
+            {
+              "id": "price-new",
+              "name": "newPrice",
+              "value": "$53",
+              "type": "string"
+            },
+            {
+              "id": "price-code",
+              "name": "code",
+              "value": "SPRING40",
+              "type": "string"
+            },
+            {
+              "id": "price-theme",
+              "name": "theme",
+              "value": "dark",
+              "type": "string"
+            },
+            {
+              "id": "price-accent",
+              "name": "accent",
+              "value": "#f43f5e",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-sku-fields-2",
+      "name": "Configure Sample SKU & Discount",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://locafact.com/v1/render",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: $json.template, format: \"png\", response: \"binary\", params: { brand: $json.brand, title: $json.title, subtitle: $json.subtitle, discount: $json.discount, oldPrice: $json.oldPrice, newPrice: $json.newPrice, code: $json.code, theme: $json.theme, accent: $json.accent } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "http-render-price-3",
+      "name": "Render Price Promo PNG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        220
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "price-err-status",
+              "name": "status",
+              "value": "render_failed",
+              "type": "string"
+            },
+            {
+              "id": "price-err-sku",
+              "name": "sku_title",
+              "value": "={{ $('Configure Sample SKU & Discount').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "price-err-code",
+              "name": "promo_code",
+              "value": "={{ $('Configure Sample SKU & Discount').item.json.code }}",
+              "type": "string"
+            },
+            {
+              "id": "price-err-msg",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || $json.message || 'Promo render request failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-price-error-4",
+      "name": "Capture Promo Render Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Run Price Card Preview": {
+      "main": [
+        [
+          {
+            "node": "Configure Sample SKU & Discount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Sample SKU & Discount": {
+      "main": [
+        [
+          {
+            "node": "Render Price Promo PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Price Promo PNG": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Capture Promo Render Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
