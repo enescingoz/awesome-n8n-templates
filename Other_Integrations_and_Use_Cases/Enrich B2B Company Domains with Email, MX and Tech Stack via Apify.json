@@ -1,0 +1,156 @@
+{
+  "name": "Enrich B2B Company Domains with Email, MX & Tech Stack via Apify",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2b-manual-trigger",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-460, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this node with Google Sheets, HubSpot, Airtable, or Google Maps Scraper output.\nreturn [\n  { json: { domain: 'copper.com' } },\n  { json: { domain: 'stripe.com' } }\n];"
+      },
+      "id": "b2b-sample-domains",
+      "name": "Company Domains (Replace with Sheets or Maps)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-240, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($json.domain || $json.website || '').trim().toLowerCase();\nconst cleaned = raw.replace(/^[a-z]+:\\/\\//, '').split(/[\\/?#]/)[0].replace(/^www\\./, '').replace(/:\\d+$/, '');\nif (!cleaned || cleaned.length > 253 || !cleaned.includes('.') || cleaned.includes(' ')) {\n  throw new Error('Provide a valid domain or URL (e.g. copper.com)');\n}\nreturn [{ json: { singleDomain: cleaned, maxPagesPerDomain: 5, verifyMx: true, detectTechStack: true } }];"
+      },
+      "id": "b2b-validate-domain",
+      "name": "Normalize & Validate Domain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-20, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/biomee~b2b-domain-lead-enricher/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "0.25"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b2b-apify-enrich",
+      "name": "Enrich Domain (Apify Pure HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-enriched",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "enriched",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-mx",
+              "leftValue": "={{ $json.hasValidMx }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "b2b-filter-mx",
+      "name": "Keep Enriched + Valid MX",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 260]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "domain", "value": "={{ $json.domain }}", "type": "string" },
+            { "id": "f2", "name": "companyName", "value": "={{ $json.companyName }}", "type": "string" },
+            { "id": "f3", "name": "primaryEmail", "value": "={{ $json.primaryEmail }}", "type": "string" },
+            { "id": "f4", "name": "emailCount", "value": "={{ $json.emailCount }}", "type": "number" },
+            { "id": "f5", "name": "emailProvider", "value": "={{ $json.emailProvider }}", "type": "string" },
+            { "id": "f6", "name": "hasSpf", "value": "={{ $json.hasSpf }}", "type": "boolean" },
+            { "id": "f7", "name": "hasDmarc", "value": "={{ $json.hasDmarc }}", "type": "boolean" },
+            { "id": "f8", "name": "techStack", "value": "={{ ($json.techStack || []).join(', ') }}", "type": "string" },
+            { "id": "f9", "name": "linkedin", "value": "={{ $json.socials?.linkedin || '' }}", "type": "string" },
+            { "id": "f10", "name": "isHiring", "value": "={{ $json.isHiring }}", "type": "boolean" },
+            { "id": "f11", "name": "careersUrl", "value": "={{ $json.careersUrl || '' }}", "type": "string" },
+            { "id": "f12", "name": "hasPricingPage", "value": "={{ $json.hasPricingPage }}", "type": "boolean" },
+            { "id": "f13", "name": "hasLlmsTxt", "value": "={{ $json.hasLlmsTxt }}", "type": "boolean" }
+          ]
+        }
+      },
+      "id": "b2b-format-row",
+      "name": "Format Flat CRM Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "content": "## B2B Domain Email, MX & Tech Stack Enricher (Pure HTTP)\n\nTurns any company domain into flat CRM-ready JSON in ~1-3s per domain with **zero browser overhead** (`$0` on 404, unreachable, or parked domains).\n\n### Setup (2 steps)\n1. Create an Apify API token at `https://console.apify.com/settings/integrations`. On **Enrich Domain (Apify Pure HTTP)**, select an n8n **Header Auth** credential with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`.\n2. Replace **Company Domains** with Google Sheets, HubSpot, Airtable, or a Google Maps scrape, then attach your CRM/Sheets node after **Format Flat CRM Row**.\n\n### Actor & Pricing\n- Actor: [biomee/b2b-domain-lead-enricher](https://apify.com/biomee/b2b-domain-lead-enricher?utm_source=n8n&utm_medium=template&utm_campaign=awesome_n8n_templates)\n- PPE: `$0.003` per enriched domain + `$0.001` per MX-verified email (`maxTotalChargeUsd=0.25` cap included).\n- Unreachable / 404 / parked domains cost `$0`.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "b2b-setup-note",
+      "name": "Setup Guide & Pricing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, -140]
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [[{ "node": "Company Domains (Replace with Sheets or Maps)", "type": "main", "index": 0 }]]
+    },
+    "Company Domains (Replace with Sheets or Maps)": {
+      "main": [[{ "node": "Normalize & Validate Domain", "type": "main", "index": 0 }]]
+    },
+    "Normalize & Validate Domain": {
+      "main": [[{ "node": "Enrich Domain (Apify Pure HTTP)", "type": "main", "index": 0 }]]
+    },
+    "Enrich Domain (Apify Pure HTTP)": {
+      "main": [[{ "node": "Keep Enriched + Valid MX", "type": "main", "index": 0 }]]
+    },
+    "Keep Enriched + Valid MX": {
+      "main": [[{ "node": "Format Flat CRM Row", "type": "main", "index": 0 }], []]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
