@@ -1,0 +1,257 @@
+{
+  "name": "01 Email List Hygiene Pipeline (Apify apify-email-mx-verifier)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5b9f2f2d-caf3-507c-89f6-543e078b280e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b54da4bc-8cae-5e36-bd22-ed9020e271d8",
+              "name": "emails",
+              "value": "={{ [\"hello@example.com\", \"google.com\", \"test@mailinator.com\", \"user@gmial.com\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "fc122add-3789-59d6-a71e-7fb062423ada",
+              "name": "domains",
+              "value": "={{ [] }}",
+              "type": "array"
+            },
+            {
+              "id": "a0b585f7-5bb8-558f-aa00-17b06f3d0ce8",
+              "name": "maxConcurrency",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "b1a8ceee-50f8-58e8-ad0d-bb1b317814f8",
+              "name": "dnsTimeoutSeconds",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2115aaa4-6ea0-50f5-9c9c-540f21ed16e6",
+      "name": "Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/0xnut6~apify-email-mx-verifier/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"emails\": Array.isArray($json.emails) ? $json.emails : [\"hello@example.com\", \"google.com\", \"test@mailinator.com\", \"user@gmial.com\"],\n  \"domains\": Array.isArray($json.domains) ? $json.domains : [],\n  \"maxConcurrency\": Number.isFinite(Number($json.maxConcurrency)) ? Number($json.maxConcurrency) : 20,\n  \"dnsTimeoutSeconds\": Number.isFinite(Number($json.dnsTimeoutSeconds)) ? Number($json.dnsTimeoutSeconds) : 5\n}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "dd76eaef-3e44-5fe0-b28d-39f6362068c3",
+      "name": "Run Apify apify-email-mx-verifier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flatten each verification result into a Sheet / CRM-ready row and tag a route.\nconst rows = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  const verdict = r.verdict || 'unknown';\n  const route = verdict === 'deliverable' ? 'clean' : 'review';\n  rows.push({ json: {\n    input: r.input ?? '',\n    email: r.email ?? '',\n    domain: r.domain ?? '',\n    kind: r.kind ?? '',\n    status: r.status ?? '',\n    verdict,\n    deliverability_score: r.deliverabilityScore ?? null,\n    provider: r.provider ?? '',\n    has_mx: Boolean(r.hasMx),\n    spf_present: Boolean(r.spf && r.spf.present),\n    dmarc_policy: (r.dmarc && r.dmarc.policy) || '',\n    is_disposable: Boolean(r.isDisposable),\n    is_role_account: Boolean(r.isRoleAccount),\n    is_free_provider: Boolean(r.isFreeProvider),\n    typo_suggestion: r.typoSuggestion ?? '',\n    reasons: Array.isArray(r.reasons) ? r.reasons.join('; ') : '',\n    charged: Boolean(r.charged),\n    route,\n  }});\n}\nreturn rows;"
+      },
+      "id": "997aed0e-6a11-5db1-9ece-fabca8d2c769",
+      "name": "Format Rows (Sheet / CRM ready)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a668668-6012-5f69-a184-0e48677f5bc1",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "clean",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "581e186d-410b-5ba2-8131-db75f1221f61",
+      "name": "Route Results",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "22df66dd-86d5-536a-bed3-cf998dbca6fc",
+      "name": "Clean List (deliverable)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ef5a8c33-0b87-59f5-b66f-362e8a5a43b7",
+      "name": "Review / Suppress (risky, disposable, undeliverable, errors)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 01 Email List Hygiene Pipeline (Apify apify-email-mx-verifier)\n\n### How it works\nManual Trigger starts the run. The **Inputs** node holds the sample email list. **Run Apify apify-email-mx-verifier** calls the public Actor synchronously and checks MX records, SPF/DMARC setup, disposable domains, role addresses and common typos, without SMTP probing. **Format Rows** flattens each result into Sheet / CRM-ready columns. **Route Results** sends \\`deliverable\\` emails to **Clean List** and risky, disposable, undeliverable or error results to **Review / Suppress**, with \\`typoSuggestion\\` where a domain looks misspelled.\n\n### Setup steps\n1. Get your Apify API token (Apify Console > Settings > API & Integrations) and set the environment variable **APIFY_TOKEN** on your n8n. The HTTP Request node sends the header \\`Authorization = {{ \"Bearer \" + $env.APIFY_TOKEN }}\\`. No token is stored in this file.\n   **Header Auth alternative:** if your n8n blocks $env in expressions, set the HTTP Request node Authentication to *Generic Credential Type > Header Auth*, create a credential: Name \\`Authorization\\` and Value \\`Bearer <your token>\\`, then remove the Authorization header parameter.\n2. Open the **Inputs** node and replace the sample values. Edit the 'emails' list (bare domains are accepted too). Optional: 'domains' for mail-setup checks.\n3. Click **Execute workflow**, then send **Clean List** to your sending tool and **Review / Suppress** to a manual review sheet.\n\n**Actor:** Bulk Email Verifier: MX, SPF, DMARC, Disposable & Typo Check\nhttps://apify.com/0xnut6/apify-email-mx-verifier\n**Endpoint:** POST https://api.apify.com/v2/acts/0xnut6~apify-email-mx-verifier/run-sync-get-dataset-items (synchronous, returns dataset items as a JSON array)\n\n**Accepted input fields (Actor input schema):**\n- emails (array)\n- domains (array)\n- maxConcurrency (integer, min 1, max 100)\n- dnsTimeoutSeconds (number, min 1, max 20)\nRequired: none\n\n**Cost:** Pay-Per-Event, about 0.0005 USD per completed verify-result (see the live Store page for current pricing). Failed or invalid inputs are not charged.\n\nMore tools: https://nutty230.gumroad.com/",
+        "height": 1000,
+        "width": 720,
+        "color": 4
+      },
+      "id": "f431dbfd-b3fe-5096-82ba-2cfcde629afe",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -840
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inputs": {
+      "main": [
+        [
+          {
+            "node": "Run Apify apify-email-mx-verifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify apify-email-mx-verifier": {
+      "main": [
+        [
+          {
+            "node": "Format Rows (Sheet / CRM ready)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Rows (Sheet / CRM ready)": {
+      "main": [
+        [
+          {
+            "node": "Route Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Results": {
+      "main": [
+        [
+          {
+            "node": "Clean List (deliverable)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review / Suppress (risky, disposable, undeliverable, errors)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "0xnut6"
+    },
+    {
+      "name": "apify-email-mx-verifier"
+    }
+  ]
+}
