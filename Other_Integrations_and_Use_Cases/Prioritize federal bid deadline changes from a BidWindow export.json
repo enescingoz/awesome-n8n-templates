@@ -1,0 +1,86 @@
+{
+  "name": "Prioritize federal bid deadline changes from a BidWindow export",
+  "description": "Compare UTC offsets and flag earlier response deadlines from supplied SAM.gov notice reports.",
+  "nodes": [
+    {
+      "name": "Manual test",
+      "id": "c93b13b2-47ef-4bd1-b15c-e84d228da93f",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Fictional bids",
+      "id": "0cd01326-a534-45ed-b63b-b227ddd7d82a",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        100
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"example\":\"Fictional training data. Evaluate as of 2030-01-01T10:00:00Z.\",\"rows\":[{\"solicitation\":\"EX-1\",\"department\":\"Example Department\",\"change\":\"Due sooner\",\"previousDeadline\":\"2030-01-03T12:00:00-05:00\",\"deadlineUTC\":\"2030-01-03T15:00:00Z\",\"status\":\"Verify on SAM.gov\"},{\"solicitation\":\"EX-2\",\"department\":\"Example Department\",\"change\":\"Left screen\",\"deadlineUTC\":null,\"status\":\"Off screen: Absent from latest extract\"},{\"solicitation\":\"EX-3\",\"department\":\"Example Department\",\"change\":\"New to screen\",\"deadlineUTC\":\"2030-01-08T15:00:00Z\",\"status\":\"Verify on SAM.gov\"}]}}];"
+      }
+    },
+    {
+      "name": "Prioritize deadline changes",
+      "id": "13517096-6dc7-472e-ac6f-91dbdad5ea6b",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const rows=$input.all().flatMap(item=>item.json.rows ?? [item.json]);\nfunction instant(value){\n  if(typeof value !== 'string'||!/(Z|[+-]\\d{2}:\\d{2})$/i.test(value))return NaN;\n  return Date.parse(value);\n}\nreturn rows.filter(r=>r.change!=='Unchanged').map(r=>{\n  const due=instant(r.deadlineUTC),prev=instant(r.previousDeadline);\n  let priority=3,action='Check manually';\n  if(r.status==='Verify on SAM.gov'&&due>Date.now()&&['Initial','Revised','Extended','New to screen','Due sooner'].includes(r.change)){\n    if(prev>due){priority=0;action='Earlier by '+((prev-due)/60000)+' minutes'}\n    else if(r.change==='Due sooner'){action='Verify prior cutoff'}\n    else if(prev<due||r.change==='Extended'){priority=2;action='Verify extension'}\n    else{priority=1;action=r.change}\n  }\n  return {json:{...r,priority,action}};\n}).sort((a,b)=>a.json.priority-b.json.priority||instant(a.json.deadlineUTC)-instant(b.json.deadlineUTC));"
+      }
+    },
+    {
+      "id": "1b1af169-d0e0-48b6-b229-dd2c6bfe4a2f",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "width": 790,
+        "height": 260,
+        "content": "## Sort US federal bid deadline changes\nRun the fictional test first. EX-1 moved up 120 minutes. For your data, replace Fictional bids with an upstream JSON dataset or a report containing rows. Priority 0 = earlier, 1 = new or revised, 2 = extension, 3 = manual review. Check all dates and attachments on SAM.gov. No credential or network access required. The sample dates expire in 2030."
+      }
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Fictional bids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fictional bids": {
+      "main": [
+        [
+          {
+            "node": "Prioritize deadline changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
