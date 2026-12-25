@@ -1,0 +1,258 @@
+{
+  "name": "RSS Feed to Branded OpenGraph Social Cards (Binary PNG, No-Signup Preview)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps bloggers, newsletter writers, and developer-relations teams turn every new RSS post into a crisp 1200x630 OpenGraph PNG card ready for WordPress, Slack, Buffer, or S3. The RSS trigger checks your feed hourly, normalizes the post title, author, date, and category into a clean field map, and sends a deterministic JSON request to LocaFact Render (`POST https://locafact.com/v1/render`) to receive a binary PNG file. Failed render calls route to the error-handling branch so transient issues never break downstream publishing.\n\n### Setup\nNo account or API key is required to test. Click Execute workflow right away to render a watermarked preview PNG using the default sample feed (anonymous free previews support up to 50 watermarked renders/month; rate-limited to 60 renders/hour per IP). Before activating, replace the RSS feed URL in **Poll Blog RSS Feed** and update your domain in **Normalize Post Card Fields**. For watermark-free production cards, add an n8n Header Auth credential (`Name: X-API-Key`) on **Render OG Cover PNG**—never hardcode keys in workflow JSON. Watermark-free pricing: $39 one-time for 3,000 watermark-free renders, never expires (no monthly refill).\n\n### Customization\nEdit **Normalize Post Card Fields** to switch `theme` (`light`, `dark`, `midnight`, `warm`), brand `accent` hex color, or swap `og-blog` for any of the 14 deterministic templates. Connect the binary `data` output to Google Drive, S3, WordPress, or Slack, and attach an alert node to **Format Render Error Summary** for failed renders.",
+        "height": 540,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-rss",
+      "name": "Workflow Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Capture and normalize post fields\nPolls the configured RSS feed hourly and maps post metadata plus brand colors into clean fields for the `og-blog` template.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      },
+      "id": "sticky-stage-rss-1",
+      "name": "Stage 1 Note — Capture & Normalize Post",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Render PNG and isolate failures\nCalls LocaFact Render for a binary 1200x630 PNG. Non-default error output routes failed requests to a summary node instead of halting runs.",
+        "height": 440,
+        "width": 580,
+        "color": 7
+      },
+      "id": "sticky-stage-rss-2",
+      "name": "Stage 2 Note — Render PNG & Handle Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://blog.n8n.io/rss/"
+      },
+      "id": "rss-trigger-1",
+      "name": "Poll Blog RSS Feed",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rss-template",
+              "name": "template",
+              "value": "og-blog",
+              "type": "string"
+            },
+            {
+              "id": "rss-category",
+              "name": "category",
+              "value": "NEW ARTICLE",
+              "type": "string"
+            },
+            {
+              "id": "rss-title",
+              "name": "title",
+              "value": "={{ ($json.title || 'New Blog Post').slice(0, 88) }}",
+              "type": "string"
+            },
+            {
+              "id": "rss-author",
+              "name": "author",
+              "value": "={{ ($json.creator || $json.author || 'Editorial Team').slice(0, 32) }}",
+              "type": "string"
+            },
+            {
+              "id": "rss-date",
+              "name": "date",
+              "value": "={{ ($json.pubDate || '').slice(0, 16) || 'Latest Issue' }}",
+              "type": "string"
+            },
+            {
+              "id": "rss-readtime",
+              "name": "readTime",
+              "value": "5 min read",
+              "type": "string"
+            },
+            {
+              "id": "rss-brand",
+              "name": "brand",
+              "value": "yourblog.com",
+              "type": "string"
+            },
+            {
+              "id": "rss-theme",
+              "name": "theme",
+              "value": "light",
+              "type": "string"
+            },
+            {
+              "id": "rss-accent",
+              "name": "accent",
+              "value": "#0ea5e9",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-rss-fields-2",
+      "name": "Normalize Post Card Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://locafact.com/v1/render",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: $json.template, format: \"png\", response: \"binary\", params: { category: $json.category, title: $json.title, author: $json.author, date: $json.date, readTime: $json.readTime, brand: $json.brand, theme: $json.theme, accent: $json.accent } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "http-render-rss-3",
+      "name": "Render OG Cover PNG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        220
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rss-err-status",
+              "name": "status",
+              "value": "render_failed",
+              "type": "string"
+            },
+            {
+              "id": "rss-err-title",
+              "name": "post_title",
+              "value": "={{ $('Normalize Post Card Fields').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "rss-err-msg",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || $json.message || 'Render request failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-rss-error-4",
+      "name": "Format Render Error Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Poll Blog RSS Feed": {
+      "main": [
+        [
+          {
+            "node": "Normalize Post Card Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Post Card Fields": {
+      "main": [
+        [
+          {
+            "node": "Render OG Cover PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render OG Cover PNG": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Format Render Error Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
