@@ -1,0 +1,195 @@
+{
+  "name": "FlowCrate Free Sample — Webhook Retry + Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "free-sample-webhook",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "free-sample-webhook",
+      "name": "Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "free-sample-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) Validate the inbound payload. Required fields: id + url.\n//    Anything missing is routed to the rejection branch (false output).\nconst body = $input.first().json.body ?? $input.first().json;\nconst id = String(body.id ?? '').trim();\nconst url = String(body.url ?? '').trim();\nconst valid = id.length > 0 && /^https?:\\/\\//i.test(url);\nif (!valid) {\n  return [{ json: { valid: false, reason: 'missing id or http(s) url', received: body } }];\n}\nreturn [{ json: { valid: true, id, url } }];"
+      },
+      "id": "free-sample-validate",
+      "name": "Validate Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "free-sample-if",
+      "name": "Payload Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ forwardedId: $json.id, forwardedAt: new Date().toISOString() }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "free-sample-http",
+      "name": "Forward With Retry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, -100],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 2) Build a compact failure alert for the ops channel.\n//    The Forward node is configured with onError=continueErrorOutput,\n//    so its error output lands here after 3 failed attempts.\nconst src = $('Validate Payload').first().json;\nconst err = $input.first().json;\nreturn [{ json: {\n  alert: 'FREE_SAMPLE_FORWARD_FAILED',\n  id: src.id,\n  url: src.url,\n  error: String(err.error?.message ?? err.message ?? 'unknown error').slice(0, 300),\n  failedAt: new Date().toISOString()\n} }];"
+      },
+      "id": "free-sample-alert-prep",
+      "name": "Prepare Failure Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 20]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "free-sample-alert",
+      "name": "Send Ops Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 20],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "content": "## FlowCrate Free Sample\n\n**Webhook → Validate → Retry → Alert**\n\n- Zero credentials required except one env var:\n  - `ALERT_WEBHOOK_URL` — Slack incoming webhook or any JSON endpoint\n- Production patterns demonstrated:\n  - `retryOnFail: true` + `maxTries: 3` + `waitBetweenTries`\n  - `onError: continueErrorOutput` failure branch\n  - Payload validation IF gate\n- Full production blueprints (WhatsApp AI qualifier, invoice OCR,\n  payment webhooks, lead scoring, Slack approvals): https://crateflows.com/workflows\n\nImport: n8n → Workflows → Import from File. Then activate and POST to the webhook URL.",
+        "height": 420,
+        "width": 380,
+        "color": 4
+      },
+      "id": "free-sample-note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, 220]
+    }
+  ],
+  "connections": {
+    "Inbound Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Payload": {
+      "main": [
+        [
+          {
+            "node": "Payload Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload Valid?": {
+      "main": [
+        [
+          {
+            "node": "Forward With Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Forward With Retry": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Prepare Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Failure Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Ops Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateSource": "FlowCrate",
+    "deliveryType": "free-sample",
+    "slug": "webhook-retry-alert-free",
+    "license": "Use freely in your own automations. Attribution appreciated: https://crateflows.com"
+  }
+}
