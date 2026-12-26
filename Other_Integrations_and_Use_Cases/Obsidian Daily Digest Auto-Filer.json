@@ -1,0 +1,204 @@
+{
+  "name": "Obsidian Daily Digest Auto-Filer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Obsidian Daily Digest Auto-Filer\nRuns every morning at 07:30.\nFetches an RSS/Atom feed (`DIGEST_RSS_URL`), summarizes top headlines via local Ollama (`OLLAMA_BASE_URL`, default `http://ollama:11434`) or an optional multi-LLM router (`AI_ROUTER_URL`), and writes a Markdown digest to `/vault/01-Daily-Digests/YYYY-MM-DD-digest.md`.\n\nMIT source & Docker setup: https://github.com/lucasyurisolano-dev/n8n-obsidian-daily-digest\nInteractive Docker Stack Generator: https://lucasyurisolano-dev.github.io/n8n-obsidian-daily-digest/#stack-generator",
+        "height": 240,
+        "width": 520
+      },
+      "id": "8481ea51-cd17-5c45-ae7b-61c21b4e1a4c",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "2a870187-9a32-520a-9759-7b997abc0193",
+      "name": "Daily 07:30 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.DIGEST_RSS_URL || 'https://hnrss.org/frontpage?count=10' }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "7798210a-de51-53b3-831a-bbfede835088",
+      "name": "Fetch RSS Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const xml = String($input.first().json.data || '');\nconst items = [...xml.matchAll(/<item>[\\s\\S]*?<title>(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?<\\/title>[\\s\\S]*?<link>(.*?)<\\/link>[\\s\\S]*?<\\/item>/gi)].slice(0, 8);\nconst list = items.map((m, i) => `${i+1}. ${m[1].trim()} (${m[2].trim()})`).join('\\n');\nconst today = new Date().toISOString().slice(0, 10);\nconst prompt = `Create a crisp Obsidian daily digest in Markdown for ${today}. Group into Top 3 Insights, Actionable Ideas, and Links to Read. Keep it under 280 words.\\n\\nHeadlines:\\n${list || 'No items fetched'}`;\nreturn [{ json: { today, itemCount: items.length, prompt } }];"
+      },
+      "id": "fe086c54-8092-5a48-8e41-059235f2ed5f",
+      "name": "Extract Top Headlines",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AI_ROUTER_URL || (($env.OLLAMA_BASE_URL || 'http://ollama:11434') + '/api/generate') }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $env.AI_ROUTER_URL ? JSON.stringify({ prompt: $json.prompt, system: 'Write clean Obsidian-flavored Markdown with ## headings and bullet lists.' }) : JSON.stringify({ model: $env.OLLAMA_MODEL || 'llama3.2:3b', prompt: 'Write clean Obsidian-flavored Markdown with ## headings and bullet lists.\\n\\n' + $json.prompt, stream: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "22c30f81-30f8-505f-aa9c-76031a2d844c",
+      "name": "Summarize with Free AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Extract Top Headlines').first().json;\nconst body = $input.first().json.reply || $input.first().json.response || 'No summary generated.';\nconst md = `---\\ndate: ${meta.today}\\ntags: [daily-digest, automated, n8n]\\nsources: ${meta.itemCount}\\n---\\n\\n# Daily Digest — ${meta.today}\\n\\n${body}\\n`;\nconst filePath = `/vault/01-Daily-Digests/${meta.today}-digest.md`;\nreturn [{ json: { filePath, today: meta.today }, binary: { data: { data: Buffer.from(md, 'utf8').toString('base64'), mimeType: 'text/markdown', fileName: `${meta.today}-digest.md` } } }];"
+      },
+      "id": "f8648772-0f5c-532c-acf0-dff075b16095",
+      "name": "Format Obsidian Note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.filePath }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "b78661c5-9f33-5247-a992-d669167b2004",
+      "name": "Write to Obsidian Vault",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily 07:30 Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch RSS Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch RSS Feed": {
+      "main": [
+        [
+          {
+            "node": "Extract Top Headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Top Headlines": {
+      "main": [
+        [
+          {
+            "node": "Summarize with Free AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize with Free AI": {
+      "main": [
+        [
+          {
+            "node": "Format Obsidian Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Obsidian Note": {
+      "main": [
+        [
+          {
+            "node": "Write to Obsidian Vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "a6ebcc2e-8509-5a97-bceb-e3ecd0650b87",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "new-year-2027-ai-n8n-bundle"
+  },
+  "tags": [
+    {
+      "name": "free-template"
+    },
+    {
+      "name": "obsidian"
+    },
+    {
+      "name": "n8n"
+    }
+  ]
+}
