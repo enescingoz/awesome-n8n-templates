@@ -1,0 +1,83 @@
+{
+  "name": "Breakout Google Trends and Competitor Google Ads Monitor to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Breakout Google Trends & Competitor Google Ads Monitor to Slack\n\n### Setup (2 minutes)\n1. Add Apify HTTP Header Auth (`Authorization: Bearer YOUR_APIFY_TOKEN`) on both HTTP Request nodes (`$5/month` free credit included on Apify).\n2. Replace `https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK_URL` in the Slack node.\n3. Runs every 4 hours in **Watch Mode (`onlyNewTrends: true`, `$0` dedup)** via pure-HTTP [AdPulse Google Trends](https://apify.com/adpulse/google-trends-fast-scraper) (`minSearchVolume: 50000`), then checks each surging keyword against [AdPulse Google Ads Transparency](https://apify.com/adpulse/google-ads-transparency-fast-scraper) to alert Slack when high-volume breakout topics appear before competitors saturate paid search.",
+        "height": 260,
+        "width": 600,
+        "color": 4
+      },
+      "id": "sticky-0",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 0]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 4 }] }
+      },
+      "id": "schedule-1",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/adpulse~google-trends-fast-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"mode\":\"trending\",\"geo\":\"US\",\"trendingHours\":\"24\",\"minSearchVolume\":50000,\"maxTrends\":15,\"onlyNewTrends\":true,\"compact\":true}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "trends-2",
+      "name": "Fetch New Breakout Trends (Watch Mode)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/adpulse~google-ads-transparency-fast-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"targets\":[\"{{$json.query}}\"],\"resultType\":\"advertisers\",\"region\":\"US\"}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "gads-3",
+      "name": "Check Active Google Advertisers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\":\"*New Breakout Trend Alert:* {{$node['Fetch New Breakout Trends (Watch Mode)'].json.query}} ({{$node['Fetch New Breakout Trends (Watch Mode)'].json.searchVolumeFormatted}} / {{$node['Fetch New Breakout Trends (Watch Mode)'].json.surgeFormatted}})\\nActive Google Advertisers found: {{$json.advertiserName || 'None yet (Blue Ocean!)'}}\"}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "slack-4",
+      "name": "Post Breakout Alert to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 320]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": { "main": [[{ "node": "Fetch New Breakout Trends (Watch Mode)", "type": "main", "index": 0 }]] },
+    "Fetch New Breakout Trends (Watch Mode)": { "main": [[{ "node": "Check Active Google Advertisers", "type": "main", "index": 0 }]] },
+    "Check Active Google Advertisers": { "main": [[{ "node": "Post Breakout Alert to Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
