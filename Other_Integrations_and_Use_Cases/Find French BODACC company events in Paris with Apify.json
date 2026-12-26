@@ -1,0 +1,117 @@
+{
+  "name": "Find French BODACC company events in Paris with Apify",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8b75ee81-e40e-5fca-9e20-c9d38dce62b4",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "dad37f32-8dbc-542b-a789-978b92cc809e",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/hakuitachi~france-company-events-monitor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"department\": \"75\",\n  \"maxResults\": 15,\n  \"enrichCompanies\": true,\n  \"includeFinancials\": true\n}",
+        "options": {
+          "timeout": 300000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "c8acdda0-1919-5a8d-9990-a8f3ade1cd12",
+      "name": "Run france-company-events-monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Find French BODACC company events in Paris with Apify\n\n## What it does\n\nRuns the French Company Events Actor on Apify and returns recent BODACC legal events for legal entities in Paris (department 75), with company profiles and public financials.\n\nThe workflow has a manual trigger and a daily schedule trigger (07:00). Both call the Apify API and return the dataset items as JSON. Connect a Google Sheets, Slack or email node after the HTTP Request node if you want to store or forward the results.\n\n## Setup\n\n1. On **Run france-company-events-monitor**, select an n8n **Header Auth** credential. Use header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Never paste a token into workflow fields.\n2. Edit the JSON body of the HTTP Request node to change the department, event types or enrichment options.\n3. Review the pay-per-event prices on the Actor page before scheduling daily runs.\n4. Run manually and check the returned items.\n\nThe workflow is inactive by default. Runs are billed to the Apify account that owns the token. Source templates: https://github.com/hakuitachi/apify-b2b-mcp-n8n-starters",
+        "height": 620,
+        "width": 460,
+        "color": 4
+      },
+      "id": "894348d3-1a17-520d-a92f-e841f5d9b91b",
+      "name": "Setup instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run france-company-events-monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run france-company-events-monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "tags": []
+}
