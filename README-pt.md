@@ -76,8 +76,9 @@
    <small>* Link de indicação — este projeto recebe uma comissão sobre compras qualificadas.</small>
 2. Baixe qualquer arquivo de template `.json` deste repositorio
 3. No n8n, va ate **Workflows → Import from File** e selecione o JSON
-4. Configure suas credenciais para cada servico conectado
-5. Ative o workflow e comece a automatizar!
+4. Configure suas credenciais para cada serviço conectado.
+5. Se o template usar um modelo de IA, verifique se ele ainda está disponível na sua conta e se é compatível com o nó ou endpoint da API. Para templates da OpenAI, consulte a documentação oficial de descontinuações e substituições recomendadas da API, incluindo a retirada prevista de `gpt-4o` e `gpt-4o-mini` em 14 de janeiro de 2027.
+6. Teste o workflow importado com dados de exemplo não confidenciais, incluindo a saída da IA e as ações posteriores, antes de ativá-lo.
 
 ---
 
