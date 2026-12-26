@@ -1,0 +1,766 @@
+{
+  "name": "02 - 1 Product Photo to 3 Vertical TikTok Shop & Reels UGC Video Ads (lxmone.xyz)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1 Product Photo -> 3 Vertical TikTok Shop / Reels UGC Video Ads\n\n### 60-Second Setup\n1. Install community node **`n8n-nodes-lxmone`** in n8n Settings -> Community Nodes.\n2. Add **1 `lxmone.xyz API` credential** (powers LLM ad scripts + multi-ref image scenes + 9:16 video).\n3. Submit the form with a public `https://` product photo URL and product benefits.\n\n### Why This Upgrades Popular UGC Ad Templates\n- **Dual-Anchor Identity Lock:** `seedream-5.5` (or `gpt-image-2.6`) edits your product into 3 vertical 9:16 lifestyle keyframes, then BOTH the original product photo AND the generated scene keyframe are passed as `referenceImages` into the video node.\n- **Zero Polling Loops:** Built-in auto-polling eliminates 6-8 HTTP/Wait/Switch nodes per ad.\n- **Pre-Flight URL Check & Billing Guard:** Rejects non-HTTPS URLs before spending $0.00, and routes `unverified`/`failed` clips safely without auto-resubmitting.\n\n### Transparent USD Cost for ALL 3 Finished 9:16 Video Ads\n- **Economy UGC Pack (`seedream-5.5` x3 + `minimax-h3-8s` 8s x3):** $0.0792 + $0.1986 + ~$0.0004 = **~$0.28 total (~$0.093 / ad!)**\n- **Ultra-Budget Draft (`gpt-image-2.6` x3 + `minimax-h3-8s` 8s x3):** $0.0132 + $0.1986 + ~$0.0004 = **~$0.21 total**\n- **Native-Audio Flagship (`seedream-5.5` x3 + `seedance2.5-720s` 5s x3):** $0.0792 + $1.4895 + ~$0.0004 = **~$1.57 total**\n\nVerified Live Model Pages:\n- Seedream 5.5: https://lxmone.xyz/models/seedream-5-5-api\n- GPT-Image-2.6: https://lxmone.xyz/models/gpt-image-2-6-api\n- MiniMax H3 8s: https://lxmone.xyz/models/minimax-h3-8s-api\n- Seedance 2.5 720s: https://lxmone.xyz/models/seedance2-5-720s-api\n- Live Cost Calculator: https://lxmone.xyz/tools/ai-video-api-cost-calculator",
+        "height": 400,
+        "width": 660,
+        "color": 5
+      },
+      "id": "t2-note-master",
+      "name": "Sticky Note - Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Validate Product Photo, Check Live Pricing & Plan 3 UGC Angles\n- Validates `https://` URL before any paid call.\n- `gpt-6.2-sol` creates 3 distinct performance-ad angles: **1) Unboxing Hook, 2) Lifestyle Demo, 3) Social Proof CTA**.",
+        "height": 180,
+        "width": 960,
+        "color": 6
+      },
+      "id": "t2-note-stage1",
+      "name": "Sticky Note - Stage 1 Brief & Concepts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Paced Dual-Anchor Keyframe -> 9:16 Video Loop\n- `Split In Batches` (size 1) paces requests cleanly and isolates per-variant cost.\n- `Image: Edit / Fuse` locks your exact product into each vertical 9:16 scene, then passes `[product_photo_url, scene_image_url]` into `Video: Generate` with `retryOnFail: false`.",
+        "height": 190,
+        "width": 1160,
+        "color": 4
+      },
+      "id": "t2-note-stage2",
+      "name": "Sticky Note - Stage 2 Dual-Anchor Render Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Aggregate Campaign Pack & Live USD Spend\n- Separates verified completed ads from any `unverified` / `failed` variants (zero blind re-billing).\n- Outputs ready-to-upload ad URLs, captions, spoken hooks, and exact USD spend.\n- Pricing: https://lxmone.xyz/pricing | Compare fal.ai: https://lxmone.xyz/compare/fal-ai-alternative",
+        "height": 170,
+        "width": 880,
+        "color": 3
+      },
+      "id": "t2-note-stage3",
+      "name": "Sticky Note - Stage 3 Aggregate & Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "1 Product Photo -> 3 Vertical UGC Video Ads",
+        "formDescription": "Turn one clean product photo into 3 visually consistent 9:16 TikTok Shop / Reels UGC ad variants using lxmone.xyz.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product Name",
+              "placeholder": "e.g. AeroBrew Portable Espresso Maker",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Photo URL",
+              "placeholder": "https://example.com/product-clean.png (must be public HTTPS)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "placeholder": "e.g. Busy remote workers and road-trip travelers",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Key Benefits",
+              "fieldType": "textarea",
+              "placeholder": "e.g. 20-bar crema in 90 seconds, USB-C rechargeable, fits in any car cup holder",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Image Engine",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "seedream-5.5"
+                  },
+                  {
+                    "option": "gpt-image-2.6"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video Engine",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "minimax-h3-8s"
+                  },
+                  {
+                    "option": "seedance2.5-720s"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "t2-form-trigger",
+      "name": "Product Ad Brief Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        140
+      ],
+      "webhookId": "a1f4c010-2002-4000-8000-000000000002"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t2-cond-https",
+              "leftValue": "={{ String($json['Product Photo URL'] || '').trim() }}",
+              "rightValue": "https://",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t2-validate-url",
+      "name": "Validate Public HTTPS Photo URL",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t2-err-status",
+              "name": "status",
+              "value": "validation_failed",
+              "type": "string"
+            },
+            {
+              "id": "t2-err-msg",
+              "name": "error",
+              "value": "Product Photo URL must be a publicly accessible https:// URL. No credits were spent.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t2-reject-url",
+      "name": "Reject Invalid Photo URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "getPricing",
+        "purpose": "video",
+        "family": "",
+        "model": "={{ $json['Video Engine'] }}"
+      },
+      "id": "t2-catalog-pricing",
+      "name": "Fetch Live Video Pricing (Zero-Auth)",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        560,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.75,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are a TikTok Shop & Reels UGC creative strategist. Return ONLY valid JSON with key \"ads\" containing an array of EXACTLY 3 objects: { \"variant_id\": 1|2|3, \"angle\": \"Unboxing Hook\"|\"Lifestyle Demo\"|\"Social Proof CTA\", \"scene_image_prompt\": \"vertical 9:16 photorealistic UGC keyframe preserving the exact product shape, color, and branding from the reference image\", \"video_motion_prompt\": \"natural handheld smartphone camera motion, authentic creator hands interacting with @image1 product in @image2 scene, crisp lighting, clean raw footage\", \"spoken_hook\": \"punchy 3-second opening hook\", \"ad_copy\": \"short TikTok Shop caption with CTA\" }.'\n    },\n    {\n      role: 'user',\n      content: 'Product: ' + $('Product Ad Brief Form').item.json['Product Name'] + '\\nTarget Audience: ' + $('Product Ad Brief Form').item.json['Target Audience'] + '\\nKey Benefits: ' + $('Product Ad Brief Form').item.json['Key Benefits']\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "t2-llm-concepts",
+      "name": "Generate 3 UGC Ad Concepts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        60
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $('Product Ad Brief Form').item.json;\nconst pricing = $('Fetch Live Video Pricing (Zero-Auth)').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst ads = Array.isArray(parsed.ads) ? parsed.ads.slice(0, 3) : [];\nif (ads.length === 0) throw new Error('LLM returned empty ads array');\n\nconst imageEngine = String(form['Image Engine'] || 'seedream-5.5').trim();\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-8s').trim();\nconst videoDuration = videoEngine === 'minimax-h3-8s' ? 8 : 5;\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst perClipUsd = videoEngine === 'minimax-h3-8s'\n  ? Number(matchedPrice?.per_request_usd ?? 0.0662)\n  : Number(((matchedPrice?.from_usd ?? 0.0993) * videoDuration).toFixed(4));\n\nconst enrichedAds = ads.map((ad, idx) => ({\n  variant_id: ad.variant_id || (idx + 1),\n  angle: ad.angle || ('Variant ' + (idx + 1)),\n  scene_image_prompt: ad.scene_image_prompt || '',\n  video_motion_prompt: ad.video_motion_prompt || '',\n  spoken_hook: ad.spoken_hook || '',\n  ad_copy: ad.ad_copy || '',\n  product_name: form['Product Name'],\n  product_photo_url: String(form['Product Photo URL']).trim(),\n  image_engine: imageEngine,\n  video_engine: videoEngine,\n  video_duration: videoDuration,\n  estimated_video_usd: perClipUsd,\n  estimated_image_usd: imageEngine === 'gpt-image-2.6' ? 0.0044 : 0.0264,\n  idempotency_key: 'ugc-' + $execution.id + '-v' + (ad.variant_id || (idx + 1)),\n}));\n\nreturn { json: { ads: enrichedAds } };"
+      },
+      "id": "t2-parse-variants",
+      "name": "Parse & Enrich 3 Ad Variants",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ads",
+        "options": {}
+      },
+      "id": "t2-split-out",
+      "name": "Split Out 3 Ad Variants",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "t2-batch-loop",
+      "name": "Pace Ad Variants (1 at a Time)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1560,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "edit",
+        "model": "={{ $json.image_engine }}",
+        "prompt": "={{ $json.scene_image_prompt }}",
+        "size": "9:16",
+        "sourceImages": "={{ $json.product_photo_url }}",
+        "inputBinaryProperties": "",
+        "downloadBinary": false
+      },
+      "id": "t2-edit-keyframe",
+      "name": "Generate Consistent 9:16 Product Scene",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        -40
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const variant = $('Pace Ad Variants (1 at a Time)').item.json;\nconst sceneUrl = String($json.image_url || '').trim();\nconst refs = [variant.product_photo_url];\nif (sceneUrl) refs.push(sceneUrl);\nreturn {\n  json: {\n    ...variant,\n    scene_image_url: sceneUrl,\n    reference_images_csv: refs.join(','),\n  }\n};"
+      },
+      "id": "t2-prep-dual-anchor",
+      "name": "Prepare Dual-Anchor Video Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "={{ $json.video_engine }}",
+        "prompt": "={{ $json.video_motion_prompt }}",
+        "aspectRatio": "9:16",
+        "resolution": "720p",
+        "duration": "={{ $json.video_duration }}",
+        "referenceImages": "={{ $json.reference_images_csv }}",
+        "lastFrameImage": "",
+        "referenceVideos": "",
+        "referenceAudios": "",
+        "idempotencyKey": "={{ $json.idempotency_key }}",
+        "waitForCompletion": true,
+        "pollIntervalSeconds": 8,
+        "maxWaitSeconds": 600,
+        "downloadBinary": true,
+        "binaryPropertyName": "video"
+      },
+      "id": "t2-animate-ad",
+      "name": "Animate 9:16 UGC Ad Clip",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        -40
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t2-cond-completed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t2-variant-guard",
+      "name": "Variant Billing Safety Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2600,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t2-ok-state",
+              "name": "audit_state",
+              "value": "VERIFIED_OK",
+              "type": "string"
+            },
+            {
+              "id": "t2-ok-vid",
+              "name": "variant_id",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.variant_id }}",
+              "type": "number"
+            },
+            {
+              "id": "t2-ok-angle",
+              "name": "angle",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.angle }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-ok-hook",
+              "name": "spoken_hook",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.spoken_hook }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-ok-copy",
+              "name": "ad_copy",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.ad_copy }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-ok-scene",
+              "name": "scene_image_url",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.scene_image_url }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-ok-img-usd",
+              "name": "estimated_image_usd",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.estimated_image_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "t2-ok-vid-usd",
+              "name": "estimated_video_usd",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.estimated_video_usd }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t2-record-ok",
+      "name": "Record Completed UGC Variant",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t2-bad-state",
+              "name": "audit_state",
+              "value": "={{ $json.status === 'failed' ? 'FAILED_REFUNDED' : 'MANUAL_VERIFY_REQUIRED' }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-bad-vid",
+              "name": "variant_id",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.variant_id }}",
+              "type": "number"
+            },
+            {
+              "id": "t2-bad-angle",
+              "name": "angle",
+              "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.angle }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-bad-recovery",
+              "name": "recovery_get_url",
+              "value": "={{ 'https://lxmone.xyz/v1/videos/' + ($json.task_id || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "t2-bad-warn",
+              "name": "warning",
+              "value": "Do NOT auto-resubmit unverified video tasks. Inspect GET /v1/videos/{task_id} before retrying.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t2-record-review",
+      "name": "Log Unverified or Failed Variant (No Retry)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "variants",
+        "options": {}
+      },
+      "id": "t2-aggregate",
+      "name": "Aggregate 3 UGC Variants",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $('Product Ad Brief Form').first().json;\nconst variants = Array.isArray($json.variants) ? $json.variants : [];\nconst completed = variants.filter((v) => v.audit_state === 'VERIFIED_OK');\nconst needsReview = variants.filter((v) => v.audit_state === 'MANUAL_VERIFY_REQUIRED');\nconst failed = variants.filter((v) => v.audit_state === 'FAILED_REFUNDED');\n\nconst imageSpend = variants.reduce((sum, v) => sum + Number(v.estimated_image_usd || 0), 0);\nconst videoSpend = completed.reduce((sum, v) => sum + Number(v.estimated_video_usd || 0), 0);\nconst scriptSpend = 0.0004;\nconst totalUsd = Number((imageSpend + videoSpend + scriptSpend).toFixed(4));\n\nreturn {\n  json: {\n    product_name: form['Product Name'],\n    product_photo_url: form['Product Photo URL'],\n    image_engine: form['Image Engine'],\n    video_engine: form['Video Engine'],\n    summary: {\n      total_variants: variants.length,\n      completed_count: completed.length,\n      manual_review_count: needsReview.length,\n      failed_refunded_count: failed.length,\n    },\n    completed_ads: completed.map((v) => ({\n      variant_id: v.variant_id,\n      angle: v.angle,\n      task_id: v.task_id,\n      video_url: v.video_url,\n      scene_image_url: v.scene_image_url,\n      spoken_hook: v.spoken_hook,\n      ad_copy: v.ad_copy,\n    })),\n    manual_review_queue: needsReview,\n    failed_refunded_queue: failed,\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_usd: scriptSpend,\n      images_usd: Number(imageSpend.toFixed(4)),\n      videos_usd: Number(videoSpend.toFixed(4)),\n      total_estimated_usd: totalUsd,\n      avg_usd_per_completed_ad: completed.length ? Number((totalUsd / completed.length).toFixed(4)) : 0,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n  }\n};"
+      },
+      "id": "t2-compile-pack",
+      "name": "Compile Ad Pack & Live USD Spend",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "t2-deliver-stub",
+      "name": "Deliver Ad Pack (Swap Drive/Slack/Sheets)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Product Ad Brief Form": {
+      "main": [
+        [
+          {
+            "node": "Validate Public HTTPS Photo URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Public HTTPS Photo URL": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Video Pricing (Zero-Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Invalid Photo URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Video Pricing (Zero-Auth)": {
+      "main": [
+        [
+          {
+            "node": "Generate 3 UGC Ad Concepts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 3 UGC Ad Concepts": {
+      "main": [
+        [
+          {
+            "node": "Parse & Enrich 3 Ad Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Enrich 3 Ad Variants": {
+      "main": [
+        [
+          {
+            "node": "Split Out 3 Ad Variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out 3 Ad Variants": {
+      "main": [
+        [
+          {
+            "node": "Pace Ad Variants (1 at a Time)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace Ad Variants (1 at a Time)": {
+      "main": [
+        [
+          {
+            "node": "Aggregate 3 UGC Variants",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Consistent 9:16 Product Scene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Consistent 9:16 Product Scene": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dual-Anchor Video Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dual-Anchor Video Payload": {
+      "main": [
+        [
+          {
+            "node": "Animate 9:16 UGC Ad Clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animate 9:16 UGC Ad Clip": {
+      "main": [
+        [
+          {
+            "node": "Variant Billing Safety Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Variant Billing Safety Guard": {
+      "main": [
+        [
+          {
+            "node": "Record Completed UGC Variant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unverified or Failed Variant (No Retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Completed UGC Variant": {
+      "main": [
+        [
+          {
+            "node": "Pace Ad Variants (1 at a Time)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Unverified or Failed Variant (No Retry)": {
+      "main": [
+        [
+          {
+            "node": "Pace Ad Variants (1 at a Time)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate 3 UGC Variants": {
+      "main": [
+        [
+          {
+            "node": "Compile Ad Pack & Live USD Spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Ad Pack & Live USD Spend": {
+      "main": [
+        [
+          {
+            "node": "Deliver Ad Pack (Swap Drive/Slack/Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "22222222-2222-4222-8222-000000000002",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "lxmone-template-02"
+  },
+  "tags": [
+    {
+      "name": "lxmone.xyz"
+    },
+    {
+      "name": "tiktok-ugc"
+    },
+    {
+      "name": "ecommerce-ads"
+    }
+  ]
+}
