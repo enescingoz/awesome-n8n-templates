@@ -1,0 +1,117 @@
+{
+  "name": "Find recent SEC Form D funding events with Apify",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "57fadebe-e66e-5214-9453-47b18a8d0c80",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "c4a347e9-9025-5fd1-b7f8-00c4d416fa3c",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/hakuitachi~sec-form-d-funding-monitor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"excludeFunds\": true,\n  \"includeAmendments\": true,\n  \"maxResults\": 50\n}",
+        "options": {
+          "timeout": 300000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "2e663c60-2ca1-5943-b865-968ad29d1676",
+      "name": "Run sec-form-d-funding-monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Find recent SEC Form D funding events with Apify\n\n## What it does\n\nRuns the SEC Form D Funding Monitor Actor on Apify and returns recent Form D and Form D/A funding events, leaving out pooled investment funds.\n\nThe workflow has a manual trigger and a daily schedule trigger (07:00). Both call the Apify API and return the dataset items as JSON. Connect a Google Sheets, Slack or email node after the HTTP Request node if you want to store or forward the results.\n\n## Setup\n\n1. On **Run sec-form-d-funding-monitor**, select an n8n **Header Auth** credential. Use header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Never paste a token into workflow fields.\n2. Edit the JSON body of the HTTP Request node to change industry, state, amount or date filters.\n3. Review the pay-per-event prices on the Actor page before scheduling daily runs.\n4. Run manually and check the returned items.\n\nThe workflow is inactive by default. Runs are billed to the Apify account that owns the token. Source templates: https://github.com/hakuitachi/apify-b2b-mcp-n8n-starters",
+        "height": 620,
+        "width": 460,
+        "color": 4
+      },
+      "id": "37529d6f-1890-55d2-bfe7-d51f2f810621",
+      "name": "Setup instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run sec-form-d-funding-monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run sec-form-d-funding-monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "tags": []
+}
