@@ -1,0 +1,357 @@
+{
+  "name": "Extract Uncaptioned YouTube, TikTok & Reels Subtitles (JSON, SRT, VTT) into AI RAG Chunks",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Step 1: Configure Video Input & Credentials\n\nExtract word-accurate transcripts plus **JSON segments, SRT, and VTT** from YouTube, TikTok, Instagram Reels, or direct `.mp4` URLs — even when native captions are missing.\n\n### Quick Setup (2 minutes)\n1. Create a pay-per-call API key at [agentapigate.ai](https://agentapigate.ai/?utm_source=n8n_hub&utm_medium=workflow&utm_campaign=short_video_subtitles_rag) ($0.003/call, $0 on error)\n2. Create an n8n **Header Auth** credential: Header Name `X-API-Key`, Value `aag_live_...`\n3. Paste any video URL in **Set Video Input** and click **Execute workflow**.",
+        "height": 340,
+        "width": 460,
+        "color": 4
+      },
+      "id": "c6bb75c0-aed2-5701-bb68-72e653548c39",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2: Transcribe & Validate Speech\nCalls `GET /v1/media/short-video/subtitles`, checks whether speech was detected, and routes silent clips cleanly without crashing downstream LLM nodes.",
+        "height": 220,
+        "width": 420,
+        "color": 5
+      },
+      "id": "d295d33a-fed6-5904-ae04-a3b573c409a6",
+      "name": "Transcription & Guardrail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        360,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 3: Build RAG Chunks + Export SRT/VTT\nSplits timestamped segments into 500-char RAG chunks for vector DBs (Pinecone/Qdrant/Supabase), builds an LLM summary prompt, and converts SRT/VTT into downloadable files.",
+        "height": 220,
+        "width": 480,
+        "color": 6
+      },
+      "id": "701a2d5d-86c8-5f33-b03b-ff62518d93ac",
+      "name": "RAG & Subtitle Export",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "21fefd21-93e4-57e1-93fa-89f1b3936ee8",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eb692bf5-5286-5396-b3b7-1e8a418992c5",
+              "name": "video_url",
+              "value": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+              "type": "string"
+            },
+            {
+              "id": "93b5c3f7-8cee-58b9-ace4-5b4afdd401da",
+              "name": "language",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "4ed72240-ce04-5ee0-aa3e-dd32c979626e",
+              "name": "chunk_chars",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "c973db9f-0ba0-54bc-bf11-356824e0a5c8",
+              "name": "subtitle_format",
+              "value": "srt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ea95ab55-33c3-5192-827e-40d1096be411",
+      "name": "Set Video Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.agentapigate.ai/v1/media/short-video/subtitles",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.video_url }}"
+            },
+            {
+              "name": "language",
+              "value": "={{ $json.language }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7e9f07db-f79d-55e7-b535-df3b117108c3",
+      "name": "Generate Subtitles (JSON + SRT + VTT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AGENTAPIGATE_HEADER_AUTH",
+          "name": "AgentAPIGate Header Auth (X-API-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cbedf908-cecd-5d42-a6c6-6741677d3560",
+              "leftValue": "={{ ($json.data?.text || '').trim().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20aaf2aa-5388-521f-82c1-7f63d8c85d71",
+      "name": "Has Spoken Transcript?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        580,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json;\nconst data = payload.data || {};\nconst cfg = $('Set Video Input').first().json;\nconst text = String(data.text || '').trim();\nconst segments = Array.isArray(data.segments) ? data.segments : [];\nconst maxChars = Number(cfg.chunk_chars || 500);\n\nconst chunks = [];\nlet buf = '';\nlet startSec = 0;\nlet endSec = 0;\n\nfor (const seg of segments) {\n  const segText = String(seg.text || '').trim();\n  if (!segText) continue;\n  if (!buf) startSec = Number(seg.start ?? 0);\n  if ((buf + ' ' + segText).trim().length > maxChars && buf) {\n    chunks.push({ chunk_index: chunks.length, start_sec: startSec, end_sec: endSec, text: buf.trim() });\n    buf = segText;\n    startSec = Number(seg.start ?? endSec);\n  } else {\n    buf = (buf ? buf + ' ' : '') + segText;\n  }\n  endSec = Number(seg.end ?? startSec);\n}\nif (buf) chunks.push({ chunk_index: chunks.length, start_sec: startSec, end_sec: endSec, text: buf.trim() });\n\nreturn [{\n  json: {\n    source_url: cfg.video_url,\n    platform: data.platform || 'unknown',\n    detected_language: data.detected_language || 'en',\n    duration_sec: data.duration_sec || 0,\n    word_count: data.word_count || 0,\n    transcript_text: text,\n    srt: data.srt || '',\n    vtt: data.vtt || '',\n    rag_chunk_count: chunks.length,\n    rag_chunks: chunks,\n    summary_prompt: `Summarize this video transcript into 3 key takeaways, 1 quote, and 3 tags:\\n\\n${text.slice(0, 6000)}`,\n  }\n}];"
+      },
+      "id": "5ea8353f-88c9-530c-a266-a09ed63d9e12",
+      "name": "Build RAG Chunks & Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rag_chunks",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "source_url, platform, detected_language, duration_sec",
+        "options": {}
+      },
+      "id": "8bee9e08-285f-5c9d-ac0f-35445b71d62e",
+      "name": "Split RAG Chunks for Vector DB",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89987e5f-9539-53a9-9fe5-0942f981d09b",
+              "name": "filename",
+              "value": "={{ 'subtitles_' + $json.platform + '.' + ($('Set Video Input').first().json.subtitle_format || 'srt') }}",
+              "type": "string"
+            },
+            {
+              "id": "9ee640b8-9777-5826-85cd-cb998eea0deb",
+              "name": "subtitle_content",
+              "value": "={{ $('Set Video Input').first().json.subtitle_format === 'vtt' ? $json.vtt : $json.srt }}",
+              "type": "string"
+            },
+            {
+              "id": "71bb89df-7768-507a-a5e7-e6fc7d43c456",
+              "name": "summary_prompt",
+              "value": "={{ $json.summary_prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7833ebaa-d577-51bf-bab4-985e7afe0bd5",
+      "name": "Prepare Subtitle & Summary Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4d34e1f-6e66-5e3e-866b-66e232bdc0a6",
+              "name": "status",
+              "value": "no_speech_detected",
+              "type": "string"
+            },
+            {
+              "id": "b43eb3d9-41c4-5016-98ba-50e37ac4e5a9",
+              "name": "source_url",
+              "value": "={{ $('Set Video Input').first().json.video_url }}",
+              "type": "string"
+            },
+            {
+              "id": "795ce121-2e27-505a-a43b-22af94b49cc1",
+              "name": "note",
+              "value": "Video contained no spoken dialogue; skipped RAG indexing.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c4a11986-9969-5e76-a29a-f34a67889475",
+      "name": "Handle Silent Video",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set Video Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Video Input": {
+      "main": [
+        [
+          {
+            "node": "Generate Subtitles (JSON + SRT + VTT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Subtitles (JSON + SRT + VTT)": {
+      "main": [
+        [
+          {
+            "node": "Has Spoken Transcript?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Spoken Transcript?": {
+      "main": [
+        [
+          {
+            "node": "Build RAG Chunks & Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Silent Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build RAG Chunks & Prompt": {
+      "main": [
+        [
+          {
+            "node": "Split RAG Chunks for Vector DB",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Subtitle & Summary Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
