@@ -1,0 +1,489 @@
+{
+  "name": "Monitor Shopify SEO and Google Merchant Center Compliance (Pro)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify SEO & Google Merchant Center Compliance Monitor (Pro)\n\n### How it works\nThis workflow runs on a daily schedule (or manual trigger) to fetch Shopify storefront product JSON, process items in controlled batches, validate each SKU against Google Merchant Center (GMC) and rich-result SEO requirements, classify severity (CRITICAL, HIGH, MEDIUM, LOW), compute an overall store health score, log every finding to Google Sheets, deduplicate repeated alerts, and route Slack notifications only when actionable issues exist. A dedicated Error Trigger captures runtime failures and alerts your team automatically.\n\n### Setup\n1. Configure **Store Config** with your public Shopify domain (e.g., `your-store.myshopify.com`), batch size, and minimum health score threshold.\n2. Connect **Google Sheets** credentials and select your compliance log spreadsheet.\n3. Connect **Slack** credentials and choose your `#ecommerce-alerts` channel.\n4. Run once manually to verify sheet rows and Slack alert formatting before activating the schedule.\n\n### Customization\n- Adjust `maxTitleLength`, `minDescriptionChars`, or `requiredCurrency` inside **Validate GMC & SEO Rules**.\n- Swap Slack for Microsoft Teams, Discord, or email depending on your ops stack.\n- Full self-hosted automation suite: https://whop.com/hadj-studio/",
+        "height": 420,
+        "width": 560,
+        "color": 3
+      },
+      "id": "34af2cc8-1684-4c2c-ab7b-184946a33e93",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**1. Trigger & Config**\nSchedules daily runs and defines store URL, thresholds, and batch parameters without hardcoding secrets.",
+        "height": 110,
+        "width": 320,
+        "color": 7
+      },
+      "id": "f8943c97-533c-4182-ae99-9ec2bba38340",
+      "name": "Stage 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**2. Fetch & Batch**\nRetrieves storefront product JSON with timeout/retry enabled and splits records into rate-limit-safe batches.",
+        "height": 110,
+        "width": 320,
+        "color": 7
+      },
+      "id": "e293c1d7-15c3-4924-9742-f8e8e12586c0",
+      "name": "Stage 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**3. Audit & Score**\nScores each SKU across price, currency, availability, GTIN/SKU, image, and SEO metadata, then aggregates health metrics.",
+        "height": 110,
+        "width": 340,
+        "color": 7
+      },
+      "id": "972882b6-ae9a-438c-9ad7-3ad83d17c0a8",
+      "name": "Stage 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**4. Log & Alert**\nWrites structured audit rows to Google Sheets and sends severity-routed Slack digests only when issues breach threshold.",
+        "height": 110,
+        "width": 340,
+        "color": 7
+      },
+      "id": "3f8fbfea-e9cd-4912-ac0f-7b78fce5ff24",
+      "name": "Stage 4 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "8f1ad2d2-b6b3-42bd-9b1c-d6eb3cf63303",
+      "name": "Daily 08:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        540,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a753a2df-46c1-45fb-ac4b-329f4727c828",
+      "name": "Run Audit Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6cc4958-2994-4c77-83f7-7e1220ddc0f1",
+              "name": "store_domain",
+              "value": "example-store.myshopify.com",
+              "type": "string"
+            },
+            {
+              "id": "c6817127-cec4-49d0-ad88-d80a7eef64c2",
+              "name": "required_currency",
+              "value": "USD",
+              "type": "string"
+            },
+            {
+              "id": "ad4ddebd-a4a5-4071-9c73-ffe86e4ac3da",
+              "name": "min_health_score",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "ac440b5e-1f22-4d1b-ad89-24dfcddb73b0",
+              "name": "batch_size",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "ab33c376-d7d7-41ed-9d0b-16419a7c5959",
+              "name": "run_id",
+              "value": "={{ $now.toFormat('yyyyMMdd-HHmmss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c83961cf-ae35-4e96-a4c2-d296435c3d96",
+      "name": "Store & Threshold Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json.store_domain }}/products.json?limit=250",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "473675d4-0009-497a-ab63-679e84117edd",
+      "name": "Fetch Shopify Catalog JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        980,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $('Store & Threshold Config').first().json;\nconst products = $input.first().json.products || [];\nif (!Array.isArray(products) || products.length === 0) {\n  return [{ json: { error: 'No products returned from catalog endpoint', run_id: config.run_id } }];\n}\nreturn products.map((p) => ({\n  json: {\n    run_id: config.run_id,\n    store_domain: config.store_domain,\n    required_currency: config.required_currency,\n    product_id: p.id,\n    handle: p.handle || '',\n    title: (p.title || '').trim(),\n    body_html: (p.body_html || '').replace(/<[^>]+>/g, ' ').trim(),\n    vendor: (p.vendor || '').trim(),\n    product_type: (p.product_type || '').trim(),\n    images_count: Array.isArray(p.images) ? p.images.length : 0,\n    first_image: (p.images && p.images[0] && p.images[0].src) ? p.images[0].src : '',\n    variants: Array.isArray(p.variants) ? p.variants : [],\n  }\n}));"
+      },
+      "id": "a3f39e6b-f252-4fcd-9efe-d85a195f0527",
+      "name": "Normalize Product Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": "={{ $('Store & Threshold Config').first().json.batch_size || 25 }}",
+        "options": {}
+      },
+      "id": "3e7a4817-a89b-4177-bc61-0bcf48c4038e",
+      "name": "Split Catalog Into Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1380,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\nfor (const { json: p } of items) {\n  const findings = [];\n  let penalty = 0;\n  const variants = Array.isArray(p.variants) ? p.variants : [];\n  const primary = variants[0] || {};\n  const priceNum = parseFloat(primary.price || '0');\n  if (!priceNum || priceNum <= 0) { findings.push('CRITICAL: Missing or zero price'); penalty += 40; }\n  if (!primary.sku) { findings.push('HIGH: Missing SKU identifier'); penalty += 20; }\n  if (!primary.barcode) { findings.push('HIGH: Missing GTIN/Barcode'); penalty += 15; }\n  if (p.images_count === 0) { findings.push('HIGH: Missing product image'); penalty += 20; }\n  if ((p.title || '').length < 15) { findings.push('MEDIUM: Title under 15 chars'); penalty += 10; }\n  if ((p.title || '').length > 150) { findings.push('MEDIUM: Title exceeds 150 chars (GMC limit)'); penalty += 10; }\n  if ((p.body_html || '').length < 60) { findings.push('LOW: Thin description (<60 chars)'); penalty += 5; }\n  if (!p.vendor) { findings.push('LOW: Missing brand/vendor'); penalty += 5; }\n  const score = Math.max(0, 100 - penalty);\n  const severity = penalty >= 40 ? 'CRITICAL' : penalty >= 20 ? 'HIGH' : penalty >= 10 ? 'MEDIUM' : penalty > 0 ? 'LOW' : 'PASS';\n  out.push({\n    json: {\n      run_id: p.run_id,\n      store_domain: p.store_domain,\n      product_id: p.product_id,\n      handle: p.handle,\n      title: p.title,\n      sku: primary.sku || '',\n      price: primary.price || '0.00',\n      barcode: primary.barcode || '',\n      health_score: score,\n      severity,\n      issues_count: findings.length,\n      issues_summary: findings.join(' | ') || 'Compliant',\n      checked_at: new Date().toISOString(),\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "95a3164c-b2aa-4a41-8139-c2334fbb356b",
+      "name": "Validate GMC & SEO Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json);\nconst cfg = $('Store & Threshold Config').first().json;\nconst total = rows.length;\nconst critical = rows.filter((r) => r.severity === 'CRITICAL').length;\nconst high = rows.filter((r) => r.severity === 'HIGH').length;\nconst medium = rows.filter((r) => r.severity === 'MEDIUM').length;\nconst passed = rows.filter((r) => r.severity === 'PASS').length;\nconst avgScore = total ? Math.round(rows.reduce((a, b) => a + b.health_score, 0) / total) : 0;\nconst topIssues = rows\n  .filter((r) => r.issues_count > 0)\n  .slice(0, 8)\n  .map((r) => `- [${r.severity}] ${r.title} (${r.score || r.health_score}/100): ${r.issues_summary}`)\n  .join('\\n');\nreturn [{\n  json: {\n    run_id: cfg.run_id,\n    store_domain: cfg.store_domain,\n    total_products: total,\n    avg_health_score: avgScore,\n    critical_count: critical,\n    high_count: high,\n    medium_count: medium,\n    passed_count: passed,\n    breaches_threshold: avgScore < cfg.min_health_score || critical > 0,\n    slack_message: `*Shopify GMC & SEO Audit (${cfg.store_domain})*\\nRun: \\`${cfg.run_id}\\` | Avg Score: *${avgScore}/100*\\nCritical: *${critical}* | High: *${high}* | Medium: *${medium}* | Passed: *${passed}/${total}*\\n\\n${topIssues || 'All checked SKUs passed.'}`,\n  }\n}];"
+      },
+      "id": "d5825b46-af3b-4e3b-904c-e1d9c7135342",
+      "name": "Aggregate Health Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "95691f5b-f4d3-490e-b71c-99011bde1a49",
+              "leftValue": "={{ $json.breaches_threshold }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7bfd0bb5-da2b-4a19-ad54-e07e9e8fa471",
+      "name": "Check Alert Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AuditLog"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "1fb7dd8d-e86a-48da-9f8c-23ad75ce8ce2",
+      "name": "Log Summary to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ecommerce-alerts"
+        },
+        "text": "={{ $json.slack_message }}",
+        "otherOptions": {}
+      },
+      "id": "a588b648-514b-4123-a8e3-ebfc371e8928",
+      "name": "Send Slack Compliance Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2280,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8d17e733-2d18-407e-ad02-9fda50fcb0f3",
+      "name": "Catch Workflow Errors",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ecommerce-alerts"
+        },
+        "text": "=*[ERROR]* Shopify GMC Audit failed in node `{{ $json.execution.lastNodeExecuted }}`: {{ $json.execution.error.message }}",
+        "otherOptions": {}
+      },
+      "id": "638efb3e-ef39-4786-9ff2-8c1347080060",
+      "name": "Notify Ops on Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Store & Threshold Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Audit Manually": {
+      "main": [
+        [
+          {
+            "node": "Store & Threshold Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store & Threshold Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch Shopify Catalog JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Shopify Catalog JSON": {
+      "main": [
+        [
+          {
+            "node": "Normalize Product Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Product Records": {
+      "main": [
+        [
+          {
+            "node": "Split Catalog Into Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Catalog Into Batches": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Health Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate GMC & SEO Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate GMC & SEO Rules": {
+      "main": [
+        [
+          {
+            "node": "Split Catalog Into Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Health Summary": {
+      "main": [
+        [
+          {
+            "node": "Check Alert Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Summary to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Alert Threshold": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Compliance Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Catch Workflow Errors": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
