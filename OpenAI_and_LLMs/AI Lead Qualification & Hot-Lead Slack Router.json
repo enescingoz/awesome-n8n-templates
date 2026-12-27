@@ -1,0 +1,177 @@
+{
+  "name": "Lite 01 — AI Lead Qualification & Hot-Lead Slack Router",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-lead-qualify",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "lite01-0001-4000-8000-000000000001",
+      "name": "Webhook: Inbound Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body || $input.first().json;\nconst email = String(payload.email || '').trim().toLowerCase();\nconst domain = email.includes('@') ? email.split('@')[1] : '';\nconst freeProviders = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com']);\nconst isCorporateEmail = Boolean(domain && !freeProviders.has(domain));\n\nreturn [{\n  json: {\n    lead_id: payload.id || `lead_${Date.now()}`,\n    name: String(payload.name || 'Unknown'),\n    email,\n    domain,\n    isCorporateEmail,\n    company: String(payload.company || domain || 'Unknown'),\n    role: String(payload.role || ''),\n    teamSize: Number(payload.teamSize || 0),\n    message: String(payload.message || '').slice(0, 1500),\n    receivedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "lite01-0002-4000-8000-000000000002",
+      "name": "Normalize & Enrich Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPENAI_BASE_URL || 'https://api.openai.com/v1' }}/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4o-mini', temperature: 0.1, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'Score B2B inbound leads 0-100 on BANT intent. Return JSON: {\"score\": number, \"tier\": \"HOT\"|\"WARM\"|\"COLD\", \"reason\": string, \"recommendedNextStep\": string}.' }, { role: 'user', content: JSON.stringify($json) }] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "lite01-0003-4000-8000-000000000003",
+      "name": "LLM: Score Lead BANT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Normalize & Enrich Lead').first().json;\nconst rawContent = $input.first().json?.choices?.[0]?.message?.content || '{}';\nlet parsed = { score: 0, tier: 'COLD', reason: 'Unparsed response', recommendedNextStep: 'Standard nurture' };\ntry {\n  parsed = { ...parsed, ...JSON.parse(rawContent) };\n} catch (e) {\n  parsed.reason = 'Fallback heuristic score applied';\n  parsed.score = lead.isCorporateEmail ? 60 : 25;\n  parsed.tier = parsed.score >= 75 ? 'HOT' : parsed.score >= 50 ? 'WARM' : 'COLD';\n}\nreturn [{ json: { ...lead, ...parsed } }];"
+      },
+      "id": "lite01-0004-4000-8000-000000000004",
+      "name": "Parse Score & Tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-hot-score",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "lite01-0005-4000-8000-000000000005",
+      "name": "IF Hot Lead (Score >= 75)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1180, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `🔥 HOT LEAD (${$json.score}/100): ${$json.name} (${$json.company}) — ${$json.email}\\nReason: ${$json.reason}\\nNext: ${$json.recommendedNextStep}` }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "lite01-0006-4000-8000-000000000006",
+      "name": "Slack: Alert Sales Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', routed: 'hot_sales_slack', lead_id: $('Parse Score & Tier').first().json.lead_id, score: $('Parse Score & Tier').first().json.score, tier: $('Parse Score & Tier').first().json.tier }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "lite01-0007-4000-8000-000000000007",
+      "name": "Respond: Hot Lead Routed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1680, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', routed: 'nurture_queue', lead_id: $json.lead_id, score: $json.score, tier: $json.tier }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "lite01-0008-4000-8000-000000000008",
+      "name": "Respond: Lead Logged",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1440, 420]
+    }
+  ],
+  "connections": {
+    "Webhook: Inbound Lead": {
+      "main": [
+        [{ "node": "Normalize & Enrich Lead", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize & Enrich Lead": {
+      "main": [
+        [{ "node": "LLM: Score Lead BANT", "type": "main", "index": 0 }]
+      ]
+    },
+    "LLM: Score Lead BANT": {
+      "main": [
+        [{ "node": "Parse Score & Tier", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parse Score & Tier": {
+      "main": [
+        [{ "node": "IF Hot Lead (Score >= 75)", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF Hot Lead (Score >= 75)": {
+      "main": [
+        [{ "node": "Slack: Alert Sales Channel", "type": "main", "index": 0 }],
+        [{ "node": "Respond: Lead Logged", "type": "main", "index": 0 }]
+      ]
+    },
+    "Slack: Alert Sales Channel": {
+      "main": [
+        [{ "node": "Respond: Hot Lead Routed", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
