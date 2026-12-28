@@ -1,0 +1,249 @@
+{
+  "name": "RSS to AI Social Drafts for Human Review (Free)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## RSS to AI Social Media Drafts (Human Review First)\nTurn your latest blog post into ready-to-edit social drafts every morning, without auto-posting anything. This workflow is for creators, newsletters, and small brands that publish long-form content but have little time to repurpose it.\n\n### How it works\nA daily schedule trigger runs at 09:00 in your n8n timezone. Read RSS Feed loads your feed, Pick Latest Post takes the first item and keeps its title, link, and a short summary, and Draft Social Posts asks your chosen LLM for three short drafts. The prompt forbids invented claims and keeps the original link. Format Drafts marks the result needs_human_review, then Send to Scheduler posts the drafts to a scheduler or review endpoint you control. You may delete that last node and copy drafts manually instead.\n\n### Setup\n1. Import this file in n8n (Workflows -> Import from File) and replace the placeholder RSS URL with your own public feed URL.\n2. Add your own LLM API credential to Draft Social Posts as an HTTP Header Auth credential (Authorization header). The template stores no key; usage is billed to your provider account, so set provider spending limits.\n3. Replace the scheduler placeholder URL, or delete Send to Scheduler. Test once manually, review every draft, and only then activate the schedule.\n\nNote: the first feed item is assumed to be newest, and there is no deduplication, so add seen-post tracking before relying on it daily.\n\nFree from Mizuki Studio — drafts, not auto-posts. More free workflows: https://github.com/Rinto2060/n8n-rss-to-social-drafts\n",
+        "height": 560,
+        "width": 640
+      },
+      "id": "60f411c9-c9d0-4a5a-99e4-6066e81e4fc1",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Fetch\nDaily 09:00 schedule reads your RSS feed. Replace the placeholder feed URL first. Pick Latest Post assumes the first item is newest and keeps title, link, and summary.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "fe8fdb65-fdf6-4c93-9229-8b0f9b3354fa",
+      "name": "Sticky Note - Fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Draft with your key\nAdd your own LLM Header Auth credential; no key is stored here. The prompt forbids invented claims and keeps the original link. Set provider spending limits.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "682066f0-6c04-4ed3-a394-d08093f3401b",
+      "name": "Sticky Note - Draft",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Review, never auto-post\nFormat Drafts marks output needs_human_review. Replace the scheduler placeholder, or delete that node and copy drafts manually. Add seen-post tracking before daily reliance.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "8b98ccb7-ec9f-4c59-99ab-8e8c9de0f863",
+      "name": "Sticky Note - Review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "8750686f-4d46-4723-b6a2-42399a37c798",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://REPLACE-WITH-YOUR-BLOG.example.com/feed.xml",
+        "options": {}
+      },
+      "id": "e9c3335c-9bc9-48ab-97ad-bff6a3313c3a",
+      "name": "Read RSS Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items=$input.all();\nif(!items.length) return [];\nconst p=items[0].json;\nreturn [{json:{title:p.title||'',link:p.link||'',summary:(p.contentSnippet||p.summary||'').slice(0,1200)}}];"
+      },
+      "id": "b27da7ae-3160-4f81-b8a1-15fb8b036334",
+      "name": "Pick Latest Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:'Draft 3 short social posts. No invented claims. Keep the original link.'},{role:'user',content:'Title: '+$json.title+'\\nLink: '+$json.link+'\\nSummary: '+$json.summary}]}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "e55dfdcb-ee39-487d-83db-e5fb6d761c3b",
+      "name": "Draft Social Posts (your LLM key)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "drafts",
+              "value": "={{ $json.choices?.[0]?.message?.content || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "status",
+              "value": "needs_human_review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "434e0853-0938-49bd-a90c-2d3ae75cd1ef",
+      "name": "Format Drafts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-WITH-YOUR-SCHEDULER-WEBHOOK.example.com/drafts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "6d382130-6c16-4f80-81e7-8732a7b5763c",
+      "name": "Send to Scheduler (replace URL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read RSS Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read RSS Feed": {
+      "main": [
+        [
+          {
+            "node": "Pick Latest Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Latest Post": {
+      "main": [
+        [
+          {
+            "node": "Draft Social Posts (your LLM key)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Social Posts (your LLM key)": {
+      "main": [
+        [
+          {
+            "node": "Format Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Drafts": {
+      "main": [
+        [
+          {
+            "node": "Send to Scheduler (replace URL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
