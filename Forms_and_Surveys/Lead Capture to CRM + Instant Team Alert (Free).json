@@ -1,0 +1,304 @@
+{
+  "name": "Lead Capture to CRM + Instant Team Alert (Free)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Lead Capture to CRM with Instant Slack Alerts\nStop new website leads from sitting unseen in a shared inbox. This workflow is for small service businesses, clinics, consultants, and online stores that collect enquiries through a website form and need a fast human follow-up.\n\n### How it works\nA POST webhook receives each form submission. Normalize Lead standardizes name, email, message, source, and received_at. Has Valid Email? checks that the email contains \"@\". Valid leads are posted as JSON to your CRM, spreadsheet receiver, or other endpoint you control, then your team gets an instant Slack alert and the form receives {\"ok\":true}. Submissions without an \"@\" receive a 400 JSON error and are not saved or alerted.\n\n### Setup\n1. Import this file in n8n (Workflows -> Import from File), then open Save to CRM and replace the placeholder URL with your own CRM or sheet webhook URL.\n2. Open Alert Team on Slack and replace the placeholder with your own Slack Incoming Webhook URL. No API key or credential is stored in this template; both destination URLs are yours to supply and keep private.\n3. Activate the workflow, copy its production Webhook URL into Typeform, Tally, or your website form, and send a test lead before using real enquiries.\n\nNote: the email check is intentionally basic, and this free template does not deduplicate leads or verify webhook signatures.\n\nFree from Mizuki Studio — this is 1 of 7 tested small-business workflows: https://github.com/Rinto2060/n8n-free-lead-capture-alert\n",
+        "height": 560,
+        "width": 640
+      },
+      "id": "cfc5cacb-d264-4346-a9b5-aa51dbf38562",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Input\nPOST flat JSON from your form: name, email, message, source. Map nested form fields to these names first. Keep the production Webhook URL private; anyone who has it can submit leads.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "7ece5a9c-27ac-4e13-846a-f6ca4cbf3371",
+      "name": "Sticky Note - Input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Validate\nNormalize Lead trims and lowercases the email. Has Valid Email? only checks for \"@\" — intentionally basic. Invalid submissions get a 400 response and are neither saved nor alerted.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "7475acea-f0cd-4e0b-9d7a-4380083bb1f8",
+      "name": "Sticky Note - Validate",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Outputs and test\nReplace both placeholder URLs with endpoints you control. Test one valid lead (CRM record + Slack alert + ok response) and one invalid email (400, no save, no alert).",
+        "height": 180,
+        "width": 420
+      },
+      "id": "3b3f0ca0-5030-4d34-b2f7-cd5ac4a555ba",
+      "name": "Sticky Note - Outputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "298cc0b2-8d61-4b31-b89b-f12ac7aef02d",
+      "name": "Webhook - New Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6eeb7fb1-fa11-4ab6-8397-8b443173a53d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "name",
+              "value": "={{ $json.body.name || $json.body.Name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "email",
+              "value": "={{ ($json.body.email || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "message",
+              "value": "={{ $json.body.message || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "source",
+              "value": "={{ $json.body.source || 'website' }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "received_at",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "baea1cb8-e1f7-4de6-b565-5805f93fc78e",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e2995a43-61b8-43ea-a179-7eb326c1a32d",
+      "name": "Has Valid Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-WITH-YOUR-CRM-OR-SHEET-WEBHOOK.example.com/leads",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "e4963fe9-07ba-452d-9250-3f5613b4f05b",
+      "name": "Save to CRM (replace URL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/ME/PLEASE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'New lead: ' + $json.name + ' <' + $json.email + '> via ' + $json.source + '\\n' + $json.message }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "3b1ee20f-1a41-42f0-bdc4-c02268689314",
+      "name": "Alert Team on Slack (replace URL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":true}",
+        "options": {}
+      },
+      "id": "382d4586-9a69-42e5-89d8-be2341c85347",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":false,\"error\":\"valid email required\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "668553a1-9cb7-4daa-a725-f5ebcc674752",
+      "name": "Respond Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - New Lead": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Email?": {
+      "main": [
+        [
+          {
+            "node": "Save to CRM (replace URL)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to CRM (replace URL)": {
+      "main": [
+        [
+          {
+            "node": "Alert Team on Slack (replace URL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Team on Slack (replace URL)": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
