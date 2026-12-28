@@ -1,0 +1,115 @@
+{
+  "name": "B2B Lead Email Enrichment & Company Intel Pipeline (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enrich-lead",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger-1",
+      "name": "Webhook Trigger (POST email)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://agent-data-edge.p.rapidapi.com/v1/lead-enrich",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.body?.email || $json.email || 'support@stripe.com' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "X-RapidAPI-Host", "value": "agent-data-edge.p.rapidapi.com" }
+          ]
+        },
+        "options": { "timeout": 15000 }
+      },
+      "id": "lead-enrich-2",
+      "name": "Enrich Lead Email (Agent Data Edge)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ $json.deliverable }}", "value2": true }
+          ]
+        }
+      },
+      "id": "if-deliverable-3",
+      "name": "Deliverable & Corporate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://agent-data-edge.p.rapidapi.com/v1/company-intel",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "domain", "value": "={{ $json.domain }}" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "X-RapidAPI-Host", "value": "agent-data-edge.p.rapidapi.com" }
+          ]
+        },
+        "options": { "timeout": 20000 }
+      },
+      "id": "company-intel-4",
+      "name": "Fetch Company Tech Stack & Intel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 240]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Enrich Lead Email (Agent Data Edge)').first().json;\nconst intel = $input.first().json;\nreturn [{\n  json: {\n    email: lead.email,\n    deliverable: lead.deliverable,\n    mailProvider: lead.mailProvider,\n    isRoleAccount: lead.isRoleAccount,\n    domain: lead.domain,\n    companyTitle: intel.website?.title || lead.company?.title || null,\n    technologies: intel.techStack?.technologies || [],\n    hostingCdn: intel.techStack?.hostingCdn || [],\n    securityScore: intel.techStack?.securityScore ?? null,\n    socialLinks: intel.socialLinks || {},\n    hnMentions: intel.hnMentions?.totalHits ?? 0\n  }\n}];"
+      },
+      "id": "format-crm-5",
+      "name": "Format CRM Lead Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 240]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (POST email)": {
+      "main": [[{ "node": "Enrich Lead Email (Agent Data Edge)", "type": "main", "index": 0 }]]
+    },
+    "Enrich Lead Email (Agent Data Edge)": {
+      "main": [[{ "node": "Deliverable & Corporate?", "type": "main", "index": 0 }]]
+    },
+    "Deliverable & Corporate?": {
+      "main": [[{ "node": "Fetch Company Tech Stack & Intel", "type": "main", "index": 0 }], []]
+    },
+    "Fetch Company Tech Stack & Intel": {
+      "main": [[{ "node": "Format CRM Lead Record", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateSource": "https://github.com/omerblau/agent-data-actors/tree/master/n8n-templates",
+    "rapidApiUrl": "https://rapidapi.com/OmerBlau/api/agent-data-edge"
+  }
+}
