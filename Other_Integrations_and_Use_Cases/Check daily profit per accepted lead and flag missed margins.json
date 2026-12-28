@@ -1,0 +1,226 @@
+{
+  "name": "Check daily profit per accepted lead and flag missed margins",
+  "active": false,
+  "nodes": [
+    {
+      "id": "batch-1",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "batch-2",
+      "name": "Daily costs and accepted counts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        140
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"start\": \"2026-12-01\",\n  \"end\": \"2026-12-14\",\n  \"price_usd\": \"0.50\",\n  \"target_pct\": 40,\n  \"budget_usd\": \"30\",\n  \"rows\": [\n    {\n      \"date\": \"2026-12-01\",\n      \"cost_usd\": \"20\",\n      \"accepted\": \"100\"\n    },\n    {\n      \"date\": \"2026-12-02\",\n      \"cost_usd\": \"20\",\n      \"accepted\": \"25\"\n    },\n    {\n      \"date\": \"2026-12-03\",\n      \"cost_usd\": \"20\",\n      \"accepted\": \"60\"\n    },\n    {\n      \"date\": \"2026-12-04\",\n      \"cost_usd\": \"40\",\n      \"accepted\": \"200\"\n    },\n    {\n      \"date\": \"2026-12-05\",\n      \"cost_usd\": \"40\",\n      \"accepted\": \"30\"\n    },\n    {\n      \"date\": \"2026-12-06\",\n      \"cost_usd\": \"5\",\n      \"accepted\": \"0\"\n    },\n    {\n      \"date\": \"2026-12-07\",\n      \"cost_usd\": \"0\",\n      \"accepted\": \"0\"\n    },\n    {\n      \"date\": \"2026-12-08\",\n      \"cost_usd\": \"20\",\n      \"accepted\": \"\"\n    },\n    {\n      \"date\": \"2026-12-09\",\n      \"cost_usd\": \"\",\n      \"accepted\": \"35\"\n    },\n    {\n      \"date\": \"2026-12-11\",\n      \"cost_usd\": \"30\",\n      \"accepted\": \"100\"\n    },\n    {\n      \"date\": \"2026-12-12\",\n      \"cost_usd\": \"30.00000001\",\n      \"accepted\": \"100\"\n    },\n    {\n      \"date\": \"2026-12-13\",\n      \"cost_usd\": \"0\",\n      \"accepted\": \"50\"\n    },\n    {\n      \"date\": \"2026-12-14\",\n      \"cost_usd\": \"20\",\n      \"accepted\": \"70\"\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "batch-3",
+      "name": "Check dates and margins",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        525,
+        140
+      ],
+      "parameters": {
+        "jsCode": "function audit(input) {\n  const { start, end, rows, price_usd, target_pct, budget_usd } = input;\n  const day = 86400000;\n  function dateMs(date) {\n    if (\n      typeof date !== 'string' ||\n      !/^20\\d\\d-\\d\\d-\\d\\d$/.test(date) ||\n      !Number.isFinite(Date.parse(date)) ||\n      new Date(date).toISOString().slice(0, 10) !== date\n    )\n      throw Error(\n        'Use real UTC dates from 2000 to 2099, formatted YYYY-MM-DD.',\n      );\n    return Date.parse(date);\n  }\n  function digits(x, field) {\n    if (typeof x !== 'number' && typeof x !== 'string')\n      throw Error('Invalid ' + field);\n    return String(x);\n  }\n  function usd(x) {\n    const s = digits(x, 'USD');\n    if (!/^(0|[1-9]\\d{0,6})(\\.\\d{1,8})?$/.test(s))\n      throw Error(\n        'Use plain nonnegative USD up to 7 whole and 8 decimal digits. Quote precise amounts.',\n      );\n    const [a, b = ''] = s.split('.');\n    return BigInt(a + b.padEnd(8, '0'));\n  }\n  function fmt(x) {\n    const s = (x < 0n ? -x : x).toString().padStart(9, '0');\n    return (\n      (x < 0n ? '-' : '') +\n      s.slice(0, -8) +\n      '.' +\n      s.slice(-8).replace(/0+$/, '').padEnd(2, '0')\n    );\n  }\n  const first = dateMs(start),\n    last = dateMs(end);\n  if (first > last || last - first >= 366 * day)\n    throw Error('Select 1 to 366 days in order.');\n  if (!Array.isArray(rows) || rows.length > 366)\n    throw Error('Supply a rows array of up to 366 daily totals.');\n  const price = usd(price_usd),\n    budget = usd(budget_usd);\n  if (\n    price === 0n ||\n    !Number.isInteger(target_pct) ||\n    target_pct < 0 ||\n    target_pct > 99\n  )\n    throw Error('Use a positive price and an integer target from 0 to 99.');\n  const daily = new Map(),\n    blank = (x) => x === null || x === undefined || x === '';\n  for (const r of rows) {\n    const at = dateMs(r?.date);\n    if (at < first || at > last) throw Error('Batch outside report window.');\n    if (daily.has(r.date))\n      throw Error(\n        'Duplicate day ' + r.date + '. Aggregate to one batch first.',\n      );\n    if (\n      !blank(r.accepted) &&\n      !/^(0|[1-9]\\d{0,5}|1000000)$/.test(digits(r.accepted, 'accepted'))\n    )\n      throw Error('Use 0 to 1000000 whole accepted items.');\n    if (!blank(r.cost_usd)) usd(r.cost_usd);\n    daily.set(r.date, r);\n  }\n  const flags = [],\n    loss = [],\n    missedInside = [],\n    over = [],\n    pending = [],\n    absent = [];\n  let accepted = 0,\n    complete = 0,\n    costs = 0n,\n    losses = 0n;\n  const allowed = price * BigInt(100 - target_pct);\n  for (let at = first; at <= last; at += day) {\n    const date = new Date(at).toISOString().slice(0, 10),\n      r = daily.get(date);\n    if (!r || blank(r.cost_usd) || blank(r.accepted)) {\n      (r ? pending : absent).push(date);\n      flags.push({\n        date,\n        status: r ? 'Incomplete' : 'Absent',\n        action: 'Reconcile daily totals before quoting.',\n      });\n      continue;\n    }\n    const n = BigInt(r.accepted),\n      cost = usd(r.cost_usd),\n      net = n * price - cost;\n    accepted += Number(n);\n    complete++;\n    costs += cost;\n    const below = 100n * cost > n * allowed;\n    if (net < 0n) {\n      loss.push(date);\n      losses -= net;\n    }\n    if (cost > budget) over.push(date);\n    else if (below) missedInside.push(date);\n    if (below || cost > budget)\n      flags.push({\n        date,\n        status:\n          n === 0n\n            ? 'No delivery'\n            : net < 0n\n              ? 'Loss'\n              : below\n                ? 'Below target'\n                : 'Over budget',\n        over_budget: cost > budget,\n        below_target: below,\n        remaining_usd: fmt(net),\n        required_at_same_cost: String((100n * cost + allowed - 1n) / allowed),\n        action:\n          n === 0n\n            ? 'Check rejected work and retries.'\n            : below\n              ? 'Review acceptance counts, pricing and rework.'\n              : 'Check run frequency and volume.',\n      });\n  }\n  const revenue = BigInt(accepted) * price;\n  return {\n    summary: {\n      start,\n      end,\n      complete,\n      accepted: complete ? accepted : null,\n      revenue_usd: complete ? fmt(revenue) : null,\n      cost_usd: complete ? fmt(costs) : null,\n      remaining_usd: complete ? fmt(revenue - costs) : null,\n      loss_usd: complete ? fmt(losses) : null,\n      loss_dates: loss,\n      within_budget_below_target: missedInside,\n      over_budget: over,\n      incomplete: pending,\n      absent,\n    },\n    flags,\n  };\n}\nconst items=$input.all();\nif(items.length!==1) throw Error(\"Pass one report object with a rows array.\");\nreturn [{json:audit(items[0].json)}];"
+      }
+    },
+    {
+      "id": "batch-4",
+      "name": "Any exceptions",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        770,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "exception",
+              "leftValue": "={{ $json.flags.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "batch-5",
+      "name": "One item per review date",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        10
+      ],
+      "parameters": {
+        "fieldToSplitOut": "flags",
+        "options": {}
+      }
+    },
+    {
+      "id": "batch-6",
+      "name": "No exceptions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        280
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "batch-7",
+      "name": "Read first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        -220
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 970,
+        "color": 1,
+        "content": "### How it works\nIf a client pays per accepted lead, a cheap batch can still lose money. Run this workflow manually to compare daily costs with accepted revenue. The example covers 14 UTC dates, one batch per day. No messages are sent.\n\n### Setup\n1. Click Execute workflow. No account connections, keys or packages are required.\n2. Open Check dates and margins. Eleven complete dates leave about $142.50. Three loss dates and three dates below target inside budget overlap on only two dates. Open One item per review date for all exceptions.\n3. Edit the JSON in Daily costs and accepted counts. Set start and end dates, a fixed USD price, whole target percentage and daily budget. Replace the sample rows. Use quoted decimal costs, including rework. Leave unknown counts blank. Zero means confirmed zero.\n\n### Customization\nReplace the sample with one report object from your own source. Duplicate dates or malformed amounts stop execution. Missing days are flagged and excluded. A no-activity day needs explicit zeroes. Repeated runs repeat the output. Check host logging before using private data.\n\n[Reproduce this example in a browser](https://a2a-crucible.xyz/monitor/#n8n-margin-template)\n\nSource: [A2A Crucible contributors](https://github.com/szymonsheng2045/n8n-delivery-margin) · Community copy under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      }
+    },
+    {
+      "id": "batch-8",
+      "name": "Daily totals",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -70,
+        -100
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 530,
+        "color": 7,
+        "content": "## Set the reporting window\nUse one client, one rate and one row per UTC work date."
+      }
+    },
+    {
+      "id": "batch-9",
+      "name": "Check profitability",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        475,
+        -100
+      ],
+      "parameters": {
+        "width": 490,
+        "height": 530,
+        "color": 7,
+        "content": "## Compare cost with accepted revenue\nReview losses, target misses, overruns and gaps separately."
+      }
+    },
+    {
+      "id": "batch-10",
+      "name": "Review results",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        985,
+        -200
+      ],
+      "parameters": {
+        "width": 390,
+        "height": 720,
+        "color": 7,
+        "content": "## Route exceptions\nTrue gives one item per flagged day. False keeps the complete report."
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Daily costs and accepted counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily costs and accepted counts": {
+      "main": [
+        [
+          {
+            "node": "Check dates and margins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check dates and margins": {
+      "main": [
+        [
+          {
+            "node": "Any exceptions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any exceptions": {
+      "main": [
+        [
+          {
+            "node": "One item per review date",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No exceptions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "description": "Compare fulfillment costs with revenue from accepted leads. Flag losses, margin misses, budget overruns and missing daily records."
+}
