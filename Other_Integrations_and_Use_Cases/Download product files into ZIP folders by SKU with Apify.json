@@ -1,0 +1,341 @@
+{
+  "name": "Download product files into ZIP folders by SKU with Apify",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b494e4f4-c204-5226-8604-c1f0e6f7b110",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "id": "62160838-d507-579f-b4de-039a6c4d1423",
+      "name": "Edit sample input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"items\": [\n    {\n      \"sku\": \"UNO-R3\",\n      \"url\": [\n        \"https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf\",\n        \"https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf\"\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "id": "259434ed-3f4c-54ef-971b-aa1803fe58aa",
+      "name": "Start one Actor run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/3ZEyFvG4VeibGnPZb/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "position": [
+        450,
+        220
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "2a5e8739-6892-5b1f-b653-56f5131fdb3a",
+      "name": "Check status and limit polls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const run = $input.first().json.data;\nif (!run || !/^[a-zA-Z0-9]+$/.test(run.id || '')) throw new Error('No run ID. Check Apify Console before retrying.');\nconst consoleUrl = 'https://console.apify.com/actors/runs/' + run.id;\nif (run.status !== 'SUCCEEDED') {\n  if (!['RUNNING','READY'].includes(run.status) || $runIndex >= 3)\n    throw new Error('Run status ' + run.status + '. Check ' + consoleUrl + ' before starting another run.');\n}\nreturn [{json: {id: run.id, status: run.status, consoleUrl, dataset: run.defaultDatasetId, store: run.defaultKeyValueStoreId}}];"
+      },
+      "position": [
+        690,
+        220
+      ]
+    },
+    {
+      "id": "412fede7-aee3-5e88-b2f2-cb40cfce25f6",
+      "name": "Run succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9d0425b3-ff4d-576f-9626-e5cf4e110cbe",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        930,
+        220
+      ]
+    },
+    {
+      "id": "f9706e0f-f6b3-5567-9a4a-b72cc9374d48",
+      "name": "Wait for existing run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.id }}?waitForFinish=60",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "position": [
+        930,
+        530
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "d84b491a-6aa1-5063-8bcd-b2d3aa2fdcd1",
+      "name": "Read ZIP summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/key-value-stores/{{ $json.store }}/records/SUMMARY",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "position": [
+        1180,
+        120
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "43edceed-8a18-597c-a427-abdb90c9e831",
+      "name": "Inspect counts and list parts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const summary = $input.first().json;\nconst run = $('Run succeeded?').first().json;\nif (!Array.isArray(summary.parts) || summary.parts.length === 0) {\n  throw new Error('No ZIP produced. Check failed.csv, direct URLs and the charge cap at ' + run.consoleUrl);\n}\nreturn summary.parts.map(p => {\n  if (!/^files-[0-9]+[.]zip$/.test(p.key)) throw new Error('Unexpected archive name. Check the run output.');\n  return {json:{key:p.key, store:run.store, count:p.count, bytes:p.bytes,\n    saved:summary.saved, failed:summary.failed, skipped:summary.skipped,\n    skippedForBudget:summary.skippedForBudget, billableFiles:summary.billableFiles, run:run.consoleUrl}};\n});"
+      },
+      "position": [
+        1420,
+        120
+      ]
+    },
+    {
+      "id": "693ea6a4-b58b-5a43-b519-a50973ff1d68",
+      "name": "Download every ZIP part",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/key-value-stores/{{ $json.store }}/records/{{ $json.key }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "position": [
+        1660,
+        120
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "f4c20ca8-6a41-5653-a103-517245870e2f",
+      "name": "Setup and billing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Download product files into ZIP folders by SKU\nUse direct file links, up to 3 MiB each. The two sample PDFs cost $0.006 if both save. Download all binary items.\n\n**Before running** select the same Header Auth credential on every HTTP node (Authorization with your Bearer token). Never paste it into a node. Each manual run can use Apify credit. Actor charge cap $0.01.\n\n[Actor and pricing](https://apify.com/leiwanglabs/dataset-to-zip-by-sku) · Maintained by Lei Wang Labs. $0.003 per unique file saved per run. Use authorized public HTTPS URLs only.",
+        "width": 770,
+        "height": 425,
+        "color": 5
+      },
+      "position": [
+        -30,
+        -290
+      ]
+    },
+    {
+      "id": "2da7f6d5-13af-5dd3-9cdb-73f2992fd1ed",
+      "name": "How to read the run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Check the run before retrying\nA pending request polls the same run up to three times. It never starts a second job. On timeout check Apify Console. Inspect counts for failures and skipped files. Open each output item’s Binary tab to save its ZIP.",
+        "width": 480,
+        "height": 235,
+        "color": 7
+      },
+      "position": [
+        1210,
+        410
+      ]
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Start one Actor run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start one Actor run": {
+      "main": [
+        [
+          {
+            "node": "Check status and limit polls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check status and limit polls": {
+      "main": [
+        [
+          {
+            "node": "Run succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Read ZIP summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for existing run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for existing run": {
+      "main": [
+        [
+          {
+            "node": "Check status and limit polls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read ZIP summary": {
+      "main": [
+        [
+          {
+            "node": "Inspect counts and list parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect counts and list parts": {
+      "main": [
+        [
+          {
+            "node": "Download every ZIP part",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 420
+  },
+  "pinData": {},
+  "description": "Archive product images and PDF manuals by SKU. Inspect failures, skips and budget limits before saving all ZIP parts. Requires a metered Apify Actor maintained by Lei Wang Labs."
+}
