@@ -55,3 +55,7 @@ Open an [Issue](https://github.com/enescingoz/awesome-n8n-templates/issues) and 
 ## Documentation-Only Changes
 
 For minimal, safe documentation-only changes (such as typo fixes, formatting improvements, or adding small notes), you can submit a draft pull request. These changes are reviewed lightly and merged quickly if they follow the repository's style guidelines.
+
+- Keep changes focused and avoid unrelated edits.
+- Use relative links or links to this repository; do not add external or promotional links.
+- Run a quick check that any edited Markdown renders cleanly before opening the PR.
