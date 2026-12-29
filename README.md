@@ -425,6 +425,7 @@ Explore 13 social media automation templates for n8n covering Instagram, Twitter
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
+| Reddit keyword monitor to Slack with Social Fetch | Monitors Reddit keywords on an hourly schedule via Social Fetch REST API, skips promotional posts, deduplicates seen threads, and sends tagged digests to Slack. | Marketing/Social Media | [Link to Template](Instagram_Twitter_Social_Media/Reddit_keyword_monitor_to_Slack_Social_Fetch.json) |
 | AI agent for Instagram DM_inbox. Manychat + Open AI integration | Integrates Manychat with OpenAI to create an AI agent for managing Instagram direct messages. | Marketing/Customer Service/AI | [Link to Template](Instagram_Twitter_Social_Media/AI%20agent%20for%20Instagram%20DM_inbox.%20Manychat%20%2B%20Open%20AI%20integration.json) |
 | Publish one video natively to TikTok Instagram and YouTube with PostWire | Takes one idea and one video URL, writes a native caption per network (length, hashtags and format per platform) and publishes to every connected account in a single call. | Marketing/Social Media/AI | [Link to Template](Instagram_Twitter_Social_Media/Publish%20one%20video%20natively%20to%20TikTok%20Instagram%20and%20YouTube%20with%20PostWire.json) |
 | Create dynamic Twitter profile banner | Automates the creation of dynamic Twitter profile banners. | Marketing/Social Media | [Link to Template](Instagram_Twitter_Social_Media/Create%20dynamic%20Twitter%20profile%20banner.json) |
