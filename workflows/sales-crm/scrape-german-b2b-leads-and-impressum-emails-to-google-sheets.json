@@ -1,0 +1,202 @@
+{
+  "name": "Scrape German B2B Leads and Impressum Emails to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## German B2B Lead & Impressum Email Enrichment (11880.com)\n\n1. Set your `APIFY_TOKEN` environment variable in n8n (free or paid Apify account).\n2. Configure your target industry (`what`), German city (`where`), and `maxItems` in the **Set Search Parameters** node.\n3. Connect your Google Sheets credential to automatically log verified German B2B company names, Impressum emails, phone numbers, and websites.\n\nActor: https://apify.com/bitblox/dach-b2b-leads",
+        "height": 220,
+        "width": 440
+      },
+      "id": "sticky-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "trigger-1",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "what",
+              "value": "Steuerberater",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "where",
+              "value": "Muenchen",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "maxItems",
+              "value": 100,
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "set-1",
+      "name": "Set Search Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/bitblox~dach-b2b-leads/run-sync-get-dataset-items?token={{ $env.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"what\": \"{{ $json.what }}\",\n  \"where\": \"{{ $json.where }}\",\n  \"maxItems\": {{ $json.maxItems }},\n  \"enrichImpressum\": true\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "http-1",
+      "name": "Run German B2B Leads Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        }
+      },
+      "id": "if-1",
+      "name": "Filter Leads With Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "email"
+          ]
+        }
+      },
+      "id": "sheets-1",
+      "name": "Save Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1180,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Parameters": {
+      "main": [
+        [
+          {
+            "node": "Run German B2B Leads Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run German B2B Leads Scraper": {
+      "main": [
+        [
+          {
+            "node": "Filter Leads With Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Leads With Email": {
+      "main": [
+        [
+          {
+            "node": "Save Leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
