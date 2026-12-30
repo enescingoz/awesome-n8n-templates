@@ -1,0 +1,262 @@
+{
+ "name": "Public Recall & Keyword Feed Monitor",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Public Recall & Keyword Feed Monitor\n\n**1. Set — Config (Edit Me)** — replace the example.com placeholder URLs with the RSS/Atom and JSON feeds you want to watch, and edit the comma-separated keywords.\n\n**2. Slack — Post Keyword Alert** — pick your Slack channel (replace `REPLACE_WITH_SLACK_CHANNEL_ID`) and connect your Slack credential.\n\n**3. Save and activate** — the workflow runs every 6 hours.\n\nNew items that match a keyword are posted as one Slack message; items already alerted are skipped (the last `max_seen_ids` IDs are kept in the workflow's static data). If a feed cannot be fetched, the alert says so instead of stopping the run. The example.com feeds are fictional placeholders.",
+    "height": 360,
+    "width": 700
+   },
+   "id": "intro-note",
+   "name": "Read first",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -800,
+    -520
+   ]
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 6
+      }
+     ]
+    }
+   },
+   "id": "dbf790e2-1914-514b-a78d-96e284f1c2b2",
+   "name": "Schedule — Every 6 Hours",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    -780,
+    0
+   ],
+   "notes": "Runs every 6 hours (00:00, 06:00, 12:00, 18:00 in your n8n time zone)."
+  },
+  {
+   "parameters": {
+    "mode": "manual",
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c6870516-3247-5f22-80eb-8332ea358799",
+       "name": "rss_feed_urls",
+       "value": "https://example.com/feeds/product-recalls.rss",
+       "type": "string"
+      },
+      {
+       "id": "a61511b3-a832-5e9a-adcf-4ffcd2660ade",
+       "name": "json_feed_urls",
+       "value": "https://example.com/feeds/recall-alerts.json",
+       "type": "string"
+      },
+      {
+       "id": "ae7eead1-1be1-589e-8e18-d5ff8f087557",
+       "name": "keywords",
+       "value": "recall, allergen, listeria, salmonella, contamination, defect, burn, choking, undeclared",
+       "type": "string"
+      },
+      {
+       "id": "fcc3d32c-734f-54ff-8981-68af78358c9a",
+       "name": "max_seen_ids",
+       "value": 500,
+       "type": "number"
+      },
+      {
+       "id": "44ca3f85-7ff6-5fc3-bbb3-7a3d63fe6109",
+       "name": "max_items_per_alert",
+       "value": 10,
+       "type": "number"
+      }
+     ]
+    },
+    "includeOtherFields": false,
+    "options": {}
+   },
+   "id": "3d2d78a4-a844-585e-b732-1aa17cace5fc",
+   "name": "Set — Config (Edit Me)",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    -540,
+    0
+   ],
+   "notes": "Edit me: feed URLs (comma separated), keywords (comma separated). The example.com URLs are placeholders — replace them with the public recall/news feeds you want to watch.",
+   "notesInFlow": true
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "jsCode": "\n// Turn the comma-separated feed lists in the Config node into one item per feed URL.\nconst cfg = $input.first().json || {};\nconst items = [];\nconst split = (v) => String(v || '').split(/[\\n,]+/).map((s) => s.trim()).filter((s) => /^https?:\\/\\//i.test(s));\n\nfor (const url of split(cfg.rss_feed_urls)) items.push({ json: { feed_url: url, feed_format: 'rss' } });\nfor (const url of split(cfg.json_feed_urls)) items.push({ json: { feed_url: url, feed_format: 'json' } });\n\nif (items.length === 0) {\n  throw new Error('No feed URLs configured. Add at least one URL to rss_feed_urls or json_feed_urls in \"Set — Config (Edit Me)\".');\n}\nreturn items;\n"
+   },
+   "id": "ba5921c2-a2c0-5283-adbc-03a4549af492",
+   "name": "Code — Split Feed URLs",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -300,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "url": "={{ $json.feed_url }}",
+    "method": "GET",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text"
+      }
+     }
+    }
+   },
+   "id": "7696224a-15cc-5474-9e07-cde6d49d9c91",
+   "name": "HTTP — Fetch Feed",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    -60,
+    0
+   ],
+   "notes": "Returns the raw feed body as text; the next node parses RSS/Atom XML or JSON. Retries a failed request up to 2 times, then passes the error on so the run can report it in Slack.",
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "jsCode": "\n// Parse each feed response (RSS/Atom XML or JSON), match keywords and drop anything already alerted.\nconst cfg = $('Set — Config (Edit Me)').first().json;\nconst feeds = $input.all();\nconst feedList = $('Code — Split Feed URLs').all();\n\nconst keywords = String(cfg.keywords || '').split(',').map((k) => k.trim().toLowerCase()).filter((k) => k.length > 0);\nconst maxSeen = Number(cfg.max_seen_ids || 500);\n\nlet staticData = {};\ntry { staticData = $getWorkflowStaticData('global') || {}; } catch (e) { staticData = {}; }\nif (!Array.isArray(staticData.seen_ids)) staticData.seen_ids = [];\nconst seenSet = new Set(staticData.seen_ids.map((s) => String(s)));\n\nfunction decodeEntities(s) {\n  return String(s || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"').replace(/&#0?39;/g, \"'\").replace(/&apos;/g, \"'\")\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\nfunction pickTag(block, names) {\n  for (let i = 0; i < names.length; i++) {\n    const tag = names[i].replace(':', '\\\\:');\n    const re = new RegExp('<' + tag + '(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/' + tag + '>', 'i');\n    const m = block.match(re);\n    if (m && m[1] && m[1].trim()) return m[1];\n  }\n  return '';\n}\nfunction parseXmlFeed(xml) {\n  const out = [];\n  const blocks = xml.match(/<(item|entry)(?:\\s[^>]*)?>[\\s\\S]*?<\\/\\1>/gi) || [];\n  for (const b of blocks) {\n    let link = decodeEntities(pickTag(b, ['link']));\n    if (!/^https?:\\/\\//i.test(link)) {\n      const hm = b.match(/<link[^>]*href\\s*=\\s*[\"']([^\"']+)[\"']/i);\n      if (hm) link = decodeEntities(hm[1]);\n    }\n    out.push({\n      title: decodeEntities(pickTag(b, ['title'])),\n      link: link,\n      summary: decodeEntities(pickTag(b, ['description', 'summary', 'content:encoded', 'content'])).slice(0, 400),\n      published_at: decodeEntities(pickTag(b, ['pubDate', 'published', 'updated', 'dc:date'])),\n      guid: decodeEntities(pickTag(b, ['guid', 'id']))\n    });\n  }\n  return out;\n}\nfunction parseJsonFeed(obj) {\n  const list = Array.isArray(obj) ? obj : ((obj && (obj.items || obj.results || obj.data || obj.alerts)) || []);\n  const arr = Array.isArray(list) ? list : [];\n  return arr.map((e) => ({\n    title: String((e && (e.title || e.headline || e.name)) || ''),\n    link: String((e && (e.link || e.url || e.href)) || ''),\n    summary: String((e && (e.summary || e.description || e.content || e.body)) || '').slice(0, 400),\n    published_at: String((e && (e.published_at || e.published || e.date || e.updated || e.pubDate)) || ''),\n    guid: String((e && (e.id || e.guid || e.uuid)) || '')\n  }));\n}\nfunction hash36(str) {\n  let h = 5381;\n  for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;\n  return h.toString(36);\n}\n\nconst matches = [];\nconst newIds = [];\nconst feedErrors = [];\n\nfor (let idx = 0; idx < feeds.length; idx++) {\n  const j = feeds[idx].json || {};\n  const feedUrl = (feedList[idx] && feedList[idx].json && feedList[idx].json.feed_url) || '';\n\n  // HTTP — Fetch Feed continues on error, so a failed feed arrives as { error: { message, ... } }.\n  if (j && j.error) {\n    const em = (j.error && (j.error.message || j.error.description)) || String(j.error);\n    feedErrors.push({ feed_url: feedUrl || ('feed #' + (idx + 1)), error: String(em).slice(0, 200) });\n    continue;\n  }\n\n  let raw = j;\n  if (j && typeof j === 'object' && typeof j.data === 'string') raw = j.data;\n  else if (j && typeof j === 'object' && typeof j.body === 'string') raw = j.body;\n\n  let entries = [];\n  if (raw && typeof raw === 'object') {\n    entries = parseJsonFeed(raw);\n  } else {\n    const text = String(raw || '').trim();\n    if (!text) continue;\n    if (text.charAt(0) === '{' || text.charAt(0) === '[') {\n      try { entries = parseJsonFeed(JSON.parse(text)); } catch (e) { feedErrors.push({ feed_url: feedUrl, error: 'Response is not valid JSON' }); continue; }\n    } else {\n      entries = parseXmlFeed(text);\n    }\n  }\n\n  for (const e of entries) {\n    const hay = ((e.title || '') + ' ' + (e.summary || '')).toLowerCase();\n    if (!hay.trim()) continue;\n    const matched = keywords.filter((k) => hay.indexOf(k) !== -1);\n    if (matched.length === 0) continue;\n\n    const uid = String(e.link || e.guid || (feedUrl + '|' + e.title)).trim();\n    const seenKey = hash36(uid.toLowerCase());\n    if (seenSet.has(seenKey)) continue;   // already alerted (this run or an earlier run)\n    seenSet.add(seenKey);\n    newIds.push(seenKey);\n\n    matches.push({\n      title: String(e.title || '(no title)').trim(),\n      link: String(e.link || '').trim(),\n      summary: String(e.summary || '').trim(),\n      published_at: String(e.published_at || '').trim(),\n      matched_keywords: matched,\n      uid: seenKey,\n      feed_url: feedUrl\n    });\n  }\n}\n\nif (newIds.length > 0) {\n  const merged = staticData.seen_ids.concat(newIds);\n  staticData.seen_ids = merged.slice(Math.max(0, merged.length - maxSeen));\n}\n\nif (matches.length === 0) {\n  if (feedErrors.length === 0) return [];\n  // Only feed failures this run — let Code — Compose Alert report them once.\n  return [{ json: { _feed_check: 'error', feed_errors: feedErrors } }];\n}\n\nreturn matches.map((m) => ({ json: Object.assign({}, m, { feed_errors: feedErrors }) }));\n"
+   },
+   "id": "dc1add1f-a91f-53ba-b181-0cc63211fac3",
+   "name": "Code — Parse & Match Keywords",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    180,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "jsCode": "// Combine the new matches of this run into one Slack message (or report failed feeds).\nconst incoming = $input.all().map((i) => i.json || {});\nconst cfg = $('Set — Config (Edit Me)').first().json;\nconst maxItems = Number(cfg.max_items_per_alert || 10);\nconst countUrls = (v) => String(v || '').split(/[\\n,]+/).map((s) => s.trim()).filter((s) => /^https?:\\/\\//i.test(s)).length;\n\nconst feedErrors = (incoming[0] && Array.isArray(incoming[0].feed_errors)) ? incoming[0].feed_errors : [];\nconst matches = incoming.filter((x) => !x._feed_check);\n\nlet staticData = {};\ntry { staticData = $getWorkflowStaticData('global') || {}; } catch (e) { staticData = {}; }\n\nconst stamp = '_Checked ' + countUrls(cfg.rss_feed_urls) + ' RSS + ' + countUrls(cfg.json_feed_urls) + ' JSON feed(s) · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC_';\n\nif (matches.length === 0) {\n  // Every configured feed failed: report once per distinct failure signature, not every run.\n  const sig = feedErrors.map((e) => String(e.feed_url || '') + '|' + String(e.error || '')).sort().join('~').slice(0, 500);\n  if (staticData.last_feed_error_sig === sig) return [];\n  staticData.last_feed_error_sig = sig;\n\n  const failLines = [];\n  failLines.push(':warning: *Feed check failed — no items could be checked*');\n  failLines.push(stamp);\n  failLines.push('');\n  feedErrors.slice(0, maxItems).forEach((e) => {\n    failLines.push('• ' + String(e.feed_url || 'feed').slice(0, 160) + ' — ' + String(e.error || 'fetch failed').slice(0, 200));\n  });\n  failLines.push('');\n  failLines.push('Fix or remove the feed URL in *Set — Config (Edit Me)*.');\n  return [{ json: { alert_text: failLines.join('\\n'), match_count: 0, feed_errors: feedErrors } }];\n}\n\nstaticData.last_feed_error_sig = '';\n\nconst lines = [];\nlines.push(':rotating_light: *Keyword alert — ' + matches.length + ' new item' + (matches.length === 1 ? '' : 's') + '*');\nlines.push(stamp);\n\nconst shown = matches.slice(0, maxItems);\nshown.forEach((m, i) => {\n  const kws = Array.isArray(m.matched_keywords) ? m.matched_keywords.join(', ') : String(m.matched_keywords || '');\n  lines.push('');\n  lines.push('*' + (i + 1) + '. ' + String(m.title || '').replace(/\\*/g, '').slice(0, 160) + '*');\n  if (m.link) lines.push(m.link);\n  lines.push('Matched: ' + kws + (m.published_at ? ' · ' + String(m.published_at).slice(0, 60) : ''));\n});\nif (matches.length > shown.length) {\n  lines.push('');\n  lines.push('…and ' + (matches.length - shown.length) + ' more — open the n8n execution to see every item.');\n}\nif (feedErrors.length > 0) {\n  lines.push('');\n  lines.push(':warning: ' + feedErrors.length + ' feed(s) could not be fetched: ' + feedErrors.map((e) => String(e.feed_url || 'feed')).join(', ').slice(0, 300));\n}\n\nreturn [{\n  json: {\n    alert_text: lines.join('\\n'),\n    match_count: matches.length,\n    feed_errors: feedErrors,\n    matches: matches\n  }\n}];\n"
+   },
+   "id": "9fafdab8-c9eb-53a4-a778-cd1fa0ab706f",
+   "name": "Code — Compose Alert",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    420,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "message",
+    "operation": "post",
+    "select": "channel",
+    "channelId": {
+     "__rl": true,
+     "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+     "mode": "id"
+    },
+    "messageType": "text",
+    "text": "={{ $json.alert_text }}",
+    "otherOptions": {}
+   },
+   "id": "1a64bc68-1b56-50fc-92d7-931d7b85a78a",
+   "name": "Slack — Post Keyword Alert",
+   "type": "n8n-nodes-base.slack",
+   "typeVersion": 2.3,
+   "position": [
+    660,
+    0
+   ],
+   "notes": "Pick the Slack channel that should receive the alert and connect your Slack credential."
+  }
+ ],
+ "pinData": {},
+ "connections": {
+  "Schedule — Every 6 Hours": {
+   "main": [
+    [
+     {
+      "node": "Set — Config (Edit Me)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Set — Config (Edit Me)": {
+   "main": [
+    [
+     {
+      "node": "Code — Split Feed URLs",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Code — Split Feed URLs": {
+   "main": [
+    [
+     {
+      "node": "HTTP — Fetch Feed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "HTTP — Fetch Feed": {
+   "main": [
+    [
+     {
+      "node": "Code — Parse & Match Keywords",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Code — Parse & Match Keywords": {
+   "main": [
+    [
+     {
+      "node": "Code — Compose Alert",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Code — Compose Alert": {
+   "main": [
+    [
+     {
+      "node": "Slack — Post Keyword Alert",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "meta": {
+  "templateCredsSetupCompleted": false
+ },
+ "tags": [],
+ "description": "Fetches RSS/Atom and JSON feeds every 6 hours, matches entries against your keywords and posts the new matches in one Slack alert; a feed that cannot be fetched is reported in the alert instead of stopping the run."
+}
