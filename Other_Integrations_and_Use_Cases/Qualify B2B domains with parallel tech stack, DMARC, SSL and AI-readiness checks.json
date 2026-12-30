@@ -1,0 +1,605 @@
+{
+  "name": "B2B Domain Qualification, Tech-Stack, DMARC/SSL & AI-Readiness Pipeline (Dual Apify Standby)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis end-to-end B2B lead qualification and technical audit pipeline orchestrates **two lightweight 256 MB Apify Standby APIs in parallel** (`klonker/domain-stack-profiler` + `klonker/ai-readiness-auditor`), joins both enrichment responses per domain, computes a deterministic **0–100 ICP Opportunity Score** with concrete agency talking points, routes every domain into **3 priority tracks** (`Hot Lead`, `Nurture / CRM`, or `Failed / Zero-Cost Log`), and compiles a consolidated **Executive Pipeline Digest**.\n\n1. **Validate & Deduplicate:** Cleans URLs, removes duplicates and invalid entries, and caps batch size (preventing wasted credits on malformed input).\n2. **Parallel Dual-API Enrichment:** Queries **Tech-Stack, Shopify Theme, DMARC/SPF, TLS Expiry & Non-PII RDAP** alongside **AI-Readiness (`robots.txt` for 10 AI bots, `llms.txt`, sitemaps, broken links & HTML5 canonicals)** simultaneously, with graceful error continuation (`onError: continueRegularOutput`) so one upstream timeout never crashes the batch.\n3. **Join, Score & Generate Talking Points:** Merges both datasets by normalized domain, calculates a transparent 0–100 `opportunityScore` (DMARC gaps, expiring SSL, missing `llms.txt`, low AI-Readiness, broken links, commercial stack signals), and produces GDPR-clean (100% Non-PII) outreach angles.\n4. **3-Way Routing & Independent Executive Digest:** Sends instant alerts for **Hot Leads**, prepares flat CRM/Sheets rows for **Nurture**, logs unreachable hosts cleanly (`$0` charged by Apify), and compiles one summary briefing in parallel (never stalls even when a Switch branch is empty).\n\n### Setup (n8n Cloud & Self-Hosted — Zero Environment Variables)\n1. Create a free Apify account (`$5/month` free credit) and copy your Personal API Token (`Apify Console -> Settings -> Integrations`).\n2. Attach an **Apify API Token (Bearer)** (`httpBearerAuth`) credential to **both** Apify HTTP Request nodes (`Enrich Tech-Stack, DMARC, SSL & RDAP` and `Audit AI-Readiness, llms.txt & SEO`).\n3. Open **Configure Domains, Scoring Rules & Webhooks** to set your target `domains` array, `hotScoreThreshold` (default `45`), `sslWarningDays` (default `30`), and optional Slack/Discord/Teams webhook URLs.\n4. Click **Test Workflow** (`Manual Test Trigger`) to inspect the full scored output immediately, then activate the **Weekly Lead Audit Schedule**.\n\n### Customization\n- Connect **Prepare CRM / Sheet Row** to HubSpot, Pipedrive, Notion, Airtable, or Google Sheets (add a lookup/upsert node to prevent duplicate CRM records).\n- Adjust the scoring weights inside **Join By Domain & Compute ICP Opportunity Score** to match your agency's ICP.\n- Pricing: Pay-Per-Event across both 256 MB Standby APIs (`$0` charged on unreachable domains or errors).",
+        "height": 740,
+        "width": 500,
+        "color": 3
+      },
+      "id": "sticky-overview",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, -40]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger, Config & Input Guard\nSupports instant manual testing or weekly scheduled runs. Normalizes, deduplicates, and validates domains before any API call is made.",
+        "height": 480,
+        "width": 940,
+        "color": 7
+      },
+      "id": "sticky-stage-1",
+      "name": "Stage 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, 40]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Parallel Dual-API Enrichment (256 MB Standby)\nCalls **Domain Stack Profiler** (Tech/Shopify/DNS/DMARC/SSL/RDAP) and **AI-Readiness Auditor** (`llms.txt`/AI bots/sitemaps/broken links) simultaneously with graceful error handling (`continueRegularOutput`).",
+        "height": 540,
+        "width": 660,
+        "color": 7
+      },
+      "id": "sticky-stage-2",
+      "name": "Stage 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1060, 0]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Cross-Source Join & Deterministic ICP Scoring\nWaits for both APIs, joins records by domain, computes a 0–100 Opportunity Score + Non-PII sales talking points, and classifies each domain as `hot_lead`, `nurture`, or `failed`.",
+        "height": 380,
+        "width": 520,
+        "color": 7
+      },
+      "id": "sticky-stage-3",
+      "name": "Stage 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1760, 80]
+    },
+    {
+      "parameters": {
+        "content": "## 4. 3-Way Priority Routing\n- **Top:** Instant Slack/Discord/Teams alert for Hot Leads (guarded by webhook check)\n- **Middle:** Flat CRM / Airtable / Notion / Sheets record for Nurture\n- **Bottom:** Clean Zero-Cost Failure Log for unreachable domains",
+        "height": 690,
+        "width": 960,
+        "color": 7
+      },
+      "id": "sticky-stage-4",
+      "name": "Stage 4 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2320, -110]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Executive Pipeline Rollup & Digest\nRuns independently in parallel from scored records (never stalls on empty Switch branches), aggregates KPIs (Hot/Nurture/Failed counts, avg AI & Email Security scores), and posts one clean weekly Markdown brief.",
+        "height": 320,
+        "width": 960,
+        "color": 7
+      },
+      "id": "sticky-stage-5",
+      "name": "Stage 5 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2320, 620]
+    },
+    {
+      "parameters": {
+        "content": "### Credential Setup Reminder\nAttach your **Apify API Token (Bearer)** credential on **both** blue HTTP Request nodes in Stage 2. Leave webhook URLs as placeholders during initial test runs — webhook delivery nodes automatically skip placeholder URLs.",
+        "height": 150,
+        "width": 440,
+        "color": 1
+      },
+      "id": "sticky-creds",
+      "name": "Credential Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1170, 560]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [130, 180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "id": "trigger-weekly",
+      "name": "Weekly Lead Audit Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [130, 350]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-domains",
+              "name": "domains",
+              "value": "={{ ['cloudflare.com', 'docs.apify.com', 'example.com'] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-hot",
+              "name": "hotScoreThreshold",
+              "value": 45,
+              "type": "number"
+            },
+            {
+              "id": "cfg-ssl",
+              "name": "sslWarningDays",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "cfg-sample",
+              "name": "maxSitemapUrlsToSample",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hot-wh",
+              "name": "hotAlertWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/HOT_LEAD_WEBHOOK",
+              "type": "string"
+            },
+            {
+              "id": "cfg-digest-wh",
+              "name": "digestWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/DIGEST_WEBHOOK",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-config",
+      "name": "Configure Domains, Scoring Rules & Webhooks",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [360, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $input.first().json;\nconst raw = Array.isArray(cfg.domains) ? cfg.domains : [];\nconst seen = new Set();\nconst valid = [];\nconst invalid = [];\n\nconst toNum = (val, fallback) => {\n  if (val === null || val === undefined || typeof val === 'boolean') return fallback;\n  if (typeof val === 'string' && val.trim() === '') return fallback;\n  const n = Number(val);\n  return Number.isFinite(n) ? n : fallback;\n};\n\nfor (const entry of raw) {\n  const rawStr = String(entry ?? '').trim();\n  if (!rawStr) continue;\n  if (/\\s/.test(rawStr)) {\n    invalid.push(rawStr);\n    continue;\n  }\n  const hasHttpScheme = /^https?:\\/\\//i.test(rawStr);\n  const hasExplicitScheme = /^[a-z][a-z0-9+.-]*:/i.test(rawStr);\n  const isBareHostPort = /^[^:/?#\\\\]+:\\d{1,5}(?:[/?#]|$)/.test(rawStr);\n  if ((hasExplicitScheme && !hasHttpScheme && !isBareHostPort) || /^https?:\\/\\/\\//i.test(rawStr)) {\n    invalid.push(rawStr);\n    continue;\n  }\n  if (!hasHttpScheme && rawStr.split(/[/?#\\\\]/)[0].includes('@')) {\n    invalid.push(rawStr);\n    continue;\n  }\n\n  let cleaned = '';\n  if (typeof URL === 'function') {\n    try {\n      cleaned = new URL(hasHttpScheme ? rawStr : `https://${rawStr}`).hostname.toLowerCase().replace(/\\.$/, '');\n    } catch {\n      invalid.push(rawStr);\n      continue;\n    }\n  } else {\n    cleaned = rawStr\n      .replace(/^https?:\\/\\//i, '')\n      .split(/[/?#\\\\]/)[0]\n      .replace(/^.*@/, '')\n      .replace(/:\\d+$/, '')\n      .toLowerCase()\n      .replace(/\\.$/, '');\n  }\n\n  const labels = cleaned.split('.');\n  const validLabels =\n    labels.length >= 2 &&\n    labels.every((l) => l.length >= 1 && l.length <= 63 && !l.startsWith('-') && !l.endsWith('-') && /^[a-z0-9-]+$/i.test(l));\n\n  if (!cleaned || cleaned.length > 253 || !validLabels) {\n    invalid.push(rawStr);\n    continue;\n  }\n  if (seen.has(cleaned)) continue;\n  seen.add(cleaned);\n  valid.push(cleaned);\n}\n\nconst capped = valid.slice(0, 25);\nreturn [\n  {\n    json: {\n      domains: capped,\n      domainCount: capped.length,\n      invalidInputs: invalid,\n      isValid: capped.length > 0,\n      hotScoreThreshold: Math.max(0, Math.min(100, toNum(cfg.hotScoreThreshold, 45))),\n      sslWarningDays: Math.max(0, toNum(cfg.sslWarningDays, 30)),\n      maxSitemapUrlsToSample: Math.max(0, Math.min(25, Math.trunc(toNum(cfg.maxSitemapUrlsToSample, 5)))),\n      hotAlertWebhookUrl: String(cfg.hotAlertWebhookUrl || '').trim(),\n      digestWebhookUrl: String(cfg.digestWebhookUrl || '').trim(),\n    },\n  },\n];"
+      },
+      "id": "code-validate",
+      "name": "Normalize, Validate & Deduplicate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [590, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-valid-domains",
+      "name": "Has Valid Domains?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [810, 260]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "err-status", "name": "status", "value": "skipped_invalid_input", "type": "string" },
+            {
+              "id": "err-msg",
+              "name": "message",
+              "value": "No valid public domains provided. Zero Apify credits spent.",
+              "type": "string"
+            },
+            {
+              "id": "err-list",
+              "name": "invalidInputs",
+              "value": "={{ $json.invalidInputs }}",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "id": "set-invalid-summary",
+      "name": "Stop Safely (No Credits Spent)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [810, 560]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://klonker--domain-stack-profiler.apify.actor/api/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"includeRdap\": true,\n  \"includeTls\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-stack-profiler",
+      "name": "Enrich Tech-Stack, DMARC, SSL & RDAP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1260, 150],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "APIFY_API_TOKEN_CRED",
+          "name": "Apify API Token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://klonker--ai-readiness-auditor.apify.actor/api/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"maxSitemapUrlsToSample\": {{ $json.maxSitemapUrlsToSample }},\n  \"maxChildSitemaps\": 3\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-ai-auditor",
+      "name": "Audit AI-Readiness, llms.txt & SEO",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1260, 380],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "APIFY_API_TOKEN_CRED",
+          "name": "Apify API Token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-dual-apis",
+      "name": "Wait & Combine Both API Responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1810, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Normalize, Validate & Deduplicate Domains').first().json;\nconst payloads = $input.all().map((i) => i.json || {});\n\nconst stackByDomain = new Map();\nconst auditByDomain = new Map();\nconst errorsByDomain = new Map();\n\nconst addError = (domain, msg) => {\n  const key = String(domain || 'unknown').toLowerCase();\n  const arr = errorsByDomain.get(key) || [];\n  const text = String(msg);\n  if (!arr.includes(text)) arr.push(text);\n  errorsByDomain.set(key, arr);\n};\n\nfor (const p of payloads) {\n  if (!Array.isArray(p.results)) {\n    const errMsg = p.error\n      ? (typeof p.error === 'string'\n        ? p.error\n        : (p.error.message || p.error.description || p.error.error?.message || 'Upstream API error'))\n      : 'Unexpected upstream API response (missing results array)';\n    for (const d of cfg.domains) addError(d, errMsg);\n    continue;\n  }\n  const results = p.results;\n  const errors = Array.isArray(p.errors) ? p.errors : [];\n  for (const e of errors) {\n    const errText = e.error || e.message || e.code || 'lookup_failed';\n    if (e.domain || e.target) {\n      addError(e.domain || e.target, errText);\n    } else {\n      for (const d of cfg.domains) addError(d, errText);\n    }\n  }\n  for (const r of results) {\n    const key = String(r.domain || '').toLowerCase();\n    if (!key) continue;\n    if ('aiReadinessScore' in r || 'llmsTxt' in r) {\n      auditByDomain.set(key, r);\n    } else if ('dns' in r || 'cms' in r || 'http' in r) {\n      stackByDomain.set(key, r);\n    }\n  }\n}\n\nconst commercialStacks = ['shopify', 'woocommerce', 'shopware', 'webflow', 'magento', 'hubspot', 'salesforce', 'bigcommerce', 'squarespace', 'wix'];\nconst out = [];\n\nfor (const domain of cfg.domains) {\n  const stack = stackByDomain.get(domain) || null;\n  const audit = auditByDomain.get(domain) || null;\n  const errs = errorsByDomain.get(domain) || [];\n\n  const stackReachable = Boolean(\n    stack && (\n      stack.http?.reachable === true ||\n      (stack.http?.status ?? 0) > 0 ||\n      (stack.dns?.aRecords?.length ?? 0) > 0 ||\n      (stack.dns?.aaaaRecords?.length ?? 0) > 0 ||\n      (stack.dns?.nsRecords?.length ?? 0) > 0 ||\n      stack.rdap?.available === true\n    )\n  );\n  const auditReachable = Boolean(\n    audit && (\n      (audit.homepage?.status ?? 0) > 0 ||\n      (audit.robots?.status ?? 0) > 0 ||\n      (audit.llmsTxt?.status ?? 0) > 0\n    )\n  );\n\n  if (!stackReachable && !auditReachable) {\n    out.push({\n      json: {\n        domain,\n        route: 'failed',\n        opportunityScore: 0,\n        cms: 'Unknown',\n        shopifyTheme: '',\n        cdn: 'Unknown',\n        mailProvider: 'Unknown',\n        dmarcPolicy: 'unknown',\n        emailSecurityScore: null,\n        httpSecurityScore: null,\n        sslDaysUntilExpiry: null,\n        rdapExpiresDate: '',\n        aiReadinessScore: null,\n        llmsTxtExists: null,\n        aiBotsAllowed: null,\n        brokenUrlCount: null,\n        salesTalkingPoints: [],\n        errors: errs.length > 0 ? errs : ['Target unreachable or blocked by policy ($0 billed)'],\n        auditedAt: new Date().toISOString(),\n      },\n    });\n    continue;\n  }\n\n  const cms = stack?.cms || 'Unknown';\n  const shopifyTheme = stack?.shopify?.themeName || '';\n  const cdn = stack?.cdn || 'Unknown';\n  const mailProvider = stackReachable ? (stack?.dns?.mailProvider || 'None') : 'Unknown';\n  const dmarcPolicy = stackReachable ? (stack?.dns?.dmarc?.policy || 'missing') : 'unknown';\n  const emailSecurityScore = stackReachable ? Number(stack?.dns?.emailSecurityScore ?? 0) : null;\n  const httpFetched = stackReachable && stack?.http?.reachable === true;\n  const httpSecurityScore = httpFetched ? Number(stack?.http?.securityHeaders?.score ?? 0) : null;\n  const hasTlsExpiry = stackReachable && typeof stack?.tls?.daysUntilExpiry === 'number';\n  const sslDaysUntilExpiry = hasTlsExpiry ? stack.tls.daysUntilExpiry : null;\n  const tlsExpired = stackReachable && (stack?.tls?.isExpired === true || (hasTlsExpiry && stack.tls.daysUntilExpiry < 0));\n  const rdapExpiresDate = stack?.rdap?.expiresDate || '';\n\n  const aiReadinessScore = auditReachable ? Number(audit?.aiReadinessScore ?? 0) : null;\n  const llmsTxtExists = auditReachable ? Boolean(audit?.llmsTxt?.exists) : null;\n  const aiBotsAllowed = auditReachable ? Number(audit?.robots?.aiBotsAllowedCount ?? 0) : null;\n  const brokenUrlCount = auditReachable ? Number(audit?.summary?.brokenUrlCount ?? 0) : null;\n\n  const detectedTechNames = Array.isArray(stack?.technologies)\n    ? stack.technologies.map((t) => String(t?.name || '')).filter(Boolean)\n    : [];\n  const commercialMatch =\n    detectedTechNames.find((name) => commercialStacks.some((kw) => name.toLowerCase().includes(kw))) ||\n    (commercialStacks.some((kw) => cms.toLowerCase().includes(kw)) ? cms : '');\n\n  let score = 0;\n  const talkingPoints = [];\n\n  if (stackReachable && (dmarcPolicy === 'missing' || dmarcPolicy === 'none')) {\n    score += 25;\n    talkingPoints.push(`Email deliverability/spoofing risk: DMARC policy is '${dmarcPolicy}' (mail: ${mailProvider})`);\n  }\n  if (tlsExpired) {\n    score += 20;\n    talkingPoints.push(\n      hasTlsExpiry\n        ? `Critical TLS certificate expired ${Math.abs(sslDaysUntilExpiry)} day(s) ago`\n        : 'Critical TLS certificate is expired'\n    );\n  } else if (hasTlsExpiry && sslDaysUntilExpiry < cfg.sslWarningDays) {\n    score += 20;\n    talkingPoints.push(`Urgent TLS certificate renewal needed: expires in ${sslDaysUntilExpiry} days`);\n  }\n  if (auditReachable && !llmsTxtExists) {\n    score += 15;\n    talkingPoints.push('Missing /llms.txt for AI search & LLM citation visibility');\n  }\n  if (auditReachable && aiReadinessScore < 75) {\n    score += 20;\n    talkingPoints.push(`Low AI-Readiness score (${aiReadinessScore}/100) across AI crawlers & structured SEO`);\n  }\n  if (auditReachable && brokenUrlCount > 0) {\n    score += 15;\n    talkingPoints.push(`Found ${brokenUrlCount} broken sitemap/sample URL(s) hurting crawl budget`);\n  }\n  if (httpFetched && httpSecurityScore < 60) {\n    score += 10;\n    talkingPoints.push(`Weak HTTP security headers (${httpSecurityScore}/100)`);\n  }\n  if (commercialMatch || Boolean(shopifyTheme)) {\n    score += 10;\n    talkingPoints.push(`Active commercial stack detected (${shopifyTheme ? `Shopify: ${shopifyTheme}` : commercialMatch})`);\n  }\n\n  const opportunityScore = Math.min(100, score);\n  const route = opportunityScore >= cfg.hotScoreThreshold ? 'hot_lead' : 'nurture';\n\n  out.push({\n    json: {\n      domain,\n      route,\n      opportunityScore,\n      cms,\n      shopifyTheme,\n      cdn,\n      mailProvider,\n      dmarcPolicy,\n      emailSecurityScore,\n      httpSecurityScore,\n      sslDaysUntilExpiry,\n      rdapExpiresDate,\n      aiReadinessScore,\n      llmsTxtExists,\n      aiBotsAllowed,\n      brokenUrlCount,\n      salesTalkingPoints: talkingPoints,\n      errors: errs,\n      auditedAt: new Date().toISOString(),\n    },\n  });\n}\n\nreturn out;"
+      },
+      "id": "code-join-score",
+      "name": "Join By Domain & Compute ICP Opportunity Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2040, 260]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-hot",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "hot_lead",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot Lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-nurture",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "nurture",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Nurture / CRM"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-failed",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "failed",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Failed / Zero-Cost"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-priority",
+      "name": "Route By Lead Priority & Health",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2380, 240]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const d = $input.item.json;\nconst cfg = $('Normalize, Validate & Deduplicate Domains').first().json;\nconst bullets = (d.salesTalkingPoints || []).map((t) => `- ${t}`).join('\\n');\nconst aiLabel = typeof d.aiReadinessScore === 'number' ? `${d.aiReadinessScore}/100` : 'N/A';\nreturn {\n  json: {\n    ...d,\n    hotAlertWebhookUrl: cfg.hotAlertWebhookUrl,\n    alertText: `HOT B2B LEAD: ${d.domain} (Opportunity Score: ${d.opportunityScore}/100)\\nStack: ${d.cms}${d.shopifyTheme ? ` / ${d.shopifyTheme}` : ''} | CDN: ${d.cdn} | DMARC: ${d.dmarcPolicy} | AI-Readiness: ${aiLabel}\\n${bullets}`,\n  },\n};"
+      },
+      "id": "code-format-hot",
+      "name": "Format Hot Lead Alert Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2640, 70]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-hot-wh",
+              "leftValue": "={{ $json.hotAlertWebhookUrl.startsWith('https://') && !$json.hotAlertWebhookUrl.includes('REPLACE/WITH/') }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-hot-webhook",
+      "name": "Is Hot Alert Webhook Set?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2860, 70]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.hotAlertWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.hotAlertWebhookUrl.toLowerCase().includes('discord.com/api/webhooks/') || $json.hotAlertWebhookUrl.toLowerCase().includes('discordapp.com/api/webhooks/') ? { content: $json.alertText.length > 1950 ? $json.alertText.slice(0, 1947) + '...' : $json.alertText } : { text: $json.alertText }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-send-hot",
+      "name": "Send Instant Hot Lead Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3090, 70],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "crm-stage", "name": "crmStage", "value": "nurture_backlog", "type": "string" },
+            { "id": "crm-note", "name": "crmNote", "value": "={{ ($json.salesTalkingPoints || []).join(' | ') || 'Healthy baseline - monitor quarterly' }}", "type": "string" }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "id": "set-crm-row",
+      "name": "Prepare CRM / Sheet Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2760, 260]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "fail-stage", "name": "crmStage", "value": "unreachable_zero_cost", "type": "string" },
+            { "id": "fail-note", "name": "crmNote", "value": "={{ ($json.errors || []).join('; ') }}", "type": "string" }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "id": "set-failed-log",
+      "name": "Log Unreachable Domain (Zero Cost)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2760, 440]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((i) => i.json || {});\nconst cfg = $('Normalize, Validate & Deduplicate Domains').first().json;\n\nconst hot = rows.filter((r) => r.route === 'hot_lead');\nconst nurture = rows.filter((r) => r.route === 'nurture');\nconst failed = rows.filter((r) => r.route === 'failed');\nconst reachable = rows.filter((r) => r.route !== 'failed');\n\nconst avg = (arr, key) => {\n  const vals = arr.map((x) => x[key]).filter((v) => typeof v === 'number' && Number.isFinite(v));\n  return vals.length ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) : null;\n};\nconst fmtScore = (v) => (typeof v === 'number' ? `${v}/100` : 'N/A');\n\nconst avgAi = avg(reachable, 'aiReadinessScore');\nconst avgEmailSec = avg(reachable, 'emailSecurityScore');\nconst avgOpp = avg(reachable, 'opportunityScore');\n\nconst topHotLines = [...hot]\n  .sort((a, b) => b.opportunityScore - a.opportunityScore)\n  .map((r) => `- **${r.domain}** (${r.opportunityScore}/100) — CMS: ${r.cms}, DMARC: ${r.dmarcPolicy}, AI: ${fmtScore(r.aiReadinessScore)}`);\n\nconst digestMarkdown = [\n  `### Weekly B2B Domain Qualification & AI-Readiness Digest`,\n  `- **Domains Audited:** ${rows.length} (Hot Leads: **${hot.length}**, Nurture: **${nurture.length}**, Unreachable/$0: **${failed.length}**)`,\n  `- **Portfolio Averages:** Opportunity Score **${fmtScore(avgOpp)}** | AI-Readiness **${fmtScore(avgAi)}** | Email Security **${fmtScore(avgEmailSec)}**`,\n  hot.length ? `\\n**Priority Hot Leads:**\\n${topHotLines.join('\\n')}` : `\\nNo high-urgency gaps triggered above threshold (${cfg.hotScoreThreshold}/100).`,\n].join('\\n');\n\nreturn [\n  {\n    json: {\n      totalAudited: rows.length,\n      hotLeadCount: hot.length,\n      nurtureCount: nurture.length,\n      failedCount: failed.length,\n      avgOpportunityScore: avgOpp,\n      avgAiReadinessScore: avgAi,\n      avgEmailSecurityScore: avgEmailSec,\n      digestWebhookUrl: cfg.digestWebhookUrl,\n      digestMarkdown,\n      records: rows,\n    },\n  },\n];"
+      },
+      "id": "code-executive-digest",
+      "name": "Compile Executive Pipeline Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2440, 760]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-digest-wh",
+              "leftValue": "={{ $json.digestWebhookUrl.startsWith('https://') && !$json.digestWebhookUrl.includes('REPLACE/WITH/') }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-digest-webhook",
+      "name": "Is Digest Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2740, 760]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.digestWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.digestWebhookUrl.toLowerCase().includes('discord.com/api/webhooks/') || $json.digestWebhookUrl.toLowerCase().includes('discordapp.com/api/webhooks/') ? { content: $json.digestMarkdown.length > 1950 ? $json.digestMarkdown.slice(0, 1947) + '...' : $json.digestMarkdown } : { text: $json.digestMarkdown }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-send-digest",
+      "name": "Send Weekly Pipeline Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3040, 760],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Manual Test Trigger": {
+      "main": [[{ "node": "Configure Domains, Scoring Rules & Webhooks", "type": "main", "index": 0 }]]
+    },
+    "Weekly Lead Audit Schedule": {
+      "main": [[{ "node": "Configure Domains, Scoring Rules & Webhooks", "type": "main", "index": 0 }]]
+    },
+    "Configure Domains, Scoring Rules & Webhooks": {
+      "main": [[{ "node": "Normalize, Validate & Deduplicate Domains", "type": "main", "index": 0 }]]
+    },
+    "Normalize, Validate & Deduplicate Domains": {
+      "main": [[{ "node": "Has Valid Domains?", "type": "main", "index": 0 }]]
+    },
+    "Has Valid Domains?": {
+      "main": [
+        [
+          { "node": "Enrich Tech-Stack, DMARC, SSL & RDAP", "type": "main", "index": 0 },
+          { "node": "Audit AI-Readiness, llms.txt & SEO", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Stop Safely (No Credits Spent)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Enrich Tech-Stack, DMARC, SSL & RDAP": {
+      "main": [[{ "node": "Wait & Combine Both API Responses", "type": "main", "index": 0 }]]
+    },
+    "Audit AI-Readiness, llms.txt & SEO": {
+      "main": [[{ "node": "Wait & Combine Both API Responses", "type": "main", "index": 1 }]]
+    },
+    "Wait & Combine Both API Responses": {
+      "main": [[{ "node": "Join By Domain & Compute ICP Opportunity Score", "type": "main", "index": 0 }]]
+    },
+    "Join By Domain & Compute ICP Opportunity Score": {
+      "main": [
+        [
+          { "node": "Route By Lead Priority & Health", "type": "main", "index": 0 },
+          { "node": "Compile Executive Pipeline Digest", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Route By Lead Priority & Health": {
+      "main": [
+        [{ "node": "Format Hot Lead Alert Card", "type": "main", "index": 0 }],
+        [{ "node": "Prepare CRM / Sheet Row", "type": "main", "index": 0 }],
+        [{ "node": "Log Unreachable Domain (Zero Cost)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Hot Lead Alert Card": {
+      "main": [[{ "node": "Is Hot Alert Webhook Set?", "type": "main", "index": 0 }]]
+    },
+    "Is Hot Alert Webhook Set?": {
+      "main": [
+        [{ "node": "Send Instant Hot Lead Alert", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Compile Executive Pipeline Digest": {
+      "main": [[{ "node": "Is Digest Webhook Configured?", "type": "main", "index": 0 }]]
+    },
+    "Is Digest Webhook Configured?": {
+      "main": [
+        [{ "node": "Send Weekly Pipeline Digest", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
