@@ -1,0 +1,255 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": "compass~crawler-google-places",
+        "customBody": "={\"searchStringsArray\": [\"dentists in Austin TX\"], \"maxCrawledPlacesPerSearch\": 50, \"language\": \"en\", \"maxConcurrency\": 5, \"proxyConfiguration\": {\"useApifyProxy\": true}}",
+        "maxTotalChargeUsd": 3
+      },
+      "id": "1.-scrape-google-maps",
+      "name": "1. Scrape Google Maps",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "aggregate-maps",
+      "name": "Aggregate maps results",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "actorId": "yujinxin~leadsmith",
+        "customBody": "={{ JSON.stringify({ urls: ($json.data||[]).map(d => d.website).filter(Boolean), icpKeywords: [\"dentist\", \"dental clinic\", \"orthodontist\", \"endodontist\"], maxItems: 200, maxContactPages: 3, requestTimeoutSecs: 20 }) }}",
+        "maxTotalChargeUsd": 20
+      },
+      "id": "2.-leadsmith-enrich",
+      "name": "2. LeadSmith enrich",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "limit": 200,
+        "options": {}
+      },
+      "id": "3.-read-enriched-leads",
+      "name": "3. Read enriched leads",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "filter-contact-route",
+              "leftValue": "={{ $json.contact_route }}",
+              "rightValue": "none",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-contacts",
+      "name": "4. Keep contacts only",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "map-fields",
+      "name": "5. Map lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "sink-sheet",
+      "name": "6. Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        416,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Maps → CRM-ready leads (Local dentists)\nScrape Google Maps places with compass/crawler-google-places, enrich every website with the **LeadSmith** actor (finds emails/phones, scores ICP fit, classifies contact route), and append CRM-ready leads to a Google Sheet.\n\n**Requirements**\n1. Apify account — set your Apify API credential on the three Apify nodes\n2. Google account — set your Google Sheets credential on the append node, pick your target spreadsheet\n3. LeadSmith runs on Pay-Per-Event: you are charged only for leads where a contact was found\n\n**Setup**\n1. Create credentials on the Apify nodes and the Google Sheets node\n2. In '6. Append to Google Sheets' choose your spreadsheet and tab\n3. In '1. Scrape Google Maps' edit the search string (default: 'dentists in Austin TX')\n4. Click 'Execute workflow'\n\n**How it works:** Maps results are aggregated → LeadSmith crawls each site (homepage + contact pages) → leads with a contact route are filtered and mapped → appended to your sheet with name/email/phone/website/fit_score/contact_route.",
+        "width": 300,
+        "height": 520
+      },
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "1. Scrape Google Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Scrape Google Maps": {
+      "main": [
+        [
+          {
+            "node": "Aggregate maps results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate maps results": {
+      "main": [
+        [
+          {
+            "node": "2. LeadSmith enrich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. LeadSmith enrich": {
+      "main": [
+        [
+          {
+            "node": "3. Read enriched leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Read enriched leads": {
+      "main": [
+        [
+          {
+            "node": "4. Keep contacts only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Keep contacts only": {
+      "main": [
+        [
+          {
+            "node": "5. Map lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Map lead fields": {
+      "main": [
+        [
+          {
+            "node": "6. Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "name": "Find and enrich local dentist leads with Apify LeadSmith"
+}
