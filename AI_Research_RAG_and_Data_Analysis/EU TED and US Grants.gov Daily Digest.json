@@ -1,0 +1,208 @@
+{
+  "name": "EU TED and US Grants.gov Daily Digest",
+  "nodes": [
+    {
+      "id": "ap-03-schedule",
+      "name": "Daily 07:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-03-run-actor",
+      "name": "Run Public Tenders & Grants Radar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $env.APIFY_USERNAME }}~public-tenders-grants-radar/runs?waitForFinish=60&maxTotalChargeUsd=0.25&memory=256",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"sources\":[\"ted_eu\",\"grants_gov\"],\"keywords\":[\"cybersecurity\",\"cloud\"],\"maxItemsPerSource\":25,\"publishedWithinDays\":2,\"includeGrantDetails\":false}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    },
+    {
+      "id": "ap-03-fetch-items",
+      "name": "Fetch Normalized Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "ap-03-dedup-digest",
+      "name": "Dedupe by contentHash & Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.seenHashes = state.seenHashes || [];\nconst seen = new Set(state.seenHashes);\nconst fresh = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  if (!row || !row.contentHash) continue;\n  if (seen.has(row.contentHash)) continue;\n  seen.add(row.contentHash);\n  fresh.push(row);\n}\n\n// Keep bounded rolling cache (last 2,000 hashes)\nstate.seenHashes = Array.from(seen).slice(-2000);\n\nif (fresh.length === 0) {\n  return [{ json: { count: 0, markdownDigest: '', items: [] } }];\n}\n\nconst rank = { urgent_7d: 1, soon_30d: 2, upcoming_60d: 3, long_horizon: 4, unknown: 5, closed_or_past: 6 };\nfresh.sort((a, b) => (rank[a.urgencyBand] || 9) - (rank[b.urgencyBand] || 9) || (b.relevanceScore || 0) - (a.relevanceScore || 0));\n\nconst lines = [`Daily Public Tenders & Grants Digest (${fresh.length} new):`, ''];\nfor (const opp of fresh.slice(0, 20)) {\n  const src = opp.source === 'ted_eu' ? 'EU TED' : 'US Grants.gov';\n  const due = opp.deadlineAt ? `due ${opp.deadlineAt} (${opp.urgencyBand})` : 'deadline TBD';\n  lines.push(`- [${src}] **${opp.title}** — ${opp.buyerOrAgency || 'Agency'} | ${due} | ${opp.sourceUrl}`);\n}\n\nreturn [{ json: { count: fresh.length, markdownDigest: lines.join('\\n'), items: fresh.slice(0, 20) } }];"
+      }
+    },
+    {
+      "id": "ap-03-if-new",
+      "name": "New Opportunities Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.count }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-03-notify",
+      "name": "Send Daily Digest Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.markdownDigest, count: $json.count }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily 07:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Run Public Tenders & Grants Radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Public Tenders & Grants Radar": {
+      "main": [
+        [
+          {
+            "node": "Fetch Normalized Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Normalized Opportunities": {
+      "main": [
+        [
+          {
+            "node": "Dedupe by contentHash & Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe by contentHash & Build Digest": {
+      "main": [
+        [
+          {
+            "node": "New Opportunities Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Opportunities Found?": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Digest Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "tenders"
+    },
+    {
+      "name": "grants"
+    }
+  ]
+}

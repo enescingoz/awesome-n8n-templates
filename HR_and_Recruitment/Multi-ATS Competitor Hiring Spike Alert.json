@@ -1,0 +1,210 @@
+{
+  "name": "Multi-ATS Competitor Hiring Spike Alert",
+  "nodes": [
+    {
+      "id": "ap-02-schedule",
+      "name": "Weekly Tuesday 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                2
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-02-run-actor",
+      "name": "Run Multi-ATS Hiring Signals Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $env.APIFY_USERNAME }}~multi-ats-hiring-signals/runs?waitForFinish=60&maxTotalChargeUsd=0.25&memory=256",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"boards\":[{\"provider\":\"ashby\",\"slug\":\"linear\"},{\"provider\":\"lever\",\"slug\":\"palantir\"}],\"outputMode\":\"signals_only\",\"maxJobsPerBoard\":100,\"includeDescriptionText\":false}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    },
+    {
+      "id": "ap-02-fetch-items",
+      "name": "Fetch Signal Summaries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "ap-02-detect-spike",
+      "name": "Detect Hiring Spikes & Fingerprint Changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.boards = state.boards || {};\nconst alerts = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  if (!row || row.recordType !== 'hiring_signal_summary') continue;\n  const key = `${row.provider}:${row.boardSlug}`;\n  const prev = state.boards[key] || {};\n  const fingerprintChanged = Boolean(prev.boardFingerprintHash && prev.boardFingerprintHash !== row.boardFingerprintHash);\n  const roleDelta = typeof prev.totalOpenRoles === 'number' ? row.totalOpenRoles - prev.totalOpenRoles : 0;\n  const isSpike = row.newRolesLast7Days >= 3 || roleDelta >= 3 || row.intentFlags?.velocityTier === 'high';\n\n  state.boards[key] = {\n    boardFingerprintHash: row.boardFingerprintHash,\n    totalOpenRoles: row.totalOpenRoles,\n    updatedAt: row.fetchedAt || new Date().toISOString()\n  };\n\n  if (fingerprintChanged || isSpike) {\n    alerts.push({\n      json: {\n        company: row.companyName || row.boardSlug,\n        provider: row.provider,\n        boardSlug: row.boardSlug,\n        totalOpenRoles: row.totalOpenRoles,\n        roleDelta,\n        newRolesLast7Days: row.newRolesLast7Days,\n        velocityTier: row.intentFlags?.velocityTier || 'unknown',\n        hiringAiMl: Boolean(row.intentFlags?.hiringAiMl),\n        hiringEnterpriseSales: Boolean(row.intentFlags?.hiringEnterpriseSales),\n        fingerprintChanged,\n        isSpike,\n        boardFingerprintHash: row.boardFingerprintHash\n      }\n    });\n  }\n}\n\nreturn alerts;"
+      }
+    },
+    {
+      "id": "ap-02-if-alert",
+      "name": "Hiring Spike Triggered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($json.isSpike || $json.fingerprintChanged) }}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ap-02-notify",
+      "name": "Post Hiring Signal Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `[Hiring Signal] ${$json.company} (${$json.provider}): ${$json.totalOpenRoles} open roles (delta ${$json.roleDelta >= 0 ? '+' : ''}${$json.roleDelta}, 7d new: ${$json.newRolesLast7Days}, velocity: ${$json.velocityTier})`, detail: $json }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Tuesday 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Run Multi-ATS Hiring Signals Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Multi-ATS Hiring Signals Actor": {
+      "main": [
+        [
+          {
+            "node": "Fetch Signal Summaries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Signal Summaries": {
+      "main": [
+        [
+          {
+            "node": "Detect Hiring Spikes & Fingerprint Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Hiring Spikes & Fingerprint Changes": {
+      "main": [
+        [
+          {
+            "node": "Hiring Spike Triggered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hiring Spike Triggered?": {
+      "main": [
+        [
+          {
+            "node": "Post Hiring Signal Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "apify"
+    },
+    {
+      "name": "hiring-signals"
+    },
+    {
+      "name": "revops"
+    }
+  ]
+}
