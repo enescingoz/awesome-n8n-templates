@@ -1,0 +1,85 @@
+{
+  "id": "gptImageTraceLookup",
+  "name": "Recover a GPT Image task by trace ID",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "trace",
+      "name": "Original Trace ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "original-trace-id",
+              "name": "traceId",
+              "value": "REPLACE_WITH_ORIGINAL_TRACE_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lookup",
+      "name": "Get Original Task",
+      "type": "@acedatacloud/n8n-nodes-gpt-image.gptImage",
+      "typeVersion": 1,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "resource": "task",
+        "operation": "getByTrace",
+        "traceId": "={{ $json.traceId }}",
+        "simplify": true
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Original Trace ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Original Trace ID": {
+      "main": [
+        [
+          {
+            "node": "Get Original Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "description": "Look up an existing GPT Image task using the original trace ID. Runs manually and makes one lookup without creating an image. Install the GPT Image community node and select an authorized Ace Data Cloud credential before execution."
+}
