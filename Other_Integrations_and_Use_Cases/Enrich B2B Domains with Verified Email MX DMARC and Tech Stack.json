@@ -1,0 +1,173 @@
+{
+  "name": "B2B Lead Domain Enrichment — Verified Email, MX/DMARC & Tech Stack (Apify Pure-HTTP)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Domain Contact, MX & Tech Stack Enrichment\n\n**What it does:**\n1. Takes a list of company domains (replace the sample list with Google Sheets, Airtable, HubSpot, or Google Maps Scraper output).\n2. Calls the pure-HTTP **Website Contact, Email, Phone & Tech Stack Enricher** Actor on Apify (`$2.50 / 1,000 domains`, `$0` for unreachable/blocked sites — Apify's free `$5/mo` tier enriches ~2,000 domains/month).\n3. Filters only deliverability-verified leads (`hasValidMx === true` and `primaryEmail` found).\n4. Formats clean CRM-ready records (email, email host like Google Workspace / Microsoft 365, DMARC policy, phone, LinkedIn, CMS/e-commerce/SaaS stack).\n\n**Setup (1 minute):**\n- Open the **Enrich Domains via Apify** HTTP Request node.\n- Replace `YOUR_APIFY_TOKEN` in the `Authorization` header with your Apify Personal API Token (`https://console.apify.com/settings/integrations`).\n- Actor URL: https://apify.com/dreamy_dobsonfly/apify-domain-enricher",
+        "height": 340,
+        "width": 520,
+        "color": 4
+      },
+      "id": "note-setup-001",
+      "name": "Sticky Note — Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [120, 60]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [140, 460]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"domains\": [\n    \"apify.com\",\n    \"supabase.com\",\n    \"allbirds.com\",\n    \"posthog.com\"\n  ],\n  \"maxPagesPerDomain\": 3,\n  \"includeDnsIntel\": true,\n  \"includeTechStack\": true,\n  \"concurrency\": 8\n}",
+        "options": {}
+      },
+      "id": "set-domains-001",
+      "name": "Sample Domains Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [380, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dreamy_dobsonfly~apify-domain-enricher/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-apify-enrich-001",
+      "name": "Enrich Domains via Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 460]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-mx",
+              "leftValue": "={{ $json.hasValidMx }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-email",
+              "leftValue": "={{ $json.primaryEmail || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-verified-lead-001",
+      "name": "Filter Valid MX + Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [900, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(({ json }) => ({\n  json: {\n    domain: json.domain,\n    companyName: json.companyName || json.domain,\n    primaryEmail: json.primaryEmail,\n    allEmails: (json.emails || []).join(', '),\n    phones: (json.phones || []).join(', '),\n    emailProvider: json.emailProvider || 'Unknown',\n    hasValidMx: Boolean(json.hasValidMx),\n    dmarcPolicy: json.dmarcPolicy || 'none',\n    linkedin: json.linkedin || '',\n    ecommerce: json.ecommerce || '',\n    cms: json.cms || '',\n    topTechnologies: (json.technologies || []).slice(0, 10).join(', '),\n    contactPageUrl: json.contactPageUrl || ''\n  }\n}));"
+      },
+      "id": "code-format-crm-001",
+      "name": "Format CRM / Sheet Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 380]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Sample Domains Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Domains Input": {
+      "main": [
+        [
+          {
+            "node": "Enrich Domains via Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domains via Apify": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid MX + Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid MX + Email": {
+      "main": [
+        [
+          {
+            "node": "Format CRM / Sheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}
