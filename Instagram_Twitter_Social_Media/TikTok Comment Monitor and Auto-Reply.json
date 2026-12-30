@@ -1,0 +1,294 @@
+{
+  "name": "TikTok Comment Monitor and Auto-Reply (Official OpenAPI)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TikTok Comment Monitor & Auto-Reply (via LINGTU AI OpenAPI v1.14.0)\n\n**What this template does:**\n- Verifies the authorized creator uses TikTok Business Account API (`authSource = TIKTOK_BUSINESS_ACCOUNT_API`).\n- Polls latest comments on a creator-owned TikTok video (`GET /openapi/tiktok/comment/pageList`).\n- Filters unanswered buyer questions (`price`, `link`, `size`, `shipping`).\n- Replies automatically (`POST /openapi/tiktok/comment/reply/create`) and likes the buyer's comment (`POST /openapi/tiktok/comment/like`).\n\n**Setup:**\n1. Create a Header Auth credential in n8n (`x-api-key: <YOUR_API_KEY>`).\n2. Set `creatorId`, `videoId`, and `replyTemplate` in **Set Comment Monitor Inputs**.\n3. OpenAPI docs: https://ailingtu.com/en/guides/tiktok-comment-api-read-and-auto-reply",
+        "height": 320,
+        "width": 540
+      },
+      "id": "lingtu-note-comment",
+      "name": "Workflow Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "lingtu-trigger-comment",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "comment-creator-id",
+              "name": "creatorId",
+              "value": "REPLACE_WITH_TIKTOK_BUSINESS_CREATOR_ID",
+              "type": "string"
+            },
+            {
+              "id": "comment-video-id",
+              "name": "videoId",
+              "value": "REPLACE_WITH_OWNED_TIKTOK_VIDEO_ID",
+              "type": "string"
+            },
+            {
+              "id": "comment-reply-text",
+              "name": "replyTemplate",
+              "value": "Thanks for asking! Tap the yellow TikTok Shop product cart on this video to see live pricing, sizes, and local shipping options.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-inputs-comment",
+      "name": "Set Comment Monitor Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ailingtu.com/openapi/creatorAccount/pageList",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "pageSize",
+              "value": "20"
+            },
+            {
+              "name": "pageNumber",
+              "value": "1"
+            },
+            {
+              "name": "valid",
+              "value": "true"
+            },
+            {
+              "name": "authSource",
+              "value": "TIKTOK_BUSINESS_ACCOUNT_API"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-comment-check-creator",
+      "name": "1. Verify TikTok Business Creator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ailingtu.com/openapi/tiktok/comment/pageList",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "creatorId",
+              "value": "={{ $('Set Comment Monitor Inputs').item.json.creatorId }}"
+            },
+            {
+              "name": "videoId",
+              "value": "={{ $('Set Comment Monitor Inputs').item.json.videoId }}"
+            },
+            {
+              "name": "status",
+              "value": "PUBLIC"
+            },
+            {
+              "name": "sortField",
+              "value": "create_time"
+            },
+            {
+              "name": "sortOrder",
+              "value": "desc"
+            },
+            {
+              "name": "includeReplies",
+              "value": "true"
+            },
+            {
+              "name": "maxCount",
+              "value": "30"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lingtu-comment-list",
+      "name": "2. Fetch Latest Video Comments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const comments = $input.first().json?.data?.comments || [];\nconst intentRegex = /(price|link|buy|where|size|ship|shipping|coupon)/i;\nconst inputs = $('Set Comment Monitor Inputs').first().json;\n\nreturn comments\n  .filter((c) => c && c.commentId && intentRegex.test(c.text || '') && (!Array.isArray(c.replyList) || c.replyList.length === 0))\n  .slice(0, 10)\n  .map((c) => ({\n    json: {\n      creatorId: inputs.creatorId,\n      videoId: inputs.videoId,\n      commentId: String(c.commentId),\n      buyerText: c.text,\n      replyText: inputs.replyTemplate,\n    },\n  }));"
+      },
+      "id": "lingtu-comment-filter",
+      "name": "3. Filter High-Intent Unanswered Comments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ailingtu.com/openapi/tiktok/comment/reply/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"creatorId\": \"{{ $json.creatorId }}\",\n  \"videoId\": \"{{ $json.videoId }}\",\n  \"commentId\": \"{{ $json.commentId }}\",\n  \"text\": \"{{ $json.replyText }}\"\n}",
+        "options": {}
+      },
+      "id": "lingtu-comment-reply",
+      "name": "4. Send Automated Comment Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ailingtu.com/openapi/tiktok/comment/like",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"creatorId\": \"{{ $('3. Filter High-Intent Unanswered Comments').item.json.creatorId }}\",\n  \"commentId\": \"{{ $('3. Filter High-Intent Unanswered Comments').item.json.commentId }}\",\n  \"action\": \"LIKE\"\n}",
+        "options": {}
+      },
+      "id": "lingtu-comment-like",
+      "name": "5. Like Buyer Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1740,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Comment Monitor Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Comment Monitor Inputs": {
+      "main": [
+        [
+          {
+            "node": "1. Verify TikTok Business Creator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Verify TikTok Business Creator": {
+      "main": [
+        [
+          {
+            "node": "2. Fetch Latest Video Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Fetch Latest Video Comments": {
+      "main": [
+        [
+          {
+            "node": "3. Filter High-Intent Unanswered Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Filter High-Intent Unanswered Comments": {
+      "main": [
+        [
+          {
+            "node": "4. Send Automated Comment Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Send Automated Comment Reply": {
+      "main": [
+        [
+          {
+            "node": "5. Like Buyer Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateSource": "https://ailingtu.com/en/guides/tiktok-comment-api-read-and-auto-reply",
+    "openApiVersion": "1.14.0"
+  },
+  "tags": [
+    {
+      "name": "TikTok"
+    },
+    {
+      "name": "Comment API"
+    },
+    {
+      "name": "LINGTU AI"
+    }
+  ]
+}
