@@ -1,0 +1,277 @@
+{
+  "name": "Audit EU Factur-X 2026 PDF Invoices and Run Supplier KYB Checks",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Deterministic EU/FR 2026 Factur-X PDF/A-3 & Supplier KYB Audit (Zero LLM)\n\nLive API & Docs: https://compliance.bltech.tech/\nExamples & OpenAPI 3.1: https://github.com/usernamap/eu-b2b-compliance-mcp\n\nThis workflow runs 100% deterministic compliance checks (no LLM hallucination, zero payload persistence, signed SHA-256 receipts):\n1. Extracts embedded Factur-X CII or Peppol UBL 2.1 XML directly from an uploaded PDF/A-3 (`FlateDecode` zip-bomb safe, <= 2 MiB).\n2. Validates EN 16931 arithmetic (`BR-16`, `BR-CO-10/13/15/16`) and France Sept 2026 e-invoicing mentions.\n3. Live-verifies Seller & Buyer SIREN/VAT against French Government INSEE SIRENE & European Commission VIES.\n4. Optionally checks supplier SEPA IBAN country consistency (`POST /v1/kyb/eu-supplier`) to flag IBAN hijacking.\n\nFree Tier-0 sandbox requires zero signup (12 req/min & 25 live audits/24h per IP). For production volumes, add an n8n Header Auth credential (`Authorization: Bearer YOUR_POLAR_LICENSE_KEY`, plans from 9 EUR/mo or 19 EUR one-time 5k pack). Never commit real API keys into exported workflows.",
+        "height": 460,
+        "width": 520,
+        "color": 5
+      },
+      "id": "e1000000-0000-0000-0000-000000000001",
+      "name": "How to use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-420, -100],
+      "notes": "MIT License — BLTECH (https://compliance.bltech.tech). Pure-web REST integration; zero local binary."
+    },
+    {
+      "parameters": {
+        "formTitle": "Audit Factur-X 2026 PDF & Supplier KYB",
+        "formDescription": "Upload a hybrid Factur-X / ZUGFeRD PDF/A-3 invoice to run EN 16931 math, live INSEE/VIES verification, and optional SEPA IBAN fraud check.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Factur-X PDF",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Requester EU VAT (optional for Art. 138 proof)",
+              "fieldType": "text",
+              "placeholder": "FR22424761419",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Supplier SEPA IBAN (optional fraud country check)",
+              "fieldType": "text",
+              "placeholder": "FR7630006000011234567890189",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000002",
+      "name": "On invoice upload",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [180, 120],
+      "webhookId": "f14a8e20-6c42-49b1-9f30-facturx2026a"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://compliance.bltech.tech/v1/audit/facturx-2026",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "verify_live",
+              "value": "true"
+            },
+            {
+              "name": "requester_vat",
+              "value": "={{ $json['Requester EU VAT (optional for Art. 138 proof)'] || '' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/pdf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "Factur-X PDF",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "e1000000-0000-0000-0000-000000000003",
+      "name": "Audit Factur-X PDF/A-3 (2026 + Live INSEE & VIES)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 120]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid-2026",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000004",
+      "name": "Invoice EN 16931 & Counterparty Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://compliance.bltech.tech/v1/kyb/eu-supplier",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ vat: $json.extracted?.bt31_seller_vat || undefined, identifier: $json.extracted?.bt30_seller_legal_id || undefined, iban: $('On invoice upload').item.json['Supplier SEPA IBAN (optional fraud country check)'] || undefined, requester_vat: $('On invoice upload').item.json['Requester EU VAT (optional for Art. 138 proof)'] || undefined }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "e1000000-0000-0000-0000-000000000005",
+      "name": "Run 1-Call Supplier KYB & IBAN Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 20]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-status-pass",
+              "name": "ap_decision",
+              "value": "={{ $json.kyb_status === 'PASS' ? 'READY_FOR_ERP_POSTING' : 'MANUAL_FINANCE_REVIEW' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-score",
+              "name": "kyb_risk_score",
+              "value": "={{ $json.risk_score }}",
+              "type": "number"
+            },
+            {
+              "id": "out-art138",
+              "name": "vies_art138_consultation_number",
+              "value": "={{ $json.consultation_number || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-receipt",
+              "name": "audit_receipt_sha256",
+              "value": "={{ $json.receipt?.receipt_sha256 || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000006",
+      "name": "Approve for AP / ERP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1240, 20]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-status-rej",
+              "name": "ap_decision",
+              "value": "REJECTED_NON_COMPLIANT",
+              "type": "string"
+            },
+            {
+              "id": "out-verdict",
+              "name": "reform_2026_verdict",
+              "value": "={{ $json.reform_2026_verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "out-errors",
+              "name": "en16931_errors",
+              "value": "={{ $json.en16931_errors }}",
+              "type": "array"
+            },
+            {
+              "id": "out-rej-receipt",
+              "name": "audit_receipt_sha256",
+              "value": "={{ $json.receipt?.receipt_sha256 || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1000000-0000-0000-0000-000000000007",
+      "name": "Route Non-Compliant Invoice to Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 240]
+    }
+  ],
+  "connections": {
+    "On invoice upload": {
+      "main": [
+        [
+          {
+            "node": "Audit Factur-X PDF/A-3 (2026 + Live INSEE & VIES)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Factur-X PDF/A-3 (2026 + Live INSEE & VIES)": {
+      "main": [
+        [
+          {
+            "node": "Invoice EN 16931 & Counterparty Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice EN 16931 & Counterparty Valid?": {
+      "main": [
+        [
+          {
+            "node": "Run 1-Call Supplier KYB & IBAN Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Non-Compliant Invoice to Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run 1-Call Supplier KYB & IBAN Check": {
+      "main": [
+        [
+          {
+            "node": "Approve for AP / ERP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
