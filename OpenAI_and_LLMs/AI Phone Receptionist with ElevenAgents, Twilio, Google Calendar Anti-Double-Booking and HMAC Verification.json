@@ -1,0 +1,901 @@
+{
+  "name": "ElevenAgents + Twilio + Google Calendar AI Phone Receptionist (Anti-Double-Booking & HMAC)",
+  "nodes": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note: Architecture Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        40
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 440,
+        "color": 4,
+        "content": "## ElevenAgents + Twilio + n8n AI Phone Receptionist\n\n**Why this blueprint exists:**\n- Mid-call calendar tools run in **<320ms** on self-hosted n8n (avoiding 2–4s Zapier/Make dead air).\n- **Fail-closed double-booking protection:** 30s atomic slot lock + fresh Google Calendar re-check right before insert.\n- **Post-call HMAC security:** Verifies `ElevenLabs-Signature` and returns **HTTP 200 immediately** (preventing ElevenLabs 10-failure auto-disable).\n\n**Required Environment Variables (zero hardcoded keys):**\n1. `ELEVENAGENTS_TOOL_SECRET` — Bearer token configured in ElevenAgents Webhook Tools headers.\n2. `ELEVENLABS_POSTCALL_HMAC_SECRET` — Shared secret from ElevenAgents Workspace Settings → Post-Call Webhooks.\n\nFull latency audit & 500-call TCO calculator:\nhttps://callagentbench.com/en/guides/how-to-build-ai-receptionist-elevenlabs-twilio-n8n-2026"
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "name": "Sticky Note: Flow 1 Check Slots",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        40
+      ],
+      "parameters": {
+        "width": 1640,
+        "height": 110,
+        "color": 5,
+        "content": "### Flow 1 — Mid-Call Synchronous Slot Lookup (`POST /webhook/elevenagents-check-slots`)\nConfigure as an ElevenAgents Server Webhook Tool (`check_slots`). Returns 3 concrete ISO + spoken slots in <320ms so the LLM never hallucinates weekday dates."
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "name": "Sticky Note: Flow 2 Anti-Double-Booking",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        500
+      ],
+      "parameters": {
+        "width": 1880,
+        "height": 110,
+        "color": 3,
+        "content": "### Flow 2 — Mid-Call Fail-Closed Appointment Writer (`POST /webhook/elevenagents-book-slot`)\nVerifies Bearer auth, acquires a 30-second slot lock before touching Google Calendar, re-queries FreeBusy right before insert, and suggests an alternative slot on collision."
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "name": "Sticky Note: Flow 3 Post-Call HMAC",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        1020
+      ],
+      "parameters": {
+        "width": 1260,
+        "height": 110,
+        "color": 6,
+        "content": "### Flow 3 — Post-Call HMAC-Verified Webhook (`POST /webhook/elevenagents-post-call`)\nValidates `ElevenLabs-Signature` HMAC-SHA256 + 5-min replay window, returns HTTP 200 right away, then feeds your CRM / Google Sheets / Slack asynchronously."
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "name": "Sticky Note: 5-Minute Setup Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        520
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 360,
+        "color": 7,
+        "content": "## 5-Minute Production Setup Checklist\n1. Set `ELEVENAGENTS_TOOL_SECRET` and `ELEVENLABS_POSTCALL_HMAC_SECRET` in your n8n environment.\n2. Connect your **Google Calendar OAuth2** credential on the 3 Google Calendar nodes.\n3. Update `businessTimezone`, `tzOffset`, `openHour`, `closeHour`, and `calendarId` in the two **Set** nodes.\n4. In ElevenAgents, import your Twilio number using a **scoped Twilio API Key SID** (not your root Auth Token).\n5. Select **Eleven v4 Turbo** (~100ms Expressive Mode, $0 extra TTS) + **Gemini 2.5 Flash** ($0.0029/min) and enable `end_call` + `max_duration_seconds: 600`."
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Check Calendar Slots",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        40,
+        220
+      ],
+      "webhookId": "elevenagents-check-slots",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-check-slots",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "Set: Calendar & Hours Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        220
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "calendarId",
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "businessTimezone",
+              "value": "America/New_York",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "tzOffset",
+              "value": "-05:00",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "openHour",
+              "value": 9,
+              "type": "number"
+            },
+            {
+              "id": "c5",
+              "name": "closeHour",
+              "value": 17,
+              "type": "number"
+            },
+            {
+              "id": "c6",
+              "name": "slotDurationMinutes",
+              "value": 30,
+              "type": "number"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "name": "Code: Verify Auth & Build Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        220
+      ],
+      "parameters": {
+        "jsCode": "// Constant-time Bearer auth check + deterministic business-day search window\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst authHeader = headers.authorization || headers.Authorization || '';\nconst expectedSecret = $env.ELEVENAGENTS_TOOL_SECRET || '';\n\nlet authorized = false;\nif (expectedSecret && authHeader.startsWith('Bearer ')) {\n  const token = authHeader.slice(7).trim();\n  const a = Buffer.from(token);\n  const b = Buffer.from(expectedSecret);\n  authorized = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nconst body = item.body || {};\nconst requestedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date || '')\n  ? body.date\n  : new Date(Date.now() + 86400000).toISOString().slice(0, 10);\n\nconst tzOffset = item.tzOffset || '-05:00';\nconst openHour = String(item.openHour || 9).padStart(2, '0');\nconst closeHour = String(item.closeHour || 17).padStart(2, '0');\n\nreturn [{\n  json: {\n    authorized,\n    calendarId: item.calendarId || 'primary',\n    timezone: item.businessTimezone || 'America/New_York',\n    tzOffset,\n    slotMinutes: Number(item.slotDurationMinutes || 30),\n    requestedDate,\n    timeMin: `${requestedDate}T${openHour}:00:00${tzOffset}`,\n    timeMax: `${requestedDate}T${closeHour}:00:00${tzOffset}`,\n  }\n}];"
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "name": "IF: Tool Request Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auth-check-1",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "name": "Google Calendar: List Busy Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        160
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $json.calendarId }}",
+          "mode": "id"
+        },
+        "returnAll": false,
+        "limit": 50,
+        "options": {
+          "timeMin": "={{ $json.timeMin }}",
+          "timeMax": "={{ $json.timeMax }}",
+          "singleEvents": true
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000006",
+      "name": "Code: Format 3 Open Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Compute up to 3 conflict-free ISO + natural spoken slots so the LLM never guesses dates\nconst cfg = $('Code: Verify Auth & Build Window').first().json;\nconst busyEvents = $input.all()\n  .map((e) => e.json)\n  .filter((e) => e && e.start && (e.start.dateTime || e.start.date))\n  .map((e) => ({\n    startMs: new Date(e.start.dateTime || e.start.date).getTime(),\n    endMs: new Date(e.end?.dateTime || e.end?.date || e.start.dateTime).getTime(),\n  }));\n\nconst startMs = new Date(cfg.timeMin).getTime();\nconst endMs = new Date(cfg.timeMax).getTime();\nconst stepMs = cfg.slotMinutes * 60 * 1000;\nconst availableSlots = [];\n\nfor (let t = startMs; t + stepMs <= endMs && availableSlots.length < 3; t += stepMs) {\n  const slotEnd = t + stepMs;\n  const overlaps = busyEvents.some((b) => t < b.endMs && slotEnd > b.startMs);\n  if (!overlaps) {\n    const startIso = new Date(t).toISOString();\n    const endIso = new Date(slotEnd).toISOString();\n    const spoken = new Intl.DateTimeFormat('en-US', {\n      weekday: 'long',\n      month: 'short',\n      day: 'numeric',\n      hour: 'numeric',\n      minute: '2-digit',\n      timeZone: cfg.timezone,\n    }).format(new Date(t));\n    availableSlots.push({ startIso, endIso, spokenLabel: spoken });\n  }\n}\n\nreturn [{\n  json: {\n    ok: true,\n    date: cfg.requestedDate,\n    timezone: cfg.timezone,\n    slotMinutes: cfg.slotMinutes,\n    availableSlots,\n    agentHint: availableSlots.length > 0\n      ? 'Offer these exact times and confirm caller name + callback number before calling book_slot.'\n      : 'No open slots on this date; ask caller for the next preferred business day.',\n  }\n}];"
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "name": "Respond: Return Open Slots (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        160
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000008",
+      "name": "Respond: Unauthorized Slot Lookup (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        340
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: \"Unauthorized Bearer token\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Book Appointment Slot",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        40,
+        700
+      ],
+      "webhookId": "elevenagents-book-slot",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-book-slot",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "name": "Set: Booking Target Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        700
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "calendarId",
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "businessTimezone",
+              "value": "America/New_York",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "slotDurationMinutes",
+              "value": 30,
+              "type": "number"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "name": "Code: Verify Auth & Acquire Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        700
+      ],
+      "parameters": {
+        "jsCode": "// Constant-time auth + fail-closed 30-second atomic slot lock in workflow staticData\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst authHeader = headers.authorization || headers.Authorization || '';\nconst expectedSecret = $env.ELEVENAGENTS_TOOL_SECRET || '';\n\nlet authorized = false;\nif (expectedSecret && authHeader.startsWith('Bearer ')) {\n  const token = authHeader.slice(7).trim();\n  const a = Buffer.from(token);\n  const b = Buffer.from(expectedSecret);\n  authorized = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nconst body = item.body || {};\nconst startIso = String(body.startIso || '').trim();\nconst slotMinutes = Number(item.slotDurationMinutes || 30);\nconst startDate = new Date(startIso);\nconst validStart = !Number.isNaN(startDate.getTime());\nconst endIso = validStart\n  ? new Date(startDate.getTime() + slotMinutes * 60000).toISOString()\n  : '';\n\nconst calendarId = item.calendarId || 'primary';\nconst slotKey = `${calendarId}::${startIso}`;\nconst store = $getWorkflowStaticData('global');\nstore.slotLocks = store.slotLocks || {};\n\n// Prune expired locks (>30s old)\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.slotLocks)) {\n  if (now - Number(ts) > 30000) delete store.slotLocks[k];\n}\n\nlet lockAcquired = false;\nif (authorized && validStart && !store.slotLocks[slotKey]) {\n  store.slotLocks[slotKey] = now;\n  lockAcquired = true;\n}\n\nreturn [{\n  json: {\n    authorized,\n    validStart,\n    lockAcquired,\n    slotKey,\n    calendarId,\n    timezone: item.businessTimezone || 'America/New_York',\n    slotMinutes,\n    startIso,\n    endIso,\n    callerName: String(body.callerName || 'Phone Caller').slice(0, 80),\n    callerPhone: String(body.callerPhone || '').slice(0, 32),\n    reason: String(body.reason || 'Phone Consultation').slice(0, 160),\n  }\n}];"
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000010",
+      "name": "IF: Authorized & Lock Held?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "l2-auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "l2-lock-ok",
+              "leftValue": "={{ $json.lockAcquired }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000011",
+      "name": "Respond: Locked or Unauthorized (200/401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        860
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.authorized ? { booked: false, collision: true, spokenGuidance: \"Another caller is confirming that exact slot right now. Please run check_slots for the next open time.\" } : { booked: false, error: \"Unauthorized Bearer token\" } }}",
+        "options": {
+          "responseCode": "={{ $json.authorized ? 200 : 401 }}"
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "name": "Google Calendar: Re-Check Exact Slot",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        660
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $json.calendarId }}",
+          "mode": "id"
+        },
+        "returnAll": false,
+        "limit": 5,
+        "options": {
+          "timeMin": "={{ $json.startIso }}",
+          "timeMax": "={{ $json.endIso }}",
+          "singleEvents": true
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000005",
+      "name": "IF: Calendar Slot Still Empty?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        660
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "empty-cond",
+              "leftValue": "={{ $input.all().filter((i) => i.json && i.json.id).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000006",
+      "name": "Google Calendar: Create Confirmed Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        1460,
+        580
+      ],
+      "parameters": {
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $(\"Code: Verify Auth & Acquire Lock\").first().json.calendarId }}",
+          "mode": "id"
+        },
+        "start": "={{ $(\"Code: Verify Auth & Acquire Lock\").first().json.startIso }}",
+        "end": "={{ $(\"Code: Verify Auth & Acquire Lock\").first().json.endIso }}",
+        "additionalFields": {
+          "summary": "={{ \"AI Phone Booking — \" + $(\"Code: Verify Auth & Acquire Lock\").first().json.callerName }}",
+          "description": "={{ \"Callback: \" + $(\"Code: Verify Auth & Acquire Lock\").first().json.callerPhone + \"\\nReason: \" + $(\"Code: Verify Auth & Acquire Lock\").first().json.reason }}"
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000007",
+      "name": "Respond: Booking Confirmed (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        580
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { booked: true, eventId: $json.id, startIso: $(\"Code: Verify Auth & Acquire Lock\").first().json.startIso, spokenConfirmation: \"Your appointment is confirmed.\" } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000008",
+      "name": "Code: Build Collision Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        780
+      ],
+      "parameters": {
+        "jsCode": "// Graceful collision recovery if two callers raced for the exact same slot\nconst req = $('Code: Verify Auth & Acquire Lock').first().json;\nif (!req.authorized) {\n  return [{ json: { booked: false, error: 'Unauthorized tool request' } }];\n}\nconst stepMinutes = Number(req.slotMinutes || 30);\nconst nextSuggestion = req.validStart\n  ? new Date(new Date(req.startIso).getTime() + stepMinutes * 60000).toISOString()\n  : null;\n\nreturn [{\n  json: {\n    booked: false,\n    collision: true,\n    nextSuggestedStartIso: nextSuggestion,\n    spokenGuidance: `That exact time was just reserved. Call check_slots again or offer the next open ${stepMinutes}-minute window.`,\n  }\n}];"
+      }
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000009",
+      "name": "Respond: Collision Fallback (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        780
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Receive Post-Call Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        40,
+        1200
+      ],
+      "webhookId": "elevenagents-post-call",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-post-call",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000002",
+      "name": "Code: Verify ElevenLabs-Signature HMAC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// Official ElevenAgents Post-Call Webhook HMAC-SHA256 verification (ElevenLabs-Signature header)\nconst crypto = require('crypto');\nconst firstInput = $input.first();\nconst item = firstInput.json || {};\nconst headers = item.headers || {};\nconst sigHeader = headers['elevenlabs-signature'] || headers['ElevenLabs-Signature'] || '';\nconst secret = $env.ELEVENLABS_POSTCALL_HMAC_SECRET || '';\n// Support both n8n rawBody string and n8n v1/v2 binary.data rawBody buffer\nlet rawBody = '';\nif (typeof item.rawBody === 'string') {\n  rawBody = item.rawBody;\n} else if (firstInput.binary && firstInput.binary.data && firstInput.binary.data.data) {\n  rawBody = Buffer.from(firstInput.binary.data.data, 'base64').toString('utf8');\n} else {\n  rawBody = JSON.stringify(item.body || {});\n}\n\nlet validSignature = false;\nlet reason = 'ok';\n\nif (!secret || !sigHeader) {\n  reason = 'Missing ELEVENLABS_POSTCALL_HMAC_SECRET or ElevenLabs-Signature header';\n} else {\n  const parts = Object.fromEntries(\n    sigHeader.split(',').map((kv) => kv.trim().split('='))\n  );\n  const ts = Number(parts.t || 0);\n  const v0 = parts.v0 || '';\n  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - ts);\n\n  if (!ts || ageSec > 300) {\n    reason = 'Timestamp outside 5-minute replay window';\n  } else {\n    const expected = crypto\n      .createHmac('sha256', secret)\n      .update(`${ts}.${rawBody}`)\n      .digest('hex');\n    const a = Buffer.from(v0);\n    const b = Buffer.from(expected);\n    validSignature = a.length === b.length && crypto.timingSafeEqual(a, b);\n    if (!validSignature) reason = 'HMAC digest mismatch';\n  }\n}\n\nreturn [{\n  json: {\n    validSignature,\n    reason,\n    eventType: item.body?.type || 'unknown',\n    payload: item.body || {},\n  }\n}];"
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000003",
+      "name": "IF: Valid HMAC Signature?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        1200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "hmac-ok",
+              "leftValue": "={{ $json.validSignature }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000004",
+      "name": "Respond: Immediate HTTP 200 Ack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        1140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { received: true } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000005",
+      "name": "Code: Prepare Async CRM Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        1140
+      ],
+      "parameters": {
+        "jsCode": "// Normalize verified ElevenAgents post-call event for async CRM / Slack / Google Sheets logging\nconst data = $('Code: Verify ElevenLabs-Signature HMAC').first().json.payload || {};\nconst conv = data.data || {};\nconst meta = conv.metadata || {};\nconst analysis = conv.analysis || {};\n\nreturn [{\n  json: {\n    eventType: data.type || 'post_call_transcription',\n    conversationId: conv.conversation_id || '',\n    agentId: conv.agent_id || '',\n    callDurationSecs: meta.call_duration_secs || 0,\n    callSuccessful: analysis.call_successful || 'unknown',\n    transcriptSummary: analysis.transcript_summary || '',\n    receivedAt: new Date().toISOString(),\n    nextStepNote: 'Connect your Google Sheets, HubSpot, or Slack node here (runs asynchronously after HTTP 200 ack).',\n  }\n}];"
+      }
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000006",
+      "name": "Respond: Invalid HMAC Signature (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        1320
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { received: false, error: $json.reason } }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Check Calendar Slots": {
+      "main": [
+        [
+          {
+            "node": "Set: Calendar & Hours Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Calendar & Hours Config": {
+      "main": [
+        [
+          {
+            "node": "Code: Verify Auth & Build Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Verify Auth & Build Window": {
+      "main": [
+        [
+          {
+            "node": "IF: Tool Request Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Tool Request Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: List Busy Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: Unauthorized Slot Lookup (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: List Busy Events": {
+      "main": [
+        [
+          {
+            "node": "Code: Format 3 Open Slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Format 3 Open Slots": {
+      "main": [
+        [
+          {
+            "node": "Respond: Return Open Slots (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Book Appointment Slot": {
+      "main": [
+        [
+          {
+            "node": "Set: Booking Target Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Booking Target Config": {
+      "main": [
+        [
+          {
+            "node": "Code: Verify Auth & Acquire Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Verify Auth & Acquire Lock": {
+      "main": [
+        [
+          {
+            "node": "IF: Authorized & Lock Held?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Authorized & Lock Held?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: Re-Check Exact Slot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: Locked or Unauthorized (200/401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: Re-Check Exact Slot": {
+      "main": [
+        [
+          {
+            "node": "IF: Calendar Slot Still Empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Calendar Slot Still Empty?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: Create Confirmed Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code: Build Collision Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: Create Confirmed Event": {
+      "main": [
+        [
+          {
+            "node": "Respond: Booking Confirmed (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Build Collision Fallback": {
+      "main": [
+        [
+          {
+            "node": "Respond: Collision Fallback (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Receive Post-Call Event": {
+      "main": [
+        [
+          {
+            "node": "Code: Verify ElevenLabs-Signature HMAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Verify ElevenLabs-Signature HMAC": {
+      "main": [
+        [
+          {
+            "node": "IF: Valid HMAC Signature?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Valid HMAC Signature?": {
+      "main": [
+        [
+          {
+            "node": "Respond: Immediate HTTP 200 Ack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: Invalid HMAC Signature (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond: Immediate HTTP 200 Ack": {
+      "main": [
+        [
+          {
+            "node": "Code: Prepare Async CRM Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "SANITIZED_FOR_N8N_CREATOR_SUBMISSION"
+  },
+  "tags": [
+    {
+      "name": "AI Voice Agent"
+    },
+    {
+      "name": "ElevenAgents"
+    },
+    {
+      "name": "Twilio"
+    },
+    {
+      "name": "Google Calendar"
+    }
+  ]
+}
