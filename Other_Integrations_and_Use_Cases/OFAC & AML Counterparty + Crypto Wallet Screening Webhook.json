@@ -1,0 +1,219 @@
+{
+  "name": "OFAC & AML Counterparty + Crypto Wallet Screening Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Quick Setup — 6,250 AML Screens/Mo Free ($5/mo Apify Credit)\n1. Create a free Apify account at https://console.apify.com (**$5.00/mo free credit** included — covers ~6,250 OFAC screens/mo at $0.80/1k).\n2. Copy your token from https://console.apify.com/settings/integrations and set n8n env var **`APIFY_TOKEN`** (or paste it into the `token` query param of **Screen Counterparty via OFAC AML MCP**).\n3. Queries live US Treasury OFAC SLS (`SDN.CSV`, `ALT.CSV`, `ADD.CSV`, `CONS_PRIM.CSV`) with crypto wallet extraction.\n\n_Using Claude or Cursor? 1-Click OAuth MCP: `https://mcp.apify.com/?tools=desastreger/ofac-sanctions-aml-pep-screener-mcp`_",
+        "height": 230,
+        "width": 460,
+        "color": 4
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000091",
+      "name": "Sticky Note — Apify Setup ($5/mo Free Credit)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Webhook & Compliance Customization\n- **Test POST payload:** `{\"entityName\": \"AEROCARIBBEAN AIRLINES\"}` or `{\"cryptoAddress\": \"0x8576acc5c05d6ce88f4e49bf65bdf0c62f91353c\"}`.\n- **Fuzzy Match Sensitivity:** Adjust `minMatchScore` (default `70`) in the HTTP Request body.\n- **Routing:** `CLEAR_NO_HIT` returns `approved: true`; any exact, alias, or fuzzy sanctions hit escalates on the false branch.",
+        "height": 230,
+        "width": 460,
+        "color": 6
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000092",
+      "name": "Sticky Note — Webhook & Escalation Customization",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ofac-aml-screen",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000001",
+      "name": "FinTech KYB Onboarding Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "ofac-aml-screen"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/desastreger~ofac-sanctions-aml-pep-screener-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{$env.APIFY_TOKEN}}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"queries\": {{ ($json.body?.entityName || $json.body?.companyName || $json.entityName || $json.companyName) ? JSON.stringify([$json.body?.entityName || $json.body?.companyName || $json.entityName || $json.companyName]) : \"[]\" }},\n  \"cryptoAddresses\": {{ ($json.body?.cryptoAddress || $json.cryptoAddress) ? JSON.stringify([$json.body?.cryptoAddress || $json.cryptoAddress]) : \"[]\" }},\n  \"entityType\": \"{{$json.body?.entityType || $json.entityType || 'all'}}\",\n  \"minMatchScore\": 70,\n  \"includeClearResults\": true,\n  \"maxResults\": 10\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000002",
+      "name": "Screen Counterparty via OFAC AML MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ofac-clear",
+              "leftValue": "={{ $json.matchDecision || 'CLEAR_NO_HIT' }}",
+              "rightValue": "CLEAR_NO_HIT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000003",
+      "name": "Clear of OFAC Sanctions?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"approved\": true,\n  \"matchDecision\": \"{{$json.matchDecision || 'CLEAR_NO_HIT'}}\",\n  \"matchScore\": {{Number($json.matchScore || 0)}},\n  \"queryInput\": \"{{$json.queryInput || ''}}\",\n  \"listSource\": \"US_TREASURY_OFAC_SLS\"\n}",
+        "options": {}
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000004",
+      "name": "Respond Cleared for Onboarding",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"approved\": false,\n  \"requiresComplianceEscalation\": true,\n  \"queryInput\": \"{{$json.queryInput || ''}}\",\n  \"matchDecision\": \"{{$json.matchDecision || 'POTENTIAL_FUZZY_MATCH'}}\",\n  \"matchScore\": {{Number($json.matchScore || 0)}},\n  \"ofacEntNum\": \"{{$json.ofacEntNum || ''}}\",\n  \"listSource\": \"{{$json.listSource || 'OFAC_SDN'}}\",\n  \"primaryName\": \"{{$json.primaryName || ''}}\",\n  \"matchedAlias\": \"{{$json.matchedAlias || ''}}\",\n  \"programs\": {{ JSON.stringify($json.programs || []) }},\n  \"cryptoWallets\": {{ JSON.stringify($json.cryptoWallets || []) }}\n}",
+        "options": {}
+      },
+      "id": "e5f6a7b8-0005-4000-8000-000000000005",
+      "name": "Respond Hold & Escalate AML Hit",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "FinTech KYB Onboarding Webhook": {
+      "main": [
+        [
+          {
+            "node": "Screen Counterparty via OFAC AML MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen Counterparty via OFAC AML MCP": {
+      "main": [
+        [
+          {
+            "node": "Clear of OFAC Sanctions?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear of OFAC Sanctions?": {
+      "main": [
+        [
+          {
+            "node": "Respond Cleared for Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Hold & Escalate AML Hit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "ofac"
+    },
+    {
+      "name": "aml"
+    },
+    {
+      "name": "kyb"
+    },
+    {
+      "name": "fintech"
+    },
+    {
+      "name": "webhook"
+    }
+  ]
+}
