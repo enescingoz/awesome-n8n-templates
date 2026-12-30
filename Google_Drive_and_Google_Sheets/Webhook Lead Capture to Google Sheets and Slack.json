@@ -1,0 +1,297 @@
+{
+  "name": "Webhook Lead Capture to Google Sheets and Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Lead capture: Webhook -> Google Sheets + Slack\n\n1. Point your website or form webhook at the **Lead Webhook** Production URL (POST).\n2. Create a Google Sheet tab named **Leads** with the header row: received_at, name, email, phone, company, message, source, page_url.\n3. Select your Google Sheets and Slack credentials, then pick the spreadsheet and Slack channel.\n4. Test with a sample POST, then publish the workflow.\n\nThe Code node accepts JSON or form-encoded bodies and common field names (full_name, email_address, etc.).",
+        "height": 380,
+        "width": 420
+      },
+      "id": "5aef4814-7d6a-58a1-b906-023b7e0c8465",
+      "name": "About this template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8e55126e-2200-5de0-a6ab-35732081d072",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ccc3af25-d03e-582b-b641-f8bb09a7f993"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn each incoming webhook request into one flat lead row.\n// Works with JSON bodies and form-encoded bodies, and accepts common field names.\nconst pick = (obj, keys) => {\n  for (const k of keys) {\n    const v = obj[k];\n    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();\n  }\n  return '';\n};\n\nreturn $input.all().map((item) => {\n  const req = item.json || {};\n  const body = req.body && typeof req.body === 'object' ? req.body : req;\n  const first = pick(body, ['first_name', 'firstName']);\n  const last = pick(body, ['last_name', 'lastName']);\n  const name = pick(body, ['name', 'full_name', 'fullName', 'your-name']) || [first, last].filter(Boolean).join(' ');\n  return {\n    json: {\n      received_at: $now.toISO(),\n      name,\n      email: pick(body, ['email', 'email_address', 'emailAddress', 'your-email']).toLowerCase(),\n      phone: pick(body, ['phone', 'phone_number', 'phoneNumber', 'tel']),\n      company: pick(body, ['company', 'company_name', 'organization']),\n      message: pick(body, ['message', 'comments', 'details', 'notes']),\n      source: pick(body, ['source', 'utm_source', 'form_name', 'form']) || 'website',\n      page_url: pick(body, ['page_url', 'pageUrl', 'page', 'referrer']),\n    },\n  };\n});\n"
+      },
+      "id": "a4fd3974-b3e1-55d9-8ee4-8fa7df47a798",
+      "name": "Normalize Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lead-has-email",
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a28db9e8-ef1b-5650-9c43-daa29dad64ce",
+      "name": "Has Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received_at": "={{ $json.received_at }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "company": "={{ $json.company }}",
+            "message": "={{ $json.message }}",
+            "source": "={{ $json.source }}",
+            "page_url": "={{ $json.page_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_url",
+              "displayName": "page_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "386a2cd6-2d00-5d3d-980a-9dc940f33184",
+      "name": "Save Lead to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account (placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#leads"
+        },
+        "text": "={{ ':inbox_tray: *New lead:* ' + ($('Has Email?').item.json.name || 'No name') + '\\n*Email:* ' + $('Has Email?').item.json.email + '\\n*Phone:* ' + ($('Has Email?').item.json.phone || '-') + '\\n*Company:* ' + ($('Has Email?').item.json.company || '-') + '\\n*Source:* ' + $('Has Email?').item.json.source + '\\n*Message:* ' + ($('Has Email?').item.json.message || '-') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "a2be4bf0-5d7c-54ab-a196-78f9366c27c0",
+      "name": "Alert Sales in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        960,
+        -100
+      ],
+      "credentials": {
+        "slackApi": {
+          "name": "Slack account (placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "f686d71d-30b3-5bf5-ad99-40043249f49b",
+      "name": "Skip Submission Without Email",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead": {
+      "main": [
+        [
+          {
+            "node": "Has Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Email?": {
+      "main": [
+        [
+          {
+            "node": "Save Lead to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Submission Without Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
