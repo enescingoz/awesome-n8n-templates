@@ -1,0 +1,1128 @@
+{
+  "name": "E-Rechnung Autopilot (XRechnung · ZUGFeRD · PDF)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## E-Rechnung Autopilot\nSupplier invoices by email or upload → read (XRechnung UBL/CII + ZUGFeRD by code, plain PDF by AI) → hard checks → archive original → register in Google Sheets → approve in Telegram.\n\nDaily 08:00: Skonto and due-date reminders. 1st of the month: DATEV-style booking CSV.\n\n**Edit only the node `Settings`.** Setup: SETUP.md",
+        "height": 260,
+        "width": 520,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -320
+      ],
+      "id": "69648691-1f51-497f-a0a7-809fabed04f2",
+      "name": "4fb15a6e"
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Intake",
+        "height": 380,
+        "width": 2180,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -120
+      ],
+      "id": "2c2f6c5c-ecd7-4a78-86ea-d243fab9aa51",
+      "name": "1ee63095"
+    },
+    {
+      "parameters": {
+        "content": "### 2 · Approve / reject link (from Telegram)",
+        "height": 360,
+        "width": 940,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        300
+      ],
+      "id": "5f67bab2-b2d3-4b9e-a237-4c777935cbe2",
+      "name": "388166e1"
+    },
+    {
+      "parameters": {
+        "content": "### 3 · Daily reminders",
+        "height": 200,
+        "width": 700,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        680
+      ],
+      "id": "48034b82-6da7-42dd-a6d4-7c83ef46e64b",
+      "name": "9dd6535a"
+    },
+    {
+      "parameters": {
+        "content": "### 4 · Accounting export",
+        "height": 220,
+        "width": 1140,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        900
+      ],
+      "id": "390e9543-1993-41af-843b-7d9419c8381b",
+      "name": "f335deb6"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:(Rechnung OR Rechnungen) has:attachment (filename:pdf OR filename:xml)"
+        },
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -900,
+        0
+      ],
+      "id": "c6724a89-2e81-4c7e-aeb0-ef16629bdbf6",
+      "name": "Gmail: Neue Rechnung",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "YOUR_GMAIL_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Rechnung hochladen",
+        "formDescription": "PDF, ZUGFeRD oder XRechnung (XML). Das Ergebnis kommt per Telegram.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Rechnung",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf,.xml",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Danke! Die Rechnung wird geprüft – das Ergebnis kommt per Telegram."
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -900,
+        180
+      ],
+      "id": "b0cf92d2-c7b6-48e4-a71c-fa3d18e21300",
+      "name": "Upload-Formular",
+      "webhookId": "db2cdfe7-1ce9-48df-9d28-0bc70c06ff87"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "YOUR_WEBHOOK_PATH-approval",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {
+          "responsePropertyName": "html",
+          "responseContentType": "text/html; charset=utf-8"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        480
+      ],
+      "id": "f814b959-af04-465b-b9de-aff2bbbdba5a",
+      "name": "Freigabe-Link",
+      "webhookId": "c71de0fb-6fbf-4b2e-a136-219834ba2b90"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -900,
+        720
+      ],
+      "id": "f2fa1da3-cedf-4fa2-9627-549416549a1c",
+      "name": "Täglich 08:00"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -900,
+        900
+      ],
+      "id": "9a0b14bd-2cfc-4189-a9b7-d80f78b109b7",
+      "name": "Monatlicher Export"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        1060
+      ],
+      "id": "d172dd6f-7f65-480d-b22b-572757cde9dc",
+      "name": "Export jetzt starten"
+    },
+    {
+      "parameters": {
+        "jsCode": "// =====================================================\n// SETTINGS: the only node you need to edit.\n// =====================================================\nconst settings = {\n  // Your company name as it appears on supplier invoices (used to check the invoice is really for you).\n  company: 'Muster Handels GmbH',\n\n  // Google Sheet \"Rechnungseingangsbuch\": paste the full URL of the sheet. The tab name must match.\n  sheetUrl: 'PASTE_GOOGLE_SHEET_URL',\n  sheetTab: 'Rechnungen',\n\n  // Google Drive folder for the unchanged originals (German rules: keep 8 years, original format).\n  driveFolderUrl: 'PASTE_DRIVE_FOLDER_URL',\n\n  // Telegram chat that gets the approval buttons, reminders and the export file.\n  telegramChatId: 'PASTE_TELEGRAM_CHAT_ID',\n\n  // Production URL of the node \"Freigabe-Link\" (approve / reject buttons open this URL).\n  decisionUrl: 'https://YOUR_N8N_DOMAIN/webhook/YOUR_WEBHOOK_PATH-approval',\n\n  // AI only for plain PDFs without e-invoice data.\n  geminiModel: 'gemini-3.5-flash-lite',\n\n  // Rounding tolerance for sum checks (EUR).\n  tolerance: 0.02,\n\n  // Reminder: days before the due date / Skonto deadline.\n  remindDaysBefore: 3,\n\n  // Accounting export (DATEV-style, SKR03 example: ask your tax advisor for the right accounts).\n  datev: {\n    expenseAccount: '4900',     // Sonstige betriebliche Aufwendungen\n    creditorAccount: '70000',   // Sammelkreditor\n    buKey: { 19: '9', 7: '8', 0: '' }, // BU-Schlüssel Vorsteuer 19 % / 7 %\n  },\n};\n\n// Which trigger started this run?\nconst SOURCES = {\n  'Gmail: Neue Rechnung': 'intake',\n  'Upload-Formular': 'intake',\n  'Freigabe-Link': 'decision',\n  'Täglich 08:00': 'reminder',\n  'Monatlicher Export': 'export',\n  'Export jetzt starten': 'export',\n};\nlet source = 'intake';\nfor (const [node, key] of Object.entries(SOURCES)) {\n  try { if ($(node).isExecuted) { source = key; break; } } catch (e) { /* node not in this run */ }\n}\n\nfor (const [k, v] of Object.entries(settings)) {\n  if (typeof v === 'string' && v.startsWith('PASTE_')) throw new Error(`Settings: please fill in \"${k}\" first.`);\n}\n\nreturn $input.all().map((item, i) => ({\n  json: { ...item.json, settings, source },\n  binary: item.binary,\n  pairedItem: { item: i },\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -660,
+        520
+      ],
+      "id": "7f036697-5d27-4df9-bf30-36a9f919c2b7",
+      "name": "Settings"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ { intake: 0, decision: 1, reminder: 2, export: 3 }[$json.source] }}"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -440,
+        520
+      ],
+      "id": "922b9c12-2e1f-49e1-ae39-a7318b3a173c",
+      "name": "Route"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per invoice file (PDF or XML) from the email or the upload form.\nconst out = [];\nconst items = $input.all();\nitems.forEach((item, i) => {\n  const files = item.binary || {};\n  for (const key of Object.keys(files)) {\n    const f = files[key];\n    const name = f.fileName || key;\n    const ext = (f.fileExtension || name.split('.').pop() || '').toLowerCase();\n    const mime = (f.mimeType || '').toLowerCase();\n    const isPdf = ext === 'pdf' || mime.includes('pdf');\n    const isXml = ext === 'xml' || mime.includes('xml');\n    if (!isPdf && !isXml) continue;\n    const from = item.json.from;\n    out.push({\n      json: {\n        settings: item.json.settings,\n        fileName: name,\n        fileType: isPdf ? 'pdf' : 'xml',\n        from: typeof from === 'string' ? from : (from?.text || from?.value?.[0]?.address || 'Upload-Formular'),\n        subject: item.json.subject || '',\n      },\n      binary: { file: f },\n      pairedItem: { item: i },\n    });\n  }\n});\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        80
+      ],
+      "id": "faf18384-340f-4cad-8378-5f3854c89f14",
+      "name": "Dateien aufteilen"
+    },
+    {
+      "parameters": {
+        "jsCode": "// E-Rechnung Autopilot: reading and checking logic.\n// build.py copies these functions into the n8n Code nodes; test_core.js runs them locally.\n\n// ---------------------------------------------------------------- tiny XML parser (no libraries)\nfunction decodeEntities(s) {\n  return s.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {\n    const k = e.toLowerCase();\n    if (k === 'amp') return '&'; if (k === 'lt') return '<'; if (k === 'gt') return '>';\n    if (k === 'quot') return '\"'; if (k === 'apos') return \"'\";\n    return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));\n  });\n}\n\nfunction parseXml(xml) {\n  const root = { name: '#root', attrs: {}, children: [], text: '' };\n  const stack = [root];\n  const re = /<!--[\\s\\S]*?-->|<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|<\\?[\\s\\S]*?\\?>|<!DOCTYPE[^>]*>|<\\/([^\\s>]+)\\s*>|<([^\\s/>]+)((?:\\s+[^\\s=]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*)\\s*(\\/?)>|([^<]+)/g;\n  let m;\n  while ((m = re.exec(xml))) {\n    const top = stack[stack.length - 1];\n    if (m[1] !== undefined) top.text += m[1];\n    else if (m[2]) { if (stack.length > 1) stack.pop(); }\n    else if (m[3]) {\n      const attrs = {};\n      (m[4] || '').replace(/([^\\s=]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')/g, (_, k, a, b) => { attrs[k.replace(/^.*:/, '')] = decodeEntities(a ?? b); return ''; });\n      const node = { name: m[3].replace(/^.*:/, ''), attrs, children: [], text: '' };\n      top.children.push(node);\n      if (!m[5]) stack.push(node);\n    } else if (m[6] !== undefined) top.text += decodeEntities(m[6]);\n  }\n  return root;\n}\n\n// path like 'A/B/C' (local names); returns the first match or null\nfunction x(node, path) {\n  if (!node) return null;\n  let cur = [node];\n  for (const part of path.split('/')) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    if (!next.length) return null;\n    cur = next;\n  }\n  return cur[0];\n}\nfunction xs(node, path) {\n  if (!node) return [];\n  const parts = path.split('/');\n  let cur = [node];\n  for (const part of parts) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    cur = next;\n  }\n  return cur;\n}\nconst t = (node, path) => { const n = path ? x(node, path) : node; return n ? n.text.trim() : ''; };\nconst num = s => { if (s === '' || s == null) return null; const v = Number(String(s).replace(',', '.')); return Number.isFinite(v) ? v : null; };\nconst r2 = n => (n == null ? null : Math.round(n * 100) / 100);\nconst ciiDate = s => (/^\\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s || '');\n\n// ---------------------------------------------------------------- Skonto from payment terms\n// XRechnung convention: #SKONTO#TAGE=10#PROZENT=2.00#  · also free text \"2 % Skonto ... 10 Tagen\"\nfunction parseSkonto(terms, issueDate) {\n  if (!terms) return null;\n  let days = null, percent = null;\n  const code = terms.match(/#SKONTO#TAGE=(\\d+)#PROZENT=([\\d.,]+)#/i);\n  if (code) { days = Number(code[1]); percent = num(code[2]); }\n  else {\n    const free = terms.match(/([\\d.,]+)\\s*%\\s*Skonto[^0-9]{0,40}?(\\d+)\\s*Tag/i);\n    if (free) { percent = num(free[1]); days = Number(free[2]); }\n  }\n  if (days == null || percent == null) return null;\n  let until = '';\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(issueDate || '')) {\n    const d = new Date(issueDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days);\n    until = d.toISOString().slice(0, 10);\n  }\n  return { percent, days, until };\n}\n\n// ---------------------------------------------------------------- UBL (XRechnung UBL)\nfunction mapUbl(inv) {\n  const sup = x(inv, 'AccountingSupplierParty/Party');\n  const cus = x(inv, 'AccountingCustomerParty/Party');\n  const tot = x(inv, 'LegalMonetaryTotal');\n  const terms = xs(inv, 'PaymentTerms/Note').map(n => n.text.trim()).join('\\n');\n  const issueDate = t(inv, 'IssueDate');\n  return {\n    format: 'XRechnung (UBL)',\n    profile: t(inv, 'CustomizationID'),\n    invoiceNumber: t(inv, 'ID'),\n    typeCode: t(inv, 'InvoiceTypeCode'),\n    issueDate,\n    dueDate: t(inv, 'DueDate'),\n    currency: t(inv, 'DocumentCurrencyCode') || 'EUR',\n    buyerReference: t(inv, 'BuyerReference'),\n    seller: {\n      name: t(sup, 'PartyLegalEntity/RegistrationName') || t(sup, 'PartyName/Name'),\n      vatId: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => /^[A-Z]{2}/.test(v)) || '',\n      taxNumber: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => !/^[A-Z]{2}/.test(v)) || '',\n      street: t(sup, 'PostalAddress/StreetName'), postcode: t(sup, 'PostalAddress/PostalZone'),\n      city: t(sup, 'PostalAddress/CityName'), country: t(sup, 'PostalAddress/Country/IdentificationCode'),\n    },\n    buyer: { name: t(cus, 'PartyLegalEntity/RegistrationName') || t(cus, 'PartyName/Name') },\n    iban: t(inv, 'PaymentMeans/PayeeFinancialAccount/ID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(tot, 'TaxExclusiveAmount')),\n    linesTotal: num(t(tot, 'LineExtensionAmount')),\n    vat: num(t(x(inv, 'TaxTotal'), 'TaxAmount')),\n    gross: num(t(tot, 'TaxInclusiveAmount')),\n    payable: num(t(tot, 'PayableAmount')),\n    vatBreakdown: xs(inv, 'TaxTotal/TaxSubtotal').map(s => ({\n      rate: num(t(s, 'TaxCategory/Percent')), base: num(t(s, 'TaxableAmount')), amount: num(t(s, 'TaxAmount')),\n    })),\n    lines: xs(inv, 'InvoiceLine').map(l => ({\n      name: t(l, 'Item/Name'), qty: num(t(l, 'InvoicedQuantity')), unitPrice: num(t(l, 'Price/PriceAmount')),\n      net: num(t(l, 'LineExtensionAmount')), vatRate: num(t(l, 'Item/ClassifiedTaxCategory/Percent')),\n    })),\n  };\n}\n\n// ---------------------------------------------------------------- CII (XRechnung CII and ZUGFeRD / Factur-X)\nfunction mapCii(doc, format) {\n  const tr = x(doc, 'SupplyChainTradeTransaction');\n  const agr = x(tr, 'ApplicableHeaderTradeAgreement');\n  const set = x(tr, 'ApplicableHeaderTradeSettlement');\n  const sum = x(set, 'SpecifiedTradeSettlementHeaderMonetarySummation');\n  const sel = x(agr, 'SellerTradeParty');\n  const regs = xs(sel, 'SpecifiedTaxRegistration/ID');\n  const issueDate = ciiDate(t(doc, 'ExchangedDocument/IssueDateTime/DateTimeString'));\n  const termsNodes = xs(set, 'SpecifiedTradePaymentTerms');\n  const terms = termsNodes.map(n => t(n, 'Description')).filter(Boolean).join('\\n');\n  return {\n    format,\n    profile: t(doc, 'ExchangedDocumentContext/GuidelineSpecifiedDocumentContextParameter/ID'),\n    invoiceNumber: t(doc, 'ExchangedDocument/ID'),\n    typeCode: t(doc, 'ExchangedDocument/TypeCode'),\n    issueDate,\n    dueDate: ciiDate(termsNodes.map(n => t(n, 'DueDateDateTime/DateTimeString')).find(Boolean) || ''),\n    currency: t(set, 'InvoiceCurrencyCode') || 'EUR',\n    buyerReference: t(agr, 'BuyerReference'),\n    seller: {\n      name: t(sel, 'Name'),\n      vatId: (regs.find(r => r.attrs.schemeID === 'VA') || { text: '' }).text.trim(),\n      taxNumber: (regs.find(r => r.attrs.schemeID === 'FC') || { text: '' }).text.trim(),\n      street: t(sel, 'PostalTradeAddress/LineOne'), postcode: t(sel, 'PostalTradeAddress/PostcodeCode'),\n      city: t(sel, 'PostalTradeAddress/CityName'), country: t(sel, 'PostalTradeAddress/CountryID'),\n    },\n    buyer: { name: t(agr, 'BuyerTradeParty/Name') },\n    iban: t(set, 'SpecifiedTradeSettlementPaymentMeans/PayeePartyCreditorFinancialAccount/IBANID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(sum, 'TaxBasisTotalAmount')),\n    linesTotal: num(t(sum, 'LineTotalAmount')),\n    vat: num(t(sum, 'TaxTotalAmount')),\n    gross: num(t(sum, 'GrandTotalAmount')),\n    payable: num(t(sum, 'DuePayableAmount')),\n    vatBreakdown: xs(set, 'ApplicableTradeTax').map(s => ({\n      rate: num(t(s, 'RateApplicablePercent')), base: num(t(s, 'BasisAmount')), amount: num(t(s, 'CalculatedAmount')),\n    })),\n    lines: xs(tr, 'IncludedSupplyChainTradeLineItem').map(l => ({\n      name: t(l, 'SpecifiedTradeProduct/Name'),\n      qty: num(t(l, 'SpecifiedLineTradeDelivery/BilledQuantity')),\n      unitPrice: num(t(l, 'SpecifiedLineTradeAgreement/NetPriceProductTradePrice/ChargeAmount')),\n      net: num(t(l, 'SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount')),\n      vatRate: num(t(l, 'SpecifiedLineTradeSettlement/ApplicableTradeTax/RateApplicablePercent')),\n    })),\n  };\n}\n\nfunction readXmlInvoice(xmlText, formatHint) {\n  const root = parseXml(xmlText);\n  const top = root.children[0];\n  if (!top) return null;\n  if (top.name === 'Invoice' || top.name === 'CreditNote') return mapUbl(top);\n  if (top.name === 'CrossIndustryInvoice') return mapCii(top, formatHint || 'XRechnung (CII)');\n  return null;\n}\n\n// ---------------------------------------------------------------- ZUGFeRD: find the XML inside a PDF\n// inflateSync = zlib.inflateSync (pass null if zlib is not allowed; then only uncompressed streams are checked)\nfunction findEmbeddedXml(pdfBuffer, inflateSync) {\n  const bin = pdfBuffer.toString('latin1');\n  const hasMarker = /factur-x\\.xml|zugferd-invoice\\.xml|ZUGFeRD-invoice\\.xml|xrechnung\\.xml/i.test(bin);\n  const re = /<<((?:(?!>>\\s*stream)[\\s\\S])*?)>>\\s*stream\\r?\\n/g;\n  let m;\n  while ((m = re.exec(bin))) {\n    const dict = m[1];\n    const start = m.index + m[0].length;\n    let end;\n    const len = dict.match(/\\/Length\\s+(\\d+)(?!\\s+\\d+\\s+R)/);\n    if (len) end = start + Number(len[1]);\n    else end = bin.indexOf('endstream', start);\n    if (end < 0) continue;\n    let data = pdfBuffer.subarray(start, end);\n    if (/\\/FlateDecode/.test(dict)) {\n      if (!inflateSync) continue;\n      try { data = inflateSync(data); } catch (e) { continue; }\n    } else if (/\\/Filter/.test(dict)) continue;\n    const s = data.toString('utf8');\n    if (s.includes('CrossIndustryInvoice') || s.includes('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2')) {\n      return { xml: s.slice(s.indexOf('<')), hasMarker };\n    }\n  }\n  return { xml: null, hasMarker };\n}\n\n// ---------------------------------------------------------------- checks\nfunction ibanValid(iban) {\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$/.test(iban || '')) return false;\n  const s = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));\n  let r = 0; for (const d of s) r = (r * 10 + Number(d)) % 97;\n  return r === 1;\n}\nconst VAT_RE = { DE: /^DE\\d{9}$/, AT: /^ATU\\d{8}$/, NL: /^NL\\d{9}B\\d{2}$/, FR: /^FR[0-9A-Z]{2}\\d{9}$/, IT: /^IT\\d{11}$/, BE: /^BE[01]\\d{9}$/ };\nfunction vatIdValid(v) {\n  if (!v) return false;\n  const re = VAT_RE[v.slice(0, 2)];\n  return re ? re.test(v) : /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(v);\n}\n\nfunction checkInvoice(inv, opts) {\n  const tol = opts.tolerance ?? 0.02;\n  const today = opts.today; // 'YYYY-MM-DD'\n  const out = [];\n  const add = (level, code, text) => out.push({ level, code, text });\n  const eq = (a, b) => a != null && b != null && Math.abs(a - b) <= tol;\n  const de = n => (n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');\n\n  if (inv.format === 'PDF (KI gelesen)') {\n    add('warning', 'NO_EINVOICE', 'Keine E-Rechnung (nur PDF). Ab 2027/2028 Pflicht: XRechnung oder ZUGFeRD beim Lieferanten anfordern.');\n    add('warning', 'AI_READ', 'Daten wurden von KI gelesen: bitte Beträge kurz prüfen.');\n  }\n  if (inv.typeCode === '381') add('warning', 'CREDIT_NOTE', 'Gutschrift (Typ 381), keine Rechnung.');\n  const missing = [];\n  if (!inv.invoiceNumber) missing.push('Rechnungsnummer');\n  if (!inv.issueDate) missing.push('Rechnungsdatum');\n  if (!inv.seller?.name) missing.push('Lieferant');\n  if (!inv.seller?.vatId && !inv.seller?.taxNumber) missing.push('USt-IdNr. oder Steuernummer');\n  if (inv.gross == null) missing.push('Bruttobetrag');\n  if (missing.length) add('error', 'MISSING', 'Pflichtangaben fehlen: ' + missing.join(', ') + '.');\n\n  if (inv.lines?.length) {\n    const sumLines = r2(inv.lines.reduce((s, l) => s + (l.net || 0), 0));\n    const header = inv.linesTotal ?? inv.net;\n    if (!eq(sumLines, header)) add('error', 'LINES_SUM', `Summe der Positionen (${de(sumLines)}) ≠ Nettosumme der Rechnung (${de(header)}).`);\n    inv.lines.forEach((l, i) => {\n      if (l.qty != null && l.unitPrice != null && l.net != null && !eq(r2(l.qty * l.unitPrice), l.net))\n        add('error', 'LINE_CALC', `Position ${i + 1}: Menge × Preis (${de(r2(l.qty * l.unitPrice))}) ≠ ${de(l.net)}.`);\n    });\n  }\n  if (inv.net != null && inv.vat != null && inv.gross != null && !eq(r2(inv.net + inv.vat), inv.gross))\n    add('error', 'TOTAL', `Netto + USt (${de(r2(inv.net + inv.vat))}) ≠ Brutto (${de(inv.gross)}).`);\n  (inv.vatBreakdown || []).forEach(b => {\n    if (b.rate != null && b.base != null && b.amount != null && !eq(r2(b.base * b.rate / 100), b.amount))\n      add('error', 'VAT_CALC', `USt ${b.rate} %: ${de(b.base)} × ${b.rate} % = ${de(r2(b.base * b.rate / 100))}, auf der Rechnung ${de(b.amount)}.`);\n    if (b.rate != null && ![0, 7, 19].includes(b.rate)) add('warning', 'VAT_RATE', `Ungewöhnlicher Steuersatz ${b.rate} % (DE: 19 % / 7 % / 0 %).`);\n  });\n  if (inv.seller?.vatId && !vatIdValid(inv.seller.vatId)) add('error', 'VAT_ID', `USt-IdNr. „${inv.seller.vatId}“ hat ein ungültiges Format.`);\n  if (!inv.iban) add('warning', 'NO_IBAN', 'Keine IBAN angegeben.');\n  else if (!ibanValid(inv.iban)) add('error', 'IBAN', `IBAN ${inv.iban} ist ungültig (Prüfziffer falsch).`);\n  if (opts.buyerName && inv.buyer?.name && !inv.buyer.name.toLowerCase().includes(opts.buyerName.toLowerCase().split(' ')[0]))\n    add('warning', 'BUYER', `Rechnungsempfänger „${inv.buyer.name}“ ist nicht ${opts.buyerName}.`);\n  if (today) {\n    if (inv.issueDate && inv.issueDate > today) add('warning', 'FUTURE', 'Rechnungsdatum liegt in der Zukunft.');\n    if (!inv.dueDate) add('warning', 'NO_DUE', 'Kein Fälligkeitsdatum angegeben.');\n    else if (inv.dueDate < today) add('warning', 'OVERDUE', `Bereits fällig seit ${inv.dueDate}.`);\n  }\n  return out;\n}\n\n\n\n// ============================================================ node\n// Reads the invoice with code: XRechnung (UBL/CII) and ZUGFeRD. Plain PDFs go to the AI.\nlet zlib = null;\ntry { zlib = require('zlib'); } catch (e) { /* zlib not allowed: ZUGFeRD falls back to AI (see SETUP) */ }\n\nconst helpers = this.helpers;\nasync function getBuf(i, item) {\n  try { return await helpers.getBinaryDataBuffer(i, 'file'); } catch (e) { return Buffer.from(item.binary.file.data, 'base64'); }\n}\n\nconst AI_PROMPT = `Du liest eine deutsche Eingangsrechnung (PDF). Antworte NUR mit JSON in genau diesem Format:\n{\"invoiceNumber\":\"\",\"issueDate\":\"YYYY-MM-DD\",\"dueDate\":\"YYYY-MM-DD\",\"currency\":\"EUR\",\"buyerName\":\"\",\n\"sellerName\":\"\",\"sellerVatId\":\"\",\"sellerTaxNumber\":\"\",\"sellerStreet\":\"\",\"sellerPostcode\":\"\",\"sellerCity\":\"\",\n\"iban\":\"\",\"paymentTerms\":\"\",\"net\":0,\"vat\":0,\"gross\":0,\n\"vatBreakdown\":[{\"rate\":19,\"base\":0,\"amount\":0}],\n\"lines\":[{\"name\":\"\",\"qty\":0,\"unitPrice\":0,\"net\":0,\"vatRate\":19}]}\nRegeln: Zahlen als Dezimalzahl mit Punkt (1234.56). Daten im Format YYYY-MM-DD. IBAN ohne Leerzeichen.\nWenn eine Angabe fehlt: leerer Text \"\" oder null. Nichts erfinden, nichts schätzen.`;\n\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const buf = await getBuf(i, item);\n  let inv = null, note = '';\n  if (item.json.fileType === 'xml') {\n    inv = readXmlInvoice(buf.toString('utf8'));\n    if (!inv) note = 'XML-Datei ist keine bekannte E-Rechnung (weder UBL noch CII).';\n  } else {\n    const found = findEmbeddedXml(buf, zlib ? zlib.inflateSync : null);\n    if (found.xml) inv = readXmlInvoice(found.xml, 'ZUGFeRD / Factur-X');\n    else if (found.hasMarker && !zlib) note = 'ZUGFeRD erkannt, aber der Code-Node darf zlib nicht nutzen: von KI gelesen (siehe SETUP, Schritt 1).';\n  }\n  const json = { ...item.json, invoice: inv, readBy: inv ? 'Code (exakt)' : 'KI', note, needsAI: 'no' };\n  if (!inv && item.json.fileType === 'pdf') {\n    json.needsAI = 'yes';\n    json.geminiBody = {\n      contents: [{ parts: [{ inline_data: { mime_type: 'application/pdf', data: buf.toString('base64') } }, { text: AI_PROMPT }] }],\n      generationConfig: { temperature: 0, responseMimeType: 'application/json' },\n    };\n  }\n  out.push({ json, binary: item.binary, pairedItem: { item: i } });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        80
+      ],
+      "id": "04657f7d-7e04-43b6-ab25-d53d465453a6",
+      "name": "Rechnung lesen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1d42df7d-d5b0-4ccb-b1b3-1c61e7eb0ca7",
+              "leftValue": "={{ $json.needsAI }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        80
+      ],
+      "id": "d28c98dc-c23d-4a95-8938-227fcb7a48b9",
+      "name": "KI nötig?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + $('Settings').first().json.settings.geminiModel + ':generateContent' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiBody) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -20
+      ],
+      "id": "a10970cb-2f78-4793-92af-d458f0b07c96",
+      "name": "KI liest PDF",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "YOUR_GEMINI_CREDENTIAL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// E-Rechnung Autopilot: reading and checking logic.\n// build.py copies these functions into the n8n Code nodes; test_core.js runs them locally.\n\n// ---------------------------------------------------------------- tiny XML parser (no libraries)\nfunction decodeEntities(s) {\n  return s.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {\n    const k = e.toLowerCase();\n    if (k === 'amp') return '&'; if (k === 'lt') return '<'; if (k === 'gt') return '>';\n    if (k === 'quot') return '\"'; if (k === 'apos') return \"'\";\n    return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));\n  });\n}\n\nfunction parseXml(xml) {\n  const root = { name: '#root', attrs: {}, children: [], text: '' };\n  const stack = [root];\n  const re = /<!--[\\s\\S]*?-->|<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|<\\?[\\s\\S]*?\\?>|<!DOCTYPE[^>]*>|<\\/([^\\s>]+)\\s*>|<([^\\s/>]+)((?:\\s+[^\\s=]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*)\\s*(\\/?)>|([^<]+)/g;\n  let m;\n  while ((m = re.exec(xml))) {\n    const top = stack[stack.length - 1];\n    if (m[1] !== undefined) top.text += m[1];\n    else if (m[2]) { if (stack.length > 1) stack.pop(); }\n    else if (m[3]) {\n      const attrs = {};\n      (m[4] || '').replace(/([^\\s=]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')/g, (_, k, a, b) => { attrs[k.replace(/^.*:/, '')] = decodeEntities(a ?? b); return ''; });\n      const node = { name: m[3].replace(/^.*:/, ''), attrs, children: [], text: '' };\n      top.children.push(node);\n      if (!m[5]) stack.push(node);\n    } else if (m[6] !== undefined) top.text += decodeEntities(m[6]);\n  }\n  return root;\n}\n\n// path like 'A/B/C' (local names); returns the first match or null\nfunction x(node, path) {\n  if (!node) return null;\n  let cur = [node];\n  for (const part of path.split('/')) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    if (!next.length) return null;\n    cur = next;\n  }\n  return cur[0];\n}\nfunction xs(node, path) {\n  if (!node) return [];\n  const parts = path.split('/');\n  let cur = [node];\n  for (const part of parts) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    cur = next;\n  }\n  return cur;\n}\nconst t = (node, path) => { const n = path ? x(node, path) : node; return n ? n.text.trim() : ''; };\nconst num = s => { if (s === '' || s == null) return null; const v = Number(String(s).replace(',', '.')); return Number.isFinite(v) ? v : null; };\nconst r2 = n => (n == null ? null : Math.round(n * 100) / 100);\nconst ciiDate = s => (/^\\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s || '');\n\n// ---------------------------------------------------------------- Skonto from payment terms\n// XRechnung convention: #SKONTO#TAGE=10#PROZENT=2.00#  · also free text \"2 % Skonto ... 10 Tagen\"\nfunction parseSkonto(terms, issueDate) {\n  if (!terms) return null;\n  let days = null, percent = null;\n  const code = terms.match(/#SKONTO#TAGE=(\\d+)#PROZENT=([\\d.,]+)#/i);\n  if (code) { days = Number(code[1]); percent = num(code[2]); }\n  else {\n    const free = terms.match(/([\\d.,]+)\\s*%\\s*Skonto[^0-9]{0,40}?(\\d+)\\s*Tag/i);\n    if (free) { percent = num(free[1]); days = Number(free[2]); }\n  }\n  if (days == null || percent == null) return null;\n  let until = '';\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(issueDate || '')) {\n    const d = new Date(issueDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days);\n    until = d.toISOString().slice(0, 10);\n  }\n  return { percent, days, until };\n}\n\n// ---------------------------------------------------------------- UBL (XRechnung UBL)\nfunction mapUbl(inv) {\n  const sup = x(inv, 'AccountingSupplierParty/Party');\n  const cus = x(inv, 'AccountingCustomerParty/Party');\n  const tot = x(inv, 'LegalMonetaryTotal');\n  const terms = xs(inv, 'PaymentTerms/Note').map(n => n.text.trim()).join('\\n');\n  const issueDate = t(inv, 'IssueDate');\n  return {\n    format: 'XRechnung (UBL)',\n    profile: t(inv, 'CustomizationID'),\n    invoiceNumber: t(inv, 'ID'),\n    typeCode: t(inv, 'InvoiceTypeCode'),\n    issueDate,\n    dueDate: t(inv, 'DueDate'),\n    currency: t(inv, 'DocumentCurrencyCode') || 'EUR',\n    buyerReference: t(inv, 'BuyerReference'),\n    seller: {\n      name: t(sup, 'PartyLegalEntity/RegistrationName') || t(sup, 'PartyName/Name'),\n      vatId: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => /^[A-Z]{2}/.test(v)) || '',\n      taxNumber: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => !/^[A-Z]{2}/.test(v)) || '',\n      street: t(sup, 'PostalAddress/StreetName'), postcode: t(sup, 'PostalAddress/PostalZone'),\n      city: t(sup, 'PostalAddress/CityName'), country: t(sup, 'PostalAddress/Country/IdentificationCode'),\n    },\n    buyer: { name: t(cus, 'PartyLegalEntity/RegistrationName') || t(cus, 'PartyName/Name') },\n    iban: t(inv, 'PaymentMeans/PayeeFinancialAccount/ID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(tot, 'TaxExclusiveAmount')),\n    linesTotal: num(t(tot, 'LineExtensionAmount')),\n    vat: num(t(x(inv, 'TaxTotal'), 'TaxAmount')),\n    gross: num(t(tot, 'TaxInclusiveAmount')),\n    payable: num(t(tot, 'PayableAmount')),\n    vatBreakdown: xs(inv, 'TaxTotal/TaxSubtotal').map(s => ({\n      rate: num(t(s, 'TaxCategory/Percent')), base: num(t(s, 'TaxableAmount')), amount: num(t(s, 'TaxAmount')),\n    })),\n    lines: xs(inv, 'InvoiceLine').map(l => ({\n      name: t(l, 'Item/Name'), qty: num(t(l, 'InvoicedQuantity')), unitPrice: num(t(l, 'Price/PriceAmount')),\n      net: num(t(l, 'LineExtensionAmount')), vatRate: num(t(l, 'Item/ClassifiedTaxCategory/Percent')),\n    })),\n  };\n}\n\n// ---------------------------------------------------------------- CII (XRechnung CII and ZUGFeRD / Factur-X)\nfunction mapCii(doc, format) {\n  const tr = x(doc, 'SupplyChainTradeTransaction');\n  const agr = x(tr, 'ApplicableHeaderTradeAgreement');\n  const set = x(tr, 'ApplicableHeaderTradeSettlement');\n  const sum = x(set, 'SpecifiedTradeSettlementHeaderMonetarySummation');\n  const sel = x(agr, 'SellerTradeParty');\n  const regs = xs(sel, 'SpecifiedTaxRegistration/ID');\n  const issueDate = ciiDate(t(doc, 'ExchangedDocument/IssueDateTime/DateTimeString'));\n  const termsNodes = xs(set, 'SpecifiedTradePaymentTerms');\n  const terms = termsNodes.map(n => t(n, 'Description')).filter(Boolean).join('\\n');\n  return {\n    format,\n    profile: t(doc, 'ExchangedDocumentContext/GuidelineSpecifiedDocumentContextParameter/ID'),\n    invoiceNumber: t(doc, 'ExchangedDocument/ID'),\n    typeCode: t(doc, 'ExchangedDocument/TypeCode'),\n    issueDate,\n    dueDate: ciiDate(termsNodes.map(n => t(n, 'DueDateDateTime/DateTimeString')).find(Boolean) || ''),\n    currency: t(set, 'InvoiceCurrencyCode') || 'EUR',\n    buyerReference: t(agr, 'BuyerReference'),\n    seller: {\n      name: t(sel, 'Name'),\n      vatId: (regs.find(r => r.attrs.schemeID === 'VA') || { text: '' }).text.trim(),\n      taxNumber: (regs.find(r => r.attrs.schemeID === 'FC') || { text: '' }).text.trim(),\n      street: t(sel, 'PostalTradeAddress/LineOne'), postcode: t(sel, 'PostalTradeAddress/PostcodeCode'),\n      city: t(sel, 'PostalTradeAddress/CityName'), country: t(sel, 'PostalTradeAddress/CountryID'),\n    },\n    buyer: { name: t(agr, 'BuyerTradeParty/Name') },\n    iban: t(set, 'SpecifiedTradeSettlementPaymentMeans/PayeePartyCreditorFinancialAccount/IBANID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(sum, 'TaxBasisTotalAmount')),\n    linesTotal: num(t(sum, 'LineTotalAmount')),\n    vat: num(t(sum, 'TaxTotalAmount')),\n    gross: num(t(sum, 'GrandTotalAmount')),\n    payable: num(t(sum, 'DuePayableAmount')),\n    vatBreakdown: xs(set, 'ApplicableTradeTax').map(s => ({\n      rate: num(t(s, 'RateApplicablePercent')), base: num(t(s, 'BasisAmount')), amount: num(t(s, 'CalculatedAmount')),\n    })),\n    lines: xs(tr, 'IncludedSupplyChainTradeLineItem').map(l => ({\n      name: t(l, 'SpecifiedTradeProduct/Name'),\n      qty: num(t(l, 'SpecifiedLineTradeDelivery/BilledQuantity')),\n      unitPrice: num(t(l, 'SpecifiedLineTradeAgreement/NetPriceProductTradePrice/ChargeAmount')),\n      net: num(t(l, 'SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount')),\n      vatRate: num(t(l, 'SpecifiedLineTradeSettlement/ApplicableTradeTax/RateApplicablePercent')),\n    })),\n  };\n}\n\nfunction readXmlInvoice(xmlText, formatHint) {\n  const root = parseXml(xmlText);\n  const top = root.children[0];\n  if (!top) return null;\n  if (top.name === 'Invoice' || top.name === 'CreditNote') return mapUbl(top);\n  if (top.name === 'CrossIndustryInvoice') return mapCii(top, formatHint || 'XRechnung (CII)');\n  return null;\n}\n\n// ---------------------------------------------------------------- ZUGFeRD: find the XML inside a PDF\n// inflateSync = zlib.inflateSync (pass null if zlib is not allowed; then only uncompressed streams are checked)\nfunction findEmbeddedXml(pdfBuffer, inflateSync) {\n  const bin = pdfBuffer.toString('latin1');\n  const hasMarker = /factur-x\\.xml|zugferd-invoice\\.xml|ZUGFeRD-invoice\\.xml|xrechnung\\.xml/i.test(bin);\n  const re = /<<((?:(?!>>\\s*stream)[\\s\\S])*?)>>\\s*stream\\r?\\n/g;\n  let m;\n  while ((m = re.exec(bin))) {\n    const dict = m[1];\n    const start = m.index + m[0].length;\n    let end;\n    const len = dict.match(/\\/Length\\s+(\\d+)(?!\\s+\\d+\\s+R)/);\n    if (len) end = start + Number(len[1]);\n    else end = bin.indexOf('endstream', start);\n    if (end < 0) continue;\n    let data = pdfBuffer.subarray(start, end);\n    if (/\\/FlateDecode/.test(dict)) {\n      if (!inflateSync) continue;\n      try { data = inflateSync(data); } catch (e) { continue; }\n    } else if (/\\/Filter/.test(dict)) continue;\n    const s = data.toString('utf8');\n    if (s.includes('CrossIndustryInvoice') || s.includes('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2')) {\n      return { xml: s.slice(s.indexOf('<')), hasMarker };\n    }\n  }\n  return { xml: null, hasMarker };\n}\n\n// ---------------------------------------------------------------- checks\nfunction ibanValid(iban) {\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$/.test(iban || '')) return false;\n  const s = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));\n  let r = 0; for (const d of s) r = (r * 10 + Number(d)) % 97;\n  return r === 1;\n}\nconst VAT_RE = { DE: /^DE\\d{9}$/, AT: /^ATU\\d{8}$/, NL: /^NL\\d{9}B\\d{2}$/, FR: /^FR[0-9A-Z]{2}\\d{9}$/, IT: /^IT\\d{11}$/, BE: /^BE[01]\\d{9}$/ };\nfunction vatIdValid(v) {\n  if (!v) return false;\n  const re = VAT_RE[v.slice(0, 2)];\n  return re ? re.test(v) : /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(v);\n}\n\nfunction checkInvoice(inv, opts) {\n  const tol = opts.tolerance ?? 0.02;\n  const today = opts.today; // 'YYYY-MM-DD'\n  const out = [];\n  const add = (level, code, text) => out.push({ level, code, text });\n  const eq = (a, b) => a != null && b != null && Math.abs(a - b) <= tol;\n  const de = n => (n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');\n\n  if (inv.format === 'PDF (KI gelesen)') {\n    add('warning', 'NO_EINVOICE', 'Keine E-Rechnung (nur PDF). Ab 2027/2028 Pflicht: XRechnung oder ZUGFeRD beim Lieferanten anfordern.');\n    add('warning', 'AI_READ', 'Daten wurden von KI gelesen: bitte Beträge kurz prüfen.');\n  }\n  if (inv.typeCode === '381') add('warning', 'CREDIT_NOTE', 'Gutschrift (Typ 381), keine Rechnung.');\n  const missing = [];\n  if (!inv.invoiceNumber) missing.push('Rechnungsnummer');\n  if (!inv.issueDate) missing.push('Rechnungsdatum');\n  if (!inv.seller?.name) missing.push('Lieferant');\n  if (!inv.seller?.vatId && !inv.seller?.taxNumber) missing.push('USt-IdNr. oder Steuernummer');\n  if (inv.gross == null) missing.push('Bruttobetrag');\n  if (missing.length) add('error', 'MISSING', 'Pflichtangaben fehlen: ' + missing.join(', ') + '.');\n\n  if (inv.lines?.length) {\n    const sumLines = r2(inv.lines.reduce((s, l) => s + (l.net || 0), 0));\n    const header = inv.linesTotal ?? inv.net;\n    if (!eq(sumLines, header)) add('error', 'LINES_SUM', `Summe der Positionen (${de(sumLines)}) ≠ Nettosumme der Rechnung (${de(header)}).`);\n    inv.lines.forEach((l, i) => {\n      if (l.qty != null && l.unitPrice != null && l.net != null && !eq(r2(l.qty * l.unitPrice), l.net))\n        add('error', 'LINE_CALC', `Position ${i + 1}: Menge × Preis (${de(r2(l.qty * l.unitPrice))}) ≠ ${de(l.net)}.`);\n    });\n  }\n  if (inv.net != null && inv.vat != null && inv.gross != null && !eq(r2(inv.net + inv.vat), inv.gross))\n    add('error', 'TOTAL', `Netto + USt (${de(r2(inv.net + inv.vat))}) ≠ Brutto (${de(inv.gross)}).`);\n  (inv.vatBreakdown || []).forEach(b => {\n    if (b.rate != null && b.base != null && b.amount != null && !eq(r2(b.base * b.rate / 100), b.amount))\n      add('error', 'VAT_CALC', `USt ${b.rate} %: ${de(b.base)} × ${b.rate} % = ${de(r2(b.base * b.rate / 100))}, auf der Rechnung ${de(b.amount)}.`);\n    if (b.rate != null && ![0, 7, 19].includes(b.rate)) add('warning', 'VAT_RATE', `Ungewöhnlicher Steuersatz ${b.rate} % (DE: 19 % / 7 % / 0 %).`);\n  });\n  if (inv.seller?.vatId && !vatIdValid(inv.seller.vatId)) add('error', 'VAT_ID', `USt-IdNr. „${inv.seller.vatId}“ hat ein ungültiges Format.`);\n  if (!inv.iban) add('warning', 'NO_IBAN', 'Keine IBAN angegeben.');\n  else if (!ibanValid(inv.iban)) add('error', 'IBAN', `IBAN ${inv.iban} ist ungültig (Prüfziffer falsch).`);\n  if (opts.buyerName && inv.buyer?.name && !inv.buyer.name.toLowerCase().includes(opts.buyerName.toLowerCase().split(' ')[0]))\n    add('warning', 'BUYER', `Rechnungsempfänger „${inv.buyer.name}“ ist nicht ${opts.buyerName}.`);\n  if (today) {\n    if (inv.issueDate && inv.issueDate > today) add('warning', 'FUTURE', 'Rechnungsdatum liegt in der Zukunft.');\n    if (!inv.dueDate) add('warning', 'NO_DUE', 'Kein Fälligkeitsdatum angegeben.');\n    else if (inv.dueDate < today) add('warning', 'OVERDUE', `Bereits fällig seit ${inv.dueDate}.`);\n  }\n  return out;\n}\n\n\n\n// ============================================================ node\n// Turns the AI answer into the same invoice format the code reader produces.\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const src = $('Rechnung lesen').itemMatching(i);\n  let inv = null, note = src.json.note || '';\n  try {\n    const text = (items[i].json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\n    const a = JSON.parse(text.replace(/^\\s*```(?:json)?/i, '').replace(/```\\s*$/, '').trim());\n    const n = v => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));\n    inv = {\n      format: 'PDF (KI gelesen)', profile: '', typeCode: '380',\n      invoiceNumber: a.invoiceNumber || '', issueDate: a.issueDate || '', dueDate: a.dueDate || '',\n      currency: a.currency || 'EUR', buyerReference: '',\n      seller: { name: a.sellerName || '', vatId: (a.sellerVatId || '').replace(/\\s/g, ''), taxNumber: a.sellerTaxNumber || '',\n        street: a.sellerStreet || '', postcode: a.sellerPostcode || '', city: a.sellerCity || '', country: 'DE' },\n      buyer: { name: a.buyerName || '' },\n      iban: (a.iban || '').replace(/\\s/g, ''), paymentTerms: a.paymentTerms || '',\n      skonto: parseSkonto(a.paymentTerms || '', a.issueDate || ''),\n      net: n(a.net), linesTotal: null, vat: n(a.vat), gross: n(a.gross), payable: n(a.gross),\n      vatBreakdown: (a.vatBreakdown || []).map(b => ({ rate: n(b.rate), base: n(b.base), amount: n(b.amount) })),\n      lines: (a.lines || []).map(l => ({ name: l.name || '', qty: n(l.qty), unitPrice: n(l.unitPrice), net: n(l.net), vatRate: n(l.vatRate) })),\n    };\n  } catch (e) {\n    note = 'KI-Antwort konnte nicht gelesen werden: ' + e.message;\n  }\n  const json = { ...src.json, invoice: inv, note };\n  delete json.geminiBody;\n  out.push({ json, binary: src.binary, pairedItem: { item: i } });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        -20
+      ],
+      "id": "35c08bb3-983f-4a7e-97da-ea9e1efb93bc",
+      "name": "KI-Antwort lesen"
+    },
+    {
+      "parameters": {
+        "jsCode": "// E-Rechnung Autopilot: reading and checking logic.\n// build.py copies these functions into the n8n Code nodes; test_core.js runs them locally.\n\n// ---------------------------------------------------------------- tiny XML parser (no libraries)\nfunction decodeEntities(s) {\n  return s.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {\n    const k = e.toLowerCase();\n    if (k === 'amp') return '&'; if (k === 'lt') return '<'; if (k === 'gt') return '>';\n    if (k === 'quot') return '\"'; if (k === 'apos') return \"'\";\n    return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));\n  });\n}\n\nfunction parseXml(xml) {\n  const root = { name: '#root', attrs: {}, children: [], text: '' };\n  const stack = [root];\n  const re = /<!--[\\s\\S]*?-->|<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|<\\?[\\s\\S]*?\\?>|<!DOCTYPE[^>]*>|<\\/([^\\s>]+)\\s*>|<([^\\s/>]+)((?:\\s+[^\\s=]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*)\\s*(\\/?)>|([^<]+)/g;\n  let m;\n  while ((m = re.exec(xml))) {\n    const top = stack[stack.length - 1];\n    if (m[1] !== undefined) top.text += m[1];\n    else if (m[2]) { if (stack.length > 1) stack.pop(); }\n    else if (m[3]) {\n      const attrs = {};\n      (m[4] || '').replace(/([^\\s=]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')/g, (_, k, a, b) => { attrs[k.replace(/^.*:/, '')] = decodeEntities(a ?? b); return ''; });\n      const node = { name: m[3].replace(/^.*:/, ''), attrs, children: [], text: '' };\n      top.children.push(node);\n      if (!m[5]) stack.push(node);\n    } else if (m[6] !== undefined) top.text += decodeEntities(m[6]);\n  }\n  return root;\n}\n\n// path like 'A/B/C' (local names); returns the first match or null\nfunction x(node, path) {\n  if (!node) return null;\n  let cur = [node];\n  for (const part of path.split('/')) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    if (!next.length) return null;\n    cur = next;\n  }\n  return cur[0];\n}\nfunction xs(node, path) {\n  if (!node) return [];\n  const parts = path.split('/');\n  let cur = [node];\n  for (const part of parts) {\n    const next = [];\n    for (const c of cur) for (const ch of c.children) if (ch.name === part) next.push(ch);\n    cur = next;\n  }\n  return cur;\n}\nconst t = (node, path) => { const n = path ? x(node, path) : node; return n ? n.text.trim() : ''; };\nconst num = s => { if (s === '' || s == null) return null; const v = Number(String(s).replace(',', '.')); return Number.isFinite(v) ? v : null; };\nconst r2 = n => (n == null ? null : Math.round(n * 100) / 100);\nconst ciiDate = s => (/^\\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s || '');\n\n// ---------------------------------------------------------------- Skonto from payment terms\n// XRechnung convention: #SKONTO#TAGE=10#PROZENT=2.00#  · also free text \"2 % Skonto ... 10 Tagen\"\nfunction parseSkonto(terms, issueDate) {\n  if (!terms) return null;\n  let days = null, percent = null;\n  const code = terms.match(/#SKONTO#TAGE=(\\d+)#PROZENT=([\\d.,]+)#/i);\n  if (code) { days = Number(code[1]); percent = num(code[2]); }\n  else {\n    const free = terms.match(/([\\d.,]+)\\s*%\\s*Skonto[^0-9]{0,40}?(\\d+)\\s*Tag/i);\n    if (free) { percent = num(free[1]); days = Number(free[2]); }\n  }\n  if (days == null || percent == null) return null;\n  let until = '';\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(issueDate || '')) {\n    const d = new Date(issueDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days);\n    until = d.toISOString().slice(0, 10);\n  }\n  return { percent, days, until };\n}\n\n// ---------------------------------------------------------------- UBL (XRechnung UBL)\nfunction mapUbl(inv) {\n  const sup = x(inv, 'AccountingSupplierParty/Party');\n  const cus = x(inv, 'AccountingCustomerParty/Party');\n  const tot = x(inv, 'LegalMonetaryTotal');\n  const terms = xs(inv, 'PaymentTerms/Note').map(n => n.text.trim()).join('\\n');\n  const issueDate = t(inv, 'IssueDate');\n  return {\n    format: 'XRechnung (UBL)',\n    profile: t(inv, 'CustomizationID'),\n    invoiceNumber: t(inv, 'ID'),\n    typeCode: t(inv, 'InvoiceTypeCode'),\n    issueDate,\n    dueDate: t(inv, 'DueDate'),\n    currency: t(inv, 'DocumentCurrencyCode') || 'EUR',\n    buyerReference: t(inv, 'BuyerReference'),\n    seller: {\n      name: t(sup, 'PartyLegalEntity/RegistrationName') || t(sup, 'PartyName/Name'),\n      vatId: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => /^[A-Z]{2}/.test(v)) || '',\n      taxNumber: xs(sup, 'PartyTaxScheme').map(p => t(p, 'CompanyID')).find(v => !/^[A-Z]{2}/.test(v)) || '',\n      street: t(sup, 'PostalAddress/StreetName'), postcode: t(sup, 'PostalAddress/PostalZone'),\n      city: t(sup, 'PostalAddress/CityName'), country: t(sup, 'PostalAddress/Country/IdentificationCode'),\n    },\n    buyer: { name: t(cus, 'PartyLegalEntity/RegistrationName') || t(cus, 'PartyName/Name') },\n    iban: t(inv, 'PaymentMeans/PayeeFinancialAccount/ID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(tot, 'TaxExclusiveAmount')),\n    linesTotal: num(t(tot, 'LineExtensionAmount')),\n    vat: num(t(x(inv, 'TaxTotal'), 'TaxAmount')),\n    gross: num(t(tot, 'TaxInclusiveAmount')),\n    payable: num(t(tot, 'PayableAmount')),\n    vatBreakdown: xs(inv, 'TaxTotal/TaxSubtotal').map(s => ({\n      rate: num(t(s, 'TaxCategory/Percent')), base: num(t(s, 'TaxableAmount')), amount: num(t(s, 'TaxAmount')),\n    })),\n    lines: xs(inv, 'InvoiceLine').map(l => ({\n      name: t(l, 'Item/Name'), qty: num(t(l, 'InvoicedQuantity')), unitPrice: num(t(l, 'Price/PriceAmount')),\n      net: num(t(l, 'LineExtensionAmount')), vatRate: num(t(l, 'Item/ClassifiedTaxCategory/Percent')),\n    })),\n  };\n}\n\n// ---------------------------------------------------------------- CII (XRechnung CII and ZUGFeRD / Factur-X)\nfunction mapCii(doc, format) {\n  const tr = x(doc, 'SupplyChainTradeTransaction');\n  const agr = x(tr, 'ApplicableHeaderTradeAgreement');\n  const set = x(tr, 'ApplicableHeaderTradeSettlement');\n  const sum = x(set, 'SpecifiedTradeSettlementHeaderMonetarySummation');\n  const sel = x(agr, 'SellerTradeParty');\n  const regs = xs(sel, 'SpecifiedTaxRegistration/ID');\n  const issueDate = ciiDate(t(doc, 'ExchangedDocument/IssueDateTime/DateTimeString'));\n  const termsNodes = xs(set, 'SpecifiedTradePaymentTerms');\n  const terms = termsNodes.map(n => t(n, 'Description')).filter(Boolean).join('\\n');\n  return {\n    format,\n    profile: t(doc, 'ExchangedDocumentContext/GuidelineSpecifiedDocumentContextParameter/ID'),\n    invoiceNumber: t(doc, 'ExchangedDocument/ID'),\n    typeCode: t(doc, 'ExchangedDocument/TypeCode'),\n    issueDate,\n    dueDate: ciiDate(termsNodes.map(n => t(n, 'DueDateDateTime/DateTimeString')).find(Boolean) || ''),\n    currency: t(set, 'InvoiceCurrencyCode') || 'EUR',\n    buyerReference: t(agr, 'BuyerReference'),\n    seller: {\n      name: t(sel, 'Name'),\n      vatId: (regs.find(r => r.attrs.schemeID === 'VA') || { text: '' }).text.trim(),\n      taxNumber: (regs.find(r => r.attrs.schemeID === 'FC') || { text: '' }).text.trim(),\n      street: t(sel, 'PostalTradeAddress/LineOne'), postcode: t(sel, 'PostalTradeAddress/PostcodeCode'),\n      city: t(sel, 'PostalTradeAddress/CityName'), country: t(sel, 'PostalTradeAddress/CountryID'),\n    },\n    buyer: { name: t(agr, 'BuyerTradeParty/Name') },\n    iban: t(set, 'SpecifiedTradeSettlementPaymentMeans/PayeePartyCreditorFinancialAccount/IBANID').replace(/\\s/g, ''),\n    paymentTerms: terms,\n    skonto: parseSkonto(terms, issueDate),\n    net: num(t(sum, 'TaxBasisTotalAmount')),\n    linesTotal: num(t(sum, 'LineTotalAmount')),\n    vat: num(t(sum, 'TaxTotalAmount')),\n    gross: num(t(sum, 'GrandTotalAmount')),\n    payable: num(t(sum, 'DuePayableAmount')),\n    vatBreakdown: xs(set, 'ApplicableTradeTax').map(s => ({\n      rate: num(t(s, 'RateApplicablePercent')), base: num(t(s, 'BasisAmount')), amount: num(t(s, 'CalculatedAmount')),\n    })),\n    lines: xs(tr, 'IncludedSupplyChainTradeLineItem').map(l => ({\n      name: t(l, 'SpecifiedTradeProduct/Name'),\n      qty: num(t(l, 'SpecifiedLineTradeDelivery/BilledQuantity')),\n      unitPrice: num(t(l, 'SpecifiedLineTradeAgreement/NetPriceProductTradePrice/ChargeAmount')),\n      net: num(t(l, 'SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount')),\n      vatRate: num(t(l, 'SpecifiedLineTradeSettlement/ApplicableTradeTax/RateApplicablePercent')),\n    })),\n  };\n}\n\nfunction readXmlInvoice(xmlText, formatHint) {\n  const root = parseXml(xmlText);\n  const top = root.children[0];\n  if (!top) return null;\n  if (top.name === 'Invoice' || top.name === 'CreditNote') return mapUbl(top);\n  if (top.name === 'CrossIndustryInvoice') return mapCii(top, formatHint || 'XRechnung (CII)');\n  return null;\n}\n\n// ---------------------------------------------------------------- ZUGFeRD: find the XML inside a PDF\n// inflateSync = zlib.inflateSync (pass null if zlib is not allowed; then only uncompressed streams are checked)\nfunction findEmbeddedXml(pdfBuffer, inflateSync) {\n  const bin = pdfBuffer.toString('latin1');\n  const hasMarker = /factur-x\\.xml|zugferd-invoice\\.xml|ZUGFeRD-invoice\\.xml|xrechnung\\.xml/i.test(bin);\n  const re = /<<((?:(?!>>\\s*stream)[\\s\\S])*?)>>\\s*stream\\r?\\n/g;\n  let m;\n  while ((m = re.exec(bin))) {\n    const dict = m[1];\n    const start = m.index + m[0].length;\n    let end;\n    const len = dict.match(/\\/Length\\s+(\\d+)(?!\\s+\\d+\\s+R)/);\n    if (len) end = start + Number(len[1]);\n    else end = bin.indexOf('endstream', start);\n    if (end < 0) continue;\n    let data = pdfBuffer.subarray(start, end);\n    if (/\\/FlateDecode/.test(dict)) {\n      if (!inflateSync) continue;\n      try { data = inflateSync(data); } catch (e) { continue; }\n    } else if (/\\/Filter/.test(dict)) continue;\n    const s = data.toString('utf8');\n    if (s.includes('CrossIndustryInvoice') || s.includes('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2')) {\n      return { xml: s.slice(s.indexOf('<')), hasMarker };\n    }\n  }\n  return { xml: null, hasMarker };\n}\n\n// ---------------------------------------------------------------- checks\nfunction ibanValid(iban) {\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$/.test(iban || '')) return false;\n  const s = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));\n  let r = 0; for (const d of s) r = (r * 10 + Number(d)) % 97;\n  return r === 1;\n}\nconst VAT_RE = { DE: /^DE\\d{9}$/, AT: /^ATU\\d{8}$/, NL: /^NL\\d{9}B\\d{2}$/, FR: /^FR[0-9A-Z]{2}\\d{9}$/, IT: /^IT\\d{11}$/, BE: /^BE[01]\\d{9}$/ };\nfunction vatIdValid(v) {\n  if (!v) return false;\n  const re = VAT_RE[v.slice(0, 2)];\n  return re ? re.test(v) : /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(v);\n}\n\nfunction checkInvoice(inv, opts) {\n  const tol = opts.tolerance ?? 0.02;\n  const today = opts.today; // 'YYYY-MM-DD'\n  const out = [];\n  const add = (level, code, text) => out.push({ level, code, text });\n  const eq = (a, b) => a != null && b != null && Math.abs(a - b) <= tol;\n  const de = n => (n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');\n\n  if (inv.format === 'PDF (KI gelesen)') {\n    add('warning', 'NO_EINVOICE', 'Keine E-Rechnung (nur PDF). Ab 2027/2028 Pflicht: XRechnung oder ZUGFeRD beim Lieferanten anfordern.');\n    add('warning', 'AI_READ', 'Daten wurden von KI gelesen: bitte Beträge kurz prüfen.');\n  }\n  if (inv.typeCode === '381') add('warning', 'CREDIT_NOTE', 'Gutschrift (Typ 381), keine Rechnung.');\n  const missing = [];\n  if (!inv.invoiceNumber) missing.push('Rechnungsnummer');\n  if (!inv.issueDate) missing.push('Rechnungsdatum');\n  if (!inv.seller?.name) missing.push('Lieferant');\n  if (!inv.seller?.vatId && !inv.seller?.taxNumber) missing.push('USt-IdNr. oder Steuernummer');\n  if (inv.gross == null) missing.push('Bruttobetrag');\n  if (missing.length) add('error', 'MISSING', 'Pflichtangaben fehlen: ' + missing.join(', ') + '.');\n\n  if (inv.lines?.length) {\n    const sumLines = r2(inv.lines.reduce((s, l) => s + (l.net || 0), 0));\n    const header = inv.linesTotal ?? inv.net;\n    if (!eq(sumLines, header)) add('error', 'LINES_SUM', `Summe der Positionen (${de(sumLines)}) ≠ Nettosumme der Rechnung (${de(header)}).`);\n    inv.lines.forEach((l, i) => {\n      if (l.qty != null && l.unitPrice != null && l.net != null && !eq(r2(l.qty * l.unitPrice), l.net))\n        add('error', 'LINE_CALC', `Position ${i + 1}: Menge × Preis (${de(r2(l.qty * l.unitPrice))}) ≠ ${de(l.net)}.`);\n    });\n  }\n  if (inv.net != null && inv.vat != null && inv.gross != null && !eq(r2(inv.net + inv.vat), inv.gross))\n    add('error', 'TOTAL', `Netto + USt (${de(r2(inv.net + inv.vat))}) ≠ Brutto (${de(inv.gross)}).`);\n  (inv.vatBreakdown || []).forEach(b => {\n    if (b.rate != null && b.base != null && b.amount != null && !eq(r2(b.base * b.rate / 100), b.amount))\n      add('error', 'VAT_CALC', `USt ${b.rate} %: ${de(b.base)} × ${b.rate} % = ${de(r2(b.base * b.rate / 100))}, auf der Rechnung ${de(b.amount)}.`);\n    if (b.rate != null && ![0, 7, 19].includes(b.rate)) add('warning', 'VAT_RATE', `Ungewöhnlicher Steuersatz ${b.rate} % (DE: 19 % / 7 % / 0 %).`);\n  });\n  if (inv.seller?.vatId && !vatIdValid(inv.seller.vatId)) add('error', 'VAT_ID', `USt-IdNr. „${inv.seller.vatId}“ hat ein ungültiges Format.`);\n  if (!inv.iban) add('warning', 'NO_IBAN', 'Keine IBAN angegeben.');\n  else if (!ibanValid(inv.iban)) add('error', 'IBAN', `IBAN ${inv.iban} ist ungültig (Prüfziffer falsch).`);\n  if (opts.buyerName && inv.buyer?.name && !inv.buyer.name.toLowerCase().includes(opts.buyerName.toLowerCase().split(' ')[0]))\n    add('warning', 'BUYER', `Rechnungsempfänger „${inv.buyer.name}“ ist nicht ${opts.buyerName}.`);\n  if (today) {\n    if (inv.issueDate && inv.issueDate > today) add('warning', 'FUTURE', 'Rechnungsdatum liegt in der Zukunft.');\n    if (!inv.dueDate) add('warning', 'NO_DUE', 'Kein Fälligkeitsdatum angegeben.');\n    else if (inv.dueDate < today) add('warning', 'OVERDUE', `Bereits fällig seit ${inv.dueDate}.`);\n  }\n  return out;\n}\n\n\n\n// ============================================================ node\n// Hard checks, duplicate detection, register row and Telegram approval message.\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nstore.tokens = store.tokens || {};\n\nconst tz = 'Europe/Berlin';\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: tz });\nconst deMoney = n => (n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');\nconst deDate = iso => (iso ? iso.split('-').reverse().join('.') : '–');\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst safe = s => String(s || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);\nconst token = () => Array.from({ length: 24 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');\n\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const it = items[i].json;\n  const s = it.settings;\n  const inv = it.invoice;\n  const checks = inv\n    ? checkInvoice(inv, { today, tolerance: s.tolerance, buyerName: s.company })\n    : [{ level: 'error', code: 'UNREADABLE', text: it.note || 'Rechnung konnte nicht gelesen werden.' }];\n  if (inv && it.note) checks.push({ level: 'warning', code: 'NOTE', text: it.note });\n\n  const id = 'ER-' + Date.now().toString(36).toUpperCase() + '-' + (i + 1);\n  const dupKey = inv && inv.invoiceNumber ? `${inv.seller.vatId || inv.seller.name}|${inv.invoiceNumber}` : null;\n  if (dupKey && store.seen[dupKey]) {\n    checks.push({ level: 'error', code: 'DUPLICATE', text: `Doppelt: dieselbe Rechnung wurde am ${deDate(store.seen[dupKey].at)} schon erfasst (${store.seen[dupKey].id}).` });\n  } else if (dupKey) {\n    store.seen[dupKey] = { id, at: today };\n  }\n  const t = token();\n  store.tokens[id] = t;\n  const ids = Object.keys(store.tokens);\n  if (ids.length > 1000) ids.slice(0, ids.length - 1000).forEach(k => delete store.tokens[k]);\n\n  const errors = checks.filter(c => c.level === 'error');\n  const warnings = checks.filter(c => c.level === 'warning');\n  const status = errors.length ? 'Prüfen' : 'Wartet auf Freigabe';\n  const rate = inv?.vatBreakdown?.[0]?.rate ?? inv?.lines?.[0]?.vatRate ?? '';\n  const sk = inv?.skonto;\n  const ext = it.fileType === 'pdf' ? 'pdf' : 'xml';\n\n  const row = {\n    'ID': id,\n    'Eingang': today,\n    'Status': status,\n    'Lieferant': inv?.seller?.name || '',\n    'USt-IdNr.': inv?.seller?.vatId || inv?.seller?.taxNumber || '',\n    'Rechnungsnr.': inv?.invoiceNumber || '',\n    'Rechnungsdatum': inv?.issueDate || '',\n    'Fällig am': inv?.dueDate || '',\n    'Netto': inv?.net ?? '',\n    'USt': inv?.vat ?? '',\n    'USt-Satz': rate,\n    'Brutto': inv?.gross ?? '',\n    'Währung': inv?.currency || 'EUR',\n    'IBAN': inv?.iban || '',\n    'Skonto %': sk ? sk.percent : '',\n    'Skonto bis': sk ? sk.until : '',\n    'Format': inv?.format || (it.fileType === 'xml' ? 'XML (unbekannt)' : 'PDF'),\n    'Gelesen von': it.readBy || '',\n    'Prüfung': checks.length ? checks.map(c => (c.level === 'error' ? '❌ ' : '⚠️ ') + c.text).join('\\n') : '✓ alles korrekt',\n    'Positionen': (inv?.lines || []).map(l => `${l.qty ?? ''} × ${l.name}`).join('; ').slice(0, 500),\n    'Datei': it.fileName,\n    'Archiv-Link': '',\n    'Absender': it.from || '',\n    'Freigabe am': '',\n    'Exportiert': '',\n  };\n\n  const lines = [\n    `${errors.length ? '🔴' : warnings.length ? '🟡' : '🟢'} <b>Neue Rechnung: ${esc(row['Lieferant'] || it.fileName)}</b>`,\n    `Nr. ${esc(row['Rechnungsnr.'] || '–')} · ${deDate(row['Rechnungsdatum'])}`,\n    `Brutto <b>${deMoney(inv?.gross)}</b> (Netto ${deMoney(inv?.net)} + USt ${deMoney(inv?.vat)})`,\n    `Fällig: ${deDate(row['Fällig am'])}` + (sk ? ` · 💰 ${sk.percent} % Skonto bis ${deDate(sk.until)}` : ''),\n    `Format: ${esc(row['Format'])} · gelesen von ${esc(row['Gelesen von'])}`,\n    '',\n    checks.length ? checks.map(c => (c.level === 'error' ? '❌ ' : '⚠️ ') + esc(c.text)).join('\\n') : '✅ Alle Prüfungen bestanden.',\n  ];\n\n  out.push({\n    json: {\n      row,\n      archiveName: `${row['Rechnungsdatum'] || today}_${safe(row['Lieferant']) || 'Unbekannt'}_${safe(row['Rechnungsnr.']) || id}.${ext}`,\n      telegram: {\n        text: lines.join('\\n'),\n        okUrl: `${s.decisionUrl}?id=${encodeURIComponent(id)}&d=ok&t=${t}`,\n        noUrl: `${s.decisionUrl}?id=${encodeURIComponent(id)}&d=no&t=${t}`,\n      },\n    },\n    binary: items[i].binary,\n    pairedItem: { item: i },\n  });\n}\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        80
+      ],
+      "id": "fb77c84f-9c37-4e39-823f-be92b8280c56",
+      "name": "Rechnung prüfen"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.archiveName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.driveFolderUrl }}"
+        },
+        "inputDataFieldName": "file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        80
+      ],
+      "id": "76fed792-89e8-47a7-b9ed-635ff9c2730b",
+      "name": "Original archivieren",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_DRIVE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Register row + link to the archived original in Google Drive.\nreturn $input.all().map((item, i) => {\n  const c = $('Rechnung prüfen').itemMatching(i).json;\n  const fileId = item.json.id;\n  return {\n    json: { ...c.row, 'Archiv-Link': fileId ? `https://drive.google.com/file/d/${fileId}/view` : '' },\n    pairedItem: { item: i },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        80
+      ],
+      "id": "65085b5e-eee1-47d9-9e92-b4a9408c4896",
+      "name": "Zeile vorbereiten"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.settings.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1560,
+        80
+      ],
+      "id": "9967b8de-b293-4394-88c2-b8569864bb4f",
+      "name": "Ins Rechnungsbuch",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.settings.telegramChatId }}",
+        "text": "={{ $('Rechnung prüfen').item.json.telegram.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Freigeben",
+                    "additionalFields": {
+                      "url": "={{ $('Rechnung prüfen').item.json.telegram.okUrl }}"
+                    }
+                  },
+                  {
+                    "text": "❌ Ablehnen",
+                    "additionalFields": {
+                      "url": "={{ $('Rechnung prüfen').item.json.telegram.noUrl }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1780,
+        80
+      ],
+      "id": "25e9c993-be53-4761-9502-b5a9f34157b5",
+      "name": "Telegram: Freigabe anfragen",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "YOUR_TELEGRAM_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Approve / reject link from Telegram. Checks the one-time token.\nconst q = $input.first().json.query || {};\nconst store = $getWorkflowStaticData('global');\nstore.tokens = store.tokens || {};\nstore.decided = store.decided || {};\n\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' }).slice(0, 16);\nconst valid = q.id && store.tokens[q.id] && store.tokens[q.id] === q.t && (q.d === 'ok' || q.d === 'no');\nif (!valid) return [{ json: { result: 'invalid', message: 'Dieser Link ist ungültig oder abgelaufen.' } }];\nif (store.decided[q.id]) {\n  const d = store.decided[q.id];\n  return [{ json: { result: 'invalid', message: `Schon entschieden: ${d.status} am ${d.at}.` } }];\n}\nconst status = q.d === 'ok' ? 'Freigegeben' : 'Abgelehnt';\nstore.decided[q.id] = { status, at: now };\nreturn [{ json: { 'ID': q.id, 'Status': status, 'Freigabe am': now } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        480
+      ],
+      "id": "63e46101-52aa-4aaa-8b86-445f81f4998d",
+      "name": "Freigabe prüfen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "de1b22d4-b119-4747-8a04-f23cbb30fed2",
+              "leftValue": "={{ $json.ID ? 'yes' : 'no' }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        20,
+        480
+      ],
+      "id": "74e141ef-1e80-47f7-a3a9-a45c907ed542",
+      "name": "Gültig?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.settings.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        400
+      ],
+      "id": "3ddb57de-1cf7-43b8-ab6b-fd1874a4a796",
+      "name": "Status eintragen",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const PAGE = \"<!doctype html><html lang=\\\"de\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\">\\n<title>E-Rechnung Autopilot</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;\\nbackground:#0B0B0C;color:#F5F3EE;font-family:system-ui,sans-serif}div{text-align:center;padding:32px}\\nh1{font-size:44px;margin:0 0 12px}p{color:#C9A253;font-size:20px}</style></head><body><div>\";\nconst d = $('Freigabe prüfen').first().json;\nconst inner = `<h1>${d.Status === 'Freigegeben' ? '✅ Freigegeben' : '❌ Abgelehnt'}</h1><p>${d.ID} · im Rechnungsbuch eingetragen</p>`;\nreturn [{ json: { html: PAGE + inner + '</div></body></html>' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        400
+      ],
+      "id": "8d0dcfdb-fb21-432c-9c65-f3c2e18f2f08",
+      "name": "Seite: Erledigt"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PAGE = \"<!doctype html><html lang=\\\"de\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\">\\n<title>E-Rechnung Autopilot</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;\\nbackground:#0B0B0C;color:#F5F3EE;font-family:system-ui,sans-serif}div{text-align:center;padding:32px}\\nh1{font-size:44px;margin:0 0 12px}p{color:#C9A253;font-size:20px}</style></head><body><div>\";\nconst inner = `<h1>⚠️</h1><p>${$json.message}</p>`;\nreturn [{ json: { html: PAGE + inner + '</div></body></html>' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        560
+      ],
+      "id": "5956b95b-185a-45cd-9f92-ec71834112e4",
+      "name": "Seite: Ungültig"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.settings.sheetTab }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -200,
+        760
+      ],
+      "id": "66d94c23-b077-482d-9c0c-7b5cc875e456",
+      "name": "Rechnungsbuch lesen",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Daily: approved invoices due soon, Skonto deadlines, and invoices waiting too long.\nconst s = $('Settings').first().json.settings;\nconst tz = 'Europe/Berlin';\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: tz });\nconst addDays = (iso, d) => { const x = new Date(iso + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst limit = addDays(today, s.remindDaysBefore);\nconst deDate = iso => (iso ? String(iso).split('-').reverse().join('.') : '–');\nconst deMoney = n => (n === '' || n == null ? '–' : toNum(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');\nconst toNum = v => (typeof v === 'number' ? v : String(v ?? '').includes(',') ? Number(String(v).replace(/\\./g, '').replace(',', '.')) : Number(v));\nconst esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nconst skonto = [], due = [], waiting = [];\nfor (const { json: r } of $input.all()) {\n  const st = r['Status'];\n  if (st === 'Freigegeben' && r['Skonto bis'] && r['Skonto bis'] >= today && r['Skonto bis'] <= limit) {\n    const save = toNum(r['Brutto']) * toNum(r['Skonto %']) / 100;\n    skonto.push(`💰 ${esc(r['Lieferant'])}: bis ${deDate(r['Skonto bis'])} zahlen → ${deMoney(save)} sparen`);\n  }\n  if (st === 'Freigegeben' && r['Fällig am'] && r['Fällig am'] <= limit) {\n    due.push(`${r['Fällig am'] < today ? '🔴 überfällig' : '📅'} ${esc(r['Lieferant'])} · ${deMoney(r['Brutto'])} · fällig ${deDate(r['Fällig am'])}`);\n  }\n  if ((st === 'Wartet auf Freigabe' || st === 'Prüfen') && r['Eingang'] && r['Eingang'] <= addDays(today, -2)) {\n    waiting.push(`⏳ ${esc(r['Lieferant'] || r['Datei'])} · ${st} seit ${deDate(r['Eingang'])}`);\n  }\n}\nif (!skonto.length && !due.length && !waiting.length) return [];\nconst parts = ['<b>Rechnungen: Erinnerung</b>'];\nif (skonto.length) parts.push('', '<b>Skonto nutzen</b>', ...skonto);\nif (due.length) parts.push('', '<b>Bald fällig</b>', ...due);\nif (waiting.length) parts.push('', '<b>Warten auf Entscheidung</b>', ...waiting);\nreturn [{ json: { text: parts.join('\\n') } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        760
+      ],
+      "id": "c4dae58e-c7e6-4dd7-bfba-0569dee3c331",
+      "name": "Fällige finden"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.settings.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        760
+      ],
+      "id": "cf012de3-70ca-4dfa-991e-81fb14285262",
+      "name": "Telegram: Erinnerung",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "YOUR_TELEGRAM_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.settings.sheetTab }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -200,
+        980
+      ],
+      "id": "d3589c25-217e-4d3d-bd4b-07a137a152d6",
+      "name": "Rechnungsbuch lesen (Export)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Approved and not yet exported invoices → DATEV-style booking CSV (simplified; check the format with your tax advisor).\nconst s = $('Settings').first().json.settings;\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });\nconst rows = $input.all().map(i => i.json).filter(r => r['Status'] === 'Freigegeben' && !r['Exportiert']);\nif (!rows.length) return [];\n\nconst toNum = v => (typeof v === 'number' ? v : String(v ?? '').includes(',') ? Number(String(v).replace(/\\./g, '').replace(',', '.')) : Number(v));\nconst money = n => toNum(n).toFixed(2).replace('.', ',');\nconst ddmm = iso => (iso ? iso.slice(8, 10) + iso.slice(5, 7) : '');\nconst q = v => `\"${String(v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst head = ['Umsatz (ohne Soll/Haben-Kz)', 'Soll/Haben-Kennzeichen', 'WKZ Umsatz', 'Konto', 'Gegenkonto (ohne BU-Schlüssel)',\n  'BU-Schlüssel', 'Belegdatum', 'Belegfeld 1', 'Buchungstext', 'Fälligkeit', 'Beleglink'];\nconst lines = rows.map(r => [\n  money(r['Brutto']), 'S', r['Währung'] || 'EUR', s.datev.expenseAccount, s.datev.creditorAccount,\n  s.datev.buKey[toNum(r['USt-Satz'])] ?? '', ddmm(r['Rechnungsdatum']), q(String(r['Rechnungsnr.']).slice(0, 36)),\n  q(String(r['Lieferant']).slice(0, 60)), r['Fällig am'] || '', q(r['Archiv-Link']),\n].join(';'));\nconst csv = '﻿' + [head.map(q).join(';'), ...lines].join('\\r\\n') + '\\r\\n';\nconst fileName = `Buchungsstapel_${today}.csv`;\nconst buf = Buffer.from(csv, 'utf8');\nlet data;\ntry { data = await this.helpers.prepareBinaryData(buf, fileName, 'text/csv'); }\ncatch (e) { data = { data: buf.toString('base64'), mimeType: 'text/csv', fileName, fileExtension: 'csv' }; }\nconst sum = rows.reduce((a, r) => a + (toNum(r['Brutto']) || 0), 0);\nreturn [{\n  json: {\n    ids: rows.map(r => r['ID']),\n    caption: `📤 Buchungsexport: ${rows.length} Rechnung(en), Summe ${sum.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`,\n  },\n  binary: { data },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        980
+      ],
+      "id": "b4e8d911-c181-4487-a3d4-d28a44dd4135",
+      "name": "Export-CSV bauen"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Settings').first().json.settings.telegramChatId }}",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "caption": "={{ $json.caption }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        980
+      ],
+      "id": "8476d4ed-6121-467f-9bd7-b8660588981a",
+      "name": "Telegram: CSV senden",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "YOUR_TELEGRAM_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per exported invoice, so the register gets the export date.\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });\nreturn $('Export-CSV bauen').first().json.ids.map(id => ({ json: { 'ID': id, 'Exportiert': today } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        980
+      ],
+      "id": "70bc99fe-d868-4e1e-9a95-5917b03b3a09",
+      "name": "Als exportiert markieren"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.settings.sheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.settings.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        680,
+        980
+      ],
+      "id": "5202e01a-f6e4-4585-a295-72512db3dad5",
+      "name": "Exportiert eintragen",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail: Neue Rechnung": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload-Formular": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe-Link": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Täglich 08:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monatlicher Export": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export jetzt starten": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Dateien aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Freigabe prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechnungsbuch lesen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechnungsbuch lesen (Export)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dateien aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Rechnung lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung lesen": {
+      "main": [
+        [
+          {
+            "node": "KI nötig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI nötig?": {
+      "main": [
+        [
+          {
+            "node": "KI liest PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechnung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI liest PDF": {
+      "main": [
+        [
+          {
+            "node": "KI-Antwort lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Antwort lesen": {
+      "main": [
+        [
+          {
+            "node": "Rechnung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung prüfen": {
+      "main": [
+        [
+          {
+            "node": "Original archivieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Original archivieren": {
+      "main": [
+        [
+          {
+            "node": "Zeile vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeile vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Ins Rechnungsbuch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ins Rechnungsbuch": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Freigabe anfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe prüfen": {
+      "main": [
+        [
+          {
+            "node": "Gültig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gültig?": {
+      "main": [
+        [
+          {
+            "node": "Status eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Seite: Ungültig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status eintragen": {
+      "main": [
+        [
+          {
+            "node": "Seite: Erledigt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungsbuch lesen": {
+      "main": [
+        [
+          {
+            "node": "Fällige finden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige finden": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Erinnerung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungsbuch lesen (Export)": {
+      "main": [
+        [
+          {
+            "node": "Export-CSV bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export-CSV bauen": {
+      "main": [
+        [
+          {
+            "node": "Telegram: CSV senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: CSV senden": {
+      "main": [
+        [
+          {
+            "node": "Als exportiert markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als exportiert markieren": {
+      "main": [
+        [
+          {
+            "node": "Exportiert eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
