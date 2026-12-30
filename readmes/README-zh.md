@@ -3,7 +3,10 @@
 > 按任务、应用或触发方式查找 n8n 工作流。点击模板名称即可打开 JSON 文件。
 
 <!-- stats -->
-**工作流数量** 672 · **分类** 17 · **更新日期** 2026-12-30 · [↓ 按任务浏览](#catalog)
+<p align="center">
+  <strong>工作流数量</strong> 672 · <strong>分类</strong> 17<br>
+  <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

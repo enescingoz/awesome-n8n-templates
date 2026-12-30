@@ -3,7 +3,10 @@
 > n8n iş akışlarını göreve, tetikleyiciye veya uygulamaya göre bulun. Şablonun adına tıklayarak JSON dosyasını açın.
 
 <!-- stats -->
-**İş akışları** 672 · **Kategoriler** 17 · **Son güncelleme** 2026-12-30 · [↓ Göreve göre göz atın](#catalog)
+<p align="center">
+  <strong>İş akışları</strong> 672 · <strong>Kategoriler</strong> 17<br>
+  <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

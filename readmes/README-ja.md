@@ -3,7 +3,10 @@
 > 目的、アプリ、トリガーから n8n のワークフローを探せます。テンプレート名を選ぶと JSON ファイルが開きます。
 
 <!-- stats -->
-**ワークフロー数** 672 · **カテゴリ** 17 · **更新日** 2026-12-30 · [↓ 目的別に探す](#catalog)
+<p align="center">
+  <strong>ワークフロー数</strong> 672 · <strong>カテゴリ</strong> 17<br>
+  <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

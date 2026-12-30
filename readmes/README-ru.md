@@ -3,7 +3,10 @@
 > Найдите сценарий n8n по задаче, приложению или триггеру. Выберите название шаблона, чтобы открыть файл JSON.
 
 <!-- stats -->
-**Сценарии** 672 · **Категории** 17 · **Обновлено** 2026-12-30 · [↓ Поиск по задаче](#catalog)
+<p align="center">
+  <strong>Сценарии</strong> 672 · <strong>Категории</strong> 17<br>
+  <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

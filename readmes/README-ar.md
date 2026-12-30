@@ -3,7 +3,10 @@
 > ابحث عن سير عمل n8n حسب المهمة أو التطبيق أو المشغّل. اختر اسم القالب لفتح ملف JSON.
 
 <!-- stats -->
-**مسارات العمل** 672 · **الفئات** 17 · **آخر تحديث** 2026-12-30 · [↓ تصفح حسب المهمة](#catalog)
+<p align="center">
+  <strong>مسارات العمل</strong> 672 · <strong>الفئات</strong> 17<br>
+  <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

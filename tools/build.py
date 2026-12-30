@@ -113,14 +113,12 @@ def edition(lang):
     return "README.md" if lang == "en" else f"readmes/README-{lang}.md"
 
 
-def readme(lang, groups, translations, date):
+def readme(lang, groups, translations):
     text = Path(edition(lang)).read_text(encoding="utf8")
     en = lang == "en"
     prefix = "" if en else "../"
     _, _, _, fields, triggers = COPY[lang]
-    workflow, category, description, trigger, nodes, total, updated, heading, apps = fields.split(
-        "|"
-    )
+    workflow, category, description, trigger, nodes, total, _, heading, apps = fields.split("|")
     titles = NAMES[lang].split("|")
     if len(titles) != len(TOPICS):
         raise ValueError(f"Incomplete translation: {lang}")
@@ -139,9 +137,31 @@ def readme(lang, groups, translations, date):
         "ru": "Категории",
         "tr": "Kategoriler",
     }
-    stats = f"**{total}** {count} · **{plural.get(lang,category)}** {len(groups)} · **{updated}** {date} · [↓ {heading}](#catalog)"
     if en:
-        stats = f"**{count} workflow templates** · **{len(groups)} categories** · Updated {date} · [Browse by task](#catalog) · [Search the catalog]({SITE}/)"
+        counts = f"<strong>{count} workflow templates</strong> · <strong>{len(groups)} categories</strong>"
+        browse, search = "Browse by task", "Search the catalog"
+    else:
+        counts = f"<strong>{total}</strong> {count} · <strong>{plural.get(lang, category)}</strong> {len(groups)}"
+        browse = heading
+        search = {
+            "ar": "ابحث في الفهرس",
+            "de": "Katalog durchsuchen",
+            "es": "Buscar en el catálogo",
+            "fr": "Rechercher dans le catalogue",
+            "hi": "कैटलॉग में खोजें",
+            "id": "Cari di katalog",
+            "it": "Cerca nel catalogo",
+            "ja": "カタログを検索",
+            "ko": "카탈로그 검색",
+            "pt": "Pesquisar no catálogo",
+            "ru": "Поиск по каталогу",
+            "tr": "Katalogda ara",
+            "zh": "搜索目录",
+        }[lang]
+    stats = (
+        f'<p align="center">\n  {counts}<br>\n'
+        f'  <a href="#catalog">{browse}</a> · <a href="{SITE}/">{search}</a>\n</p>'
+    )
     text = section(text, "stats", stats)
     nav = [f"## {heading}", ""]
     if en:
@@ -252,7 +272,7 @@ def build(date):
     entries, counts = inventory()
     groups = {k: [r for r in entries if r["category"] == k] for k in TOPICS}
     translations = {r["path"]: r for r in read_csv("readmes/descriptions.csv")}
-    out = {edition(lang): readme(lang, groups, translations, date) for lang in COPY}
+    out = {edition(lang): readme(lang, groups, translations) for lang in COPY}
     out["tools/nodes.json"] = (
         json.dumps(
             {
@@ -345,9 +365,7 @@ def main():
         date = args.date
     elif args.check:
         date = datetime.date.fromisoformat(
-            re.search(r"<!-- stats -->.*?(\d{4}-\d{2}-\d{2})", Path("README.md").read_text(), re.S)[
-                1
-            ]
+            re.search(r'^last_modified_at: "([0-9-]+)"', Path("docs/index.md").read_text(), re.M)[1]
         )
     else:
         date = datetime.date.today()

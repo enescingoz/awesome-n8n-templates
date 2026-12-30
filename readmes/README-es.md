@@ -3,7 +3,10 @@
 > Busca flujos de trabajo de n8n por tarea, aplicación o activador. Pulsa el nombre de una plantilla para abrir su archivo JSON.
 
 <!-- stats -->
-**Flujos de trabajo** 672 · **Categorías** 17 · **Actualización** 2026-12-30 · [↓ Explorar por tarea](#catalog)
+<p align="center">
+  <strong>Flujos de trabajo</strong> 672 · <strong>Categorías</strong> 17<br>
+  <a href="#catalog">Explorar por tarea</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Buscar en el catálogo</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

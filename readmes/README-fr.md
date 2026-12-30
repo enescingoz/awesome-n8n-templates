@@ -3,7 +3,10 @@
 > Trouvez un workflow n8n par tâche, application ou déclencheur. Sélectionnez son nom pour ouvrir le fichier JSON.
 
 <!-- stats -->
-**Workflows** 672 · **Catégories** 17 · **Mise à jour** 2026-12-30 · [↓ Parcourir par tâche](#catalog)
+<p align="center">
+  <strong>Workflows</strong> 672 · <strong>Catégories</strong> 17<br>
+  <a href="#catalog">Parcourir par tâche</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Rechercher dans le catalogue</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

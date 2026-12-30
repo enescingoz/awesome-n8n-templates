@@ -3,7 +3,10 @@
 > 작업, 앱 또는 트리거별로 n8n 워크플로를 찾아보세요. 템플릿 이름을 선택하면 JSON 파일이 열립니다.
 
 <!-- stats -->
-**워크플로 수** 672 · **분류** 17 · **업데이트** 2026-12-30 · [↓ 작업별로 찾기](#catalog)
+<p align="center">
+  <strong>워크플로 수</strong> 672 · <strong>분류</strong> 17<br>
+  <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

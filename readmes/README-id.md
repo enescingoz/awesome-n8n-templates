@@ -3,7 +3,10 @@
 > Temukan alur kerja n8n berdasarkan tugas, aplikasi, atau pemicu. Pilih nama templat untuk membuka berkas JSON.
 
 <!-- stats -->
-**Alur kerja** 672 · **Kategori** 17 · **Diperbarui** 2026-12-30 · [↓ Jelajahi menurut tugas](#catalog)
+<p align="center">
+  <strong>Alur kerja</strong> 672 · <strong>Kategori</strong> 17<br>
+  <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

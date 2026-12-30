@@ -3,7 +3,10 @@
 > Finde n8n-Workflows nach Aufgabe, App oder Auslöser. Klicke auf den Namen einer Vorlage, um die JSON-Datei zu öffnen.
 
 <!-- stats -->
-**Workflows** 672 · **Kategorien** 17 · **Aktualisiert** 2026-12-30 · [↓ Nach Aufgabe suchen](#catalog)
+<p align="center">
+  <strong>Workflows</strong> 672 · <strong>Kategorien</strong> 17<br>
+  <a href="#catalog">Nach Aufgabe suchen</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalog durchsuchen</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

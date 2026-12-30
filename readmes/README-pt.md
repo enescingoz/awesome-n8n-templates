@@ -3,7 +3,10 @@
 > Encontre fluxos do n8n por tarefa, aplicativo ou gatilho. Selecione o nome do modelo para abrir o arquivo JSON.
 
 <!-- stats -->
-**Fluxos de trabalho** 672 · **Categorias** 17 · **Atualização** 2026-12-30 · [↓ Explorar por tarefa](#catalog)
+<p align="center">
+  <strong>Fluxos de trabalho</strong> 672 · <strong>Categorias</strong> 17<br>
+  <a href="#catalog">Explorar por tarefa</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Pesquisar no catálogo</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

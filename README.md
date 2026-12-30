@@ -3,7 +3,10 @@
 > Download n8n workflow templates for AI agents, RAG, Gmail, Telegram, Google Sheets, sales and more. Browse by task, compare triggers and inspect the JSON before importing.
 
 <!-- stats -->
-**672 workflow templates** · **17 categories** · Updated 2026-12-30 · [Browse by task](#catalog) · [Search the catalog](https://enescingoz.github.io/awesome-n8n-templates/)
+<p align="center">
+  <strong>672 workflow templates</strong> · <strong>17 categories</strong><br>
+  <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

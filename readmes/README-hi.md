@@ -3,7 +3,10 @@
 > काम, ऐप या ट्रिगर के आधार पर n8n वर्कफ़्लो खोजें। JSON फ़ाइल खोलने के लिए टेम्पलेट का नाम चुनें।
 
 <!-- stats -->
-**कुल वर्कफ़्लो** 672 · **श्रेणियाँ** 17 · **अपडेट** 2026-12-30 · [↓ काम के अनुसार खोजें](#catalog)
+<p align="center">
+  <strong>कुल वर्कफ़्लो</strong> 672 · <strong>श्रेणियाँ</strong> 17<br>
+  <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
+</p>
 <!-- /stats -->
 
 <p align="center">

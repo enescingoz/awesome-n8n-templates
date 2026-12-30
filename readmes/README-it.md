@@ -3,7 +3,10 @@
 > Trova i flussi di n8n per attività, applicazione o evento di avvio. Seleziona il nome del modello per aprire il file JSON.
 
 <!-- stats -->
-**Flussi di lavoro** 672 · **Categorie** 17 · **Aggiornamento** 2026-12-30 · [↓ Esplora per attività](#catalog)
+<p align="center">
+  <strong>Flussi di lavoro</strong> 672 · <strong>Categorie</strong> 17<br>
+  <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
+</p>
 <!-- /stats -->
 
 <p align="center">
