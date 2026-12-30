@@ -774,6 +774,7 @@ This section includes 146 additional n8n integration templates covering a wide r
 | Greenhouse, Ashby & Lever ATS Hiring & Disclosed Salary Alerts | Browserless HTTP n8n workflow that auto-detects Greenhouse, Ashby & Lever boards from bare company slugs and tracks open roles with disclosed salary bands. | Recruiting, Sales | [Link to Template](HR_and_Recruitment/ATS_Hiring_and_Disclosed_Salary_Alerts_Greenhouse_Ashby_Lever.json) |
 | Deduplicate multi-location Greenhouse jobs by ID and export to CSV | Group postings on one public board by internal job ID and retain each location and application link. No API key required. | HR | [Link to Template](HR_and_Recruitment/Deduplicate%20multi-location%20Greenhouse%20jobs%20by%20ID%20and%20export%20to%20CSV.json) |
 | Daily B2B ATS Hiring Signals Monitor (Greenhouse Ashby Personio) | Checks applicant tracking systems for hiring activity and compiles a daily report. | Automation | [Link to Template](HR_and_Recruitment/Daily%20B2B%20ATS%20Hiring%20Signals%20Monitor%20%28Greenhouse%20Ashby%20Personio%29.json) |
+| Monitor Company Job Boards and Send New Matching Jobs to Slack and Gmail | Checks company job boards with the Signal Forge Jobs Scraper on Apify, saves new matching jobs to Google Sheets, and sends a Slack and Gmail digest. | HR | [Link to Template](HR_and_Recruitment/Monitor%20Company%20Job%20Boards%20and%20Send%20New%20Matching%20Jobs%20to%20Slack%20and%20Gmail.json) |
 
 ### How do I automate forms and surveys with n8n?
 
