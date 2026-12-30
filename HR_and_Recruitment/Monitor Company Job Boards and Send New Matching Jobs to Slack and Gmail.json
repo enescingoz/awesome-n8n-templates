@@ -1,0 +1,960 @@
+{
+  "name": "Monitor Company Job Boards and Send New Matching Jobs to Slack and Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Signal Forge Greenhouse, Lever and Ashby Job Monitor\n\n### How it works\nHelps recruiters, job seekers, and sales teams follow companies' public job boards.\n\n1. Runs daily at 9 AM or manually and checks your settings.\n2. Reads matching jobs with the [Signal Forge Jobs Scraper](https://apify.com/signalforge_hq/career-site-jobs-monitor) on Apify.\n3. Filters out jobs already recorded in Google Sheets and saves new matches.\n4. Logs new matches and sends one digest, grouped by company, to Slack and Gmail. The first run saves a baseline without a digest.\n\n### Setup\nYou need Apify, Google Sheets, Slack, and Gmail accounts.\n- [ ] Prepare a dedicated Google Sheet using the tabs and columns below.\n- [ ] In **Set Job Monitor Settings**, enter your spreadsheet ID, board URLs, and filters.\n- [ ] In **Fetch Job Boards from Apify**, create a Header Auth credential: Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Use your [Apify API token](https://console.apify.com/settings/integrations).\n- [ ] Connect Google Sheets in all three Sheets nodes. Connect Slack and Gmail, choose a channel, and set the recipient. Remove either digest node if unused.\n- [ ] Run **Run Manual Test**, check the Seen jobs tab, then activate the workflow.\n\n### Customization\nChange the schedule or set keyword, exclusion, location, and remote filters in **Set Job Monitor Settings**. Apify costs $1.40 per 1,000 jobs (December 2026). Limit usage with `maxJobs` and `maxChargeUsd`. Closed jobs and changes to existing jobs are not tracked.",
+        "height": 600,
+        "width": 720,
+        "color": 1
+      },
+      "id": "e0df60be-fe9f-5e68-96e9-00a705eae871",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Start and validate settings\n\nRuns daily at 9 AM (workflow time zone) or manually. Invalid settings stop the run before Apify is called.",
+        "height": 540,
+        "width": 920,
+        "color": 7
+      },
+      "id": "0e76d510-3835-517e-8f2b-8ef4661173cd",
+      "name": "Section Start and validate settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Fetch and check jobs\n\nSends your filters to Apify in one run. Stops if the request fails, or if errors are returned without any jobs.",
+        "height": 540,
+        "width": 700,
+        "color": 7
+      },
+      "id": "9fcbc5a4-a444-5d21-83f2-c947b0f31af4",
+      "name": "Section Fetch and check jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Find new matching jobs\n\nRechecks your filters and compares jobs with the Seen jobs tab to exclude previously recorded jobs and duplicates.",
+        "height": 540,
+        "width": 480,
+        "color": 7
+      },
+      "id": "08a4c24b-fae7-5f37-a70c-e0ea0ff4996e",
+      "name": "Section Find new matching jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Record jobs already seen\n\nSaves new matches so later runs do not report them again. The first run records the baseline here.",
+        "height": 540,
+        "width": 920,
+        "color": 7
+      },
+      "id": "dbc74b46-41b7-5660-ac18-4a29b6805388",
+      "name": "Section Record jobs already seen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Log jobs and send digest\n\nAdds announced jobs to the New jobs tab and sends one digest. Runs without jobs to announce end silently.",
+        "height": 540,
+        "width": 920,
+        "color": 7
+      },
+      "id": "a53899e7-2b3b-5bea-ae46-783bac099395",
+      "name": "Section Log jobs and send digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3180,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Spreadsheet setup and limitations\n\nCreate two tabs with these exact column headers in row 1:\n\n**Seen jobs:** `jobKey, platform, companyName, jobId, title, location, isRemote, url, firstSeenAt`\n\n**New jobs:** `firstSeenAt, companyName, title, department, location, isRemote, employmentType, compensation, url, applyUrl, jobKey`\n\nCopy the spreadsheet ID from between `/d/` and `/edit` in its URL. Use a separate spreadsheet for each copy of this workflow.\n\n- Separate boards and filter values with commas. Set `sendFirstRunDigest` to true to receive the first digest. Edit the message in **Build Job Digest by Company**.\n- Jobs are identified by platform, company, and job ID. The same role in two locations can appear as separate jobs.\n- Broadening filters can report older jobs as new. Closed jobs and changes to previously seen jobs are not tracked.\n- The digest lists up to 15 jobs per company; the New jobs tab stores all announced jobs.\n- If an individual board fails but others return jobs, the run continues. Board problems appear in a digest only when new jobs trigger one.\n- If a notification fails, check the failed execution before resending. The sheet may already contain the jobs.\n- Reads public job boards only. Follow each site's terms.\n- [Signal Forge](https://signalforge.dev) · Tested on self-hosted n8n 2.50.21.",
+        "height": 560,
+        "width": 720,
+        "color": 7
+      },
+      "id": "af8bf61a-3ab0-57c0-9959-1d7181089e33",
+      "name": "Spreadsheet Setup and Limitations",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1b32d85e-d113-58f9-beb9-f11e5694c701",
+      "name": "Run Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "2a599611-8fcd-5a19-9dbd-a720ab9ccefe",
+      "name": "Every Day at 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1d51dcd-e72d-5b73-ae4f-5b156674e52a",
+              "name": "boards",
+              "value": "https://job-boards.greenhouse.io/duolingo, https://jobs.lever.co/outreach, https://jobs.ashbyhq.com/linear",
+              "type": "string"
+            },
+            {
+              "id": "99dd9864-9e57-562e-8469-11017aac5657",
+              "name": "keywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "9c51ef33-4836-59fe-81ee-ee2a87075795",
+              "name": "excludeKeywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "f3e922eb-f267-51a3-be68-0385a83f64b8",
+              "name": "locations",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "7f6921fe-0dbb-5484-aebd-23df18309523",
+              "name": "remoteOnly",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "7cd8706c-7d51-5482-bde0-2dd28893188b",
+              "name": "maxJobs",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "740c80e2-9a15-5363-b281-3562bd3bab33",
+              "name": "sendFirstRunDigest",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3b0a4af7-3a3a-5adc-8f5c-db5ffa93a752",
+              "name": "maxChargeUsd",
+              "value": 0.25,
+              "type": "number"
+            },
+            {
+              "id": "edac5517-7608-509a-b166-4726a8e40b0a",
+              "name": "spreadsheetId",
+              "value": "YOUR_SPREADSHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "c75cce74-94d1-546f-bce9-928bd5ebce76",
+              "name": "seenSheet",
+              "value": "Seen jobs",
+              "type": "string"
+            },
+            {
+              "id": "08452375-049a-590b-bd3f-4add89475cc6",
+              "name": "newJobsSheet",
+              "value": "New jobs",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "624fa654-dc11-518a-b250-7adcd4dd424a",
+      "name": "Set Job Monitor Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst list = (v) => String(v ?? '').split(/[\\n,]/).map((s) => s.trim()).filter(Boolean);\nconst num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst bool = (v) => { if (typeof v === 'boolean') return v; const s = String(v ?? '').trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; return null; };\nconst money = (v, cur) => (v === null || v === undefined ? '?' : (cur ? cur + ' ' : '') + Number(v).toFixed(2));\n\n// Checks Set Job Monitor Settings and builds the Apify actor input.\nconst s = $('Set Job Monitor Settings').first().json;\nconst errors = [];\nconst boards = list(s.boards);\nif (!boards.length) errors.push('Add at least one Greenhouse, Lever, or Ashby board in Set Job Monitor Settings.');\nconst maxJobs = num(s.maxJobs);\nif (maxJobs === null || maxJobs < 0) errors.push('maxJobs must be 0 (no limit) or more.');\nconst maxChargeUsd = num(s.maxChargeUsd);\nif (!maxChargeUsd || maxChargeUsd < 0.05) errors.push('maxChargeUsd must be at least 0.05 (Apify minimum).');\nif (!s.spreadsheetId || s.spreadsheetId === 'YOUR_SPREADSHEET_ID') errors.push('Set spreadsheetId in Set Job Monitor Settings.');\nconst actorInput = {\n  companies: boards,\n  keywords: list(s.keywords),\n  excludeKeywords: list(s.excludeKeywords),\n  locations: list(s.locations),\n  remoteOnly: s.remoteOnly === true,\n  maxJobs: maxJobs ?? 100,\n  monitorChanges: false,\n};\nreturn [{ json: { valid: errors.length === 0, errorMessage: errors.join(' '), actorInput } }];\n"
+      },
+      "id": "1353ae3c-2c04-54af-a558-8c6e63a15864",
+      "name": "Validate Monitoring Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "154e2e2a-a30d-5138-8040-1527d5e96e68",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c746ccfa-b1bb-5299-a37b-f1ec45704f1c",
+      "name": "If Settings Are Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Set Job Monitor Settings problem: ' + $json.errorMessage }}"
+      },
+      "id": "7960c412-0177-5d9b-bb3c-2211843bc7ac",
+      "name": "Stop on Invalid Settings",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/acts/signalforge_hq~career-site-jobs-monitor/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=' + $('Set Job Monitor Settings').first().json.maxChargeUsd }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.actorInput) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "f1d38b1e-0bd2-58fe-9acd-6ccb77bcb3bc",
+      "name": "Fetch Job Boards from Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst isProduct = (i) => i.recordType === 'product' && !!i.productId;\nconst isJob = (i) => !!i.jobId && !!i.title;\n// Normalizes the Apify response and decides whether the run can continue.\nconst r = $input.first().json;\nconst status = r.statusCode ?? null;\nlet body = r.body !== undefined ? r.body : r;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }\nconst items = Array.isArray(body) ? body : [];\nconst records = items.filter((i) => i && i.recordType !== 'error' && isJob(i));\nconst problems = items.filter((i) => i && (i.recordType === 'error' || !isJob(i))).map((i) => (i.storeDomain || i.companySlug || i.inputUrl || i.url || 'unknown') + ': ' + (i.error || i.message || i.errorMessage || 'unexpected record'));\nlet reason = '';\nif (r.error && !status) reason = 'The Apify request failed: ' + (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error)));\nelse if (status === 401 || status === 403) reason = 'Apify rejected the API token (HTTP ' + status + '). Check the Header Auth credential on the Apify node.';\nelse if (status === 402) reason = 'Apify returned HTTP 402: the run would exceed the maxChargeUsd limit or your account limits.';\nelse if (status && status >= 400) reason = 'Apify returned HTTP ' + status + ': ' + JSON.stringify(body).slice(0, 300);\nelse if (!Array.isArray(body)) reason = 'Apify did not return a list of records.';\nelse if (records.length === 0 && problems.length) reason = 'Apify returned no ' + 'jobs' + '. Problems: ' + problems.join('; ');\nreturn [{ json: { ok: reason === '', reason, httpStatus: status, count: records.length, problems, items: records } }];\n"
+      },
+      "id": "0fd45af5-cf8c-5409-b43d-3c4832427718",
+      "name": "Check Job Board Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8171f8c9-8e85-59e0-a19a-9fd7692553b2",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "91098b3c-a109-59c6-b84d-5aa282e57e6d",
+      "name": "If Jobs Fetch Succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.reason }}"
+      },
+      "id": "06eec422-a94a-57d3-b9df-b901c3e3e80b",
+      "name": "Stop on Job Fetch Failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.seenSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": []
+        }
+      },
+      "id": "b6ca11bc-f840-5deb-b18d-5c4fb7c48ef6",
+      "name": "Read Seen Jobs from Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1780,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst list = (v) => String(v ?? '').split(/[\\n,]/).map((s) => s.trim()).filter(Boolean);\nconst num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst bool = (v) => { if (typeof v === 'boolean') return v; const s = String(v ?? '').trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; return null; };\nconst money = (v, cur) => (v === null || v === undefined ? '?' : (cur ? cur + ' ' : '') + Number(v).toFixed(2));\n\n// Applies the filters again, then removes jobs already saved in the Seen jobs tab.\nconst s = $('Set Job Monitor Settings').first().json;\nconst fetched = $('Check Job Board Response').first().json;\nconst problems = fetched.problems || [];\nconst keywords = list(s.keywords).map((k) => k.toLowerCase());\nconst exclude = list(s.excludeKeywords).map((k) => k.toLowerCase());\nconst locations = list(s.locations).map((k) => k.toLowerCase());\nconst remoteOnly = s.remoteOnly === true;\n\nconst matches = (job) => {\n  const text = [job.title, job.department, job.team].filter(Boolean).join(' ').toLowerCase();\n  if (keywords.length && !keywords.some((k) => text.includes(k))) return false;\n  if (exclude.some((k) => text.includes(k))) return false;\n  if (locations.length) {\n    const locs = [job.location, ...(Array.isArray(job.secondaryLocations) ? job.secondaryLocations : [])].filter(Boolean).join(' | ').toLowerCase();\n    if (!locations.some((l) => locs.includes(l))) return false;\n  }\n  if (remoteOnly && job.isRemote !== true) return false;\n  return true;\n};\n\nconst seenRows = $('Read Seen Jobs from Sheets').all().map((i) => i.json).filter((r) => r && r.jobKey);\nconst seen = new Set(seenRows.map((r) => String(r.jobKey)));\nconst baseline = seen.size === 0;\nconst now = new Date().toISOString();\n\nconst matching = [];\nconst keysThisRun = new Set();\nfor (const j of fetched.items) {\n  if (!matches(j)) continue;\n  const jobKey = [j.platform || '', j.companySlug || j.companyName || '', j.jobId].join('|');\n  if (keysThisRun.has(jobKey)) continue;\n  keysThisRun.add(jobKey);\n  matching.push({\n    jobKey, platform: j.platform || '', companyName: j.companyName || j.companySlug || '', jobId: String(j.jobId),\n    title: j.title || '', department: j.department || '', location: j.location || '', isRemote: j.isRemote === true,\n    employmentType: j.employmentType || '', compensation: j.compensation && j.compensation.summary ? j.compensation.summary : '',\n    url: j.url || '', applyUrl: j.applyUrl || '', firstSeenAt: now,\n  });\n}\nconst fresh = matching.filter((j) => !seen.has(j.jobKey));\nconst announce = !baseline || s.sendFirstRunDigest === true;\n\nconst byCompany = {};\nfor (const j of fresh) (byCompany[j.companyName] ||= []).push(j);\nconst lines = [];\nfor (const [company, group] of Object.entries(byCompany)) {\n  lines.push(company + ' (' + group.length + '):');\n  for (const j of group.slice(0, 15)) lines.push('- ' + j.title + (j.location ? ' | ' + j.location : '') + (j.isRemote ? ' | remote' : '') + (j.compensation ? ' | ' + j.compensation : '') + (j.url ? ' | ' + j.url : ''));\n  if (group.length > 15) lines.push('- ... and ' + (group.length - 15) + ' more in the New jobs tab');\n}\nif (problems.length) lines.push('Board problems: ' + problems.join('; '));\nconst summaryText = fresh.length + ' new matching job' + (fresh.length === 1 ? '' : 's') + ' (' + matching.length + ' matching jobs checked' + (baseline ? ', first run' : '') + ')\\n' + lines.join('\\n');\n\nreturn [{ json: {\n  baseline, matchingCount: matching.length, newCount: fresh.length,\n  hasNewJobs: announce && fresh.length > 0,\n  jobsToRemember: fresh.map((j) => ({ jobKey: j.jobKey, platform: j.platform, companyName: j.companyName, jobId: j.jobId, title: j.title, location: j.location, isRemote: j.isRemote, url: j.url, firstSeenAt: j.firstSeenAt })),\n  newJobs: announce ? fresh : [],\n  summaryText,\n} }];\n"
+      },
+      "id": "247dc95b-d75d-5c92-82a9-2a9957f07a77",
+      "name": "Filter and Deduplicate Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "jobsToRemember",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "258adccf-8cbb-5f1b-b25b-4621a238be98",
+      "name": "Split Jobs to Remember",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1a84de9f-4ef2-556e-b6af-78a106f97f11",
+              "leftValue": "={{ !!$json.jobKey }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b372ab96-ca64-5a56-94ba-5b45a1a07ced",
+      "name": "If Jobs Need Saving",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.seenSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobKey": "={{ $json.jobKey }}",
+            "platform": "={{ $json.platform }}",
+            "companyName": "={{ $json.companyName }}",
+            "jobId": "={{ $json.jobId }}",
+            "title": "={{ $json.title }}",
+            "location": "={{ $json.location }}",
+            "isRemote": "={{ $json.isRemote }}",
+            "url": "={{ $json.url }}",
+            "firstSeenAt": "={{ $json.firstSeenAt }}"
+          },
+          "matchingColumns": [
+            "jobKey"
+          ],
+          "schema": []
+        }
+      },
+      "id": "4330690c-014a-507a-abe2-3184ea16d1e4",
+      "name": "Save Seen Jobs to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2740,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "3a94296c-a3ad-57ca-817a-ea5930ef21b1",
+      "name": "Skip Saving Seen Jobs",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Passes the new jobs to deliver, or a single marker item when there are none.\nconst c = $('Filter and Deduplicate Jobs').first().json;\nif (!c.newJobs.length) return [{ json: { hasNewJobs: false, newCount: 0 } }];\nreturn c.newJobs.map((j) => ({ json: { firstSeenAt: j.firstSeenAt, companyName: j.companyName, title: j.title, department: j.department, location: j.location, isRemote: j.isRemote, employmentType: j.employmentType, compensation: j.compensation, url: j.url, applyUrl: j.applyUrl, jobKey: j.jobKey, hasNewJobs: true } }));\n"
+      },
+      "id": "2902e4f5-5ab6-509d-81c3-8c8240c72680",
+      "name": "Collect Jobs for Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2960,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f334bdcc-66d8-528b-996d-36f3e50b4ca0",
+              "leftValue": "={{ $json.hasNewJobs }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6cbd81cd-2a25-5da5-b4f0-96880f179782",
+      "name": "If Jobs Should Be Announced",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Job Monitor Settings').first().json.newJobsSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "firstSeenAt": "={{ $json.firstSeenAt }}",
+            "companyName": "={{ $json.companyName }}",
+            "title": "={{ $json.title }}",
+            "department": "={{ $json.department }}",
+            "location": "={{ $json.location }}",
+            "isRemote": "={{ $json.isRemote }}",
+            "employmentType": "={{ $json.employmentType }}",
+            "compensation": "={{ $json.compensation }}",
+            "url": "={{ $json.url }}",
+            "applyUrl": "={{ $json.applyUrl }}",
+            "jobKey": "={{ $json.jobKey }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "b6d75327-358e-5e5f-be3f-e1c312be2a3a",
+      "name": "Log New Jobs to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3480,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Filter and Deduplicate Jobs').first().json;\nreturn [{ json: { subject: 'Jobs monitor: ' + c.newCount + ' new matching job' + (c.newCount === 1 ? '' : 's'), summaryText: c.summaryText, newCount: c.newCount } }];\n"
+      },
+      "id": "6b548b76-4ea3-55b9-912e-88891f3859f5",
+      "name": "Build Job Digest by Company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3700,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL",
+          "mode": "name"
+        },
+        "text": "={{ '*' + $json.subject + '*\\n' + $json.summaryText }}",
+        "otherOptions": {}
+      },
+      "id": "dff624b6-28fa-5c92-96e9-dd083bb2763e",
+      "name": "Send Job Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3920,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.summaryText }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3da2fd6e-93d7-59e0-9c9e-42860c17aa6c",
+      "name": "Email Job Digest via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3920,
+        200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {},
+      "id": "827abb3c-054e-5a04-9bcd-2baa3b5271d3",
+      "name": "End without Job Digest",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3480,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Run Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Set Job Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Day at 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Set Job Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Job Monitor Settings": {
+      "main": [
+        [
+          {
+            "node": "Validate Monitoring Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Monitoring Settings": {
+      "main": [
+        [
+          {
+            "node": "If Settings Are Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Settings Are Valid": {
+      "main": [
+        [
+          {
+            "node": "Fetch Job Boards from Apify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Invalid Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Job Boards from Apify": {
+      "main": [
+        [
+          {
+            "node": "Check Job Board Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Job Board Response": {
+      "main": [
+        [
+          {
+            "node": "If Jobs Fetch Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Jobs Fetch Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Seen Jobs from Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Job Fetch Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Seen Jobs from Sheets": {
+      "main": [
+        [
+          {
+            "node": "Filter and Deduplicate Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter and Deduplicate Jobs": {
+      "main": [
+        [
+          {
+            "node": "Split Jobs to Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Jobs to Remember": {
+      "main": [
+        [
+          {
+            "node": "If Jobs Need Saving",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Jobs Need Saving": {
+      "main": [
+        [
+          {
+            "node": "Save Seen Jobs to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Saving Seen Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Seen Jobs to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Collect Jobs for Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Saving Seen Jobs": {
+      "main": [
+        [
+          {
+            "node": "Collect Jobs for Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Jobs for Digest": {
+      "main": [
+        [
+          {
+            "node": "If Jobs Should Be Announced",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Jobs Should Be Announced": {
+      "main": [
+        [
+          {
+            "node": "Log New Jobs to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "End without Job Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log New Jobs to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build Job Digest by Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Job Digest by Company": {
+      "main": [
+        [
+          {
+            "node": "Send Job Digest to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Job Digest via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
