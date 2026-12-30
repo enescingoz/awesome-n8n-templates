@@ -1,0 +1,50 @@
+{
+  "name": "SignalGrid: Daily B2B Hiring-Intent Signals Radar",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } },
+      "id": "schedule-1",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalgrid-api.vercel.app/api/v1/jobs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"hiring_signals\",\n  \"query\": \"AI OR Sales OR Account Executive\",\n  \"maxCompaniesToScan\": 40,\n  \"maxResults\": 25\n}"
+      },
+      "id": "http-signals",
+      "name": "Fetch Live ATS Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\nreturn results\n  .filter(c => c.signalScore >= 70 && (c.isHiringAI || c.isHiringSales))\n  .map(c => ({ json: c }));"
+      },
+      "id": "filter-high-intent",
+      "name": "Filter High-Intent Buyers (Score >= 70)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": { "main": [[{ "node": "Fetch Live ATS Hiring Signals", "type": "main", "index": 0 }]] },
+    "Fetch Live ATS Hiring Signals": { "main": [[{ "node": "Filter High-Intent Buyers (Score >= 70)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {}
+}
