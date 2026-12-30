@@ -1,0 +1,86 @@
+{
+  "name": "Review inventory updates after a partial sync",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start offline drill",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        100
+      ],
+      "id": "ed319a4a-82dc-454c-8dbf-ba6eac7ecac0"
+    },
+    {
+      "name": "Simulate four readbacks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [['A',11,'timeout'],['B',10,'timeout'],['C',10,'rejected'],['D',8,'rejected']].map(([sku,current,outcome])=>({json:{sku,site:'East',baseline:10,intended:11,current,outcome}}));"
+      },
+      "position": [
+        270,
+        100
+      ],
+      "id": "ed319a4a-82dc-454c-8dbf-ba6eac7ecac1"
+    },
+    {
+      "name": "Review each SKU",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const seen = new Set();\nreturn $input.all().map(({json:r},i)=>{\n  const {sku,site,baseline,intended,current,outcome}=r;\n  const key=JSON.stringify([sku,site]);\n  if (![sku,site].every(x=>typeof x==='string' && x.trim()) || seen.has(key)) throw Error('Expected one row per SKU and site');\n  seen.add(key);\n  const valid=[baseline,intended,current].every(Number.isSafeInteger);\n  let action='REVIEW';\n  if (valid && current===intended) action='SKIP';\n  else if (valid && current===baseline) {\n    if (outcome==='rejected') action='CHECK_BEFORE_RETRY';\n    if (outcome==='timeout') action='WAIT';\n  }\n  return {json:{...r,action},pairedItem:{item:i}};\n});"
+      },
+      "position": [
+        540,
+        100
+      ],
+      "id": "ed319a4a-82dc-454c-8dbf-ba6eac7ecac2"
+    },
+    {
+      "name": "Read before adapting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "width": 740,
+        "height": 365,
+        "content": "## Recover a partial stock update - offline drill\nRun manually. Inspect the last node. All four rows started at 10 and requested 11.\n- A matches now. Skip the resend. Equality does not prove who wrote it.\n- B timed out. Wait and verify the original request.\n- C was definitively rejected. Recheck the target version and reuse the operation key with a conditional writer.\n- D changed independently. Review the sales ledger before deciding.\n\nThis simulation saves no checkpoint and never writes to a store. Use fresh readbacks and a durable receipt log in production.\n\nOptional [MergeTrace checkpoint example](https://github.com/luoshen7134/n8n-apify-workflows/blob/main/RECOVERY.md) from the contributor. Hosted runs store data and may consume Apify credits."
+      },
+      "position": [
+        0,
+        -350
+      ],
+      "id": "ed319a4a-82dc-454c-8dbf-ba6eac7ecac3"
+    }
+  ],
+  "connections": {
+    "Start offline drill": {
+      "main": [
+        [
+          {
+            "node": "Simulate four readbacks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate four readbacks": {
+      "main": [
+        [
+          {
+            "node": "Review each SKU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "description": "Inspect four synthetic inventory readbacks after a partial batch failure without network calls or credentials."
+}
