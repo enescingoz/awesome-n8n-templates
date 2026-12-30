@@ -1,0 +1,180 @@
+{
+  "name": "01 - Cicada n8n Loop and 429 Shield",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Cicada n8n Loop & 429 Shield\n\nRoutes LLM calls through the local proxy (`http://127.0.0.1:8069/v1/chat/completions`) with per-workflow isolation (`X-Shield-Channel`).\n\n- On normal response: returns the assistant reply.\n- On HTTP 429 loop-kill or upstream error: routes cleanly to the Guardrail Fallback branch without brittle Wait nodes or runaway retry loops.\n\nSet `PULPO_AUTH_KEY` (or `CICADA_API_KEY`) in your n8n environment variables.",
+        "height": 220,
+        "width": 440
+      },
+      "id": "note-overview-01",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cicada-guarded-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger-01",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        340
+      ],
+      "webhookId": "cicada-guarded-chat"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8069/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Shield-Key",
+              "value": "={{ $env.PULPO_AUTH_KEY || $env.CICADA_API_KEY || '' }}"
+            },
+            {
+              "name": "X-Shield-Channel",
+              "value": "={{ $json.body.workflow_channel || 'n8n-default-agent' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"{{ $json.body.model || 'gpt-4o' }}\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a concise, deterministic automation assistant.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ ($json.body.prompt || 'Hello').replace(/\"/g, '\\\\\"') }}\"\n    }\n  ]\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-llm-proxy-01",
+      "name": "Guarded LLM Request (Local Proxy)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        340
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"reply\": \"{{ $json.choices?.[0]?.message?.content || '' }}\",\n  \"model\": \"{{ $json.model || 'gpt-4o' }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-ok-01",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nconst statusCode = err.statusCode || err.httpCode || 429;\nconst message = err.message || err.error?.message || 'Loop circuit breaker or rate limit triggered';\nconst isLoopBlock = Number(statusCode) === 429;\n\nreturn [\n  {\n    json: {\n      status: isLoopBlock ? 'blocked_by_guardrail' : 'upstream_error',\n      http_status: Number(statusCode),\n      action: isLoopBlock ? 'halted_without_retry' : 'escalate_to_operator',\n      reason: message,\n      timestamp: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "code-error-handler-01",
+      "name": "Handle 429 Loop Block or Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 429 }}"
+        }
+      },
+      "id": "respond-blocked-01",
+      "name": "Respond Guardrail Halted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        460
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Guarded LLM Request (Local Proxy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guarded LLM Request (Local Proxy)": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle 429 Loop Block or Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle 429 Loop Block or Error": {
+      "main": [
+        [
+          {
+            "node": "Respond Guardrail Halted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "cicada"
+    },
+    {
+      "name": "ai-guardrails"
+    }
+  ]
+}
