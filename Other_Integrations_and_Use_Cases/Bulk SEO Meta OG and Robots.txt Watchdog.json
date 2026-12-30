@@ -1,0 +1,175 @@
+{
+  "name": "02 - Bulk Open Graph, Canonical & Robots.txt SEO Watchdog",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-1",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-urls",
+              "name": "urls",
+              "value": "[\"https://matiascorrea2024-star.github.io/lumastudio-seo-tools/\"]",
+              "type": "array"
+            },
+            {
+              "id": "assign-token",
+              "name": "apifyToken",
+              "value": "PASTE_YOUR_APIFY_TOKEN_HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config-2",
+      "name": "Target URLs & Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/lunastudio~og-robots-seo-bulk-auditor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $json.apifyToken }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "120"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, maxConcurrency: 5 }) }}",
+        "options": {
+          "timeout": 130000
+        }
+      },
+      "id": "node-apify-3",
+      "name": "Run Apify (og-robots-seo-bulk-auditor)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .filter(i => i.json.ok && (i.json.noindex || i.json.originRobotsAndSitemap?.robotsDisallowAll || i.json.seoScore < 85))\n  .map(i => ({\n    json: {\n      url: i.json.finalUrl || i.json.url,\n      score: i.json.seoScore,\n      blocked: Boolean(i.json.noindex || i.json.originRobotsAndSitemap?.robotsDisallowAll),\n      issuesText: (i.json.issues || []).map(x => '- ' + x).join('\\n')\n    }\n  }));"
+      },
+      "id": "node-code-4",
+      "name": "Filter & Format Findings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ ($json.blocked ? '[URGENT INDEX BLOCK] ' : 'SEO Alert: ') + $json.url }}",
+        "message": "={{ 'SEO Watchdog Report for ' + $json.url + ' (Score: ' + $json.score + '/100):\\n\\n' + $json.issuesText }}",
+        "options": {}
+      },
+      "id": "node-gmail-5",
+      "name": "Create Gmail Alert / Outreach Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1240,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Target URLs & Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target URLs & Config": {
+      "main": [
+        [
+          {
+            "node": "Run Apify (og-robots-seo-bulk-auditor)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify (og-robots-seo-bulk-auditor)": {
+      "main": [
+        [
+          {
+            "node": "Filter & Format Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Format Findings": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Alert / Outreach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
