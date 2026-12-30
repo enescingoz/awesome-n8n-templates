@@ -15,22 +15,17 @@
     {
       "id": "2",
       "name": "Magic Hour",
-      "type": "@gladiator1st/n8n-nodes-magichour.magicHour",
+      "type": "@magichourhq/n8n-nodes-magichour.magicHour",
       "typeVersion": 1,
       "position": [
         250,
         300
       ],
       "parameters": {
-        "resource": "video",
+        "resource": "project",
         "operation": "get",
-        "videoProjectId": "REPLACE_WITH_EXISTING_PROJECT_ID"
-      },
-      "credentials": {
-        "magicHourApi": {
-          "id": "MAGIC_HOUR_CREDENTIAL_ID",
-          "name": "Magic Hour API"
-        }
+        "projectId": "",
+        "projectType": "video-projects"
       }
     },
     {
@@ -58,6 +53,15 @@
               "operator": {
                 "type": "string",
                 "operation": "equals"
+              }
+            },
+            {
+              "id": "has-download",
+              "leftValue": "={{ $json.downloads?.[0]?.url ?? '' }}",
+              "rightValue": "https://",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
               }
             }
           ],
@@ -97,7 +101,7 @@
         500
       ],
       "parameters": {
-        "errorMessage": "={{ \"Generation is \" + $json.status + \". Keep project ID \" + $json.id + \" and resume with Get Details. Do not create another generation to retrieve it.\" }}"
+        "errorMessage": "={{ \"No downloadable file for project \" + $json.id + \" (status \" + $json.status + \"). Check this ID before starting another generation.\" }}"
       }
     },
     {
@@ -107,12 +111,12 @@
       "typeVersion": 1,
       "position": [
         100,
-        -60
+        -120
       ],
       "parameters": {
-        "content": "## Recover without creating another paid job\nSelect your API credential and set an existing project ID.\nFor an image, change Resource to Image, select Get Image Details, and fill Image ID.\nRun after the project completes. If it is still pending, this flow stops safely.\nDownload result returns binary `data`; save it with Drive/S3 or download from n8n.\n\nUse a self-hosted n8n instance that allows community nodes. Cloud eligibility is unverified. Tested with n8n 2.37.10 and @gladiator1st/n8n-nodes-magichour 1.0.3. Magic Hour AI source: MIT; see docs/Magic Hour workflow license.txt.",
-        "height": 330,
-        "width": 550
+        "content": "## Recover an existing file\nAsk an owner or admin to install the verified **Magic Hour** node (`@magichourhq/n8n-nodes-magichour`). Select a **Magic Hour API** credential with your [API key](https://magichour.ai/developer?tab=api-keys).\n\nEnter the original `projectId` in **Project ID**. Leave **Project Type** on **Video** or select **Image** for a still. This workflow only reads the project.\n\nIf it is queued or rendering, retry this workflow later with the same ID. Open **Download result → Binary → data** when ready.\n\nMIT © Magic Hour AI. See `docs/Magic Hour workflow license.txt`.",
+        "height": 390,
+        "width": 650
       }
     }
   ],

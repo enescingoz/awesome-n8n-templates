@@ -15,7 +15,7 @@
     {
       "id": "2",
       "name": "Magic Hour",
-      "type": "@gladiator1st/n8n-nodes-magichour.magicHour",
+      "type": "@magichourhq/n8n-nodes-magichour.magicHour",
       "typeVersion": 1,
       "position": [
         250,
@@ -23,23 +23,15 @@
       ],
       "parameters": {
         "resource": "image",
-        "operation": "generate",
-        "imagePrompt": "A cobalt blue ceramic coffee mug on a plain cream studio background, clean ecommerce product photograph, no text.",
-        "imageModel": "flux-2-klein",
-        "imageResolution": "640px",
-        "imageCount": 1,
-        "imageAspectRatio": "1:1",
+        "operation": "generateImage",
+        "prompt": "A cobalt blue ceramic coffee mug on a plain cream studio background, clean ecommerce product photograph, no text.",
+        "options": {
+          "model": "flux-2-klein",
+          "resolution": "640px",
+          "aspectRatio": "1:1"
+        },
         "waitForCompletion": true,
-        "additionalOptions": {
-          "pollingInterval": 10,
-          "maxWaitTime": 600
-        }
-      },
-      "credentials": {
-        "magicHourApi": {
-          "id": "MAGIC_HOUR_CREDENTIAL_ID",
-          "name": "Magic Hour API"
-        }
+        "timeoutSeconds": 600
       }
     },
     {
@@ -63,7 +55,7 @@
             {
               "id": "status-complete",
               "leftValue": "={{ $json.status }}",
-              "rightValue": "complete",
+              "rightValue": "succeeded",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -85,7 +77,7 @@
         300
       ],
       "parameters": {
-        "url": "={{ $json.downloads[0].url }}",
+        "url": "={{ $json.outputUrl }}",
         "options": {
           "response": {
             "response": {
@@ -106,7 +98,7 @@
         500
       ],
       "parameters": {
-        "errorMessage": "={{ \"Generation is \" + $json.status + \". Keep project ID \" + $json.id + \" and resume with Get Details. Do not create another generation to retrieve it.\" }}"
+        "errorMessage": "={{ \"Generation is \" + $json.status + \". Keep project ID \" + $json.projectId + \" and use Project → Get Status. Do not submit another generation.\" }}"
       }
     },
     {
@@ -116,12 +108,12 @@
       "typeVersion": 1,
       "position": [
         100,
-        -60
+        -120
       ],
       "parameters": {
-        "content": "## Setup\n1. Install @gladiator1st/n8n-nodes-magichour.\n2. Select your Magic Hour API credential.\n3. Replace the sample prompt. Run manually.\n4. Download result returns binary `data`; connect it to Google Drive Upload or another storage node.\nGeneration uses Magic Hour credits. Do not enable automatic generation retries.\n\nUse a self-hosted n8n instance that allows community nodes. Cloud eligibility is unverified. Tested with n8n 2.37.10 and @gladiator1st/n8n-nodes-magichour 1.0.3. Magic Hour AI source: MIT; see docs/Magic Hour workflow license.txt.",
-        "height": 330,
-        "width": 550
+        "content": "## Generate a product image\nAsk an owner or admin to install the verified **Magic Hour** node (`@magichourhq/n8n-nodes-magichour`). Select a **Magic Hour API** credential with your [API key](https://magichour.ai/developer?tab=api-keys).\n\nEdit the sample prompt. One square 640px image uses credits. Auto Reload may charge your card.\n\nOpen **Download result → Binary → data**. If the run stops, use the project ID from the **Magic Hour** output or error in **Project → Get Status → Image**. Repeating generation can cost credits.\n\nMIT © Magic Hour AI. See `docs/Magic Hour workflow license.txt`.",
+        "height": 390,
+        "width": 650
       }
     }
   ],
