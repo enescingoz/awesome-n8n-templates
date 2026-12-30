@@ -1,0 +1,167 @@
+{
+  "name": "Electric Peace: order an Art QR code",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6f1c2a10-4b7e-4d7a-9a51-0e2f3c4d5a01",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "customer_email",
+              "value": "buyer@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "target_url",
+              "value": "https://example.com",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "prompt",
+              "value": "a cozy coffee shop at sunrise",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f1c2a10-4b7e-4d7a-9a51-0e2f3c4d5a02",
+      "name": "Order details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://electricpeace.xyz/api/v1/orders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"product_id\": \"art_qr\",\n  \"customer_email\": {{ JSON.stringify($json.customer_email) }},\n  \"target_url\": {{ JSON.stringify($json.target_url) }},\n  \"prompt\": {{ JSON.stringify($json.prompt) }}\n}",
+        "options": {}
+      },
+      "id": "6f1c2a10-4b7e-4d7a-9a51-0e2f3c4d5a03",
+      "name": "Create Electric Peace order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "order_id",
+              "value": "={{ $json.order_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "checkout_url",
+              "value": "={{ $json.checkout_url }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "status_url",
+              "value": "={{ $json.status_url }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "amount_usd",
+              "value": "={{ $json.amount_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "b5",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f1c2a10-4b7e-4d7a-9a51-0e2f3c4d5a04",
+      "name": "Checkout link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Order details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order details": {
+      "main": [
+        [
+          {
+            "node": "Create Electric Peace order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Electric Peace order": {
+      "main": [
+        [
+          {
+            "node": "Checkout link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
