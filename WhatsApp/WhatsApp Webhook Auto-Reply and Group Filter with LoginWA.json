@@ -1,0 +1,134 @@
+{
+  "name": "WhatsApp Webhook Auto-Reply and Group Filter with LoginWA",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WhatsApp Webhook Auto-Reply and Group Filter\n\nReceives incoming WhatsApp messages via webhook, ignores group chats (`@g.us`) and non-message events, and sends an automated reply using only built-in n8n nodes (Webhook + IF + HTTP Request). No community node install or self-hosted Baileys/Docker bridge required.\n\n### Setup (3 steps)\n1. Activate this workflow and copy the **Production URL** from the **LoginWA Webhook** node.\n2. Register that URL in **LoginWA Dashboard -> App -> Webhooks** (pair your WhatsApp number via QR or pairing code at https://loginwa.com/welcome).\n3. In **Reply via LoginWA**, replace `YOUR_LOGINWA_SECRET_KEY` with your API key (or switch Authentication to an n8n **Header Auth** credential with `Authorization: Bearer <key>`).\n\n### Notes\n- Passing `$json.body.data.from` directly supports both standard E.164 phone numbers and WhatsApp `@lid` sender IDs.\n- Replace the reply message expression with your own AI Agent, CRM lookup, or Google Sheets step.\n- Full guide: https://loginwa.com/blog/whatsapp-api-n8n-make-integration\n- Source repo: https://github.com/satuapps/loginwa-sdk/tree/main/examples/n8n-whatsapp-workflow\n\n*Note: LoginWA is a managed unofficial WhatsApp Web gateway (not Meta Cloud API) with a free tier of 100 messages/month.*",
+        "height": 520,
+        "width": 460,
+        "color": 4
+      },
+      "id": "1a2b3c4d-0000-4000-8000-000000000000",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "loginwa-incoming",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0001-4000-8000-000000000001",
+      "name": "LoginWA Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-event-incoming",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "message.incoming",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-not-group",
+              "leftValue": "={{ $json.body.data.from }}",
+              "rightValue": "@g.us",
+              "operator": {
+                "type": "string",
+                "operation": "notEndsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1a2b3c4d-0002-4000-8000-000000000002",
+      "name": "Only Direct Incoming Messages",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.loginwa.com/api/v1/messages/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_LOGINWA_SECRET_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $json.body.data.from, message: 'Hi! We received your message: ' + ($json.body.data.message || '') }) }}",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0003-4000-8000-000000000003",
+      "name": "Reply via LoginWA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "LoginWA Webhook": {
+      "main": [
+        [
+          {
+            "node": "Only Direct Incoming Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Direct Incoming Messages": {
+      "main": [
+        [
+          {
+            "node": "Reply via LoginWA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
