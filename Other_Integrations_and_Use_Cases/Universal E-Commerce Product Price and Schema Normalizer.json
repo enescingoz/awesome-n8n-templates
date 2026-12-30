@@ -1,0 +1,207 @@
+{
+  "name": "Universal E-Commerce Product Price & Schema Normalizer",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-ecom-1",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~universal-ecommerce-schema-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\n    \"https://woocommerce.com/products/woocommerce-subscriptions/\",\n    \"https://mountaincrestgardens.com/gasteraloe-flow/\",\n    \"https://www.ifixit.com/products/pro-tech-toolkit\",\n    \"https://www.adafruit.com/product/4295\"\n  ],\n  \"discoverFromSitemap\": false,\n  \"maxProducts\": 25,\n  \"includeImages\": true,\n  \"includeDescription\": true,\n  \"maxDescriptionChars\": 800,\n  \"concurrency\": 5,\n  \"timeoutMs\": 12000\n}",
+        "options": {}
+      },
+      "id": "http-apify-ecom-1",
+      "name": "Extract Normalized Product Schema (Apify CxgeyQ1JilYZVqgtM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ecom-ok-1",
+              "leftValue": "={{ Boolean($json.ok) && Boolean($json.isProduct) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-ecom-ok-1",
+      "name": "Product Schema Parsed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-ecom-name-1",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-brand-1",
+              "name": "brand",
+              "value": "={{ $json.brand || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-sku-1",
+              "name": "sku",
+              "value": "={{ $json.sku || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-price-1",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "set-ecom-currency-1",
+              "name": "currency",
+              "value": "={{ $json.currency || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-avail-1",
+              "name": "availability",
+              "value": "={{ $json.availability || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-platform-1",
+              "name": "platformHint",
+              "value": "={{ $json.platformHint || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-source-1",
+              "name": "extractionSource",
+              "value": "={{ $json.extractionSource || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "set-ecom-url-1",
+              "name": "canonicalUrl",
+              "value": "={{ $json.canonicalUrl || $json.finalUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-ecom-ok-1",
+      "name": "Format Normalized Product Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-ecom-err-1",
+              "name": "failedProductReport",
+              "value": "=URL: {{ $json.url }} | Status: {{ $json.statusCode || 'ERR' }} | Reason: {{ $json.skippedReason || $json.error || 'Non-product page' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-ecom-err-1",
+      "name": "Log 404 or Non-Product Page",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 380]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Extract Normalized Product Schema (Apify CxgeyQ1JilYZVqgtM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Normalized Product Schema (Apify CxgeyQ1JilYZVqgtM)": {
+      "main": [
+        [
+          {
+            "node": "Product Schema Parsed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Schema Parsed?": {
+      "main": [
+        [
+          {
+            "node": "Format Normalized Product Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log 404 or Non-Product Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "apifyActorId": "CxgeyQ1JilYZVqgtM",
+    "apifyActorSlug": "deliberate_gratitude_shj/universal-ecommerce-schema-api"
+  }
+}
