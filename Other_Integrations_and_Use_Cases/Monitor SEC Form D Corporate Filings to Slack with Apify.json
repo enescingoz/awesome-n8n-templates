@@ -1,0 +1,225 @@
+{
+  "name": "PublicData Labs — SEC Form D ($1M+) Operating-Company Alerts to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEC Form D ($1M+) Alerts -> Slack\n\n**Actor:** `publicdata-labs/sec-edgar-form-d-8k-monitor`\n**Pricing:** `$0.00` start + `$0.002/record` + `$0.003/record` (`enrichFormDXml: true`)\n\n### Setup (2 minutes)\n1. Set n8n environment variable `APIFY_TOKEN` (from Apify Console -> Settings -> Integrations).\n2. Optionally replace `userAgentContact` in the HTTP Request body with your org name & compliance email for SEC EDGAR Fair Access.\n3. Connect your Slack credential on the **Post Alert to Slack** node and update `channelId`.\n\n### Compliance Notice\nEntity & filing data ONLY — zero personal emails, phones, or home addresses. All records are provided AS IS from public-domain SEC EDGAR data; not affiliated with the U.S. SEC.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Setup & Compliance Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 13 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000002",
+      "name": "Weekday Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/publicdata-labs~sec-edgar-form-d-8k-monitor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_TOKEN}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"forms\": [\"D\", \"D/A\"],\n  \"excludePooledFunds\": true,\n  \"enrichFormDXml\": true,\n  \"minOfferingAmountUsd\": 1000000,\n  \"maxItems\": 50,\n  \"userAgentContact\": \"YourOrgName compliance@yourdomain.com\"\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000003",
+      "name": "Run SEC Form D Monitor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        40,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-value-1m",
+              "leftValue": "={{ Number($json.estimatedValueUsd || 0) }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "cond-canonical-url",
+              "leftValue": "={{ String($json.canonicalUrl || '') }}",
+              "rightValue": "https://www.sec.gov/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000004",
+      "name": "Filter Offerings >= $1,000,000",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fmtUsd = (val) => {\n  if (val === null || val === undefined || Number.isNaN(Number(val))) return 'Undisclosed';\n  return '$' + Number(val).toLocaleString('en-US', { maximumFractionDigits: 0 });\n};\n\nreturn $input.all().map(({ json }) => {\n  const d = json.details || {};\n  const loc = json.location || {};\n  const cityState = [loc.city, loc.state].filter(Boolean).join(', ') || 'US';\n  const formLabel = d.form || 'D';\n  const industry = d.industryGroupType || 'Operating Company';\n  const sold = fmtUsd(d.totalAmountSoldUsd ?? json.estimatedValueUsd);\n  const offering = fmtUsd(d.totalOfferingAmountUsd);\n  const exemptions = Array.isArray(d.federalExemptions) && d.federalExemptions.length\n    ? d.federalExemptions.join(', ')\n    : 'Reg D';\n  const investors = d.totalInvestorsCount !== null && d.totalInvestorsCount !== undefined\n    ? String(d.totalInvestorsCount)\n    : 'N/A';\n\n  const slackText = [\n    `*SEC Form ${formLabel} Alert ($1M+): ${json.entityName || 'Unknown Issuer'}* (${cityState})`,\n    `• *Industry:* ${industry} | *Exemptions:* ${exemptions}`,\n    `• *Amount Sold:* ${sold} | *Total Offering:* ${offering} | *Investors:* ${investors}`,\n    `• *Filing Date:* ${json.publishedDate || d.filingDate || 'N/A'} | *CIK:* ${d.cik || 'N/A'}`,\n    `• *Summary:* ${json.summary || 'N/A'}`,\n    `• *Official SEC Filing:* <${json.canonicalUrl}|Verify on SEC.gov>`,\n    `_Entity data only (no personal emails/phones). Provided AS IS from public-domain SEC EDGAR data for informational purposes only — not legal, financial, or investment advice. Independent tool not affiliated with the U.S. SEC._`\n  ].join('\\n');\n\n  return {\n    json: {\n      recordId: json.recordId,\n      entityName: json.entityName,\n      estimatedValueUsd: json.estimatedValueUsd,\n      canonicalUrl: json.canonicalUrl,\n      slackText\n    }\n  };\n});"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000005",
+      "name": "Format Slack Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0000000000",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000006",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        140
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot Credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekday Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run SEC Form D Monitor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SEC Form D Monitor (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Offerings >= $1,000,000",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Offerings >= $1,000,000": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1a2b3c4d-1111-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "publicdata-labs"
+    },
+    {
+      "name": "sec-edgar"
+    },
+    {
+      "name": "slack"
+    }
+  ]
+}
