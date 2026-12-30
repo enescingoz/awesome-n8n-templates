@@ -1,0 +1,87 @@
+{
+  "name": "Kling 4.5 and Seedance 2.5 AI Video Automation with AIComing",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-aicoming",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "complete",
+        "chatModel": "deepseek-v4.1-flash",
+        "systemPrompt": "Write one concise, cinematic 5-second AI video generation prompt describing camera motion, lighting, and subject. Return only the prompt text.",
+        "userMessage": "A sunlit ceramic studio with warm morning mist and gentle dolly-in camera movement."
+      },
+      "id": "aicoming-prompt-writer",
+      "name": "AIComing · Write Video Prompt",
+      "type": "n8n-nodes-aicoming.aicoming",
+      "typeVersion": 1,
+      "position": [470, 300],
+      "credentials": {
+        "aicomingApi": {
+          "id": "replace-with-credential-id",
+          "name": "AIComing API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "videoModel": "seedance-2.5",
+        "prompt": "={{ $json.content }}",
+        "resolution": "720p",
+        "seconds": 5,
+        "aspectRatio": "16:9",
+        "waitForCompletion": true,
+        "pollIntervalSeconds": 4,
+        "maxWaitSeconds": 600,
+        "downloadBinary": true,
+        "binaryPropertyName": "data"
+      },
+      "id": "aicoming-video-generator",
+      "name": "AIComing · Generate Video",
+      "type": "n8n-nodes-aicoming.aicoming",
+      "typeVersion": 1,
+      "position": [740, 300],
+      "credentials": {
+        "aicomingApi": {
+          "id": "replace-with-credential-id",
+          "name": "AIComing API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "AIComing · Write Video Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AIComing · Write Video Prompt": {
+      "main": [
+        [
+          {
+            "node": "AIComing · Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

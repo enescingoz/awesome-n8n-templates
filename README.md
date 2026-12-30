@@ -516,6 +516,7 @@ This is the largest category with 17 AI and LLM templates for n8n. Templates inc
 | JevModel System One Decision Triage Routing | Classifies support tickets from a webhook and routes them to escalation, billing, engineering, or manual review. | Support/AI Routing | [Link to Template](OpenAI_and_LLMs/JevModel%20System%20One%20Decision%20Triage%20Routing.json) |
 | Recover a GPT Image task by trace ID | Recovers the status and any available result for the existing image request using its original trace ID. Requires the GPT Image community node. | AI/Creative Operations | [Link to Template](OpenAI_and_LLMs/Recover%20a%20GPT%20Image%20task%20by%20trace%20ID.json) |
 | Check vision, tools and token limits before using a DarkAPI model | Check whether a model supports a screenshot task or a text-only task using the public catalog. No model calls or credentials required. | Engineering | [Link to Template](OpenAI_and_LLMs/Check%20vision%2C%20tools%20and%20token%20limits%20before%20using%20a%20DarkAPI%20model.json) |
+| Kling 4.5 and Seedance 2.5 AI Video Automation with AIComing | Generates a cinematic video prompt with DeepSeek V4.1 Flash, submits an async Seedance 2.5 / Kling 4.5 video job via `n8n-nodes-aicoming`, polls for free, and downloads the MP4 binary. | Content Creation/AI/Video | [Link to Template](OpenAI_and_LLMs/Kling%204.5%20and%20Seedance%202.5%20AI%20Video%20Automation%20with%20AIComing.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
