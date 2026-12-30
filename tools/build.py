@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from labels import COPY, CTA, NAMES, TOPICS, TRIGGERS
-from pages import REF, render_pages
+from pages import EXAMPLES, REF, render_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/enescingoz/awesome-n8n-templates"
@@ -77,6 +77,7 @@ def inventory():
             page=f"{SITE}/tasks/{topic}.html#workflow-{topic}-{Path(path).stem}",
             nodes=len(nodes),
             types=kinds,
+            credential_types=sorted({key for n in nodes for key in (n.get("credentials") or {})}),
             url=RAW + path,
             triggers=[t for t in TRIGGERS if t in starts] or ["other"],
         )
@@ -170,11 +171,17 @@ def readme(lang, groups, translations):
             "",
             "Use **Ctrl+F** or **⌘F** to find Gmail, Google Sheets, OpenAI, Telegram, Slack or another service. Select a title to open its JSON export. Node counts exclude sticky notes.",
             "",
-            "**Three starting points**",
+            "### Which n8n template should I try first?",
             "",
-            "- [Check duplicate rows before a Sheets import](workflows/data-sync/guard-row-keys-and-conflicting-duplicates-before-google-sheets-import.json)",
-            "- [Label Gmail messages with AI](workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)",
-            "- [Send an RSS digest to Telegram](workflows/research/rss-to-telegram-digest.json)",
+            "Choose a template by the accounts you already have. Each link opens the workflow JSON.",
+            "",
+            "| Example | What you need | First test |",
+            "|---|---|---|",
+            *[f"| [{name}]({path}) | {setup} | {test} |" for path, name, setup, test in EXAMPLES],
+            "",
+            "### Browse all categories",
+            "",
+            f"[Compare setup requirements]({SITE}/#examples) or browse [AI agents]({SITE}/tasks/ai-agents.html), [RAG chatbots]({SITE}/tasks/knowledge-search.html) and [email workflows]({SITE}/tasks/email.html).",
             "",
         ]
     else:
@@ -300,8 +307,9 @@ def build(date):
         "## Find a workflow",
         "",
         f"- [Searchable catalog]({SITE}/) and [sitemap]({SITE}/sitemap.xml)",
+        f"- [First workflow examples]({SITE}/#examples) with setup requirements and expected results.",
         f"- [Full catalog]({REPO}): workflow titles, descriptions, triggers, node counts and import instructions.",
-        f"- [JSON Lines]({RAW}docs/catalog.jsonl): one record per workflow with node types, triggers, a page permalink and a raw JSON URL.",
+        f"- [JSON Lines]({RAW}docs/catalog.jsonl): one record per workflow with node types, credential types referenced in the export (possibly incomplete), triggers, a page permalink and a raw JSON URL.",
         f"- [CSV]({RAW}workflows/catalog.csv): paths, titles and descriptions.",
         f"- [Path changes]({RAW}workflows/paths.csv): old paths mapped to current files.",
         "",
@@ -337,7 +345,10 @@ def verify_catalog(outputs):
         content = outputs[filename]
         anchors = set(re.findall(r'<a id="([^"]+)"', content))
         paths = []
-        for line in content.splitlines():
+        catalog = content.split("<!-- catalog-tables -->", 1)[1].split(
+            "<!-- /catalog-tables -->", 1
+        )[0]
+        for line in catalog.splitlines():
             if line.startswith("| [") and ".json)" in line:
                 link = re.search(r"\]\(([^)]+\.json)\)", line)
                 if not link or line.count("|") != 5:

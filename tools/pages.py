@@ -121,6 +121,27 @@ GUIDES = {
 }
 
 
+EXAMPLES = [
+    (
+        "workflows/data-sync/guard-row-keys-and-conflicting-duplicates-before-google-sheets-import.json",
+        "Check for duplicates before a Google Sheets import",
+        "Only n8n. The sample rows are built in.",
+        "Run manually. Three rows should become two. The demo does not write to Sheets.",
+    ),
+    (
+        "workflows/research/rss-to-telegram-digest.json",
+        "Send Hacker News posts to Telegram",
+        "A Telegram bot and a test chat ID",
+        "Replace the sample chat ID. Run RSS Read and Limit to preview up to five posts. Add a Schedule Trigger before RSS Read for recurring delivery.",
+    ),
+    (
+        "workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json",
+        "Label Gmail messages with AI",
+        "Gmail OAuth, an OpenAI API key and matching Gmail labels",
+        "Use a test mailbox. Check the suggested labels before enabling the final step that changes the message.",
+    ),
+]
+
 REF = "https://n8n.partnerlinks.io/h1pwwf5m4toe"
 NOTE = "<small>* Referral link — this project receives a commission on eligible purchases.</small>"
 
@@ -150,19 +171,35 @@ def render_pages(groups, entries, date, repo, site):
         items = []
         for row in rows:
             title = escape(row["title"])
-            tags = escape(" ".join(row["types"]))
             starts = " / ".join(row["triggers"])
             url = f'{repo}/blob/main/{row["path"]}'
+            credentials = ", ".join(map(escape, row["credential_types"])) or "None listed"
+            checks = []
+            if row["triggers"] == ["other"]:
+                checks.append("No recognized active trigger. Check how the workflow starts.")
+            if "n8n-nodes-base.httpRequest" in row["types"]:
+                checks.append("Check HTTP destinations and authentication.")
+            if "n8n-nodes-base.executeCommand" in row["types"]:
+                checks.append("Review shell commands and host permissions.")
+            if "n8n-nodes-base.code" in row["types"]:
+                checks.append("Inspect the Code nodes before running.")
+            details = (
+                "<details><summary>Setup and node types</summary>"
+                f"<p>Credential types in this export: <code>{credentials}</code>. "
+                "Other accounts or API keys may still be needed.</p>"
+                + (f'<p>{" ".join(checks)}</p>' if checks else "")
+                + f'<p>Node types: <code>{escape(", ".join(row["types"]))}</code></p></details>'
+            )
             items.append(
-                f'<article id="{row["page"].split("#")[1]}" data-types="{tags}"><h3><a href="{url}">{title}</a></h3>'
+                f'<article id="{row["page"].split("#")[1]}"><h3><a href="{url}">{title}</a></h3>'
                 f'<p>{escape(row["description"])}</p><small>{starts} · {row["nodes"]} nodes · '
-                f'<a href="{row["url"]}" aria-label="Raw JSON for {title}">Raw JSON</a> · <a href="{row["page"]}" aria-label="Permalink for {title}">Permalink</a></small></article>'
+                f'<a href="{row["url"]}" aria-label="Raw JSON for {title}">Raw JSON</a> · <a href="{row["page"]}" aria-label="Permalink for {title}">Permalink</a></small>{details}</article>'
             )
         return "\n".join(items)
 
     search = """<div id="filter" hidden>
 <label for="query">Search workflows</label>
-<input type="search" id="query" placeholder="Try Telegram or invoices" autocomplete="off">
+<input type="search" id="query" placeholder="Search apps, tasks or credential types" autocomplete="off">
 <label for="trigger">Trigger</label>
 <select id="trigger"><option value="">All triggers</option>"""
     kinds = sorted({t for r in entries for t in r["triggers"]})
@@ -197,6 +234,10 @@ def render_pages(groups, entries, date, repo, site):
                 + "".join(links)
                 + "</p></details>"
             )
+        trigger_counts = [(t, sum(t in r["triggers"] for r in rows)) for t in kinds if t != "other"]
+        breakdown = " · ".join(f"{t.capitalize()} ({n})" for t, n in trigger_counts if n)
+        if breakdown:
+            context += f"<p><strong>Triggers in this collection</strong> · {breakdown}</p>"
         path = f"docs/{section}/{slug}.md"
         body = f"""<nav class="breadcrumb"><a href="{site}/">All workflows</a> / {label}</nav>
 <h1>{label} workflows for n8n</h1>
@@ -232,15 +273,24 @@ def render_pages(groups, entries, date, repo, site):
         f'<p>{TOPICS[k]} <a href="{site}/tasks/{k}.html">{names[k]} guide</a></p>\n{listing(rows)}\n<a href="#browse">Back to search</a></section>'
         for k, rows in groups.items()
     )
+    by_path = {r["path"]: r for r in entries}
+    examples = "".join(
+        f'<li><a href="{by_path[path]["page"]}">{escape(name)}</a> · {by_path[path]["nodes"]} nodes'
+        f'<p>{escape(setup.rstrip("."))}. {escape(test)}</p></li>'
+        for path, name, setup, test in EXAMPLES
+    )
     summary = f"Search {len(entries)} free n8n workflow templates by app, task or trigger. Download JSON to label Gmail messages, check Google Sheets data or send Telegram digests."
-    body = f"""<h1>Awesome n8n Templates</h1>
+    body = f"""<h1>Free n8n workflow templates</h1>
 <p>{summary}</p>
-<p>Curated by <a href="https://github.com/enescingoz">Enes Cingoz</a> · Updated <time>{date}</time> · <a href="#import">Import guide</a> · <a href="{site}/catalog.jsonl">JSON Lines</a></p>
+<p>Curated by <a href="https://github.com/enescingoz">Enes Cingoz</a> · Updated <time>{date}</time> · <a href="#examples">Starter examples</a> · <a href="#import">Import guide</a> · <a href="{site}/catalog.jsonl">JSON Lines</a></p>
 <h2 id="browse">Find a workflow</h2>
 {search}
 <p class="directory">{topics}</p>
 <details><summary>Browse by app or integration</summary><p class="directory">{"".join(nav)}</p>
 <p>These views overlap. A workflow that reads Gmail and writes to Sheets appears under both apps.</p></details>
+<h2 id="examples">Which n8n workflow can I try without API keys?</h2>
+<p>Start with the duplicate checker. It runs on sample data inside n8n. The other two examples connect to external services.</p>
+<ul>{examples}</ul>
 {guide}
 <h2>Can I run these workflows for free?</h2>
 <p>The files are free to download. You can self-host n8n. Some integrations require paid APIs, community nodes or a particular version of n8n.</p>

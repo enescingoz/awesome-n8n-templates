@@ -9,7 +9,9 @@
     const link = section.id && document.querySelector('a[href="#' + section.id + '"]');
     const items = Array.from(section.querySelectorAll('article'), article => ({
       article,
-      terms: [topic, article.textContent, article.dataset.types].join(' ').toLowerCase(),
+      terms: [topic, article.querySelector('h3').textContent,
+        article.querySelector('p').textContent, article.querySelector('small').textContent,
+        ...Array.from(article.querySelectorAll('details code'), code => code.textContent)].join(' ').toLowerCase(),
       triggers: article.querySelector('small').textContent.split(' · ')[0].split(' / ')
     }));
     return {section, link, items};

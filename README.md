@@ -52,11 +52,19 @@
 
 Use **Ctrl+F** or **⌘F** to find Gmail, Google Sheets, OpenAI, Telegram, Slack or another service. Select a title to open its JSON export. Node counts exclude sticky notes.
 
-**Three starting points**
+### Which n8n template should I try first?
 
-- [Check duplicate rows before a Sheets import](workflows/data-sync/guard-row-keys-and-conflicting-duplicates-before-google-sheets-import.json)
-- [Label Gmail messages with AI](workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)
-- [Send an RSS digest to Telegram](workflows/research/rss-to-telegram-digest.json)
+Choose a template by the accounts you already have. Each link opens the workflow JSON.
+
+| Example | What you need | First test |
+|---|---|---|
+| [Check for duplicates before a Google Sheets import](workflows/data-sync/guard-row-keys-and-conflicting-duplicates-before-google-sheets-import.json) | Only n8n. The sample rows are built in. | Run manually. Three rows should become two. The demo does not write to Sheets. |
+| [Send Hacker News posts to Telegram](workflows/research/rss-to-telegram-digest.json) | A Telegram bot and a test chat ID | Replace the sample chat ID. Run RSS Read and Limit to preview up to five posts. Add a Schedule Trigger before RSS Read for recurring delivery. |
+| [Label Gmail messages with AI](workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json) | Gmail OAuth, an OpenAI API key and matching Gmail labels | Use a test mailbox. Check the suggested labels before enabling the final step that changes the message. |
+
+### Browse all categories
+
+[Compare setup requirements](https://enescingoz.github.io/awesome-n8n-templates/#examples) or browse [AI agents](https://enescingoz.github.io/awesome-n8n-templates/tasks/ai-agents.html), [RAG chatbots](https://enescingoz.github.io/awesome-n8n-templates/tasks/knowledge-search.html) and [email workflows](https://enescingoz.github.io/awesome-n8n-templates/tasks/email.html).
 
 | Category | Workflows | Description |
 |---|---|---|
