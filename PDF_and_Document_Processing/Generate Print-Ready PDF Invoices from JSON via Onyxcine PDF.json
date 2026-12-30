@@ -1,0 +1,48 @@
+{
+  "name": "Onyxcine PDF: Webhook / Stripe Order to Tax Invoice PDF",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-pdf-trigger",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://onyxcine.com/api/v1/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.ONYXCINE_PDF_API_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: 'invoice', data: { brandName: $json.brandName || 'Northstar Creative LLC', invoiceNumber: $json.invoiceNumber || 'INV-2026-001', issueDate: $now.toISODate(), dueDate: $now.plus({ days: 14 }).toISODate(), currency: '$', from: $json.from || 'Northstar LLC', to: $json.customerName + '\\n' + $json.customerEmail, items: $json.items || [{ description: 'SaaS Subscription', qty: 1, unitPrice: 99 }], taxRate: $json.taxRate || 0 } }) }}",
+        "options": {
+          "response": {
+            "response": { "responseFormat": "file", "outputPropertyName": "invoicePdf" }
+          }
+        }
+      },
+      "id": "render-invoice-pdf",
+      "name": "Render Invoice PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 260]
+    }
+  ],
+  "connections": {
+    "Order Webhook": {
+      "main": [[{ "node": "Render Invoice PDF", "type": "main", "index": 0 }]]
+    }
+  }
+}
