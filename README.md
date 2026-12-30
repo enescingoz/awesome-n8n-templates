@@ -633,6 +633,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
+| [Monitor Newly Funded US Startups via SEC EDGAR Form D to Google Sheets and Slack](workflows/finance/monitor-newly-funded-us-startups-via-sec-edgar-form-d.json) | Daily scheduled workflow that pulls newly filed SEC EDGAR Form D startup funding rounds (with XML offering amounts, industry group, and location), filters raises >= $1M, logs them to Google Sheets, and posts Slack alerts. | Schedule | 5 |
 | [AI Crew to Automate Fundamental Stock Analysis - Q&amp;A Workflow](workflows/finance/ai-crew-to-automate-fundamental-stock-analysis-q-a-workflow.json) | Uses a multi-agent "crew" to perform fundamental stock analysis and answer follow-up questions, combining financial data retrieval with AI-driven insights. | Manual, Webhook | 14 |
 | [AI-Powered RAG Workflow For Stock Earnings Report Analysis](workflows/finance/ai-powered-rag-workflow-for-stock-earnings-report-analysis.json) | Stock earnings report analysis with RAG. | Manual | 15 |
 | [Analyze tradingview.com charts with Chrome extension, N8N and OpenAI](workflows/finance/analyze-tradingview-com-charts-with-chrome-extension-n8n-and-openai.json) | Analyzes TradingView charts using a Chrome extension, n8n, and OpenAI for automated insights. | Webhook | 3 |
