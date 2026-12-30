@@ -1,0 +1,235 @@
+{
+  "name": "Perspective API Shutdown (2026-12-31) Zero-Key Migration Gate",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Google Perspective API Shutdown Migration (Zero-Key)\n\nReplaces `commentanalyzer.googleapis.com` `analyzeComment` payloads ahead of the Dec 31, 2026 shutdown.\n\n- **Zero API keys required**: deterministic local pre-filter + 300s video duration breaker.\n- **Output**: Perspective-compatible `attributeScores.<ATTR>.summaryScore.value` + `verdict` (`BLOCK` / `REVIEW` / `ALLOW`).\n- **Stdio MCP**: `npx -y github:ldc861117/jev-perspective-video-safety-gate-mcp`\n- **Glama**: https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp",
+        "height": 240,
+        "width": 460
+      },
+      "id": "sticky-note-overview",
+      "name": "Migration Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "perspective-migration-gate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-ingest",
+      "name": "Incoming Moderation Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ],
+      "webhookId": "perspective-migration-gate"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\nconst payload = input.body ?? input;\nconst rawItems = Array.isArray(payload.items) ? payload.items : [payload];\n\nconst BLOCK_PATTERNS = [\n  { attr: 'SPAM', re: /(https?:\\/\\/[^\\s]+.*(claim|bonus|airdrop|free-gift)|telegram\\.me\\/|wa\\.me\\/|dm me on)/i, weight: 0.94 },\n  { attr: 'THREAT', re: /\b(kill you|bomb threat|shoot up|i will hurt)\b/i, weight: 0.95 },\n  { attr: 'SELF_HARM', re: /\b(kill myself|end my life|self-harm guide)\b/i, weight: 0.96 },\n  { attr: 'SEVERE_TOXICITY', re: /\b(die in a fire|subhuman)\b/i, weight: 0.92 }\n];\n\nreturn rawItems.map((it, idx) => {\n  const text = String(it.text ?? it.comment?.text ?? '').trim();\n  const durationSeconds = typeof it.durationSeconds === 'number' ? it.durationSeconds : null;\n  const durationExceeded = durationSeconds !== null && durationSeconds > 300;\n\n  const scores = {\n    TOXICITY: 0.05,\n    SEVERE_TOXICITY: 0.01,\n    IDENTITY_ATTACK: 0.02,\n    INSULT: 0.03,\n    PROFANITY: 0.02,\n    THREAT: 0.01,\n    SEXUALLY_EXPLICIT: 0.01,\n    SELF_HARM: 0.01,\n    SPAM: 0.04\n  };\n\n  for (const rule of BLOCK_PATTERNS) {\n    if (rule.re.test(text)) {\n      scores[rule.attr] = Math.max(scores[rule.attr], rule.weight);\n      scores.TOXICITY = Math.max(scores.TOXICITY, rule.weight * 0.92);\n    }\n  }\n\n  const upperRatio = text.length >= 12 ? (text.replace(/[^A-Z]/g, '').length / text.length) : 0;\n  if (upperRatio > 0.75) {\n    scores.INSULT = Math.max(scores.INSULT, 0.62);\n    scores.TOXICITY = Math.max(scores.TOXICITY, 0.65);\n  }\n\n  const maxScore = Math.max(...Object.values(scores));\n  let verdict = 'ALLOW';\n  let triggerStage2 = false;\n  if (durationExceeded) {\n    verdict = 'REVIEW';\n    triggerStage2 = true;\n  } else if (maxScore >= 0.9) {\n    verdict = 'BLOCK';\n  } else if (maxScore >= 0.55) {\n    verdict = 'REVIEW';\n    triggerStage2 = true;\n  }\n\n  const attributeScores = {};\n  for (const [k, v] of Object.entries(scores)) {\n    attributeScores[k] = { summaryScore: { value: Number(v.toFixed(4)), type: 'PROBABILITY' } };\n  }\n\n  return {\n    json: {\n      id: it.id ?? `evt-${idx + 1}`,\n      mode: 'deterministic_local',\n      zeroKey: true,\n      durationExceeded,\n      verdict,\n      triggerStage2,\n      attributeScores,\n      mcpStdio: 'npx -y github:ldc861117/jev-perspective-video-safety-gate-mcp',\n      glamaUrl: 'https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp'\n    }\n  };\n});"
+      },
+      "id": "code-perspective-gate",
+      "name": "Perspective-Compat Local Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "rightValue": "BLOCK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BLOCK"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "rightValue": "REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "REVIEW"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "rightValue": "ALLOW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ALLOW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-verdict",
+      "name": "Route by Verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-block",
+      "name": "Respond BLOCK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-review",
+      "name": "Respond REVIEW",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-allow",
+      "name": "Respond ALLOW",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Incoming Moderation Webhook": {
+      "main": [
+        [
+          {
+            "node": "Perspective-Compat Local Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perspective-Compat Local Gate": {
+      "main": [
+        [
+          {
+            "node": "Route by Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond BLOCK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond ALLOW",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
