@@ -1,0 +1,159 @@
+{
+  "name": "B2B Lead Contact, Role Email & Social Profile Enrichment",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-b2b-1",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~b2b-contact-social-extractor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\n    \"apify.com\",\n    \"hubspot.com\",\n    \"basecamp.com\",\n    \"ycombinator.com\",\n    \"resend.com\"\n  ],\n  \"maxDomains\": 50,\n  \"maxPagesPerDomain\": 4,\n  \"includeSubpages\": true,\n  \"includeStructuredData\": true,\n  \"includeDetailedMatches\": false,\n  \"concurrency\": 4,\n  \"timeoutMs\": 8000\n}",
+        "options": {}
+      },
+      "id": "http-apify-b2b-1",
+      "name": "Run B2B Contact Extractor (Apify KcK0HeoGaOza1Jb5Q)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-b2b-has-contact-1",
+              "leftValue": "={{ Boolean($json.primaryEmail) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-b2b-email-1",
+      "name": "Has Direct Email Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-b2b-crm-1",
+              "name": "crmEnrichedLead",
+              "value": "=Company: {{ $json.companyName || $json.domain }} | Primary Email: {{ $json.primaryEmail }} | Role Emails: {{ ($json.roleEmails || []).join(', ') }} | Personal Emails: {{ ($json.personalEmails || []).join(', ') }} | Phones: {{ ($json.phones || []).join(', ') || 'None' }} | LinkedIn: {{ $json.linkedinUrl || 'None' }} | X: {{ $json.twitterUrl || 'None' }} | HQ: {{ ($json.structuredData && $json.structuredData.address) ? $json.structuredData.address.formatted : 'Unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-b2b-crm-1",
+      "name": "Format CRM Contact Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-b2b-social-1",
+              "name": "socialOnlyLead",
+              "value": "=No public email on {{ $json.domain }} (Reachable: {{ $json.reachable }}) — LinkedIn: {{ $json.linkedinUrl || 'None' }} | X: {{ $json.twitterUrl || 'None' }} | Phones: {{ ($json.phones || []).join(', ') || 'None' }} | Social Count: {{ $json.socialLinksCount }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-b2b-social-1",
+      "name": "Route to Social / Phone Outreach",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 380]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run B2B Contact Extractor (Apify KcK0HeoGaOza1Jb5Q)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run B2B Contact Extractor (Apify KcK0HeoGaOza1Jb5Q)": {
+      "main": [
+        [
+          {
+            "node": "Has Direct Email Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Direct Email Lead?": {
+      "main": [
+        [
+          {
+            "node": "Format CRM Contact Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route to Social / Phone Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "apifyActorId": "KcK0HeoGaOza1Jb5Q",
+    "apifyActorSlug": "deliberate_gratitude_shj/b2b-contact-social-extractor"
+  }
+}
