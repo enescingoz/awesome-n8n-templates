@@ -58,6 +58,7 @@
   - [WhatsApp](#how-do-i-build-whatsapp-chatbots-with-n8n)
   - [Instagram, Twitter, Social Media](#what-are-the-best-n8n-templates-for-social-media-automation)
   - [Other Integrations & Use Cases](#what-other-n8n-integration-templates-are-available)
+  - [HR & Recruitment](#hr--recruitment)
   - [Forms & Surveys](#how-do-i-automate-forms-and-surveys-with-n8n)
   - [AI Research, RAG, and Data Analysis](#what-n8n-templates-exist-for-ai-research-rag-and-data-analysis)
   - [Other](#other)
@@ -119,7 +120,7 @@ All automation templates in this repository were found online and are uploaded h
 
 ### What n8n templates are available for Gmail and email automation?
 
-This collection includes 9 email automation templates for n8n covering Gmail, Outlook, and IMAP. Templates range from AI-powered email labeling and categorization with OpenAI to phishing detection, auto-reply drafting, and daily financial news delivery. Ideal for operations, security, and executive teams looking to streamline email management.
+This collection includes 29 email automation templates for n8n covering Gmail, Outlook, and IMAP. Templates range from AI-powered email labeling and categorization with OpenAI to phishing detection, auto-reply drafting, and daily financial news delivery. Ideal for operations, security, and executive teams looking to streamline email management.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -160,7 +161,7 @@ This collection includes 9 email automation templates for n8n covering Gmail, Ou
 
 ### How can I automate Telegram bots with n8n?
 
-Explore 20 Telegram automation templates for n8n, including AI chatbots with LangChain and OpenAI, voice-to-text translation across 55 languages, PDF chat functionality, image analysis bots, and Spotify integration. These templates cover support, marketing, and content moderation use cases for Telegram.
+Explore 33 Telegram automation templates for n8n, including AI chatbots with LangChain and OpenAI, voice-to-text translation across 55 languages, PDF chat functionality, image analysis bots, and Spotify integration. These templates cover support, marketing, and content moderation use cases for Telegram.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -205,7 +206,7 @@ Explore 20 Telegram automation templates for n8n, including AI chatbots with Lan
 
 ### What are the best n8n templates for Google Drive and Google Sheets?
 
-Browse 18 Google Drive and Google Sheets automation templates for n8n. Includes RAG chatbots for company documents, OpenAI model fine-tuning pipelines, automated background removal, lead qualification and routing, applicant screening for HR, and document summarization workflows. Perfect for operations, sales, marketing, and engineering teams.
+Browse 43 Google Drive and Google Sheets automation templates for n8n. Includes RAG chatbots for company documents, OpenAI model fine-tuning pipelines, automated background removal, lead qualification and routing, applicant screening for HR, and document summarization workflows. Perfect for operations, sales, marketing, and engineering teams.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -332,7 +333,7 @@ This section contains 4 Discord automation templates for n8n. Build an AI-powere
 
 ### What are the best n8n database and storage automation templates?
 
-Find 5 database and storage automation templates for n8n. Chat with PostgreSQL using natural language, generate SQL queries from schema with AI, get intelligent movie recommendations from MongoDB, manage Supabase vector embeddings, or query SQLite databases through a LangChain AI agent.
+Find 8 database and storage automation templates for n8n. Chat with PostgreSQL using natural language, generate SQL queries from schema with AI, get intelligent movie recommendations from MongoDB, manage Supabase vector embeddings, or query SQLite databases through a LangChain AI agent.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -351,7 +352,7 @@ Find 5 database and storage automation templates for n8n. Chat with PostgreSQL u
 
 ### What n8n templates are available for DevOps and server automation?
 
-This section includes 9 DevOps and reliability templates for n8n, including a local check for empty or malformed workflow outputs with an optional count-only monitoring receipt. Audit a public page and build an implementation acceptance pack, trigger Linux system updates via authenticated webhooks over SSH, control Docker Compose services remotely, watch disk usage across mountpoints, diagnose failed n8n execution JSON without connecting to a live instance, find active workflows that stopped running altogether, or get a Telegram alert only when a site's up/down state changes.
+This section includes 33 DevOps and reliability templates for n8n, including a local check for empty or malformed workflow outputs with an optional count-only monitoring receipt. Audit a public page and build an implementation acceptance pack, trigger Linux system updates via authenticated webhooks over SSH, control Docker Compose services remotely, watch disk usage across mountpoints, diagnose failed n8n execution JSON without connecting to a live instance, find active workflows that stopped running altogether, or get a Telegram alert only when a site's up/down state changes.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -395,7 +396,7 @@ This section includes 9 DevOps and reliability templates for n8n, including a lo
 
 ### How do I automate Airtable with n8n?
 
-Browse 5 Airtable automation templates for n8n. Automate project management and meeting follow-ups with Fireflies transcripts, chat with Airtable data using AI agents, integrate with Obsidian Notes, process job applications with AI-powered resume parsing, or connect HubSpot Chat with OpenAI and Airtable for customer support.
+Browse 6 Airtable automation templates for n8n. Automate project management and meeting follow-ups with Fireflies transcripts, chat with Airtable data using AI agents, integrate with Obsidian Notes, process job applications with AI-powered resume parsing, or connect HubSpot Chat with OpenAI and Airtable for customer support.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -412,7 +413,7 @@ Browse 5 Airtable automation templates for n8n. Automate project management and 
 
 ### What are the best n8n templates for Notion?
 
-Discover 10 Notion automation templates for n8n. Store positive feedback from Typeform with sentiment analysis, analyze Hugging Face research papers, run competitor research with AI agents, automate LinkedIn outreach, build custom AI assistants for your Notion databases, create knowledge base chatbots, and integrate with Pinecone and Supabase vector stores.
+Discover 11 Notion automation templates for n8n. Store positive feedback from Typeform with sentiment analysis, analyze Hugging Face research papers, run competitor research with AI agents, automate LinkedIn outreach, build custom AI assistants for your Notion databases, create knowledge base chatbots, and integrate with Pinecone and Supabase vector stores.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -434,7 +435,7 @@ Discover 10 Notion automation templates for n8n. Store positive feedback from Ty
 
 ### How can I automate Slack with n8n?
 
-Explore 9 Slack automation templates for n8n. Monitor RSS feeds with AI-powered summaries, build Slack bots using Google Gemini, automate customer support ticketing with Linear, enhance security operations with Qualys integration, enrich Pipedrive CRM data, create IT knowledge base chatbots, track sentiment on support issues, and manage certificates via Venafi Cloud.
+Explore 25 Slack automation templates for n8n. Monitor RSS feeds with AI-powered summaries, build Slack bots using Google Gemini, automate customer support ticketing with Linear, enhance security operations with Qualys integration, enrich Pipedrive CRM data, create IT knowledge base chatbots, track sentiment on support issues, and manage certificates via Venafi Cloud.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -470,7 +471,7 @@ Explore 9 Slack automation templates for n8n. Monitor RSS feeds with AI-powered 
 
 ### What n8n templates are available for OpenAI, LLMs, and AI agents?
 
-This is the largest category with 17 AI and LLM templates for n8n. Templates include advanced AI agent demos, web scraping agents, stock analysis crews, customer feedback sentiment analysis, AI-powered lead management with ERPNext, fitness coaching via Strava, candidate shortlisting for HR, RAG pipelines for email and stock reports, social media amplification, WooCommerce support agents, YouTube summarization, and podcast enhancement with Wikipedia.
+This section includes 62 AI and LLM templates for n8n. Templates include advanced AI agent demos, web scraping agents, stock analysis crews, customer feedback sentiment analysis, AI-powered lead management with ERPNext, fitness coaching via Strava, candidate shortlisting for HR, RAG pipelines for email and stock reports, social media amplification, WooCommerce support agents, YouTube summarization, and podcast enhancement with Wikipedia.
 
 | Title | Description | Department | Link |
 |---|---|---|---|
@@ -543,7 +544,7 @@ This is the largest category with 17 AI and LLM templates for n8n. Templates inc
 
 ### How do I build WhatsApp chatbots with n8n?
 
-This section includes 7 WhatsApp and cross-channel messaging automation templates for n8n. Automate sales meeting preparation with AI and Apify, build WhatsApp chatbots, capture leads to Google Sheets with Hebrew (RTL) auto-replies, send escalating invoice reminders, or use one workflow to receive and send messages across WhatsApp, Instagram DM, and Facebook Messenger. Ideal for customer service, sales, and business communication workflows.
+This section includes 18 WhatsApp and cross-channel messaging automation templates for n8n. Automate sales meeting preparation with AI and Apify, build WhatsApp chatbots, capture leads to Google Sheets with Hebrew (RTL) auto-replies, send escalating invoice reminders, or use one workflow to receive and send messages across WhatsApp, Instagram DM, and Facebook Messenger. Ideal for customer service, sales, and business communication workflows.
 
 | Title | Description | Department | Link |
 |---|---|---|---|
@@ -572,7 +573,7 @@ This section includes 7 WhatsApp and cross-channel messaging automation template
 
 ### What are the best n8n templates for social media automation?
 
-Explore 13 social media automation templates for n8n covering Instagram, Twitter/X, Reddit, YouTube, LinkedIn, and more. Templates include AI-powered Instagram DM management with Manychat, dynamic Twitter banners, trend-based content generation with AI image creation, tweet generators, YouTube-to-X posting, Reddit digest creation, social media analytics, and virtual AI influencer management.
+Explore 27 social media automation templates for n8n covering Instagram, Twitter/X, Reddit, YouTube, LinkedIn, and more. Templates include AI-powered Instagram DM management with Manychat, dynamic Twitter banners, trend-based content generation with AI image creation, tweet generators, YouTube-to-X posting, Reddit digest creation, social media analytics, and virtual AI influencer management.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -610,7 +611,7 @@ Explore 13 social media automation templates for n8n covering Instagram, Twitter
 
 ### What other n8n integration templates are available?
 
-This section includes 49 additional n8n integration templates covering a wide range of platforms and use cases. Highlights include API schema extraction, Pennylane invoice automation, Pinterest analysis with AI, SIEM alert enrichment with MITRE ATT&CK, Bitrix24 chatbots, GitLab code review with ChatGPT, LINE assistant integration, Spotify playlist archiving, Zoom meeting AI assistants, Siri AI agents via Apple Shortcuts, and Todoist inbox organization.
+This section includes 146 additional n8n integration templates covering a wide range of platforms and use cases. Highlights include API schema extraction, Pennylane invoice automation, Pinterest analysis with AI, SIEM alert enrichment with MITRE ATT&CK, Bitrix24 chatbots, GitLab code review with ChatGPT, LINE assistant integration, Spotify playlist archiving, Zoom meeting AI assistants, Siri AI agents via Apple Shortcuts, and Todoist inbox organization.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -760,18 +761,23 @@ This section includes 49 additional n8n integration templates covering a wide ra
 | Download product files into ZIP folders by SKU with Apify | Save product images and PDF manuals by SKU and return every ZIP part as a binary item. Requires a metered Apify Actor with a $0.01 sample cap. | E-commerce/Ops | [Link to Template](Other_Integrations_and_Use_Cases/Download%20product%20files%20into%20ZIP%20folders%20by%20SKU%20with%20Apify.json) |
 | SaaS Competitor Pricing Tracker (MarketScope API) | Weekly n8n workflow that fetches a SaaS domain's verified pricing breakdown and closest commercial competitors from 31,600+ SaaS sites via the MarketScope REST API. Core HTTP node; works on the zero-key Free tier (10 calls/day), with optional Pro API key for pricing evidence and 20 peers. | Marketing/Product | [Link to Template](Other_Integrations_and_Use_Cases/SaaS%20Competitor%20Pricing%20Tracker%20%28MarketScope%20API%29.json) |
 | Perspective API Shutdown (2026-12-31) Zero-Key Migration Gate | Credential-free webhook safety gate returning Perspective-compatible attributeScores (BLOCK/REVIEW/ALLOW) with a 300s video duration breaker ahead of the Dec 31, 2026 shutdown. | Trust & Safety / Compliance | [Link to Template](Other_Integrations_and_Use_Cases/Perspective%20API%20Shutdown%20%282026-12-31%29%20Zero-Key%20Migration%20Gate.json) |
+> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Referral link — this project receives a commission on eligible purchases.</small>
+
+### HR & Recruitment
+
+| Title | Description | Department | Link |
+|-------|-------------|------------|------|
 | Monitor Ashby, Greenhouse, Lever & Workday Hiring Signals to Slack | Auto-detects company ATS boards (Ashby, Greenhouse, Lever, Workday, SmartRecruiters, BambooHR) from domains, extracts normalized salaries and 80+ JD tech signals, and posts alerts to Slack. | HR, Recruiting, Sales | [Link to Template](HR_and_Recruitment/Monitor%20Ashby%20Greenhouse%20Lever%20and%20Workday%20Hiring%20Signals%20to%20Slack.json) |
 | Multi-ATS Competitor Hiring Spike Alert | Tracks open roles and hiring velocity across Greenhouse, Lever, and Ashby public JSON APIs and triggers webhook alerts when a board fingerprint hash changes or surges. | HR, RevOps, Sales | [Link to Template](HR_and_Recruitment/Multi-ATS%20Competitor%20Hiring%20Spike%20Alert.json) |
 | Greenhouse, Ashby & Lever ATS Hiring & Disclosed Salary Alerts | Browserless HTTP n8n workflow that auto-detects Greenhouse, Ashby & Lever boards from bare company slugs and tracks open roles with disclosed salary bands. | Recruiting, Sales | [Link to Template](HR_and_Recruitment/ATS_Hiring_and_Disclosed_Salary_Alerts_Greenhouse_Ashby_Lever.json) |
 | Deduplicate multi-location Greenhouse jobs by ID and export to CSV | Group postings on one public board by internal job ID and retain each location and application link. No API key required. | HR | [Link to Template](HR_and_Recruitment/Deduplicate%20multi-location%20Greenhouse%20jobs%20by%20ID%20and%20export%20to%20CSV.json) |
 | Daily B2B ATS Hiring Signals Monitor (Greenhouse Ashby Personio) | Checks applicant tracking systems for hiring activity and compiles a daily report. | Automation | [Link to Template](HR_and_Recruitment/Daily%20B2B%20ATS%20Hiring%20Signals%20Monitor%20%28Greenhouse%20Ashby%20Personio%29.json) |
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 ### How do I automate forms and surveys with n8n?
 
-This section contains 5 form and survey automation templates for n8n. Conduct AI-powered conversational interviews via n8n Forms, manage email subscriptions with Airtable integration, or qualify appointment requests using AI. These templates streamline data collection and lead processing workflows.
+This section contains 12 form and survey automation templates for n8n. Conduct AI-powered conversational interviews via n8n Forms, manage email subscriptions with Airtable integration, or qualify appointment requests using AI. These templates streamline data collection and lead processing workflows.
 
 | Title | Description | Department | Link |
 |-------|-------------|------------|------|
@@ -794,7 +800,7 @@ This section contains 5 form and survey automation templates for n8n. Conduct AI
 
 ### What n8n templates exist for AI research, RAG, and data analysis?
 
-Explore 39 AI research, RAG, and data analysis templates for n8n -- the largest category in this collection. Templates cover deep research agents with Apify and OpenAI, autonomous web crawlers, RAG chatbots with Qdrant and Pinecone, TradingView chart analysis, Hugging Face paper summarization, financial document assistants, SEO keyword generation, sentiment analysis, visual regression testing, and vector database analysis for anomaly detection and KNN classification.
+Explore 81 AI research, RAG, and data analysis templates for n8n. Templates cover deep research agents with Apify and OpenAI, autonomous web crawlers, RAG chatbots with Qdrant and Pinecone, TradingView chart analysis, Hugging Face paper summarization, financial document assistants, SEO keyword generation, sentiment analysis, visual regression testing, and vector database analysis for anomaly detection and KNN classification.
 
 | Workflow Title | Description | Department | Link to Template |
 |---|---|---|---|
