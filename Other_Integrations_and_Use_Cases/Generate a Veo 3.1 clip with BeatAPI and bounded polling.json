@@ -1,0 +1,199 @@
+{
+  "name": "Generate a Veo 3.1 clip with BeatAPI and bounded polling",
+  "nodes": [
+    {
+      "id": "b8a600d9-0e5f-42dd-991c-0b512d9da12b",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "99408f9d-64ff-442a-b977-9e416725fbcc",
+      "name": "Create one paid clip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "POST",
+        "url": "https://api.beatapi.io/v1/videos/tasks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\": \"veo-3.1\", \"quality\": \"lite\", \"resolution\": \"720p\", \"aspect_ratio\": \"16:9\", \"prompt\": \"Single continuous shot of wind moving through copper grasses at dawn.\"}"
+      }
+    },
+    {
+      "id": "2851bac0-c71b-49e2-8f7d-185dffd68da3",
+      "name": "Wait 12 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "amount": 12,
+        "unit": "seconds"
+      },
+      "webhookId": "10a951d1-a56a-4183-be2e-2869c937b069"
+    },
+    {
+      "id": "601b8e10-996d-4040-ac91-4aa01360e4d3",
+      "name": "Check task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        690,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "=https://api.beatapi.io/v1/tasks/{{ encodeURIComponent($json.data.id) }}"
+      }
+    },
+    {
+      "id": "7af7dd1a-b6a3-4fbd-9959-991bfac66696",
+      "name": "Continue polling",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b7b27eeb-6281-4010-bd6e-d299c2efd669",
+              "leftValue": "={{ ['queued','processing'].includes($json.data.status) && $runIndex < 29 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "942346d5-a2a2-4b80-8fb7-9c56d4a51caf",
+      "name": "Inspect result or resume with ID",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1150,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "728e6b11-1b3b-4d43-a157-b0c6bf5b9dcf",
+      "name": "Setup and billing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "width": 850,
+        "height": 185,
+        "content": "## One paid video per manual run\nSelect the same Header Auth credential on both HTTP nodes. Header name Authorization, value Bearer followed by a space and your BeatAPI key. Never paste it in the JSON. Edit the prompt before running. Polls up to 30 times. Check data.status and data.output.media on success. If still processing, use data.id to poll separately. Do not restart the paid step."
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create one paid clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create one paid clip": {
+      "main": [
+        [
+          {
+            "node": "Wait 12 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 12 seconds": {
+      "main": [
+        [
+          {
+            "node": "Check task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check task": {
+      "main": [
+        [
+          {
+            "node": "Continue polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue polling": {
+      "main": [
+        [
+          {
+            "node": "Wait 12 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inspect result or resume with ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
