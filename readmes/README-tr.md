@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
 | [Finans ve faturalama](#topic-finance) | 49 |
-| [Araştırma ve analiz](#topic-research) | 51 |
+| [Araştırma ve analiz](#topic-research) | 52 |
 | [DevOps ve izleme](#topic-devops) | 37 |
 | [Verimlilik ve planlama](#topic-productivity) | 25 |
 | [Veri eşitleme ve depolama](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Araştırma ve analiz (51)
+### Araştırma ve analiz (52)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>Exa.ai ile benzer şirketleri bulan ve raporları Notion'a derleyen rakip araştırma ajanı. | OpenAI · Notion | Elle | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>Veri toplama ve analiz için otonom yapay zeka destekli web tarayıcısı. | OpenAI · Supabase | Elle | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | Form | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | Elle | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>Yapay zeka ile Google Analytics raporları oluşturur ve e-posta ve Telegram ile gönderir. | OpenAI · Telegram | Zamanlama | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | Elle, Zamanlama | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Zamanlama | 11 |

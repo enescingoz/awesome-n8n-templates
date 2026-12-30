@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -78,7 +78,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
-| [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
+| [Research and analytics](#topic-research) | 52 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
@@ -691,7 +691,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-research"></a>
 
-### Research and analytics (51)
+### Research and analytics (52)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -703,6 +703,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json) | Builds a competitor research agent using Exa.ai to find similar companies. AI agents then scour the internet for company overviews, product offerings, and customer reviews, compiling a report into a Notion table. | Manual | 30 |
 | [Autonomous AI crawler](workflows/research/autonomous-ai-crawler.json) | An autonomous AI-powered web crawler for data collection and analysis. | Manual | 28 |
 | [Check a company in seven EU business registers from a form](workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Somebody submits a company name or registration number through an n8n Form and the workflow reads the official business register of Czechia, Estonia, Finland, France, Norway, Poland or Slovakia, then branches on whether the company is still active. | Form | 5 |
+| [Compare website traffic estimates in the same reporting month](workflows/research/compare-domain-visits-by-month.json) | Filter Vaneform domain lookup results by reporting month and visit range. Flag missing estimates and keep zero visits. Runs offline with sample data. Obtaining fresh data separately may use paid credits. | Manual | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json) | Generates Google Analytics data reports using AI and sends them via email and Telegram. | Schedule | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Extracts public web pages and RSS/Atom feeds into clean, SHA-256 deduplicated LLM-ready Markdown and JSON via Apify (respecting robots.txt) and pushes a daily digest via webhook. | Manual, Schedule | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Reads three RSS feeds on a schedule, de-duplicates stories by link inside the run (keeps the newest 20), asks one OpenAI call for a short briefing, and posts it to Slack and by email. Ships inactive, with placeholder credentials and no API keys. | Schedule | 11 |

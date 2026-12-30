@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
-| [Исследования и аналитика](#topic-research) | 51 |
+| [Исследования и аналитика](#topic-research) | 52 |
 | [DevOps и мониторинг](#topic-devops) | 37 |
 | [Продуктивность и планирование](#topic-productivity) | 25 |
 | [Синхронизация и хранение](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Исследования и аналитика (51)
+### Исследования и аналитика (52)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>Агент конкурентного анализа через Exa.ai: обзоры компаний, продуктов и отзывов клиентов с отчётом в Notion. | OpenAI · Notion | Вручную | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>Автономный AI-краулер для сбора и анализа данных из интернета. | OpenAI · Supabase | Вручную | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | Форма | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | Вручную | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>Генерация отчётов Google Analytics через AI с отправкой по email и в Telegram. | OpenAI · Telegram | Расписание | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | Вручную, Расписание | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Расписание | 11 |

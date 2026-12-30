@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [EC と在庫管理](#topic-ecommerce) | 22 |
 | [フォームと文書](#topic-documents) | 19 |
 | [経理と請求](#topic-finance) | 49 |
-| [調査と分析](#topic-research) | 51 |
+| [調査と分析](#topic-research) | 52 |
 | [DevOps と監視](#topic-devops) | 37 |
 | [業務効率化と予定管理](#topic-productivity) | 25 |
 | [データ同期と保存](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### 調査と分析 (51)
+### 調査と分析 (52)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>Exa.aiで類似企業を検索する競合調査エージェント。AIエージェントが企業概要、製品、顧客レビューを収集し、Notionテーブルにレポートをまとめます。 | OpenAI · Notion | 手動 | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>データ収集と分析のための自律型AI搭載Webクローラー。 | OpenAI · Supabase | 手動 | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | フォーム | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | 手動 | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>AIでGoogle Analyticsのデータレポートを生成し、メールとTelegramに送信します。 | OpenAI · Telegram | 定期実行 | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | 手動, 定期実行 | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | 定期実行 | 11 |
