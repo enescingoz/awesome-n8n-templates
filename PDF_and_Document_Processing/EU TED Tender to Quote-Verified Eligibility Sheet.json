@@ -1,0 +1,136 @@
+{
+  "name": "EU TED Tender -> Quote-Verified Eligibility Sheet (Regesto + Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "b101-schedule",
+      "name": "Weekday 07:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "cfg1", "name": "apifyToken", "value": "={{ $env.APIFY_TOKEN }}", "type": "string" },
+            { "id": "cfg2", "name": "countries", "value": "={{ ['ITA','DEU','FRA','ESP','POL'] }}", "type": "array" },
+            { "id": "cfg3", "name": "cpvCodes", "value": "={{ ['45000000','72000000'] }}", "type": "array" },
+            { "id": "cfg4", "name": "keyword", "value": "", "type": "string" },
+            { "id": "cfg5", "name": "maxTenders", "value": 5, "type": "number" },
+            { "id": "cfg6", "name": "companyTurnoverEur", "value": 1500000, "type": "number" },
+            { "id": "cfg7", "name": "companySoaCategories", "value": "={{ ['OG1','OG3','OS21'] }}", "type": "array" }
+          ]
+        }
+      },
+      "id": "b102-config",
+      "name": "Company Profile & Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/conorreid~eu-public-tenders-ted-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $json.apifyToken }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ countries: $json.countries, cpvCodes: $json.cpvCodes, keyword: $json.keyword, noticeScope: 'active_tenders', maxItems: $json.maxTenders }) }}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "b103-ted",
+      "name": "Apify: Fetch Active TED Notices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.pdfUrl }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty" }
+            }
+          ]
+        }
+      },
+      "id": "b104-haspdf",
+      "name": "Has PDF URL?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/conorreid~eu-document-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $('Company Profile & Filters').first().json.apifyToken }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pdfUrls: [$json.pdfUrl], arena: 'tender', locale: ({ ITA:'it', DEU:'de', FRA:'fr', ESP:'es', POL:'pl', NLD:'nl', PRT:'pt', CHE:'de' })[$json.buyerCountry] || 'en' }) }}",
+        "options": { "timeout": 240000 }
+      },
+      "id": "b105-extract",
+      "name": "Apify: Quote-Verified Tender Extraction",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const profile = $('Company Profile & Filters').first().json;\nconst mySoa = new Set((profile.companySoaCategories || []).map(s => String(s).toUpperCase()));\nconst myTurnover = Number(profile.companyTurnoverEur || 0);\n\nreturn $input.all().map(({ json }) => {\n  const f = json.fields || {};\n  const val = (k) => (f[k] ? f[k].value : null);\n  const cite = (k) => (f[k] && f[k].verified ? `p.${f[k].page}: \"${String(f[k].quote || '').slice(0, 110)}\"` : '');\n\n  const reqTurnover = Number(val('turnover_min_global') || 0);\n  const turnoverOk = !reqTurnover || myTurnover >= reqTurnover;\n\n  const reqWorks = Array.isArray(val('works_categories')) ? val('works_categories') : [];\n  const missingSoa = reqWorks.filter(c => !mySoa.has(String(c).split(':')[0].toUpperCase()));\n\n  const specialReqs = Array.isArray(val('special_requirements')) ? val('special_requirements') : [];\n  const unverified = Array.isArray(json.needs_review) ? json.needs_review : [];\n\n  let status = 'CHECK_MANUALLY';\n  if (!turnoverOk || missingSoa.length > 0) status = 'FAIL_HARD_REQ';\n  else if (specialReqs.length === 0 && unverified.length === 0) status = 'PASS_INITIAL';\n\n  return {\n    json: {\n      eligibility_status: status,\n      ted_number: val('ted_number') || json.doc_id,\n      buyer_country: val('buyer_country') || json.country,\n      buyer_name: val('buyer_name') || '',\n      object: val('object_description') || '',\n      deadline_receipt: val('deadline_receipt') || '',\n      deadline_citation: cite('deadline_receipt'),\n      value_estimated_eur: val('value_estimated'),\n      award_criterion: val('award_criterion') || '',\n      cpv_codes: (val('cpv_codes') || []).join(', '),\n      works_categories: reqWorks.join(', '),\n      missing_soa: missingSoa.join(', '),\n      turnover_min_eur: reqTurnover || '',\n      turnover_ok: turnoverOk,\n      special_requirements: specialReqs.join(' | '),\n      special_req_citation: cite('special_requirements'),\n      notable_clauses: (val('notable_clauses') || []).join(' | '),\n      verified_ratio: json.verified_ratio,\n      needs_review: unverified.join(', '),\n      source_pdf: json.source,\n      llm_cost_usd: json.cost_usd\n    }\n  };\n});"
+      },
+      "id": "b106-score",
+      "name": "Join With Company Profile (Pass / Verify / Fail)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1380, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Eligibility", "mode": "name" },
+        "columns": { "mappingMode": "autoMapInputData", "value": {} }
+      },
+      "id": "b107-sheets",
+      "name": "Google Sheets: Append Eligibility Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1620, 300]
+    }
+  ],
+  "connections": {
+    "Weekday 07:00 Trigger": { "main": [[{ "node": "Company Profile & Filters", "type": "main", "index": 0 }]] },
+    "Company Profile & Filters": { "main": [[{ "node": "Apify: Fetch Active TED Notices", "type": "main", "index": 0 }]] },
+    "Apify: Fetch Active TED Notices": { "main": [[{ "node": "Has PDF URL?", "type": "main", "index": 0 }]] },
+    "Has PDF URL?": { "main": [[{ "node": "Apify: Quote-Verified Tender Extraction", "type": "main", "index": 0 }]] },
+    "Apify: Quote-Verified Tender Extraction": { "main": [[{ "node": "Join With Company Profile (Pass / Verify / Fail)", "type": "main", "index": 0 }]] },
+    "Join With Company Profile (Pass / Verify / Fail)": { "main": [[{ "node": "Google Sheets: Append Eligibility Row", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

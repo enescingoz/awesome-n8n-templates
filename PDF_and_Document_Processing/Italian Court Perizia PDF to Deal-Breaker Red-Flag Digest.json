@@ -1,0 +1,55 @@
+{
+  "name": "Italian Court Perizia PDF -> Deal-Breaker & Red-Flag Digest (Regesto + Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "perizia-check",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "p201-webhook",
+      "name": "Webhook: POST {pdfUrl, lotLabel}",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/conorreid~eu-document-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pdfUrls: [$json.body.pdfUrl || $json.pdfUrl], arena: 'auction', locale: 'it', lotLabel: $json.body.lotLabel || $json.lotLabel || '' }) }}",
+        "options": { "timeout": 240000 }
+      },
+      "id": "p202-extract",
+      "name": "Apify: Quote-Verified Perizia Extraction",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => {\n  const f = json.fields || {};\n  const v = (k) => (f[k] ? f[k].value : null);\n  const p = (k) => (f[k] && f[k].page ? `@p.${f[k].page}` : '');\n\n  const flags = [];\n  const occ = v('occupancy_status');\n  if (occ && occ !== 'vacant') flags.push(`OCCUPANCY: ${occ} ${p('occupancy_status')}`);\n  const abusi = v('planning_violations') || [];\n  if (abusi.length) flags.push(`ABUSI EDILIZI (${abusi.length}) ${p('planning_violations')}`);\n  const cat = v('cadastral_discrepancies') || [];\n  if (cat.length) flags.push(`DIFFORMITA CATASTALI (${cat.length}) ${p('cadastral_discrepancies')}`);\n  const arrears = Number(v('condo_arrears') || 0) + Number(v('extraordinary_costs') || 0);\n  if (arrears > 0) flags.push(`CONDO COSTS: EUR ${arrears.toFixed(2)} ${p('condo_arrears') || p('extraordinary_costs')}`);\n  if ((json.needs_review || []).length) flags.push(`UNVERIFIED FIELDS: ${json.needs_review.join(', ')}`);\n\n  const base = Number(v('price_base') || 0);\n  const appraised = Number(v('appraised_value') || 0);\n  const discountPct = appraised > 0 && base > 0 ? Math.round((1 - base / appraised) * 100) : null;\n\n  return {\n    json: {\n      risk_level: flags.length >= 3 ? 'HIGH' : flags.length >= 1 ? 'MEDIUM' : 'LOW',\n      court: v('court'),\n      case_ref: `${v('case_number') || ''}/${v('case_year') || ''}`,\n      lot_label: v('lot_label'),\n      municipality: v('municipality'),\n      province: v('province'),\n      address: v('address'),\n      asset_type: v('asset_type'),\n      area_sqm: v('area_sqm'),\n      price_base_eur: base || null,\n      appraised_value_eur: appraised || null,\n      discount_vs_appraisal_pct: discountPct,\n      occupancy_status: occ,\n      condo_total_eur: arrears,\n      red_flags: flags,\n      planning_violations: abusi,\n      cadastral_discrepancies: cat,\n      verified_ratio: json.verified_ratio,\n      source_pdf: json.source\n    }\n  };\n});"
+      },
+      "id": "p203-flags",
+      "name": "Compute Discount & Deal-Breaker Flags",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Webhook: POST {pdfUrl, lotLabel}": { "main": [[{ "node": "Apify: Quote-Verified Perizia Extraction", "type": "main", "index": 0 }]] },
+    "Apify: Quote-Verified Perizia Extraction": { "main": [[{ "node": "Compute Discount & Deal-Breaker Flags", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}
