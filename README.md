@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -78,7 +78,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
-| [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
+| [Research and analytics](#topic-research) | 52 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
@@ -691,7 +691,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-research"></a>
 
-### Research and analytics (51)
+### Research and analytics (52)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -708,6 +708,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Daily AI News Briefing from RSS with AI Summary](workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Reads three RSS feeds on a schedule, de-duplicates stories by link inside the run (keeps the newest 20), asks one OpenAI call for a short briefing, and posts it to Slack and by email. Ships inactive, with placeholder credentials and no API keys. | Schedule | 11 |
 | [Daily EU tender alert by CPV code (TED to email or Slack)](workflows/research/daily-eu-tender-alert-by-cpv-code-ted-to-email-or-slack.json) | Every weekday morning, fetches only new EU public tender notices from TED for your CPV codes and buyer countries using the Apify node, and emails one digest table (Slack node included, disabled). Keeps TED source attribution in every message. | Schedule | 5 |
 | [Daily EU tenders from TED to your inbox (Apify)](workflows/research/daily-eu-tenders-from-ted-to-your-inbox-apify.json) | Weekday digest of new EU public tenders from TED using the Apify TED Europa Scraper Actor, with duplicate removal between runs. Needs an Apify token (Bearer Auth) and an email credential. | Manual, Schedule | 9 |
+| [Daily EU/UK public tenders to Google Sheet and email (Apify)](workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.json) · [Notes](workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.md) | Every day at 07:00, fetches only new or changed public tender notices from EU TED, UK Contracts Finder and UK Find a Tender for your keywords through an Apify Actor (HTTP Request node, paid per alert), appends them to a Google Sheet and sends one Gmail digest. | Schedule | 6 |
 | [Daily newsroom: ranked RSS brief with fallback and run log](workflows/research/daily-newsroom-ranked-rss-brief-with-fallback-and-run-log.json) | Reads three RSS feeds, drops stories already covered in the last 30 days, ranks the rest with one batched model call, and emails a three-tier brief. Validates every field, names failed feeds in the header, and falls back to a deterministic ranking when the model call fails. | Manual, Schedule | 21 |
 | [Daily RSS &amp; Atom AI Digest to Slack (BYOK LLM + Error Branch)](workflows/research/daily-rss-atom-ai-digest-to-slack-byok-llm-error-branch.json) | Fetches, deduplicates, and converts up to 10 RSS/Atom/Podcast feeds into PII-free LLM Markdown via a free zero-auth Cloudflare Workers API, summarizes with BYOK OpenAI (or deterministic fallback), and posts to Slack with error branching. | Schedule | 10 |
 | [Daily SEC Form 8-K Material Event Alerts](workflows/research/daily-sec-form-8-k-material-event-alerts.json) | Polls official SEC EDGAR Form 8-K filings daily and routes Item 1.05 cyber incidents, Item 5.02 executive departures, and M&amp;A disclosures to Slack, Discord, email, or Google Sheets. | Schedule | 12 |

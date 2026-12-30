@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
 | [Finans ve faturalama](#topic-finance) | 49 |
-| [Araştırma ve analiz](#topic-research) | 51 |
+| [Araştırma ve analiz](#topic-research) | 52 |
 | [DevOps ve izleme](#topic-devops) | 37 |
 | [Verimlilik ve planlama](#topic-productivity) | 25 |
 | [Veri eşitleme ve depolama](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Araştırma ve analiz (51)
+### Araştırma ve analiz (52)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -686,6 +686,7 @@
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Zamanlama | 11 |
 | [Daily EU tender alert by CPV code (TED to email or Slack)](../workflows/research/daily-eu-tender-alert-by-cpv-code-ted-to-email-or-slack.json) | Slack · Apify | Zamanlama | 5 |
 | [Daily EU tenders from TED to your inbox (Apify)](../workflows/research/daily-eu-tenders-from-ted-to-your-inbox-apify.json) | Apify | Elle, Zamanlama | 9 |
+| [Daily EU/UK public tenders to Google Sheet and email (Apify)](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.json) · [Notes](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.md) | Google Sheets · Gmail · Apify | Zamanlama | 6 |
 | [Daily newsroom: ranked RSS brief with fallback and run log](../workflows/research/daily-newsroom-ranked-rss-brief-with-fallback-and-run-log.json) | Google Sheets · Gmail · Slack · RSS | Elle, Zamanlama | 21 |
 | [Daily RSS &amp; Atom AI Digest to Slack (BYOK LLM + Error Branch)](../workflows/research/daily-rss-atom-ai-digest-to-slack-byok-llm-error-branch.json) | Slack · RSS | Zamanlama | 10 |
 | [Daily SEC Form 8-K Material Event Alerts](../workflows/research/daily-sec-form-8-k-material-event-alerts.json) | Google Sheets | Zamanlama | 12 |

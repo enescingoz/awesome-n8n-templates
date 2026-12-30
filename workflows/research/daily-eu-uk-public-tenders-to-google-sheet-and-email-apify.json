@@ -1,0 +1,224 @@
+{
+  "name": "Daily new EU/UK public tenders to Google Sheet + email (Apify HTTP API)",
+  "nodes": [
+    {
+      "id": "8a0027e8-8831-5fde-8558-e1bad796e7fa",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -200,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8fac87bd-3d43-5df9-9bf1-b04996555504",
+      "name": "Run tender monitor (Apify API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        40,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/scrapershop~tender-alerts-monitor/run-sync-get-dataset-items?format=json&clean=1&timeout=280",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"newTenders\",\n  \"sources\": [\n    \"ted\",\n    \"contracts_finder\",\n    \"find_a_tender\"\n  ],\n  \"publishedSince\": \"1d\",\n  \"maxItems\": 500,\n  \"stateKey\": \"n8n-eu-uk-daily\",\n  \"watchlists\": [\n    {\n      \"name\": \"My keywords\",\n      \"keywords\": [\n        \"software\",\n        \"cloud\",\n        \"cyber security\"\n      ],\n      \"cpvPrefixes\": [],\n      \"countries\": []\n    }\n  ]\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Apify API token (Header Auth)"
+        }
+      }
+    },
+    {
+      "id": "7d705544-44f8-5ff1-8d76-be731401535c",
+      "name": "Keep alerts, flatten for Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        300
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Keep one row per alert and flatten arrays so Google Sheets gets plain text.\n// If the run returned nothing (or an error object), stop here: no sheet rows, no email.\nconst out = [];\n// n8n usually splits a JSON array response into one item per row; handle a single array item too.\nconst incoming = [];\nfor (const item of $input.all()) {\n  if (Array.isArray(item.json)) incoming.push(...item.json);\n  else incoming.push(item.json);\n}\nfor (const r of incoming) {\n  if (!r || typeof r !== 'object' || !r.source || !r.source_id) continue;\n  const join = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');\n  out.push({ json: {\n    source: r.source,\n    source_id: r.source_id,\n    change_type: r.change_type ?? '',\n    watchlist: r.watchlist ?? '',\n    matched_terms: join(r.matched_terms),\n    title: r.title ?? '',\n    buyer_name: r.buyer_name ?? '',\n    buyer_country: r.buyer_country ?? '',\n    notice_type: r.notice_type ?? '',\n    published_at: r.published_at ?? '',\n    deadline: r.deadline ?? '',\n    value_amount: r.value_amount ?? '',\n    value_currency: r.value_currency ?? '',\n    cpv_codes: join(r.cpv_codes),\n    awarded_to: join(r.awarded_to),\n    possible_duplicate_of: r.possible_duplicate_of ?? '',\n    notice_url: r.notice_url ?? '',\n    licence: r.licence ?? '',\n    attribution: r.attribution ?? '',\n  }});\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "32dfa59c-25a0-5fbe-b6b2-a4bf91514408",
+      "name": "Append to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        540,
+        180
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tenders"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "524d8c6c-e935-57cc-bfc8-eec68c885386",
+      "name": "Build email digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        420
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Build one digest email for all new alerts in this run.\nconst rows = $input.all().map(i => i.json);\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst money = (r) => r.value_amount === '' || r.value_amount == null ? '' : `${Number(r.value_amount).toLocaleString('en-US')} ${esc(r.value_currency)}`.trim();\nconst cell = 'style=\"border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top;\"';\nconst head = 'style=\"border:1px solid #d0d7de;padding:6px 8px;text-align:left;background:#0F2038;color:#ffffff;\"';\nconst body = rows.map(r => `<tr>\n  <td ${cell}>${esc(r.source)}</td>\n  <td ${cell}><a href=\"${esc(r.notice_url)}\">${esc(r.title)}</a></td>\n  <td ${cell}>${esc(r.buyer_name)}</td>\n  <td ${cell}>${esc(r.buyer_country)}</td>\n  <td ${cell}>${esc(r.deadline)}</td>\n  <td ${cell}>${esc(money(r))}</td>\n  <td ${cell}>${esc(r.matched_terms)}</td>\n</tr>`).join('\\n');\nconst html = `<p><strong>${rows.length}</strong> new public tender${rows.length === 1 ? '' : 's'} matched your watchlist.</p>\n<table style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;\">\n<tr><th ${head}>Source</th><th ${head}>Title</th><th ${head}>Buyer</th><th ${head}>Country</th><th ${head}>Deadline</th><th ${head}>Value</th><th ${head}>Matched</th></tr>\n${body}\n</table>\n<p style=\"font-size:11px;color:#57606a;\">Sources: TED (&copy; European Union, source: TED); UK Contracts Finder and Find a Tender (Open Government Licence v3.0). Data via the Public Tender Alerts &amp; Awards Monitor on Apify.</p>`;\nreturn [{ json: { subject: `${rows.length} new EU/UK public tender${rows.length === 1 ? '' : 's'} for your watchlist`, html, count: rows.length } }];\n"
+      }
+    },
+    {
+      "id": "a6ba5097-4be8-55ad-acac-bc4483b6dbd6",
+      "name": "Send Gmail digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "2a217785-14e6-561b-9d87-7754aea3a1e5",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -220
+      ],
+      "parameters": {
+        "content": "## Setup (5 minutes)\n1. **Apify token**: create a Header Auth credential, Name `Authorization`, Value `Bearer <your Apify token>`.\n2. **Keywords**: edit the `watchlists` in the run node. Keywords match title and description (case-insensitive, substring).\n3. **Google Sheet**: put your spreadsheet ID in *Append to Google Sheet* and add a tab named `Tenders` with this header row:\n   `source, source_id, change_type, watchlist, matched_terms, title, buyer_name, buyer_country, notice_type, published_at, deadline, value_amount, value_currency, cpv_codes, awarded_to, possible_duplicate_of, notice_url, licence, attribution`\n4. **Gmail**: set the recipient in *Send Gmail digest*.\n5. Run once by hand. The first run seeds the monitor's memory and returns the latest matches; later daily runs return only new or changed notices. No alerts = no sheet rows and no email.",
+        "width": 560,
+        "height": 460,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Run tender monitor (Apify API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run tender monitor (Apify API)": {
+      "main": [
+        [
+          {
+            "node": "Keep alerts, flatten for Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep alerts, flatten for Sheets": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build email digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email digest": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
