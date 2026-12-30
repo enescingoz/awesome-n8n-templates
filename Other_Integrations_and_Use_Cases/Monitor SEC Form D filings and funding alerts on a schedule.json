@@ -1,0 +1,39 @@
+{
+  "name": "SEC Form D Operating Company Funding Digest",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 6 }] } },
+      "id": "cron-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://alerts.sente.in/api/feed?source=sec_form_d"
+      },
+      "id": "http-feed",
+      "name": "Fetch Filtered Form D Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.first().json.items || [];\nreturn items.slice(0, 10).map(i => ({ json: { title: i.title, entity: i.entity, date: i.published_date, url: i.url } }));"
+      },
+      "id": "code-format",
+      "name": "Format Operating Companies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": { "main": [[{ "node": "Fetch Filtered Form D Feed", "type": "main", "index": 0 }]] },
+    "Fetch Filtered Form D Feed": { "main": [[{ "node": "Format Operating Companies", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
