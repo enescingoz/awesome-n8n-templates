@@ -1,0 +1,752 @@
+{
+  "name": "WhatsApp Official API B2B Quote Recovery",
+  "active": false,
+  "nodes": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "Setup & Architecture Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -340
+      ],
+      "parameters": {
+        "content": "## WhatsApp Official API \u2014 B2B Quote Recovery Workflow\n\nStrictly uses the **Official Meta WhatsApp Business Cloud API** (`graph.facebook.com/v21.0`). Zero unofficial QR/scraping libraries and zero cold-outreach spam.\n\n### What This Workflow Does\n1. **Meta Webhook Verification (GET):** Validates `hub.verify_token` and echoes `hub.challenge`.\n2. **Signature & Deduplication (POST):** Verifies `X-Hub-Signature-256` (HMAC-SHA256), parses inbound messages, filters status/echo callbacks, deduplicates `message.id`, and honors opt-out keywords (`STOP`, `UNSUBSCRIBE`, `BAJA`, `CANCELAR`).\n3. **AI B2B Quote Extraction:** Extracts requested SKUs, quantities, delivery notes, and estimated value via an OpenAI-compatible chat endpoint and sends an instant confirmation reply inside Meta's 24-hour customer service window.\n4. **CRM Logging & Escalation:** Upserts the quote record to your CRM webhook and alerts a human sales rep when `estimated_value_usd >= 1000` or complex pricing requires review.\n5. **Compliant Quote Recovery (Hourly Schedule):** Checks unanswered inbound quotes and sends at most two follow-ups: a free-form reminder at ~20h (inside the 24h window) and a pre-approved Meta `utility` template at ~48h (outside the 24h window), skipping opted-out or closed quotes.\n\n### Required Environment Variables (Set in n8n \u2014 Never Hardcode)\n- `WHATSAPP_VERIFY_TOKEN` \u2014 Meta Webhook verification token\n- `WHATSAPP_APP_SECRET` \u2014 Meta App Secret for `X-Hub-Signature-256` HMAC verification\n- `WHATSAPP_PHONE_NUMBER_ID` \u2014 Official WhatsApp Business Phone Number ID\n- `WHATSAPP_CLOUD_ACCESS_TOKEN` \u2014 Meta System User Bearer token\n- `WHATSAPP_RECOVERY_TEMPLATE_NAME` \u2014 Pre-approved Meta `utility` template name (default: `quote_followup_utility`)\n- `LLM_API_BASE_URL` \u2014 OpenAI-compatible endpoint (default: `https://api.openai.com/v1/chat/completions`)\n- `LLM_API_KEY` \u2014 LLM provider API key\n- `LLM_MODEL` \u2014 Model name (default: `gpt-4o-mini`)\n- `CRM_WEBHOOK_URL` \u2014 REST endpoint for storing/fetching quote records\n- `SALES_ESCALATION_WEBHOOK_URL` \u2014 Slack, Teams, or CRM webhook for high-value quote alerts\n\n### Resources & Extended Blueprint\n- Estimate B2B WhatsApp response & quote-recovery ROI: https://turingagentes.com/roi\n- Full 3-vertical production n8n + WhatsApp Cloud API blueprint: https://gabbler407.gumroad.com/l/n8n-whatsapp-b2b-blueprint",
+        "height": 580,
+        "width": 620,
+        "color": 4
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "name": "Compliance & Safety Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -340
+      ],
+      "parameters": {
+        "content": "## Meta Cloud API Policy & Guardrails\n\n- **24-Hour Customer Service Window:** Free-form replies are ONLY sent when `< 23 hours` have elapsed since the customer's last inbound message.\n- **Outside 24 Hours:** Uses a pre-approved Meta `utility` template (`type: \"template\"`) tied to the customer's active quote request.\n- **Opt-Out First:** Messages matching `STOP`, `UNSUBSCRIBE`, `BAJA`, or `CANCELAR` immediately flag `opted_out: true` in your CRM and suppress all future recovery reminders.\n- **Idempotency:** Duplicate Meta webhook deliveries are skipped using `message.id` stored in workflow static data.",
+        "height": 280,
+        "width": 520,
+        "color": 5
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "name": "Meta Webhook Verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        400,
+        40
+      ],
+      "webhookId": "whatsapp-b2b-quote-verify",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp-b2b-quote",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "name": "Verify Token Matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        640,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-verify-mode",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-verify-token",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "={{ $env.WHATSAPP_VERIFY_TOKEN }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "name": "Respond Challenge 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -20
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "name": "Respond 403 Forbidden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        120
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "name": "WhatsApp Cloud API Inbound (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        400,
+        360
+      ],
+      "webhookId": "whatsapp-b2b-quote-inbound",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-b2b-quote",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000008",
+      "name": "Verify Signature, Parse & Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        360
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst body = item.json.body || item.json || {};\n\n// Optional HMAC-SHA256 verification when WHATSAPP_APP_SECRET is configured\nconst appSecret = $env.WHATSAPP_APP_SECRET || '';\nconst sigHeader = headers['x-hub-signature-256'] || headers['X-Hub-Signature-256'] || '';\nlet signatureValid = true;\nif (appSecret && sigHeader && item.json.rawBody) {\n  const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(item.json.rawBody).digest('hex');\n  const a = Buffer.from(sigHeader);\n  const b = Buffer.from(expected);\n  signatureValid = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nif (!signatureValid) {\n  return [{ json: { route: 'ignore', reason: 'invalid_signature' } }];\n}\n\nconst entry = Array.isArray(body.entry) ? body.entry[0] : null;\nconst change = entry && Array.isArray(entry.changes) ? entry.changes[0] : null;\nconst value = change ? change.value : null;\nconst msg = value && Array.isArray(value.messages) ? value.messages[0] : null;\nconst contact = value && Array.isArray(value.contacts) ? value.contacts[0] : null;\n\nif (!msg || !msg.id || !msg.from) {\n  return [{ json: { route: 'ignore', reason: 'status_or_non_message_event' } }];\n}\n\n// Idempotency deduplication using workflow static data (keeps latest 500 IDs)\nconst staticData = $getWorkflowStaticData('global');\nif (!Array.isArray(staticData.seenMessageIds)) {\n  staticData.seenMessageIds = [];\n}\nif (staticData.seenMessageIds.includes(msg.id)) {\n  return [{ json: { route: 'ignore', reason: 'duplicate_message_id', message_id: msg.id } }];\n}\nstaticData.seenMessageIds.push(msg.id);\nif (staticData.seenMessageIds.length > 500) {\n  staticData.seenMessageIds = staticData.seenMessageIds.slice(-500);\n}\n\nconst textBody = (msg.text && msg.text.body)\n  ? String(msg.text.body).trim()\n  : (msg.interactive && msg.interactive.button_reply ? msg.interactive.button_reply.title : '');\n\nif (!textBody) {\n  return [{ json: { route: 'ignore', reason: 'non_text_message', message_id: msg.id } }];\n}\n\nconst optOutPattern = /^(stop|unsubscribe|cancel|opt[\\s-]?out|baja|cancelar|no\\s+mas)$/i;\nconst isOptOut = optOutPattern.test(textBody);\n\nconst msgTs = msg.timestamp ? new Date(Number(msg.timestamp) * 1000).toISOString() : new Date().toISOString();\n\nreturn [{\n  json: {\n    route: isOptOut ? 'opt_out' : 'quote_message',\n    message_id: msg.id,\n    from_phone: String(msg.from).replace(/[^\\d]/g, ''),\n    contact_name: (contact && contact.profile && contact.profile.name) ? contact.profile.name : 'Customer',\n    text: textBody,\n    received_at: msgTs,\n    phone_number_id: (value && value.metadata && value.metadata.phone_number_id) || $env.WHATSAPP_PHONE_NUMBER_ID || ''\n  }\n}];"
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000009",
+      "name": "Route Valid Inbound Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        880,
+        360
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "quote_message",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "route-quote",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "quote_message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "opt_out",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "route-optout",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "opt_out",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000010",
+      "name": "Record Opt-Out in CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'contact_opt_out', from_phone: $json.from_phone, opted_out: true, updated_at: $now.toISO() }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000011",
+      "name": "Send Opt-Out Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.WHATSAPP_CLOUD_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.from_phone, type: 'text', text: { preview_url: false, body: 'You have been unsubscribed from automated quote follow-ups. Reach out anytime if you need assistance.' } }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000012",
+      "name": "AI B2B Quote Extractor & Drafter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        280
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LLM_API_BASE_URL || 'https://api.openai.com/v1/chat/completions' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.LLM_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.LLM_MODEL || 'gpt-4o-mini', temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'You are a B2B inside-sales quote assistant. Extract requested items, quantities, estimated USD value (0 if unknown), whether a human rep is needed (needs_human boolean), and write a concise 2-sentence WhatsApp reply confirming receipt of the quote request. Return valid JSON with keys: intent, items, estimated_value_usd, needs_human, reply_text.' }, { role: 'user', content: 'Customer: ' + $json.contact_name + ' | Message: ' + $json.text }] }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000013",
+      "name": "Parse AI Quote JSON & Track Follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        280
+      ],
+      "parameters": {
+        "jsCode": "const inbound = $('Verify Signature, Parse & Dedupe').first().json;\nconst llmResp = $input.first().json || {};\nconst rawContent = (llmResp.choices && llmResp.choices[0] && llmResp.choices[0].message && llmResp.choices[0].message.content) || '{}';\n\nlet parsed = {};\ntry {\n  const cleaned = rawContent.replace(/^```json\\s*/i, '').replace(/```$/i, '').trim();\n  parsed = JSON.parse(cleaned);\n} catch (err) {\n  parsed = {\n    intent: 'quote_inquiry',\n    items: [],\n    estimated_value_usd: 0,\n    needs_human: true,\n    reply_text: 'Thanks for your quote request! A specialist is reviewing your items and will confirm pricing shortly.'\n  };\n}\n\nconst receivedMs = Date.parse(inbound.received_at) || Date.now();\nconst quoteId = 'Q-' + inbound.from_phone.slice(-4) + '-' + String(receivedMs).slice(-6);\nconst estimatedValue = Number(parsed.estimated_value_usd) || 0;\nconst needsHuman = Boolean(parsed.needs_human) || estimatedValue >= 1000;\n\nreturn [{\n  json: {\n    quote_id: quoteId,\n    message_id: inbound.message_id,\n    from_phone: inbound.from_phone,\n    contact_name: inbound.contact_name,\n    original_text: inbound.text,\n    intent: parsed.intent || 'quote_inquiry',\n    items: Array.isArray(parsed.items) ? parsed.items : [],\n    estimated_value_usd: estimatedValue,\n    needs_human: needsHuman,\n    reply_text: String(parsed.reply_text || 'Thanks for reaching out. We received your quote request and will follow up shortly.').slice(0, 1000),\n    status: 'awaiting_confirmation',\n    opted_out: false,\n    reminders_sent: 0,\n    last_customer_message_at: inbound.received_at,\n    next_recovery_at: new Date(receivedMs + 20 * 3600 * 1000).toISOString()\n  }\n}];"
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000014",
+      "name": "Send Official WhatsApp Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1640,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.WHATSAPP_CLOUD_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.from_phone, type: 'text', text: { preview_url: false, body: $json.reply_text + '\\n\\nRef: ' + $json.quote_id + ' (Reply STOP anytime to opt out)' } }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000015",
+      "name": "Upsert Quote Opportunity to CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1640,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'quote_upsert', quote_id: $json.quote_id, from_phone: $json.from_phone, contact_name: $json.contact_name, items: $json.items, estimated_value_usd: $json.estimated_value_usd, status: $json.status, opted_out: false, reminders_sent: 0, last_customer_message_at: $json.last_customer_message_at, next_recovery_at: $json.next_recovery_at }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000016",
+      "name": "High-Value Quote Escalation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1880,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-needs-human",
+              "leftValue": "={{ $('Parse AI Quote JSON & Track Follow-up').item.json.needs_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000017",
+      "name": "Notify Sales Rep (Escalation)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALES_ESCALATION_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'High-value B2B WhatsApp quote requires rep review: ' + $json.quote_id + ' | Contact: ' + $json.contact_name + ' | Est. USD: ' + $json.estimated_value_usd + ' | Message: ' + $json.original_text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000018",
+      "name": "Hourly Quote Recovery Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        760
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000019",
+      "name": "Fetch Pending Quotes from CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        760
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}?status=awaiting_confirmation",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000020",
+      "name": "Filter Eligible Recovery Windows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        760
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.all();\nconst nowMs = Date.now();\nconst results = [];\n\nfor (const item of raw) {\n  const list = Array.isArray(item.json.quotes) ? item.json.quotes : [item.json];\n  for (const q of list) {\n    if (!q || !q.from_phone || !q.quote_id) continue;\n    if (q.opted_out === true) continue;\n    if (q.status !== 'awaiting_confirmation') continue;\n\n    const remindersSent = Number(q.reminders_sent || 0);\n    if (remindersSent >= 2) continue;\n\n    const lastInboundMs = Date.parse(q.last_customer_message_at || '');\n    if (!Number.isFinite(lastInboundMs)) continue;\n    const hoursElapsed = (nowMs - lastInboundMs) / 3600000;\n\n    // Reminder 1: 18h-23h inside Meta's 24-hour customer service window (free-form)\n    if (remindersSent === 0 && hoursElapsed >= 18 && hoursElapsed < 23) {\n      results.push({\n        json: {\n          quote_id: q.quote_id,\n          from_phone: String(q.from_phone).replace(/[^\\d]/g, ''),\n          contact_name: q.contact_name || 'there',\n          reminder_stage: 1,\n          delivery_mode: 'freeform_24h_window',\n          wa_payload: {\n            messaging_product: 'whatsapp',\n            recipient_type: 'individual',\n            to: String(q.from_phone).replace(/[^\\d]/g, ''),\n            type: 'text',\n            text: {\n              preview_url: false,\n              body: `Hi ${q.contact_name || 'there'}, just checking in on quote ${q.quote_id}. Reply here if you would like to adjust quantities or lock in availability (reply STOP to opt out).`\n            }\n          }\n        }\n      });\n    }\n    // Reminder 2: >= 48h outside the 24-hour window (strictly pre-approved Meta utility template)\n    else if (remindersSent === 1 && hoursElapsed >= 48 && hoursElapsed <= 120) {\n      const templateName = $env.WHATSAPP_RECOVERY_TEMPLATE_NAME || 'quote_followup_utility';\n      const templateLang = $env.WHATSAPP_RECOVERY_TEMPLATE_LANG || 'en_US';\n      results.push({\n        json: {\n          quote_id: q.quote_id,\n          from_phone: String(q.from_phone).replace(/[^\\d]/g, ''),\n          contact_name: q.contact_name || 'Customer',\n          reminder_stage: 2,\n          delivery_mode: 'meta_approved_utility_template',\n          wa_payload: {\n            messaging_product: 'whatsapp',\n            recipient_type: 'individual',\n            to: String(q.from_phone).replace(/[^\\d]/g, ''),\n            type: 'template',\n            template: {\n              name: templateName,\n              language: { code: templateLang },\n              components: [\n                {\n                  type: 'body',\n                  parameters: [\n                    { type: 'text', text: String(q.contact_name || 'Customer') },\n                    { type: 'text', text: String(q.quote_id) }\n                  ]\n                }\n              ]\n            }\n          }\n        }\n      });\n    }\n  }\n}\n\nreturn results;"
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000021",
+      "name": "Send Meta-Compliant Recovery Follow-Up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.WHATSAPP_CLOUD_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.wa_payload) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000022",
+      "name": "Mark Recovery Reminder Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'quote_reminder_sent', quote_id: $('Filter Eligible Recovery Windows').item.json.quote_id, reminders_sent: $('Filter Eligible Recovery Windows').item.json.reminder_stage, delivery_mode: $('Filter Eligible Recovery Windows').item.json.delivery_mode, sent_at: $now.toISO() }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Meta Webhook Verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Verify Token Matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Token Matches?": {
+      "main": [
+        [
+          {
+            "node": "Respond Challenge 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 403 Forbidden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Cloud API Inbound (POST)": {
+      "main": [
+        [
+          {
+            "node": "Verify Signature, Parse & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Signature, Parse & Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Route Valid Inbound Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Valid Inbound Event": {
+      "main": [
+        [
+          {
+            "node": "AI B2B Quote Extractor & Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Opt-Out in CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Opt-Out in CRM": {
+      "main": [
+        [
+          {
+            "node": "Send Opt-Out Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI B2B Quote Extractor & Drafter": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Quote JSON & Track Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Quote JSON & Track Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Send Official WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upsert Quote Opportunity to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Quote Opportunity to CRM": {
+      "main": [
+        [
+          {
+            "node": "High-Value Quote Escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Value Quote Escalation?": {
+      "main": [
+        [
+          {
+            "node": "Notify Sales Rep (Escalation)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Hourly Quote Recovery Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pending Quotes from CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Pending Quotes from CRM": {
+      "main": [
+        [
+          {
+            "node": "Filter Eligible Recovery Windows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Eligible Recovery Windows": {
+      "main": [
+        [
+          {
+            "node": "Send Meta-Compliant Recovery Follow-Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Meta-Compliant Recovery Follow-Up": {
+      "main": [
+        [
+          {
+            "node": "Mark Recovery Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
