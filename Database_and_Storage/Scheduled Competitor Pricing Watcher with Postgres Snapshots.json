@@ -1,0 +1,278 @@
+{
+  "name": "Scheduled Competitor Pricing Watcher with Postgres Snapshots",
+  "nodes": [
+    {
+      "id": "5b4026cf-363a-4754-a886-d9a14fcd648b",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ],
+      "parameters": {
+        "content": "## Scheduled Competitor Pricing Watcher with Postgres Snapshots\n\nPolls competitor pricing endpoints on a schedule with HTTP retries, summarizes tier shifts with AI, and logs snapshots to Postgres.\n\nSetup: configure credentials and environment variables before activating.",
+        "height": 180,
+        "width": 520
+      }
+    },
+    {
+      "id": "9c9f8555-211e-4757-af66-e0125566bb3f",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "77f10283-175d-4df1-afb8-2c1d17700961",
+      "name": "Normalize & Guard Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  return {\n    json: {\n      ...data,\n      workflowSlug: 'competitor-pricing-change-watcher',\n      receivedAt: new Date().toISOString(),\n      isValid: Object.keys(data).length > 0\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "fbbfb734-2ab4-4c9c-afad-9adff1780143",
+      "name": "Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a2a71975-741c-442d-a2b7-ddb1503ba056",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "55c1216b-79f3-4170-a1d0-b2986bfb25fa",
+      "name": "Fetch Context API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.COMPETITOR_WATCH_URL || \"https://example.com/pricing.json\" }}",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.COMPETITOR_WATCH_URL }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "id": "00fdf23b-f368-433c-aa1d-ec5214f9eb0a",
+      "name": "Log Skipped Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f68e4103-2bc7-4d4a-ad1d-9a187ea6dbb8",
+              "name": "status",
+              "value": "skipped_invalid_payload",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d08aa672-90ae-40bd-a659-dda32369149b",
+      "name": "AI Decision Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Summarize tier, price, or feature packaging changes compared to baseline: {{ JSON.stringify($json) }}"
+      }
+    },
+    {
+      "id": "60d59c1c-488f-4f6c-a35f-99e95859d44d",
+      "name": "Primary Action Sink",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        220
+      ],
+      "parameters": {
+        "operation": "insert",
+        "table": "pricing_snapshots"
+      }
+    },
+    {
+      "id": "5ff4260a-ba3d-478c-a752-de007b7dae82",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        620
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c5694d70-d72f-4bd3-a572-ea8e4f905418",
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        620
+      ],
+      "parameters": {
+        "resource": "message",
+        "channel": "workflow-errors",
+        "text": "=[ALERT] Workflow competitor-pricing-change-watcher failed on node {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Guard Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Guard Payload": {
+      "main": [
+        [
+          {
+            "node": "Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context API": {
+      "main": [
+        [
+          {
+            "node": "AI Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Primary Action Sink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "FlowVault"
+    },
+    {
+      "name": "Competitive Intelligence"
+    }
+  ]
+}
