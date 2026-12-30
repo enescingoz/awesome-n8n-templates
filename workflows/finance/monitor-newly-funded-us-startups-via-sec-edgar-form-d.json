@@ -1,0 +1,173 @@
+{
+  "name": "Monitor Newly Funded US Startups via SEC EDGAR Form D to Google Sheets and Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Newly Funded US Startups (SEC EDGAR Form D)\n\n1. Set your `APIFY_TOKEN` environment variable in n8n.\n2. Adjust `daysBack`, `query` (optional industry keyword like AI, SaaS, biotech), and `maxResults`.\n3. Connects to Google Sheets & Slack to alert your sales or VC team whenever new US startups file Form D capital raises (with offering amount, phone, and industry group).\n\nActor: https://apify.com/bitblox/sec-edgar-filings-financials-mcp",
+        "height": 220,
+        "width": 460
+      },
+      "id": "sticky-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "trigger-1",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/bitblox~sec-edgar-filings-financials-mcp/run-sync-get-dataset-items?token={{ $env.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"bulk_filings\",\n  \"forms\": [\"D\"],\n  \"daysBack\": 7,\n  \"enrichFormD\": true,\n  \"maxResults\": 100\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "http-1",
+      "name": "Fetch Recent SEC Form D Filings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.totalOfferingAmountUsd }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        }
+      },
+      "id": "if-1",
+      "name": "Filter Rounds >= $1M",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Funded Startups",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "accessionNumber"
+          ]
+        }
+      },
+      "id": "sheets-1",
+      "name": "Log Startups to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "#startup-funding-alerts",
+        "text": "=New SEC Form D Filing: *{{ $json.companyName }}* ({{ $json.industryGroup || \"N/A\" }}) — Offering: ${{ $json.totalOfferingAmountUsd }} | Location: {{ $json.issuerCity }}, {{ $json.issuerState }} | Filing: {{ $json.documentUrl }}"
+      },
+      "id": "slack-1",
+      "name": "Send Slack Funding Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent SEC Form D Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent SEC Form D Filings": {
+      "main": [
+        [
+          {
+            "node": "Filter Rounds >= $1M",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Rounds >= $1M": {
+      "main": [
+        [
+          {
+            "node": "Log Startups to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Slack Funding Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
