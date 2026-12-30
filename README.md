@@ -484,6 +484,7 @@ This is the largest category with 17 AI and LLM templates for n8n. Templates inc
 | AI SEO Content Brief & FAQ JSON-LD Schema Generator | Turns any target keyword POST webhook into a full SEO content brief (intent, title, meta, H2/H3 outline) plus a valid Schema.org FAQPage JSON-LD block returned directly via Respond to Webhook (standard nodes only). | Marketing/SEO/AI | [Link to Template](OpenAI_and_LLMs/AI_SEO_Content_Brief_FAQ_JSON_LD_Generator.json) |
 | AI Lead Enrichment and ICP Score Router | Validates webhook leads, enriches domain data, scores ICP fit via OpenAI, and routes hot prospects to HubSpot with Error Trigger Slack alerting. | Sales/AI/CRM | [Link to Template](OpenAI_and_LLMs/AI%20Lead%20Enrichment%20and%20ICP%20Score%20Router.json) |
 | Cicada n8n Loop and 429 Shield | Protects self-hosted n8n AI workflows from mutating retry loops and 429 rate-limit cascades via a local zero-dependency Rust proxy with clean error-output handling. | Engineering/AI/Ops | [Link to Template](OpenAI_and_LLMs/Cicada%20n8n%20Loop%20and%20429%20Shield.json) |
+| Run untrusted Python code in an isolated kosa8 sandbox | Runs Python written by an LLM or a user inside a kosa8 microVM instead of on the n8n server, returns exit code, stdout and stderr, then deletes the sandbox. | AI/Development | [Link to Template](OpenAI_and_LLMs/Run%20untrusted%20Python%20code%20in%20an%20isolated%20kosa8%20sandbox.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
