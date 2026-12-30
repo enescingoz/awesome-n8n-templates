@@ -1,0 +1,85 @@
+{
+  "name": "Compare website traffic estimates in the same reporting month",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "affc0f72-4214-42f2-8e87-327ef45c3568",
+      "name": "Run an example"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this array with your domain lookup results. Keep one object per domain.\nconst examples = [\n  {\n    \"domain\": \"tiles.example\",\n    \"scale\": {\n      \"status\": \"ready\",\n      \"visits\": 5700,\n      \"estimate\": \"site\",\n      \"as_of\": \"2026-11-30\",\n      \"confidence\": \"medium\"\n    }\n  },\n  {\n    \"domain\": \"dots.example\",\n    \"scale\": {\n      \"status\": \"ready\",\n      \"visits\": 0,\n      \"estimate\": \"site\",\n      \"as_of\": \"2026-11-30\",\n      \"confidence\": \"medium\"\n    }\n  },\n  {\n    \"domain\": \"boxes.example\",\n    \"scale\": {\n      \"status\": \"ready\",\n      \"visits\": 100000,\n      \"estimate\": \"site\",\n      \"as_of\": \"2026-10-31\",\n      \"confidence\": \"medium\"\n    }\n  },\n  {\n    \"domain\": \"lines.example\",\n    \"scale\": {\n      \"status\": \"unavailable\"\n    }\n  },\n  {\n    \"domain\": \"words.example\",\n    \"scale\": {\n      \"status\": \"ready\",\n      \"visits\": 250000,\n      \"estimate\": \"site\",\n      \"as_of\": \"2026-11-30\",\n      \"confidence\": \"low\"\n    }\n  },\n  {\n    \"domain\": \"letters.example\",\n    \"scale\": {\n      \"status\": \"ready\",\n      \"visits\": 250001,\n      \"estimate\": \"site\",\n      \"as_of\": \"2026-11-30\",\n      \"confidence\": \"medium\"\n    }\n  }\n];\nreturn examples.map(json => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        240
+      ],
+      "id": "a998ad3f-a46a-4d5b-8aa2-04cf36043e07",
+      "name": "Paste domain lookup results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const month = '2026-11';\nconst minimum = 5000;\nconst maximum = 250000;\n\nfunction classify(domain, scale) {\n  if (typeof domain !== 'string' || !domain.trim() || scale?.status !== 'ready' || scale.estimate !== 'site') {\n    return 'needs review';\n  }\n  if (!Number.isFinite(scale.visits) || scale.visits < 0 || typeof scale.as_of !== 'string') {\n    return 'needs review';\n  }\n  const date = new Date(scale.as_of);\n  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== scale.as_of) {\n    return 'needs review';\n  }\n  if (scale.as_of.slice(0, 7) !== month) {\n    return 'different month';\n  }\n  return scale.visits >= minimum && scale.visits <= maximum ? 'in range' : 'outside range';\n}\n\nreturn $input.all().map(({ json }, index) => {\n  const { domain, scale } = json;\n  return {\n    json: {\n      domain,\n      month,\n      result: classify(domain, scale),\n      as_of: scale?.as_of,\n      visits: scale?.visits,\n      confidence: scale?.confidence,\n    },\n    pairedItem: { item: index },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        240
+      ],
+      "id": "1fabcdf8-2376-435a-83a7-8b4defed6a33",
+      "name": "Compare visits"
+    },
+    {
+      "parameters": {
+        "content": "## Compare estimated traffic for one month\nRun the six fictional samples. Expect two within 5,000–250,000 visits, two outside, one other month and one missing estimate.\n\nFor your data, replace the array in Paste domain lookup results with domain and scale fields from Vaneform domain lookup responses. Alternatively, connect your existing lookup nodes directly to Compare visits, one item per domain. Change month and bounds at the top of that node. Keep missing data separate from zero and check confidence before comparing. This workflow sends no data outside n8n. Obtaining fresh estimates separately may use paid credits.",
+        "width": 780,
+        "height": 280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -100
+      ],
+      "id": "f0170dc5-800a-4205-945a-39ff63098a20",
+      "name": "How to use this filter"
+    }
+  ],
+  "connections": {
+    "Run an example": {
+      "main": [
+        [
+          {
+            "node": "Paste domain lookup results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste domain lookup results": {
+      "main": [
+        [
+          {
+            "node": "Compare visits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

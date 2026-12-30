@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
 | [वित्त और बिलिंग](#topic-finance) | 49 |
-| [शोध और विश्लेषण](#topic-research) | 51 |
+| [शोध और विश्लेषण](#topic-research) | 52 |
 | [DevOps और निगरानी](#topic-devops) | 37 |
 | [उत्पादकता और समय प्रबंधन](#topic-productivity) | 25 |
 | [डेटा सिंक और स्टोरेज](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### शोध और विश्लेषण (51)
+### शोध और विश्लेषण (52)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>AI agents se competitor research, report Notion mein. | OpenAI · Notion | मैन्युअल | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>AI-powered autonomous web crawler. | OpenAI · Supabase | मैन्युअल | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | फ़ॉर्म | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | मैन्युअल | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>AI se Google Analytics report email aur Telegram par. | OpenAI · Telegram | समयबद्ध | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | मैन्युअल, समयबद्ध | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | समयबद्ध | 11 |

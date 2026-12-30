@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
 | [النماذج والمستندات](#topic-documents) | 19 |
 | [المالية والفواتير](#topic-finance) | 49 |
-| [البحث والتحليل](#topic-research) | 51 |
+| [البحث والتحليل](#topic-research) | 52 |
 | [عمليات التطوير والمراقبة](#topic-devops) | 37 |
 | [الإنتاجية والجدولة](#topic-productivity) | 25 |
 | [مزامنة البيانات وتخزينها](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### البحث والتحليل (51)
+### البحث والتحليل (52)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>بحث المنافسين تلقائياً عبر Exa.ai ووكلاء AI | OpenAI · Notion | يدوي | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>زاحف ويب ذاتي مدعوم بالذكاء الاصطناعي | OpenAI · Supabase | يدوي | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | نموذج | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | يدوي | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>تقارير Google Analytics ذكية عبر البريد وTelegram | OpenAI · Telegram | مجدول | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | يدوي, مجدول | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | مجدول | 11 |

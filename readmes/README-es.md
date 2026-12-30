@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flujos de trabajo</strong> 655 · <strong>Categorías</strong> 17<br>
+  <strong>Flujos de trabajo</strong> 656 · <strong>Categorías</strong> 17<br>
   <a href="#catalog">Explorar por tarea</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Buscar en el catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [Comercio electrónico e inventario](#topic-ecommerce) | 22 |
 | [Formularios y documentos](#topic-documents) | 19 |
 | [Finanzas y facturación](#topic-finance) | 49 |
-| [Investigación y análisis](#topic-research) | 51 |
+| [Investigación y análisis](#topic-research) | 52 |
 | [DevOps y supervisión](#topic-devops) | 37 |
 | [Productividad y planificación](#topic-productivity) | 25 |
 | [Sincronización y almacenamiento](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Investigación y análisis (51)
+### Investigación y análisis (52)
 
 | Flujo de trabajo | Integraciones | Activador | Nodos |
 |---|---|---|---|
@@ -681,6 +681,7 @@
 | [Automate Competitor Research with Exa.ai, Notion and AI Agents](../workflows/research/automate-competitor-research-with-exa-ai-notion-and-ai-agents.json)<br>Construye un agente de investigacion de la competencia usando Exa.ai para encontrar empresas similares. Los agentes de IA rastrean internet en busca de resenas de empresa, ofertas de productos y opiniones de clientes, compilando un informe en una tabla de Notion. | OpenAI · Notion | Manual | 30 |
 | [Autonomous AI crawler](../workflows/research/autonomous-ai-crawler.json)<br>Un rastreador web autonomo potenciado por IA para recopilacion y analisis de datos. | OpenAI · Supabase | Manual | 28 |
 | [Check a company in seven EU business registers from a form](../workflows/research/check-a-company-in-seven-eu-business-registers-from-a-form.json) | Apify | Formulario | 5 |
+| [Compare website traffic estimates in the same reporting month](../workflows/research/compare-domain-visits-by-month.json) | Code | Manual | 3 |
 | [Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram](../workflows/research/create-a-google-analytics-data-report-with-ai-and-sent-it-to-e-mail-and-telegram.json)<br>Genera informes de datos de Google Analytics usando IA y los envia por correo electronico y Telegram. | OpenAI · Telegram | Programado | 13 |
 | [Daily AI Industry Intel Digest (Apify AI Feed Cleaner)](../workflows/research/daily-ai-industry-intel-digest-apify-ai-feed-cleaner.json) | Apify | Manual, Programado | 8 |
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Programado | 11 |
