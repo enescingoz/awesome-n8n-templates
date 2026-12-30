@@ -1,0 +1,628 @@
+{
+  "name": "GetAPI Seedance 2.6 Async 4K Video Pipeline (Exponential Backoff + Guardrails)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GetAPI Seedance 2.6 Async 4K Video Pipeline\n\nThis workflow avoids 60s reverse-proxy `504` timeouts and accidental duplicate billing by decoupling task submission from polling.\n\n**Setup (Zero Hardcoded Secrets)**\n1. Open **Submit Video Task** and **Poll Task Status**.\n2. Create an n8n **Header Auth** credential named `GetAPI Header Auth`:\n   - Name: `Authorization`\n   - Value: `Bearer <YOUR_GETAPI_API_KEY>`\n3. Run via **Manual Test Trigger** or send a `POST` request to the **Webhook Trigger** with JSON body: `{\"prompt\": \"...\", \"resolution\": \"4k\", \"duration\": 5}`.",
+        "height": 290,
+        "width": 380,
+        "color": 4
+      },
+      "id": "note-setup",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 120]
+    },
+    {
+      "parameters": {
+        "content": "## Exponential Backoff & Loop Guardrail\n\n- Delay schedule: `5s`, `10s`, `20s`, then capped at `30s`.\n- Hard cap: `maxAttempts = 60` (stops stuck jobs safely after ~28 minutes).\n- Downstream endpoint tracks jobs up to `4h` and hosts completed media on `media.getapi.pro` signed URLs for `24h` — download and archive immediately upon `succeeded`.",
+        "height": 220,
+        "width": 360,
+        "color": 5
+      },
+      "id": "note-backoff",
+      "name": "Sticky Note - Backoff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [940, 120]
+    },
+    {
+      "parameters": {
+        "content": "## Terminal Branches\n\n- `succeeded`: Downloads binary video from signed URL (`24h` retention) and outputs metadata.\n- `failed` / `cancelled`: Returns structured error payload without retrying.\n- `max_attempts_reached`: Stops loop safely while preserving `task_id` for manual inspection via GetAPI.",
+        "height": 210,
+        "width": 340,
+        "color": 3
+      },
+      "id": "note-outcomes",
+      "name": "Sticky Note - Outcomes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1660, 120]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 480]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "getapi-seedance-video",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "trigger-webhook",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 680],
+      "webhookId": "getapi-seedance-video-hook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-prompt",
+              "name": "prompt",
+              "value": "={{ ($json.body && $json.body.prompt) || $json.prompt || 'Architectural sunlit concrete gallery with slow camera dolly forward, crisp natural shadows, 4K film grain' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-model",
+              "name": "model",
+              "value": "={{ ($json.body && $json.body.model) || $json.model || 'seedance-2.6' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-resolution",
+              "name": "resolution",
+              "value": "={{ ($json.body && $json.body.resolution) || $json.resolution || '720p' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-duration",
+              "name": "duration",
+              "value": "={{ Number(($json.body && $json.body.duration) || $json.duration || 5) }}",
+              "type": "number"
+            },
+            {
+              "id": "cfg-max",
+              "name": "maxAttempts",
+              "value": 60,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize-input",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 580]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-prompt",
+              "leftValue": "={{ $json.prompt.trim().length }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "cond-duration",
+              "leftValue": "={{ $json.duration }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "validate-input",
+      "name": "Validate Request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [640, 580]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-status",
+              "name": "status",
+              "value": "invalid_input",
+              "type": "string"
+            },
+            {
+              "id": "err-msg",
+              "name": "message",
+              "value": "Provide a prompt of at least 5 characters and a positive duration value.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "reject-invalid",
+      "name": "Reject Invalid Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [860, 760]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.getapi.pro/api/v3/contents/generations/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: $json.model, content: [ { type: 'text', text: $json.prompt } ], resolution: $json.resolution, duration: $json.duration } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "submit-task",
+      "name": "Submit Video Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [860, 480],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "GetAPI Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "state-task-id",
+              "name": "taskId",
+              "value": "={{ $json.id || $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "state-attempt",
+              "name": "attempt",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "state-delay",
+              "name": "delaySeconds",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "state-max",
+              "name": "maxAttempts",
+              "value": "={{ $('Normalize Input').item.json.maxAttempts }}",
+              "type": "number"
+            },
+            {
+              "id": "state-submitted-at",
+              "name": "submittedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "init-poll-state",
+      "name": "Init Poll State",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1080, 480]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.delaySeconds }}",
+        "unit": "seconds"
+      },
+      "id": "wait-backoff",
+      "name": "Backoff Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1280, 480],
+      "webhookId": "getapi-seedance-backoff-wait"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.getapi.pro/api/v3/contents/generations/tasks/' + $json.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "poll-status",
+      "name": "Poll Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 480],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "GetAPI Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-ok",
+                    "leftValue": "={{ String($json.status || '').toLowerCase() }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "succeeded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-fail",
+                    "leftValue": "={{ ['failed', 'cancelled', 'expired'].includes(String($json.status || '').toLowerCase()) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "route-status",
+      "name": "Route Task Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1680, 480]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($json.content && $json.content.video_url) || ($json.output && $json.output.video_url) || $json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "download-video",
+      "name": "Download Signed Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1940, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-status",
+              "name": "status",
+              "value": "succeeded",
+              "type": "string"
+            },
+            {
+              "id": "out-task",
+              "name": "taskId",
+              "value": "={{ $('Init Poll State').item.json.taskId }}",
+              "type": "string"
+            },
+            {
+              "id": "out-url",
+              "name": "signedVideoUrl",
+              "value": "={{ ($('Poll Task Status').item.json.content && $('Poll Task Status').item.json.content.video_url) || ($('Poll Task Status').item.json.output && $('Poll Task Status').item.json.output.video_url) || $('Poll Task Status').item.json.video_url }}",
+              "type": "string"
+            },
+            {
+              "id": "out-note",
+              "name": "retentionNote",
+              "value": "Signed media URL expires in 24 hours; archive binary output to permanent storage.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "format-success",
+      "name": "Format Success Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2160, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fail-status",
+              "name": "status",
+              "value": "={{ $json.status || 'failed' }}",
+              "type": "string"
+            },
+            {
+              "id": "fail-task",
+              "name": "taskId",
+              "value": "={{ $('Init Poll State').item.json.taskId }}",
+              "type": "string"
+            },
+            {
+              "id": "fail-error",
+              "name": "error",
+              "value": "={{ JSON.stringify($json.error || $json.message || 'Upstream task failed') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-failure",
+      "name": "Format Failure Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1940, 520]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "loop-task",
+              "name": "taskId",
+              "value": "={{ $('Init Poll State').item.json.taskId }}",
+              "type": "string"
+            },
+            {
+              "id": "loop-attempt",
+              "name": "attempt",
+              "value": "={{ ($('Backoff Wait').item.json.attempt || 0) + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "loop-delay",
+              "name": "delaySeconds",
+              "value": "={{ Math.min(30, ($('Backoff Wait').item.json.delaySeconds || 5) * 2) }}",
+              "type": "number"
+            },
+            {
+              "id": "loop-max",
+              "name": "maxAttempts",
+              "value": "={{ $('Init Poll State').item.json.maxAttempts }}",
+              "type": "number"
+            },
+            {
+              "id": "loop-status",
+              "name": "lastStatus",
+              "value": "={{ $json.status || 'running' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "advance-backoff",
+      "name": "Advance Backoff",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1940, 720]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "guard-max",
+              "leftValue": "={{ $json.attempt }}",
+              "rightValue": "={{ $json.maxAttempts }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-retry-cap",
+      "name": "Under Retry Cap?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2160, 720]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cap-status",
+              "name": "status",
+              "value": "max_attempts_reached",
+              "type": "string"
+            },
+            {
+              "id": "cap-task",
+              "name": "taskId",
+              "value": "={{ $json.taskId }}",
+              "type": "string"
+            },
+            {
+              "id": "cap-attempts",
+              "name": "attempts",
+              "value": "={{ $json.attempt }}",
+              "type": "number"
+            },
+            {
+              "id": "cap-note",
+              "name": "message",
+              "value": "Polling paused safely. Query GET /api/v3/contents/generations/tasks/{taskId} later using the preserved taskId.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-timeout",
+      "name": "Max Attempts Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2380, 780]
+    }
+  ],
+  "connections": {
+    "Manual Test Trigger": {
+      "main": [
+        [{ "node": "Normalize Input", "type": "main", "index": 0 }]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [{ "node": "Normalize Input", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [{ "node": "Validate Request", "type": "main", "index": 0 }]
+      ]
+    },
+    "Validate Request": {
+      "main": [
+        [{ "node": "Submit Video Task", "type": "main", "index": 0 }],
+        [{ "node": "Reject Invalid Input", "type": "main", "index": 0 }]
+      ]
+    },
+    "Submit Video Task": {
+      "main": [
+        [{ "node": "Init Poll State", "type": "main", "index": 0 }]
+      ]
+    },
+    "Init Poll State": {
+      "main": [
+        [{ "node": "Backoff Wait", "type": "main", "index": 0 }]
+      ]
+    },
+    "Backoff Wait": {
+      "main": [
+        [{ "node": "Poll Task Status", "type": "main", "index": 0 }]
+      ]
+    },
+    "Poll Task Status": {
+      "main": [
+        [{ "node": "Route Task Status", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route Task Status": {
+      "main": [
+        [{ "node": "Download Signed Video", "type": "main", "index": 0 }],
+        [{ "node": "Format Failure Output", "type": "main", "index": 0 }],
+        [{ "node": "Advance Backoff", "type": "main", "index": 0 }]
+      ]
+    },
+    "Download Signed Video": {
+      "main": [
+        [{ "node": "Format Success Output", "type": "main", "index": 0 }]
+      ]
+    },
+    "Advance Backoff": {
+      "main": [
+        [{ "node": "Under Retry Cap?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Under Retry Cap?": {
+      "main": [
+        [{ "node": "Backoff Wait", "type": "main", "index": 0 }],
+        [{ "node": "Max Attempts Output", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
