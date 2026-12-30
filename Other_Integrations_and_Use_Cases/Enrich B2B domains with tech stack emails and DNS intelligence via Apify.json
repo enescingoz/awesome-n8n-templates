@@ -1,0 +1,89 @@
+{
+  "name": "B2B Domain Tech-Stack, Email & DNS Enricher (Apify Proxy-Free)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"domains\": [\n    \"allbirds.com\",\n    \"apify.com\",\n    \"linear.app\"\n  ],\n  \"followContactPages\": true,\n  \"concurrency\": 5,\n  \"timeoutSecs\": 12\n}",
+        "options": {}
+      },
+      "id": "sample-domains",
+      "name": "Sample Domains Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/tnlam~b2b-domain-tech-contact-enricher/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, followContactPages: $json.followContactPages, concurrency: $json.concurrency, timeoutSecs: $json.timeoutSecs }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-enrich-http",
+      "name": "Run Apify Domain Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "domain", "name": "domain", "value": "={{ $json.domain }}", "type": "string" },
+            { "id": "status", "name": "status", "value": "={{ $json.status }}", "type": "string" },
+            { "id": "primaryEmail", "name": "primaryEmail", "value": "={{ $json.contacts?.primaryEmail || '' }}", "type": "string" },
+            { "id": "phones", "name": "phones", "value": "={{ ($json.contacts?.phones || []).join(', ') }}", "type": "string" },
+            { "id": "emailProvider", "name": "emailProvider", "value": "={{ $json.dns?.emailProvider || '' }}", "type": "string" },
+            { "id": "spfServices", "name": "spfServices", "value": "={{ ($json.dns?.spfServices || []).join(', ') }}", "type": "string" },
+            { "id": "dmarcPolicy", "name": "dmarcPolicy", "value": "={{ $json.dns?.dmarcPolicy || '' }}", "type": "string" },
+            { "id": "techStack", "name": "techStack", "value": "={{ ($json.techStack || []).join(', ') }}", "type": "string" },
+            { "id": "linkedin", "name": "linkedin", "value": "={{ $json.socials?.linkedin || '' }}", "type": "string" },
+            { "id": "leadReadinessScore", "name": "leadReadinessScore", "value": "={{ $json.leadReadinessScore || 0 }}", "type": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "flatten-crm-fields",
+      "name": "Format CRM Columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Sample Domains Input", "type": "main", "index": 0 }]]
+    },
+    "Sample Domains Input": {
+      "main": [[{ "node": "Run Apify Domain Enricher", "type": "main", "index": 0 }]]
+    },
+    "Run Apify Domain Enricher": {
+      "main": [[{ "node": "Format CRM Columns", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
