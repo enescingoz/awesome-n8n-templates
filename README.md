@@ -361,6 +361,7 @@ Explore 9 Slack automation templates for n8n. Monitor RSS feeds with AI-powered 
 | Slack slash commands AI Chat Bot | Implements an AI chatbot accessible via Slack slash commands, processing user commands, interacting with an AI model, and responding within Slack. | IT | [Link to Template](Slack/Slack%20slash%20commands%20AI%20Chat%20Bot.json) |
 | Venafi Cloud Slack Cert Bot | Provides a Slack bot that interacts with Venafi Cloud for certificate management, allowing users to check certificate status, receive alerts, or request certificate actions via Slack. | Security | [Link to Template](Slack/Venafi%20Cloud%20Slack%20Cert%20Bot.json) |
 | Slack Approval Gate for Human-in-the-Loop Workflows | Pauses a workflow on a Slack message with Approve and Decline buttons and resumes down the matching branch once someone clicks, putting a person in front of anything irreversible. | Ops | [Link to Template](Slack/Slack%20Approval%20Gate%20for%20Human%20in%20the%20Loop%20Workflows.json) |
+| Send a weekly competitor Google Ads digest from Apify to Slack | Runs every Monday, reads competitors' ads from the Google Ads Transparency Center through an Apify Actor (HTTP Request node, no community nodes), and posts ads running now, new and stopped ads per competitor to Slack. | Marketing | [Link to Template](Slack/Send%20a%20weekly%20competitor%20Google%20Ads%20digest%20from%20Apify%20to%20Slack.json) |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
