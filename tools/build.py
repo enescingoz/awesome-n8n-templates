@@ -74,6 +74,7 @@ def inventory():
                 starts.add(START.get(k, "event"))
         row.update(
             category=topic,
+            page=f"{SITE}/tasks/{topic}.html#workflow-{topic}-{Path(path).stem}",
             nodes=len(nodes),
             types=kinds,
             url=RAW + path,
@@ -273,8 +274,9 @@ def build(date):
         "",
         "## Find a workflow",
         "",
+        f"- [Searchable catalog]({SITE}/) and [sitemap]({SITE}/sitemap.xml)",
         f"- [Full catalog]({REPO}): workflow titles, descriptions, triggers, node counts and import instructions.",
-        f"- [JSON Lines]({RAW}docs/catalog.jsonl): one record per workflow with node types, triggers and a raw JSON URL.",
+        f"- [JSON Lines]({RAW}docs/catalog.jsonl): one record per workflow with node types, triggers, a page permalink and a raw JSON URL.",
         f"- [CSV]({RAW}workflows/catalog.csv): paths, titles and descriptions.",
         f"- [Path changes]({RAW}workflows/paths.csv): old paths mapped to current files.",
         "",
@@ -284,7 +286,7 @@ def build(date):
         "",
     ]
     lines += [
-        f"- [{names[k]}]({REPO}/blob/main/README.md#topic-{k}) ({len(rows)}): {TOPICS[k]}"
+        f"- [{names[k]}]({SITE}/tasks/{k}.html) ({len(rows)}): {TOPICS[k]}"
         for k, rows in groups.items()
     ]
     lines += ["", "## Languages", ""] + [
