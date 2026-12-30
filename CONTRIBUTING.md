@@ -16,7 +16,7 @@ python3 tools/build.py
 python3 tools/build.py --check
 ```
 
-Use Python 3.9 or newer from the repository root. The builder uses the standard library. To reproduce a particular snapshot, pass `--date YYYY-MM-DD`. The check command uses the date in the README and does not write files.
+Use Python 3.9 or newer from the repository root. The builder uses the standard library. To reproduce a particular snapshot, pass `--date YYYY-MM-DD`. Normal builds refresh contributor avatars from public GitHub accounts linked to commits on main. Offline builds and builds with `--date` use the saved contributor list. The check command uses the catalog date in `docs/index.md` and the saved list without network access or file changes.
 
 ## Editing documentation
 

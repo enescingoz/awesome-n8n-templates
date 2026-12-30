@@ -9,6 +9,10 @@ import html
 import json
 import os
 import re
+import sys
+from urllib.error import URLError
+
+from contributors import avatars, profiles
 from pathlib import Path
 
 from labels import COPY, CTA, NAMES, TOPICS, TRIGGERS
@@ -386,6 +390,23 @@ def main():
     else:
         date = datetime.date.today()
     outputs = build(date.isoformat())
+    cache = "tools/contributors.json"
+    users = json.loads(Path(cache).read_text())
+    if not args.check and not args.date:
+        try:
+            fresh = profiles()
+            if not {uid for uid, _ in users}.issubset(uid for uid, _ in fresh):
+                raise ValueError("Incomplete GitHub author list")
+            users = fresh
+        except (URLError, OSError, ValueError) as error:
+            print(f"Keeping saved contributors ({error})", file=sys.stderr)
+    outputs[cache] = json.dumps(users, indent=2) + "\n"
+    grid = avatars(users)
+    for language in COPY:
+        filename = edition(language)
+        outputs[filename] = section(outputs[filename], "avatars", grid)
+        if len(outputs[filename].encode()) >= 500 * 1024:
+            raise ValueError(f"README too large: {filename}")
     verify_catalog(outputs)
     changed = []
     for filename, text in outputs.items():
