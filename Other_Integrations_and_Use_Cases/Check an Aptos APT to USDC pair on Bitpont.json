@@ -1,0 +1,101 @@
+{
+  "name": "Check an Aptos APT to USDC pair on Bitpont",
+  "description": "Check the network, exact asset addresses and decimals for APT to USDC on Aptos before opening a Bitpont swap page. One manual read, no wallet or quote.",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f162f394-2474-4fcf-8f5b-eebffe939b0e",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.bitpont.com/api/v1/agent/discovery/swap-pairs?network=aptos&anchor=0xa&direction=from&page=1",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "a79ca2bc-7a8d-4946-94e8-8d6c74142c81",
+      "name": "Read Aptos pairs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Public directory only. A matching pair does not imply a price or liquidity.\nconst usdc = '0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b';\nconst route = '/swap/aptos/apt/usdc/';\nconst { statusCode, body } = $input.first().json;\nconst d = body?.data;\nconst unavailable = x => x?.stale || x?.partial || x?.isPartial || x?.error || x?.available === false || x?.ok === false || x?.success === false;\nif (statusCode !== 200 || body?.resource !== 'agent.swapPairBrowser' ||\n    body.state !== 'available' || unavailable(body) || unavailable(d) ||\n    body.freshness === 'stale' || !Number.isSafeInteger(body.servedAt) ||\n    body.servedAt <= 0 || !d || d.network !== 'aptos' || d.chainId !== 'aptos:1' ||\n    d.requiresLiveQuote !== true || d.page !== 1 || !Number.isSafeInteger(d.total) ||\n    d.total < 1 || d.pageSize !== 32 || !Array.isArray(d.items) ||\n    d.items.length !== Math.min(d.total, d.pageSize) ||\n    (d.total > d.pageSize ? d.nextPage !== 2 : d.nextPage != null)) {\n  throw new Error('Bitpont returned an unavailable, incomplete or unexpected Aptos directory page.');\n}\nconst matches = d.items.filter(row => row?.from?.address === '0xa' && row?.to?.address === usdc);\nif (matches.length !== 1) {\n  throw new Error('Expected one APT to USDC pair on page 1. Check the directory on Bitpont.com. Later pages were not searched.');\n}\nconst pair = matches[0];\nif (unavailable(pair) || unavailable(pair.from) || unavailable(pair.to) ||\n    pair.from.symbol !== 'APT' || pair.from.decimals !== 8 ||\n    pair.to.symbol !== 'USDC' || pair.to.decimals !== 6 || pair.workspace !== route) {\n  throw new Error('The token metadata or Bitpont workspace did not match the selected pair.');\n}\nreturn [{ json: {\n  network: d.network, chainId: d.chainId,\n  sell: { symbol: pair.from.symbol, address: pair.from.address, decimals: pair.from.decimals },\n  receive: { symbol: pair.to.symbol, address: pair.to.address, decimals: pair.to.decimals },\n  workspace: 'https://www.bitpont.com' + route,\n  pageChecked: 1, additionalPages: d.nextPage != null,\n  directoryServedAt: new Date(body.servedAt).toISOString(),\n  requiresLiveQuote: true\n} }];\n"
+      },
+      "id": "b4734984-9fba-4850-840a-7e3c5b6f0496",
+      "name": "Check contracts and direction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Check the Aptos pair before opening a swap\nRun manually to check page one of the public [Bitpont pair directory](https://www.bitpont.com/help/ai-agents/browse-directional-swap-markets/). The last node checks the exact APT and USDC addresses, direction and decimals. It returns the verified workspace link only on a match.\n\nNo wallet or API key. No quote, signature or trade. A directory entry cannot establish liquidity or price.",
+        "height": 200,
+        "width": 690
+      },
+      "id": "50bfbb48-333d-4407-8d2a-beec1c1d2d4f",
+      "name": "About this lookup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Read Aptos pairs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Aptos pairs": {
+      "main": [
+        [
+          {
+            "node": "Check contracts and direction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
