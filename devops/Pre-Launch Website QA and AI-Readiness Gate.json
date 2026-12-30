@@ -1,0 +1,113 @@
+{
+  "name": "Pre-Launch Website QA and AI-Readiness Gate",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Pre-Launch Website QA & AI-Readiness Gate\n\nTrigger via webhook after a staging or production deploy to audit JS errors, HTTP 4xx/5xx, mobile overflow, SEO/OpenGraph, security headers, and AI crawler readiness (`llms.txt`, `GPTBot`, `ClaudeBot`).\n\nSet `APIFY_TOKEN` in n8n environment variables.\nActor docs: https://apify.com/lveronez2/prelaunch-website-qa-auditor",
+        "height": 230,
+        "width": 380
+      },
+      "id": "f82d46eb-40f8-4381-8b17-1633034982a5",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "prelaunch-qa-gate",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "cbcb7b4b-b038-47e6-8b3b-e1f154342578",
+      "name": "Deploy Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/lveronez2~prelaunch-website-qa-auditor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.body?.url || 'https://example.com', check_mobile_viewport: true, check_ai_readiness: true }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "f5964ff4-ae44-43ba-bf01-787a54af5975",
+      "name": "Run Pre-Launch QA Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const d = item.json;\n  return {\n    json: {\n      url: d.final_url || d.url,\n      launch_score: d.launch_score,\n      grade: d.grade,\n      ready_to_launch: d.ready_to_launch,\n      blockers: (d.issues || []).filter(i => i.severity === 'critical' || i.severity === 'high'),\n      audit_summary_md: d.audit_summary_md\n    }\n  };\n});"
+      },
+      "id": "fdb5fdf0-60f9-443c-8f06-0f5dca016a98",
+      "name": "Extract Launch Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Deploy Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Pre-Launch QA Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Pre-Launch QA Audit": {
+      "main": [
+        [
+          {
+            "node": "Extract Launch Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
