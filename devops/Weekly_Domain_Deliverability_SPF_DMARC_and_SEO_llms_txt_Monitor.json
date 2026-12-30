@@ -1,0 +1,336 @@
+{
+  "name": "QuantForge 04: Weekly Domain Deliverability (SPF/DMARC/RDAP) & SEO/llms.txt Audit Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & BYOK Credentials\n1. **Zero-Key Edge Audits**: Calls two free, zero-auth QuantForge Cloudflare Workers REST endpoints in parallel:\n   - `domain-dns-rdap-deliverability-auditor` (`POST /v1/audit-batch` — MX, SPF, DMARC, BIMI, RDAP age/expiry, DNSSEC, disposable check; PII-free)\n   - `website-seo-llms-sitemap-auditor` (`POST /v1/audit` — Technical SEO 0–100, AI-Readiness 0–100, `robots.txt` AI bots, `/llms.txt`, `/sitemap.xml`, security headers)\n2. **BYOK Webhook**: Set `OPS_WEBHOOK_URL` (or `SLACK_WEBHOOK_URL`) and optional `ERROR_WEBHOOK_URL` in n8n Environment Variables.\n3. **Customize Targets & Thresholds**: Edit `domains`, `urls`, and minimum score thresholds in **Define Monitored Domains & URLs**.",
+        "height": 320,
+        "width": 470,
+        "color": 4
+      },
+      "id": "note-setup-04",
+      "name": "Sticky Note — Setup & BYOK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Estimated Cost per 1,000 Audits\n- **QuantForge Edge API (`/v1/audit-batch` + `/v1/audit`)**: **$0.00 / 1,000 audits** (up to 50 domains/batch and 10 URLs/call on edge free tier).\n- **Apify Store Batch Upgrade**:\n  - `quantforge_data/domain-dns-rdap-deliverability-auditor`: **$2.00 / 1,000 domains** (`$0.002`/domain)\n  - `quantforge_data/website-seo-llms-sitemap-auditor`: **$5.00 / 1,000 site audits** (`$0.005`/audit)\n  - **Combined**: **$7.00 / 1,000 domain+site audits** FREE tier (BRONZE `$6.65`, SILVER `$5.95`, GOLD `$5.60` + `$0.00005` actor start).\n- **Privacy**: Strictly corporate domains & public pages; RDAP vCard/entities & email strings stripped (`pii_excluded: true`).",
+        "height": 320,
+        "width": 470,
+        "color": 6
+      },
+      "id": "note-cost-04",
+      "name": "Sticky Note — Cost per 1,000 Audits",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [670, 20]
+    },
+    {
+      "parameters": {
+        "content": "## Threshold Alerting & Error Handling\n- **Evaluate Score Regressions** flags any domain/site breaching `min_deliverability_score` (80), `min_security_score` (70), `min_seo_score` (80), `min_ai_readiness_score` (70), expiring within 30 days, or missing `/llms.txt`.\n- **Regression or API Error?** sends high-visibility alerts to Ops/Slack when issues occur, or logs a clean pass in **Healthy Run Summary**.",
+        "height": 220,
+        "width": 450,
+        "color": 3
+      },
+      "id": "note-error-04",
+      "name": "Sticky Note — Thresholds & Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1180, 20]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "trigger-weekly-04",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 460]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-domains",
+              "name": "domains",
+              "value": "={{ ['cloudflare.com', 'stripe.com'] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-urls",
+              "name": "urls",
+              "value": "={{ ['https://quantforge-hub.quantforge-data.workers.dev'] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-min-deliv",
+              "name": "min_deliverability_score",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-sec",
+              "name": "min_security_score",
+              "value": 70,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-seo",
+              "name": "min_seo_score",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-ai",
+              "name": "min_ai_readiness_score",
+              "value": 70,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-targets-04",
+      "name": "Define Monitored Domains & URLs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://domain-dns-rdap-deliverability-auditor.quantforge-data.workers.dev/v1/audit-batch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, include_rdap: true, include_bimi: true, concurrency: 5 }) }}",
+        "options": {
+          "timeout": 25000
+        }
+      },
+      "id": "http-dns-04",
+      "name": "Audit Domain DNS, RDAP, SPF & DMARC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 360],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://website-seo-llms-sitemap-auditor.quantforge-data.workers.dev/v1/audit",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, check_sitemap: true, check_llms_txt: true, max_sitemap_urls: 50 }) }}",
+        "options": {
+          "timeout": 25000
+        }
+      },
+      "id": "http-seo-04",
+      "name": "Audit Website SEO, Robots & llms.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 560],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-audits-04",
+      "name": "Merge DNS & SEO Audits",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [900, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Define Monitored Domains & URLs').first().json;\nconst inputs = $input.all().map((i) => i.json);\nconst alerts = [];\nconst errors = [];\nconst summaryLines = [];\n\nfor (const res of inputs) {\n  if (!res || res.ok !== true || !res.data) {\n    errors.push(res?.error?.message || res?.error || 'Audit API request failed');\n    continue;\n  }\n  const results = res.data.results || [];\n  for (const r of results) {\n    if (typeof r.deliverability_score === 'number') {\n      summaryLines.push(`DNS ${r.domain}: deliv=${r.deliverability_score}/100, sec=${r.security_score}/100, risk=${r.risk_level}, provider=${r.mail_provider}`);\n      if (r.deliverability_score < cfg.min_deliverability_score || r.security_score < cfg.min_security_score || r.is_disposable_domain) {\n        alerts.push(`*[DNS/Deliverability]* ${r.domain} — deliv=${r.deliverability_score}, sec=${r.security_score}, risk=${r.risk_level} | Top rec: ${(r.recommendations || [])[0] || 'Check SPF/DMARC'}`);\n      }\n      if (r.rdap?.days_until_expiry !== null && r.rdap?.days_until_expiry !== undefined && r.rdap.days_until_expiry < 30) {\n        alerts.push(`*[RDAP Expiry Warning]* ${r.domain} expires in ${r.rdap.days_until_expiry} days!`);\n      }\n    } else if (typeof r.seo_score === 'number') {\n      summaryLines.push(`SEO ${r.url}: seo=${r.seo_score}/100, ai=${r.ai_readiness_score}/100, llms.txt=${r.llms_txt_present}, sitemap=${r.sitemap_found}`);\n      if (r.seo_score < cfg.min_seo_score || r.ai_readiness_score < cfg.min_ai_readiness_score || !r.llms_txt_present) {\n        alerts.push(`*[SEO/AI-Readiness]* ${r.url} — seo=${r.seo_score}, ai=${r.ai_readiness_score}, llms.txt=${r.llms_txt_present} | Issues: ${(r.issues || []).slice(0, 3).join('; ')}`);\n      }\n    }\n  }\n}\n\nconst needsAlert = alerts.length > 0 || errors.length > 0;\nconst text = [\n  `*Weekly Domain Deliverability & SEO/llms.txt Audit (${needsAlert ? 'ACTION REQUIRED' : 'ALL HEALTHY'})*`,\n  ...(alerts.length ? ['*Alerts:*\\n' + alerts.join('\\n')] : []),\n  ...(errors.length ? ['*API Errors:*\\n' + errors.join('\\n')] : []),\n  '*Scoreboard:*\\n' + summaryLines.join('\\n')\n].join('\\n\\n');\n\nreturn [{ json: { needs_alert: needsAlert, alert_count: alerts.length, error_count: errors.length, text } }];"
+      },
+      "id": "code-eval-04",
+      "name": "Evaluate Score Regressions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 460]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-regression",
+              "leftValue": "={{ $json.needs_alert === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-regression-04",
+      "name": "Regression or API Error?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1380, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPS_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/YOUR_WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-alert-04",
+      "name": "Send Ops Alert (BYOK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1640, 360],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {},
+      "id": "noop-healthy-04",
+      "name": "Healthy Run — No Action Needed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1640, 560]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Define Monitored Domains & URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Monitored Domains & URLs": {
+      "main": [
+        [
+          {
+            "node": "Audit Domain DNS, RDAP, SPF & DMARC",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit Website SEO, Robots & llms.txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Domain DNS, RDAP, SPF & DMARC": {
+      "main": [
+        [
+          {
+            "node": "Merge DNS & SEO Audits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Website SEO, Robots & llms.txt": {
+      "main": [
+        [
+          {
+            "node": "Merge DNS & SEO Audits",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge DNS & SEO Audits": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Score Regressions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Score Regressions": {
+      "main": [
+        [
+          {
+            "node": "Regression or API Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regression or API Error?": {
+      "main": [
+        [
+          {
+            "node": "Send Ops Alert (BYOK)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Healthy Run — No Action Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateDescription": "Weekly automated corporate domain DNS/RDAP/SPF/DMARC deliverability and Technical SEO/robots.txt/llms.txt regression monitor ($0.00 edge API or $7.00 / 1,000 combined audits on Apify PPE) with BYOK Slack/Ops webhook alerts and error handling."
+  }
+}
