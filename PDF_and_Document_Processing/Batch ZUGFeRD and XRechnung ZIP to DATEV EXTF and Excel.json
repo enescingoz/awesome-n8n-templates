@@ -1,0 +1,332 @@
+{
+  "name": "FacturFlow Batch ZIP to DATEV EXTF + Excel",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "facturflow-batch",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true
+        }
+      },
+      "id": "7b3d1c90-0001-4a21-8f01-000000000001",
+      "name": "Batch ZIP Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -360,
+        300
+      ],
+      "webhookId": "facturflow-batch",
+      "notes": "POST multipart/form-data with one binary field \"data\" (a .zip of .xml/.pdf invoices), or JSON {\"zip_base64\": \"...\"}."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accept either a binary field 'data' (uploaded .zip / .xml / .pdf) or a JSON body.\n// Produces the RapidAPI batch request body: { zip_base64, include_excel, only_valid_in_exports }.\nconst item = $input.first().json;\nconst binary = item.binary || {};\nconst key = binary.data ? 'data' : Object.keys(binary)[0];\nconst includeExcel = item.include_excel !== false;\nconst onlyValid = item.only_valid_in_exports !== false;\nif (key && binary[key]) {\n  const file = await this.helpers.getBinaryDataBuffer(0, key);\n  if (!file || file.length === 0) throw new Error('Uploaded file is empty.');\n  return [{ json: { zip_base64: file.toString('base64'), include_excel: includeExcel, only_valid_in_exports: onlyValid } }];\n}\nif (typeof item.zip_base64 === 'string' && item.zip_base64.trim()) {\n  return [{ json: { zip_base64: item.zip_base64.trim(), include_excel: includeExcel, only_valid_in_exports: onlyValid } }];\n}\nif (Array.isArray(item.documents) && item.documents.length) {\n  return [{ json: { documents: item.documents, include_excel: includeExcel, only_valid_in_exports: onlyValid } }];\n}\nthrow new Error('Upload a ZIP as binary field \"data\" (multipart/form-data) or POST JSON {\"zip_base64\": \"...\"}.');"
+      },
+      "id": "7b3d1c90-0002-4a21-8f01-000000000002",
+      "name": "Prepare ZIP JSON Payload (zip_base64)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://facturflow-zugferd-factur-x-api.p.rapidapi.com/api/v1/batch/extract",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "facturflow-zugferd-factur-x-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7b3d1c90-0003-4a21-8f01-000000000003",
+      "name": "Batch Extract & Validate (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        120,
+        300
+      ],
+      "notes": "Header auth credential must send X-RapidAPI-Key. RapidAPI Pro ($29/mo) or Ultra ($99/mo) for larger batches."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-exported-gt-0",
+              "leftValue": "={{ $json.exported_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7b3d1c90-0004-4a21-8f01-000000000004",
+      "name": "IF exported_count > 0",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Build both deliverables from one batch response:\n//   kind='datev'  -> merged DATEV EXTF Buchungsstapel CSV\n//   kind='excel'  -> merged Excel workbook (.xlsx)\nconst kind = 'datev'; // this node emits the merged DATEV EXTF CSV deliverable\nconst res = $('Batch Extract & Validate (RapidAPI)').first().json || {};\nconst items = Array.isArray(res.items) ? res.items : [];\nconst exported = Number(res.exported_count || 0);\nconst flag = String($('IF exported_count > 0').first().json.kind || kind);\nif (exported <= 0 && flag !== 'error') throw new Error('Nothing to export: exported_count is 0.');\nconst stamp = String(res.batch_id || Date.now()).replace(/[^A-Za-z0-9._-]+/g, '-');\nif (kind === 'datev') {\n  const csv = res.merged_datev_csv || '';\n  if (!csv.startsWith('EXTF;700')) throw new Error('No merged DATEV EXTF CSV returned (expected EXTF;700 header).');\n  const filename = `merged_datev_${stamp}.csv`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: Buffer.from(csv, 'utf8').toString('base64'), mimeType: 'text/csv', fileName: filename } } }];\n}\nif (kind === 'excel') {\n  const b64 = res.merged_excel_base64 || '';\n  if (!b64) throw new Error('merged_excel_base64 missing: re-run the batch with include_excel=true.');\n  const filename = res.merged_excel_filename || `merged_batch_${stamp}.xlsx`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: b64.split(',').pop(), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: filename } } }];\n}\nif (kind === 'error') {\n  const rows = items.filter((i) => i && i.valid === false).map((i) => `| ${i.filename || '-'} | ${(i.errors || []).slice(0, 2).map((e) => e.code || e.message || 'error').join(', ')} |`);\n  const lines = [\n    '# FacturFlow batch: 0 invoices exported',\n    '',\n    `Batch: ${res.batch_id || '-'}`,\n    `Files: ${res.total_files || 0} total, ${res.valid_count || 0} valid, ${res.invalid_count || 0} invalid`,\n    `Skipped: ${(res.skipped_files || []).length}`,\n    ''\n  ];\n  if (rows.length) lines.push('| File | Errors |', '| --- | --- |', ...rows, '');\n  if (res.upgrade_hint) lines.push('', `Hint: ${typeof res.upgrade_hint === 'string' ? res.upgrade_hint : (res.upgrade_hint.message || JSON.stringify(res.upgrade_hint))}`);\n  return [{ json: { kind, batch_id: res.batch_id || null, markdown: lines.join('\\n'), filename: `facturflow_batch_report_${stamp}.md` } }];\n}\nthrow new Error('Unknown build kind: ' + kind);"
+      },
+      "id": "7b3d1c90-0005-4a21-8f01-000000000005",
+      "name": "Build Merged DATEV CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Build both deliverables from one batch response:\n//   kind='datev'  -> merged DATEV EXTF Buchungsstapel CSV\n//   kind='excel'  -> merged Excel workbook (.xlsx)\nconst kind = 'excel'; // this node emits the merged .xlsx deliverable\nconst res = $('Batch Extract & Validate (RapidAPI)').first().json || {};\nconst items = Array.isArray(res.items) ? res.items : [];\nconst exported = Number(res.exported_count || 0);\nconst flag = String($('IF exported_count > 0').first().json.kind || kind);\nif (exported <= 0 && flag !== 'error') throw new Error('Nothing to export: exported_count is 0.');\nconst stamp = String(res.batch_id || Date.now()).replace(/[^A-Za-z0-9._-]+/g, '-');\nif (kind === 'datev') {\n  const csv = res.merged_datev_csv || '';\n  if (!csv.startsWith('EXTF;700')) throw new Error('No merged DATEV EXTF CSV returned (expected EXTF;700 header).');\n  const filename = `merged_datev_${stamp}.csv`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: Buffer.from(csv, 'utf8').toString('base64'), mimeType: 'text/csv', fileName: filename } } }];\n}\nif (kind === 'excel') {\n  const b64 = res.merged_excel_base64 || '';\n  if (!b64) throw new Error('merged_excel_base64 missing: re-run the batch with include_excel=true.');\n  const filename = res.merged_excel_filename || `merged_batch_${stamp}.xlsx`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: b64.split(',').pop(), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: filename } } }];\n}\nif (kind === 'error') {\n  const rows = items.filter((i) => i && i.valid === false).map((i) => `| ${i.filename || '-'} | ${(i.errors || []).slice(0, 2).map((e) => e.code || e.message || 'error').join(', ')} |`);\n  const lines = [\n    '# FacturFlow batch: 0 invoices exported',\n    '',\n    `Batch: ${res.batch_id || '-'}`,\n    `Files: ${res.total_files || 0} total, ${res.valid_count || 0} valid, ${res.invalid_count || 0} invalid`,\n    `Skipped: ${(res.skipped_files || []).length}`,\n    ''\n  ];\n  if (rows.length) lines.push('| File | Errors |', '| --- | --- |', ...rows, '');\n  if (res.upgrade_hint) lines.push('', `Hint: ${typeof res.upgrade_hint === 'string' ? res.upgrade_hint : (res.upgrade_hint.message || JSON.stringify(res.upgrade_hint))}`);\n  return [{ json: { kind, batch_id: res.batch_id || null, markdown: lines.join('\\n'), filename: `facturflow_batch_report_${stamp}.md` } }];\n}\nthrow new Error('Unknown build kind: ' + kind);"
+      },
+      "id": "7b3d1c90-0006-4a21-8f01-000000000006",
+      "name": "Build Merged Excel XLSX",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Build both deliverables from one batch response:\n//   kind='datev'  -> merged DATEV EXTF Buchungsstapel CSV\n//   kind='excel'  -> merged Excel workbook (.xlsx)\nconst kind = 'error'; // this node emits the Markdown report\nconst res = $('Batch Extract & Validate (RapidAPI)').first().json || {};\nconst items = Array.isArray(res.items) ? res.items : [];\nconst exported = Number(res.exported_count || 0);\nconst flag = String($('IF exported_count > 0').first().json.kind || kind);\nif (exported <= 0 && flag !== 'error') throw new Error('Nothing to export: exported_count is 0.');\nconst stamp = String(res.batch_id || Date.now()).replace(/[^A-Za-z0-9._-]+/g, '-');\nif (kind === 'datev') {\n  const csv = res.merged_datev_csv || '';\n  if (!csv.startsWith('EXTF;700')) throw new Error('No merged DATEV EXTF CSV returned (expected EXTF;700 header).');\n  const filename = `merged_datev_${stamp}.csv`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: Buffer.from(csv, 'utf8').toString('base64'), mimeType: 'text/csv', fileName: filename } } }];\n}\nif (kind === 'excel') {\n  const b64 = res.merged_excel_base64 || '';\n  if (!b64) throw new Error('merged_excel_base64 missing: re-run the batch with include_excel=true.');\n  const filename = res.merged_excel_filename || `merged_batch_${stamp}.xlsx`;\n  return [{ json: { kind, batch_id: res.batch_id || null, exported_count: exported, total_files: res.total_files || 0, filename }, binary: { data: { data: b64.split(',').pop(), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: filename } } }];\n}\nif (kind === 'error') {\n  const rows = items.filter((i) => i && i.valid === false).map((i) => `| ${i.filename || '-'} | ${(i.errors || []).slice(0, 2).map((e) => e.code || e.message || 'error').join(', ')} |`);\n  const lines = [\n    '# FacturFlow batch: 0 invoices exported',\n    '',\n    `Batch: ${res.batch_id || '-'}`,\n    `Files: ${res.total_files || 0} total, ${res.valid_count || 0} valid, ${res.invalid_count || 0} invalid`,\n    `Skipped: ${(res.skipped_files || []).length}`,\n    ''\n  ];\n  if (rows.length) lines.push('| File | Errors |', '| --- | --- |', ...rows, '');\n  if (res.upgrade_hint) lines.push('', `Hint: ${typeof res.upgrade_hint === 'string' ? res.upgrade_hint : (res.upgrade_hint.message || JSON.stringify(res.upgrade_hint))}`);\n  return [{ json: { kind, batch_id: res.batch_id || null, markdown: lines.join('\\n'), filename: `facturflow_batch_report_${stamp}.md` } }];\n}\nthrow new Error('Unknown build kind: ' + kind);"
+      },
+      "id": "7b3d1c90-0007-4a21-8f01-000000000007",
+      "name": "Build Error Markdown Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/csv; charset=utf-8"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=merged_datev.csv"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7b3d1c90-0008-4a21-8f01-000000000008",
+      "name": "Respond Merged DATEV CSV",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        160
+      ],
+      "notes": "Returns the merged DATEV EXTF Buchungsstapel CSV to the caller."
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=merged_batch.xlsx"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7b3d1c90-0009-4a21-8f01-000000000009",
+      "name": "Respond Merged Excel XLSX",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        300
+      ],
+      "notes": "Returns the merged .xlsx workbook (one row per exported invoice plus totals)."
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.markdown }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/markdown; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7b3d1c90-0010-4a21-8f01-000000000010",
+      "name": "Respond Error Report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        480
+      ],
+      "notes": "Markdown report when nothing was exported (all invalid or all skipped)."
+    }
+  ],
+  "connections": {
+    "Batch ZIP Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare ZIP JSON Payload (zip_base64)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare ZIP JSON Payload (zip_base64)": {
+      "main": [
+        [
+          {
+            "node": "Batch Extract & Validate (RapidAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Extract & Validate (RapidAPI)": {
+      "main": [
+        [
+          {
+            "node": "IF exported_count > 0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF exported_count > 0": {
+      "main": [
+        [
+          {
+            "node": "Build Merged DATEV CSV",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Merged Excel XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Error Markdown Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Merged DATEV CSV": {
+      "main": [
+        [
+          {
+            "node": "Respond Merged DATEV CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Merged Excel XLSX": {
+      "main": [
+        [
+          {
+            "node": "Respond Merged Excel XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error Markdown Report": {
+      "main": [
+        [
+          {
+            "node": "Respond Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "facturflow-batch-template"
+  },
+  "tags": [],
+  "active": false,
+  "versionId": "5e8a2b71-3c9d-4f60-8a72-1b4c6d9e0f22"
+}
