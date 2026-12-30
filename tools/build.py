@@ -11,7 +11,7 @@ import os
 import re
 from pathlib import Path
 
-from labels import COPY, NAMES, TOPICS, TRIGGERS
+from labels import COPY, CTA, NAMES, TOPICS, TRIGGERS
 from pages import REF, render_pages
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,10 +213,10 @@ def readme(lang, groups, translations):
                     title += "<br>" + cell(translated)
             starts = ", ".join(labels[k] for k in row["triggers"])
             body.append(f"| {title} | {info} | {starts} | {row['nodes']} |")
-        body += ["", f"[↑ {heading}](#catalog)", ""]
+        body += ["", CTA[lang], "", f"[↑ {heading}](#catalog)", ""]
     text = section(text, "catalog-nav", '<a id="catalog"></a>\n\n' + "\n".join(nav))
     text = section(text, "catalog-tables", "\n".join(body))
-    if len(text.encode()) >= 500 * 1024 or text.count(REF) != 2:
+    if len(text.encode()) >= 500 * 1024 or text.count(REF) != 26:
         raise ValueError(f"Check size or referral links in {lang}")
     for paragraph in text.split("\n\n"):
         if REF in paragraph and "<small>*" not in paragraph:

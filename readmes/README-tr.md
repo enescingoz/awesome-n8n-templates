@@ -25,6 +25,22 @@
   <a href="README-tr.md"><img src="https://img.shields.io/badge/Türkçe-Tıkla-crimson" alt="Türkçe" /></a> | <a href="../README.md"><img src="https://img.shields.io/badge/English-Click-yellow" alt="English" /></a> | <a href="README-zh.md"><img src="https://img.shields.io/badge/中文-点击查看-orange" alt="中文" /></a> | <a href="README-de.md"><img src="https://img.shields.io/badge/Deutsch-Klicken-blue" alt="Deutsch" /></a> | <a href="README-fr.md"><img src="https://img.shields.io/badge/Français-Cliquer-green" alt="Français" /></a> | <a href="README-es.md"><img src="https://img.shields.io/badge/Español-Clic-red" alt="Español" /></a> | <a href="README-pt.md"><img src="https://img.shields.io/badge/Português-Clique-brightgreen" alt="Português" /></a> | <a href="README-ja.md"><img src="https://img.shields.io/badge/日本語-クリック-blueviolet" alt="日本語" /></a> | <a href="README-ko.md"><img src="https://img.shields.io/badge/한국어-클릭-ff69b4" alt="한국어" /></a> | <a href="README-hi.md"><img src="https://img.shields.io/badge/हिन्दी-क्लिक-orange" alt="हिन्दी" /></a> | <a href="README-ar.md"><img src="https://img.shields.io/badge/العربية-انقر-green" alt="العربية" /></a> | <a href="README-id.md"><img src="https://img.shields.io/badge/Bahasa_Indonesia-Klik-red" alt="Bahasa Indonesia" /></a> | <a href="README-ru.md"><img src="https://img.shields.io/badge/Русский-Нажмите-blue" alt="Русский" /></a> | <a href="README-it.md"><img src="https://img.shields.io/badge/Italiano-Clicca-brightgreen" alt="Italiano" /></a>
 </p>
 
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+</p>
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="../img/n8n.png" alt="n8n otomasyon platformu" style="max-height: 300px;" />
+  </a>
+  <br />
+  <small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+</p>
+
 ---
 
 <!-- catalog-nav -->
@@ -67,7 +83,9 @@
 
 ## Neden n8n?
 
-n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu erişilebilir bir iş akışı otomasyon platformudur. Kendi altyapınızda barındırılabilir ve verileriniz üzerinde kontrol sağlar.
+[n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe), hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu erişilebilir bir iş akışı otomasyon platformudur. Kendi altyapınızda barındırılabilir ve verileriniz üzerinde kontrol sağlar.
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 <!-- catalog-tables -->
 ## İş akışları
@@ -116,6 +134,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Siri AI Agent with Apple Shortcuts](../workflows/ai-agents/siri-ai-agent-with-apple-shortcuts.json)<br>Apple Shortcuts ile Siri destekli yapay zeka ajanı oluşturur. | OpenAI | Webhook | 4 |
 | [Use OpenRouter in n8n versions 1.78](../workflows/ai-agents/use-openrouter-in-n8n-versions-1-78.json) | OpenAI | Sohbet | 5 |
 | [Using External Workflows as Tools in n8n](../workflows/ai-agents/using-external-workflows-as-tools-in-n8n.json)<br>n8n içinde harici iş akışlarının araç olarak nasıl kullanılacağını gösterir. | HTTP | Alt iş akışı | 3 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -167,6 +189,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Vector Database as a Big Data Analysis Tool for AI Agents &#91;3/3 - anomaly&#93;](../workflows/knowledge-search/vector-database-as-a-big-data-analysis-tool-for-ai-agents-3-3-anomaly.json)<br>Yapay zeka ajanları için anomali tespitine odaklanan vektör veritabanı analizinin sonucu. | HTTP · Code | Alt iş akışı | 9 |
 | [Visualize SQL Agent queries with OpenAI and Quickchart.io](../workflows/knowledge-search/visualize-sql-agent-queries-with-openai-and-quickchart-io.json)<br>OpenAI ve Quickchart.io ile SQL sorgularından görselleştirmeler oluşturur. | OpenAI · PostgreSQL | Sohbet, Alt iş akışı | 16 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-email"></a>
@@ -200,6 +226,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Send specific PDF attachments from Gmail to Google Drive using OpenAI](../workflows/email/send-specific-pdf-attachments-from-gmail-to-google-drive-using-openai.json) | Gmail · Google Drive · OpenAI | Olay | 16 |
 | [Summarize your emails with A.I. (via Openrouter) and send to Line messenger](../workflows/email/summarize-your-emails-with-a-i-via-openrouter-and-send-to-line-messenger.json) | HTTP | Olay | 3 |
 | [Weekly Domain Deliverability (SPF/DMARC/RDAP) &amp; SEO/llms.txt Monitor](../workflows/email/weekly-domain-deliverability-spf-dmarc-rdap-seo-llms-txt-monitor.json) | HTTP · Code | Zamanlama | 9 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -241,6 +271,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Wafly — laboratório de migração Evolution 2 e Z-API (offline)](../workflows/messaging/wafly-laboratorio-de-migracao-evolution-2-e-z-api-offline.json) | Code | Elle | 3 |
 | [WhatsApp after-hours auto-reply for small businesses - Spanish](../workflows/messaging/whatsapp-after-hours-auto-reply-for-small-businesses-spanish.json) | WhatsApp | Olay | 9 |
 | [WhatsApp Webhook Auto-Reply and Group Filter with LoginWA](../workflows/messaging/whatsapp-webhook-auto-reply-and-group-filter-with-loginwa.json) | WhatsApp | Webhook | 3 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -317,6 +351,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Weekly Technical SEO and Broken Link Alert to Slack](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | Zamanlama | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Elle, Zamanlama | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Birkaç anahtar kelimeden yola çıkarak yapay zeka ile WordPress yazısı oluşturur. | OpenAI · WordPress | Form | 15 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -399,6 +437,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Upscale Video to 4K with VideoUpscaler](../workflows/media/upscale-video-to-4k-with-videoupscaler.json) | HTTP | Elle | 8 |
 | [YouTube Playlist Transcript &amp; Chapters to AI RAG Chunks](../workflows/media/youtube-playlist-transcript-chapters-to-ai-rag-chunks.json) | YouTube | Elle | 3 |
 | [YouTube Transcript to Executive Summary (Free)](../workflows/media/youtube-transcript-to-executive-summary-free.json) | OpenAI · YouTube | Webhook | 6 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -498,6 +540,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Website-Grounded Cold Email Writer](../workflows/sales-crm/website-grounded-cold-email-writer.json) | OpenAI | Form | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](../workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | OpenAI · Apify | Elle | 10 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-ecommerce"></a>
@@ -531,6 +577,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Universal E-Commerce Product Price and Schema Normalizer](../workflows/ecommerce/universal-e-commerce-product-price-and-schema-normalizer.json) | HTTP | Elle | 5 |
 | [Weekly Shopify 1-Star Merchant Churn Pain-Point Monitor](../workflows/ecommerce/weekly-shopify-1-star-merchant-churn-pain-point-monitor.json) | Google Sheets · Telegram · Shopify | Zamanlama | 5 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-documents"></a>
@@ -558,6 +608,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Send a fax with human approval](../workflows/documents/send-a-fax-with-human-approval.json) | HTTP | Elle | 19 |
 | [Summarize the New Documents from Google Drive and Save Summary in Google Sheet](../workflows/documents/summarize-the-new-documents-from-google-drive-and-save-summary-in-google-sheet.json)<br>Google Drive'daki yeni belgeleri yapay zeka ile özetler ve Google Sheets'e kaydeder. | Google Sheets · Google Drive · OpenAI | Olay | 6 |
 | [Transport Request Intake Lite](../workflows/documents/transport-request-intake-lite.json) | n8n | Webhook | 5 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -617,6 +671,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](../workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Google Drive · Gemini | Elle | 12 |
 | [Validate EU E-Invoices (XRechnung / ZUGFeRD) and export to DATEV EXTF](../workflows/finance/validate-eu-e-invoices-xrechnung-zugferd-and-export-to-datev-extf.json) | HTTP | Webhook | 4 |
 | [Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore](../workflows/finance/verify-supplier-invoice-pdf-and-iban-before-wire-transfer-with-intelliacore.json) | HTTP · Code | Form | 7 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -680,6 +738,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Elle, Alt iş akışı | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Elle | 6 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-devops"></a>
@@ -726,6 +788,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Visual Regression Testing with Apify and AI Vision Model](../workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json)<br>Apify ve yapay zeka görüntü modeli ile görsel regresyon testi yaparak UI değişikliklerini tespit eder. | Google Sheets · Google Drive · Gemini · Apify | Elle, Zamanlama | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](../workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | HTTP · Code | Hata, Olay | 11 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-productivity"></a>
@@ -760,6 +826,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Use AI to organize your Todoist Inbox](../workflows/productivity/use-ai-to-organize-your-todoist-inbox.json)<br>Todoist gelen kutusundaki görevleri yapay zeka ile otomatik düzenler. | OpenAI | Zamanlama | 7 |
 | [Zoom AI meeting assistant](../workflows/productivity/zoom-ai-meeting-assistant.json)<br>Zoom toplantılarından toplantı özetleri, ClickUp görevleri ve takip planları oluşturur. | OpenAI · Outlook | Elle | 22 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-data-sync"></a>
@@ -782,6 +852,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Elle, Zamanlama | 12 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Supabase'de vektör gömmeler ve meta veriler için ekleme, güncelleme ve sorgulama işlemleri. | Google Drive · OpenAI · Supabase | Sohbet | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -826,6 +900,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Track salary ranges on Lever job boards in Google Sheets and Slack with Apify](../workflows/recruiting/track-salary-ranges-on-lever-job-boards-in-google-sheets-and-slack-with-apify.json) | Google Sheets · Slack · Apify | Elle, Zamanlama | 11 |
 | [Watch competitor hiring across four ATS job boards](../workflows/recruiting/watch-competitor-hiring-across-four-ats-job-boards.json) | Slack · Apify | Zamanlama | 6 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 
 <a id="topic-customer-support"></a>
@@ -854,6 +932,10 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Telegram AI Support Bot with Conversation Memory](../workflows/customer-support/telegram-ai-support-bot-with-conversation-memory.json) | OpenAI · Telegram | Olay | 5 |
 | [Telegram FAQ Bot with Lead Capture](../workflows/customer-support/telegram-faq-bot-with-lead-capture.json) | Google Sheets · Telegram | Olay | 9 |
 | [WordPress - AI Chatbot to enhance user experience - with Supabase and OpenAI](../workflows/customer-support/wordpress-ai-chatbot-to-enhance-user-experience-with-supabase-and-openai.json)<br>Supabase ve OpenAI kullanarak WordPress'e yapay zeka sohbet botu entegre eder. | OpenAI · PostgreSQL · WordPress · Supabase | Elle, Zamanlama, Sohbet | 45 |
+
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 [↑ Göreve göre göz atın](#catalog)
 
@@ -895,14 +977,28 @@ n8n, hizmetleri ve sistemleri bağlamanızı sağlayan fair-code ve kaynak kodu 
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Zamanlama | 6 |
 | [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](../workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | HTTP | Zamanlama | 3 |
 
+> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+
 [↑ Göreve göre göz atın](#catalog)
 <!-- /catalog-tables -->
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+</p>
 
 ## SSS
 
 ### Bu depodan bir n8n şablonunu nasıl içe aktarırım?
 
-Kullanmak istediğiniz şablonun `.json` dosyasını indirin. n8n örneğinizi (kendi sunucunuzda veya n8n Cloud üzerinde) açın, Workflows bölümüne gidin, "Import from File" seçeneğine tıklayın ve indirdiğiniz JSON dosyasını seçin. İş akışı düzenleyicinizde yapılandırmaya hazır şekilde görünecektir. İş akışını etkinleştirmeden önce bağlı her hizmet için kendi kimlik bilgilerinizi eklemeniz gerekecektir.
+Kullanmak istediğiniz şablonun `.json` dosyasını indirin. n8n örneğinizi (kendi sunucunuzda veya [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe) üzerinde) açın, Workflows bölümüne gidin, "Import from File" seçeneğine tıklayın ve indirdiğiniz JSON dosyasını seçin. İş akışı düzenleyicinizde yapılandırmaya hazır şekilde görünecektir. İş akışını etkinleştirmeden önce bağlı her hizmet için kendi kimlik bilgilerinizi eklemeniz gerekecektir.
+<br />
+<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
 
 ### n8n nedir ve otomasyon için neden kullanmalıyım?
 
@@ -937,3 +1033,23 @@ n8n, yüzlerce entegrasyona sahip fair-code ve kaynak kodu erişilebilir bir iş
 ### **Sponsorlar**
 - [mahezsh](https://github.com/mahezsh)
 - [Dumpling AI](https://github.com/Dumpling-AI)
+
+---
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+</p>
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="../img/n8n.png" alt="n8n otomasyon platformu" style="max-height: 300px;" />
+  </a>
+  <br />
+  <small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>
+</p>
+
+---

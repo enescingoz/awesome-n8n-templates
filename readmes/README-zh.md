@@ -25,6 +25,22 @@
   <a href="README-tr.md"><img src="https://img.shields.io/badge/Türkçe-Tıkla-crimson" alt="Türkçe" /></a> | <a href="../README.md"><img src="https://img.shields.io/badge/English-Click-yellow" alt="English" /></a> | <a href="README-zh.md"><img src="https://img.shields.io/badge/中文-点击查看-orange" alt="中文" /></a> | <a href="README-de.md"><img src="https://img.shields.io/badge/Deutsch-Klicken-blue" alt="Deutsch" /></a> | <a href="README-fr.md"><img src="https://img.shields.io/badge/Français-Cliquer-green" alt="Français" /></a> | <a href="README-es.md"><img src="https://img.shields.io/badge/Español-Clic-red" alt="Español" /></a> | <a href="README-pt.md"><img src="https://img.shields.io/badge/Português-Clique-brightgreen" alt="Português" /></a> | <a href="README-ja.md"><img src="https://img.shields.io/badge/日本語-クリック-blueviolet" alt="日本語" /></a> | <a href="README-ko.md"><img src="https://img.shields.io/badge/한국어-클릭-ff69b4" alt="한국어" /></a> | <a href="README-hi.md"><img src="https://img.shields.io/badge/हिन्दी-क्लिक-orange" alt="हिन्दी" /></a> | <a href="README-ar.md"><img src="https://img.shields.io/badge/العربية-انقر-green" alt="العربية" /></a> | <a href="README-id.md"><img src="https://img.shields.io/badge/Bahasa_Indonesia-Klik-red" alt="Bahasa Indonesia" /></a> | <a href="README-ru.md"><img src="https://img.shields.io/badge/Русский-Нажмите-blue" alt="Русский" /></a> | <a href="README-it.md"><img src="https://img.shields.io/badge/Italiano-Clicca-brightgreen" alt="Italiano" /></a>
 </p>
 
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+</p>
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="../img/n8n.png" alt="n8n 自动化平台" style="max-height: 300px;" />
+  </a>
+  <br />
+  <small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+</p>
+
 ---
 
 <!-- catalog-nav -->
@@ -67,7 +83,9 @@
 
 ## 为什么选择 n8n？
 
-n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可连接各种服务和系统。它支持自托管，让你能够管理自己的数据和基础设施。
+[n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) 是一个采用 fair-code、源代码可用的工作流自动化平台，可连接各种服务和系统。它支持自托管，让你能够管理自己的数据和基础设施。
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 <!-- catalog-tables -->
 ## 工作流数量
@@ -116,6 +134,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Siri AI Agent with Apple Shortcuts](../workflows/ai-agents/siri-ai-agent-with-apple-shortcuts.json)<br>使用Apple快捷方式创建Siri驱动的AI代理。 | OpenAI | Webhook | 4 |
 | [Use OpenRouter in n8n versions 1.78](../workflows/ai-agents/use-openrouter-in-n8n-versions-1-78.json) | OpenAI | 聊天 | 5 |
 | [Using External Workflows as Tools in n8n](../workflows/ai-agents/using-external-workflows-as-tools-in-n8n.json)<br>演示如何在n8n中使用外部工作流程作为工具。 | HTTP | 子工作流 | 3 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -167,6 +189,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Vector Database as a Big Data Analysis Tool for AI Agents &#91;3/3 - anomaly&#93;](../workflows/knowledge-search/vector-database-as-a-big-data-analysis-tool-for-ai-agents-3-3-anomaly.json)<br>总结使用向量数据库进行大数据分析，专注于AI代理的异常检测。 | HTTP · Code | 子工作流 | 9 |
 | [Visualize SQL Agent queries with OpenAI and Quickchart.io](../workflows/knowledge-search/visualize-sql-agent-queries-with-openai-and-quickchart-io.json)<br>使用OpenAI和Quickchart.io从SQL查询创建可视化。 | OpenAI · PostgreSQL | 聊天, 子工作流 | 16 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-email"></a>
@@ -200,6 +226,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Send specific PDF attachments from Gmail to Google Drive using OpenAI](../workflows/email/send-specific-pdf-attachments-from-gmail-to-google-drive-using-openai.json) | Gmail · Google Drive · OpenAI | 事件 | 16 |
 | [Summarize your emails with A.I. (via Openrouter) and send to Line messenger](../workflows/email/summarize-your-emails-with-a-i-via-openrouter-and-send-to-line-messenger.json) | HTTP | 事件 | 3 |
 | [Weekly Domain Deliverability (SPF/DMARC/RDAP) &amp; SEO/llms.txt Monitor](../workflows/email/weekly-domain-deliverability-spf-dmarc-rdap-seo-llms-txt-monitor.json) | HTTP · Code | 定时 | 9 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -241,6 +271,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Wafly — laboratório de migração Evolution 2 e Z-API (offline)](../workflows/messaging/wafly-laboratorio-de-migracao-evolution-2-e-z-api-offline.json) | Code | 手动 | 3 |
 | [WhatsApp after-hours auto-reply for small businesses - Spanish](../workflows/messaging/whatsapp-after-hours-auto-reply-for-small-businesses-spanish.json) | WhatsApp | 事件 | 9 |
 | [WhatsApp Webhook Auto-Reply and Group Filter with LoginWA](../workflows/messaging/whatsapp-webhook-auto-reply-and-group-filter-with-loginwa.json) | WhatsApp | Webhook | 3 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -317,6 +351,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Weekly Technical SEO and Broken Link Alert to Slack](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | 定时 | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | 手动, 定时 | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>此工作流程使用AI基于几个关键词撰写WordPress文章，简化内容创建过程。 | OpenAI · WordPress | 表单 | 15 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -399,6 +437,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Upscale Video to 4K with VideoUpscaler](../workflows/media/upscale-video-to-4k-with-videoupscaler.json) | HTTP | 手动 | 8 |
 | [YouTube Playlist Transcript &amp; Chapters to AI RAG Chunks](../workflows/media/youtube-playlist-transcript-chapters-to-ai-rag-chunks.json) | YouTube | 手动 | 3 |
 | [YouTube Transcript to Executive Summary (Free)](../workflows/media/youtube-transcript-to-executive-summary-free.json) | OpenAI · YouTube | Webhook | 6 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -498,6 +540,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Website-Grounded Cold Email Writer](../workflows/sales-crm/website-grounded-cold-email-writer.json) | OpenAI | 表单 | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](../workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | OpenAI · Apify | 手动 | 10 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-ecommerce"></a>
@@ -531,6 +577,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Universal E-Commerce Product Price and Schema Normalizer](../workflows/ecommerce/universal-e-commerce-product-price-and-schema-normalizer.json) | HTTP | 手动 | 5 |
 | [Weekly Shopify 1-Star Merchant Churn Pain-Point Monitor](../workflows/ecommerce/weekly-shopify-1-star-merchant-churn-pain-point-monitor.json) | Google Sheets · Telegram · Shopify | 定时 | 5 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-documents"></a>
@@ -558,6 +608,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Send a fax with human approval](../workflows/documents/send-a-fax-with-human-approval.json) | HTTP | 手动 | 19 |
 | [Summarize the New Documents from Google Drive and Save Summary in Google Sheet](../workflows/documents/summarize-the-new-documents-from-google-drive-and-save-summary-in-google-sheet.json)<br>监控Google Drive中的新文档，使用AI总结其内容，并将这些摘要保存到Google Sheet中以快速概览和分析。 | Google Sheets · Google Drive · OpenAI | 事件 | 6 |
 | [Transport Request Intake Lite](../workflows/documents/transport-request-intake-lite.json) | n8n | Webhook | 5 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -617,6 +671,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](../workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Google Drive · Gemini | 手动 | 12 |
 | [Validate EU E-Invoices (XRechnung / ZUGFeRD) and export to DATEV EXTF](../workflows/finance/validate-eu-e-invoices-xrechnung-zugferd-and-export-to-datev-extf.json) | HTTP | Webhook | 4 |
 | [Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore](../workflows/finance/verify-supplier-invoice-pdf-and-iban-before-wire-transfer-with-intelliacore.json) | HTTP · Code | 表单 | 7 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -680,6 +738,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | 手动, 子工作流 | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | 手动 | 6 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-devops"></a>
@@ -726,6 +788,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Visual Regression Testing with Apify and AI Vision Model](../workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json)<br>使用Apify和AI视觉模型执行视觉回归测试以检测UI变化。 | Google Sheets · Google Drive · Gemini · Apify | 手动, 定时 | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](../workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | HTTP · Code | 错误, 事件 | 11 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-productivity"></a>
@@ -760,6 +826,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Use AI to organize your Todoist Inbox](../workflows/productivity/use-ai-to-organize-your-todoist-inbox.json)<br>使用AI自动组织Todoist中的任务。 | OpenAI | 定时 | 7 |
 | [Zoom AI meeting assistant](../workflows/productivity/zoom-ai-meeting-assistant.json)<br>从Zoom会议创建会议摘要、ClickUp任务并安排跟进。 | OpenAI · Outlook | 手动 | 22 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-data-sync"></a>
@@ -782,6 +852,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | 手动, 定时 | 12 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>此工作流程演示如何对Supabase执行插入、更新和检索操作，特别是处理向量嵌入和关联元数据。 | Google Drive · OpenAI · Supabase | 聊天 | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -826,6 +900,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Track salary ranges on Lever job boards in Google Sheets and Slack with Apify](../workflows/recruiting/track-salary-ranges-on-lever-job-boards-in-google-sheets-and-slack-with-apify.json) | Google Sheets · Slack · Apify | 手动, 定时 | 11 |
 | [Watch competitor hiring across four ATS job boards](../workflows/recruiting/watch-competitor-hiring-across-four-ats-job-boards.json) | Slack · Apify | 定时 | 6 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 
 <a id="topic-customer-support"></a>
@@ -854,6 +932,10 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Telegram AI Support Bot with Conversation Memory](../workflows/customer-support/telegram-ai-support-bot-with-conversation-memory.json) | OpenAI · Telegram | 事件 | 5 |
 | [Telegram FAQ Bot with Lead Capture](../workflows/customer-support/telegram-faq-bot-with-lead-capture.json) | Google Sheets · Telegram | 事件 | 9 |
 | [WordPress - AI Chatbot to enhance user experience - with Supabase and OpenAI](../workflows/customer-support/wordpress-ai-chatbot-to-enhance-user-experience-with-supabase-and-openai.json)<br>此工作流程使用Supabase和OpenAI将AI聊天机器人集成到WordPress中，通过提供智能交互来增强用户体验。 | OpenAI · PostgreSQL · WordPress · Supabase | 手动, 定时, 聊天 | 45 |
+
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 [↑ 按任务浏览](#catalog)
 
@@ -895,14 +977,28 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，可
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | 定时 | 6 |
 | [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](../workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | HTTP | 定时 | 3 |
 
+> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+
 [↑ 按任务浏览](#catalog)
 <!-- /catalog-tables -->
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+</p>
 
 ## 常见问题
 
 ### 如何从本仓库导入 n8n 模板？
 
-下载你想使用的模板的 `.json` 文件。打开你的 n8n 实例（自托管或 n8n Cloud 均可），导航到 Workflows，点击 "Import from File"，然后选择下载的 JSON 文件。工作流将出现在你的编辑器中，可以直接配置使用。激活工作流前，你需要为每个连接的服务添加自己的凭据。
+下载你想使用的模板的 `.json` 文件。打开你的 n8n 实例（自托管或 [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe) 均可），导航到 Workflows，点击 "Import from File"，然后选择下载的 JSON 文件。工作流将出现在你的编辑器中，可以直接配置使用。激活工作流前，你需要为每个连接的服务添加自己的凭据。
+<br />
+<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
 
 ### 什么是 n8n？为什么应该用它来做自动化？
 
@@ -937,3 +1033,23 @@ n8n 是一个采用 fair-code、源代码可用的工作流自动化平台，提
 ### **赞助商**
 - [mahezsh](https://github.com/mahezsh)
 - [Dumpling AI](https://github.com/Dumpling-AI)
+
+---
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
+  </a>
+  <br />
+  <small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+</p>
+
+<p align="center">
+  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
+    <img src="../img/n8n.png" alt="n8n 自动化平台" style="max-height: 300px;" />
+  </a>
+  <br />
+  <small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>
+</p>
+
+---
