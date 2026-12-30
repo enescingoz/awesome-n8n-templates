@@ -1,0 +1,119 @@
+{
+  "name": "Match XRechnung lines with orders and receipts locally",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a66a00e1-a08d-579d-a5da-93dd4191de46",
+      "parameters": {},
+      "name": "Start demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "id": "8712a634-a85a-5a11-a82c-e3b0d12c46aa",
+      "parameters": {
+        "jsCode": "// Replace these synthetic fixtures only in a local test copy.\nreturn [\n  {\n    \"scenario\": \"Price and receipt\",\n    \"orders\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"10\",\n        \"unit\": \"C62\",\n        \"unit_price\": \"10.00\",\n        \"currency\": \"EUR\"\n      }\n    ],\n    \"receipts\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"9\",\n        \"unit\": \"C62\"\n      }\n    ],\n    \"xml\": \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<Invoice xmlns=\\\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\\\"\\n xmlns:cac=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\\\"\\n xmlns:cbc=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\\\">\\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\\n  <cbc:ID>DEMO-2026-001</cbc:ID>\\n  <cbc:IssueDate>2026-12-01</cbc:IssueDate>\\n  <cbc:DueDate>2026-12-31</cbc:DueDate>\\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\\n  <cbc:BuyerReference>EK-DEMO</cbc:BuyerReference>\\n  <cac:OrderReference><cbc:ID>PO-42</cbc:ID></cac:OrderReference>\\n  <cac:AccountingSupplierParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">sales@supplier.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Beispielweg 1</cbc:StreetName>\\n        <cbc:CityName>Mannheim</cbc:CityName>\\n        <cbc:PostalZone>68159</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyTaxScheme>\\n        <cbc:CompanyID>DE123456789</cbc:CompanyID>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:PartyTaxScheme>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Industriebedarf GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n      <cac:Contact>\\n        <cbc:Name>Demo Vertrieb</cbc:Name>\\n        <cbc:Telephone>+49 621 000000</cbc:Telephone>\\n        <cbc:ElectronicMail>sales@supplier.example</cbc:ElectronicMail>\\n      </cac:Contact>\\n    </cac:Party>\\n  </cac:AccountingSupplierParty>\\n  <cac:AccountingCustomerParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">accounting@buyer.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Musterweg 2</cbc:StreetName>\\n        <cbc:CityName>Karlsruhe</cbc:CityName>\\n        <cbc:PostalZone>76131</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Maschinenbau GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n    </cac:Party>\\n  </cac:AccountingCustomerParty>\\n  <cac:Delivery><cbc:ActualDeliveryDate>2026-11-30</cbc:ActualDeliveryDate></cac:Delivery>\\n  <cac:PaymentMeans><cbc:PaymentMeansCode>10</cbc:PaymentMeansCode></cac:PaymentMeans>\\n  <cac:TaxTotal>\\n    <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n    <cac:TaxSubtotal>\\n      <cbc:TaxableAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxableAmount>\\n      <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:TaxCategory>\\n    </cac:TaxSubtotal>\\n  </cac:TaxTotal>\\n  <cac:LegalMonetaryTotal>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cbc:TaxExclusiveAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxExclusiveAmount>\\n    <cbc:TaxInclusiveAmount currencyID=\\\"EUR\\\">142.80</cbc:TaxInclusiveAmount>\\n    <cbc:PayableAmount currencyID=\\\"EUR\\\">142.80</cbc:PayableAmount>\\n  </cac:LegalMonetaryTotal>\\n  <cac:InvoiceLine>\\n    <cbc:ID>1</cbc:ID>\\n    <cbc:InvoicedQuantity unitCode=\\\"C62\\\">10</cbc:InvoicedQuantity>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cac:Item>\\n      <cbc:Name>Dichtring Typ A</cbc:Name>\\n      <cac:SellersItemIdentification><cbc:ID>DR-42</cbc:ID></cac:SellersItemIdentification>\\n      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:ClassifiedTaxCategory>\\n    </cac:Item>\\n    <cac:Price><cbc:PriceAmount currencyID=\\\"EUR\\\">12.00</cbc:PriceAmount></cac:Price>\\n  </cac:InvoiceLine>\\n</Invoice>\\n\"\n  },\n  {\n    \"scenario\": \"Price only\",\n    \"orders\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"10\",\n        \"unit\": \"C62\",\n        \"unit_price\": \"10.00\",\n        \"currency\": \"EUR\"\n      }\n    ],\n    \"receipts\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"10\",\n        \"unit\": \"C62\"\n      }\n    ],\n    \"xml\": \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<Invoice xmlns=\\\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\\\"\\n xmlns:cac=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\\\"\\n xmlns:cbc=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\\\">\\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\\n  <cbc:ID>DEMO-2026-001</cbc:ID>\\n  <cbc:IssueDate>2026-12-01</cbc:IssueDate>\\n  <cbc:DueDate>2026-12-31</cbc:DueDate>\\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\\n  <cbc:BuyerReference>EK-DEMO</cbc:BuyerReference>\\n  <cac:OrderReference><cbc:ID>PO-42</cbc:ID></cac:OrderReference>\\n  <cac:AccountingSupplierParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">sales@supplier.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Beispielweg 1</cbc:StreetName>\\n        <cbc:CityName>Mannheim</cbc:CityName>\\n        <cbc:PostalZone>68159</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyTaxScheme>\\n        <cbc:CompanyID>DE123456789</cbc:CompanyID>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:PartyTaxScheme>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Industriebedarf GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n      <cac:Contact>\\n        <cbc:Name>Demo Vertrieb</cbc:Name>\\n        <cbc:Telephone>+49 621 000000</cbc:Telephone>\\n        <cbc:ElectronicMail>sales@supplier.example</cbc:ElectronicMail>\\n      </cac:Contact>\\n    </cac:Party>\\n  </cac:AccountingSupplierParty>\\n  <cac:AccountingCustomerParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">accounting@buyer.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Musterweg 2</cbc:StreetName>\\n        <cbc:CityName>Karlsruhe</cbc:CityName>\\n        <cbc:PostalZone>76131</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Maschinenbau GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n    </cac:Party>\\n  </cac:AccountingCustomerParty>\\n  <cac:Delivery><cbc:ActualDeliveryDate>2026-11-30</cbc:ActualDeliveryDate></cac:Delivery>\\n  <cac:PaymentMeans><cbc:PaymentMeansCode>10</cbc:PaymentMeansCode></cac:PaymentMeans>\\n  <cac:TaxTotal>\\n    <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n    <cac:TaxSubtotal>\\n      <cbc:TaxableAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxableAmount>\\n      <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:TaxCategory>\\n    </cac:TaxSubtotal>\\n  </cac:TaxTotal>\\n  <cac:LegalMonetaryTotal>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cbc:TaxExclusiveAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxExclusiveAmount>\\n    <cbc:TaxInclusiveAmount currencyID=\\\"EUR\\\">142.80</cbc:TaxInclusiveAmount>\\n    <cbc:PayableAmount currencyID=\\\"EUR\\\">142.80</cbc:PayableAmount>\\n  </cac:LegalMonetaryTotal>\\n  <cac:InvoiceLine>\\n    <cbc:ID>1</cbc:ID>\\n    <cbc:InvoicedQuantity unitCode=\\\"C62\\\">10</cbc:InvoicedQuantity>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cac:Item>\\n      <cbc:Name>Dichtring Typ A</cbc:Name>\\n      <cac:SellersItemIdentification><cbc:ID>DR-42</cbc:ID></cac:SellersItemIdentification>\\n      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:ClassifiedTaxCategory>\\n    </cac:Item>\\n    <cac:Price><cbc:PriceAmount currencyID=\\\"EUR\\\">12.00</cbc:PriceAmount></cac:Price>\\n  </cac:InvoiceLine>\\n</Invoice>\\n\"\n  },\n  {\n    \"scenario\": \"Match\",\n    \"orders\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"10\",\n        \"unit\": \"C62\",\n        \"unit_price\": \"12.00\",\n        \"currency\": \"EUR\"\n      }\n    ],\n    \"receipts\": [\n      {\n        \"order_id\": \"PO-42\",\n        \"sku\": \"DR-42\",\n        \"quantity\": \"10\",\n        \"unit\": \"C62\"\n      }\n    ],\n    \"xml\": \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<Invoice xmlns=\\\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\\\"\\n xmlns:cac=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\\\"\\n xmlns:cbc=\\\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\\\">\\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>\\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\\n  <cbc:ID>DEMO-2026-001</cbc:ID>\\n  <cbc:IssueDate>2026-12-01</cbc:IssueDate>\\n  <cbc:DueDate>2026-12-31</cbc:DueDate>\\n  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\\n  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\\n  <cbc:BuyerReference>EK-DEMO</cbc:BuyerReference>\\n  <cac:OrderReference><cbc:ID>PO-42</cbc:ID></cac:OrderReference>\\n  <cac:AccountingSupplierParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">sales@supplier.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Beispielweg 1</cbc:StreetName>\\n        <cbc:CityName>Mannheim</cbc:CityName>\\n        <cbc:PostalZone>68159</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyTaxScheme>\\n        <cbc:CompanyID>DE123456789</cbc:CompanyID>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:PartyTaxScheme>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Industriebedarf GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n      <cac:Contact>\\n        <cbc:Name>Demo Vertrieb</cbc:Name>\\n        <cbc:Telephone>+49 621 000000</cbc:Telephone>\\n        <cbc:ElectronicMail>sales@supplier.example</cbc:ElectronicMail>\\n      </cac:Contact>\\n    </cac:Party>\\n  </cac:AccountingSupplierParty>\\n  <cac:AccountingCustomerParty>\\n    <cac:Party>\\n      <cbc:EndpointID schemeID=\\\"EM\\\">accounting@buyer.example</cbc:EndpointID>\\n      <cac:PostalAddress>\\n        <cbc:StreetName>Musterweg 2</cbc:StreetName>\\n        <cbc:CityName>Karlsruhe</cbc:CityName>\\n        <cbc:PostalZone>76131</cbc:PostalZone>\\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\\n      </cac:PostalAddress>\\n      <cac:PartyLegalEntity><cbc:RegistrationName>Demo Maschinenbau GmbH</cbc:RegistrationName></cac:PartyLegalEntity>\\n    </cac:Party>\\n  </cac:AccountingCustomerParty>\\n  <cac:Delivery><cbc:ActualDeliveryDate>2026-11-30</cbc:ActualDeliveryDate></cac:Delivery>\\n  <cac:PaymentMeans><cbc:PaymentMeansCode>10</cbc:PaymentMeansCode></cac:PaymentMeans>\\n  <cac:TaxTotal>\\n    <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n    <cac:TaxSubtotal>\\n      <cbc:TaxableAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxableAmount>\\n      <cbc:TaxAmount currencyID=\\\"EUR\\\">22.80</cbc:TaxAmount>\\n      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:TaxCategory>\\n    </cac:TaxSubtotal>\\n  </cac:TaxTotal>\\n  <cac:LegalMonetaryTotal>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cbc:TaxExclusiveAmount currencyID=\\\"EUR\\\">120.00</cbc:TaxExclusiveAmount>\\n    <cbc:TaxInclusiveAmount currencyID=\\\"EUR\\\">142.80</cbc:TaxInclusiveAmount>\\n    <cbc:PayableAmount currencyID=\\\"EUR\\\">142.80</cbc:PayableAmount>\\n  </cac:LegalMonetaryTotal>\\n  <cac:InvoiceLine>\\n    <cbc:ID>1</cbc:ID>\\n    <cbc:InvoicedQuantity unitCode=\\\"C62\\\">10</cbc:InvoicedQuantity>\\n    <cbc:LineExtensionAmount currencyID=\\\"EUR\\\">120.00</cbc:LineExtensionAmount>\\n    <cac:Item>\\n      <cbc:Name>Dichtring Typ A</cbc:Name>\\n      <cac:SellersItemIdentification><cbc:ID>DR-42</cbc:ID></cac:SellersItemIdentification>\\n      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent>\\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\\n      </cac:ClassifiedTaxCategory>\\n    </cac:Item>\\n    <cac:Price><cbc:PriceAmount currencyID=\\\"EUR\\\">12.00</cbc:PriceAmount></cac:Price>\\n  </cac:InvoiceLine>\\n</Invoice>\\n\"\n  }\n].map(json=>({json}));"
+      },
+      "name": "Three sample cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        285,
+        140
+      ]
+    },
+    {
+      "id": "7dc9bf89-c4a6-5d52-b064-5870d6e07c88",
+      "parameters": {
+        "mode": "xmlToJson",
+        "dataPropertyName": "xml",
+        "options": {
+          "explicitArray": false,
+          "explicitRoot": true,
+          "mergeAttrs": false
+        }
+      },
+      "name": "Read UBL",
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        570,
+        140
+      ]
+    },
+    {
+      "id": "6f0ee464-3239-5ffe-838c-06740a8a9fc2",
+      "parameters": {
+        "jsCode": "// CC BY 4.0 (collection edition) | DASTA GmbH. Narrow demo: whole units, EUR, one received quantity per SKU.\n// Return an explicit manual review on unsupported inputs. This node never approves payment.\nconst source = $(\"Three sample cases\").all();\nfunction check(doc, ref) {\n  function requireValue(ok, reason) { if (!ok) throw Error(reason); }\n  function str(x) { return String(x?._ ?? x ?? '').trim(); }\n  function integer(x) { const s = str(x); requireValue(/^[1-9]\\d{0,4}$/.test(s),'quantity');return Number(s); }\n  function cents(x) {\n    const s = str(x);requireValue(/^\\d{1,7}(\\.\\d{1,2})?$/.test(s),'price');\n    const [a,b=''] = s.split('.'); return Number(a)*100+Number(b.padEnd(2,'0'));\n  }\n  const header = doc.Invoice;\n  requireValue(header && str(header['cbc:DocumentCurrencyCode'])==='EUR' && str(header['cbc:InvoiceTypeCode'])==='380' && !header['cac:AllowanceCharge'],'invoice type, currency or allowance');\n  const orderID = str(header['cac:OrderReference']?.['cbc:ID']);\n  requireValue(orderID && str(header['cbc:ID']), 'missing reference');\n  const lines = [header['cac:InvoiceLine']].flat(), seen = new Set(), tasks=[];\n  let difference=0;\n  for (const l of lines) {\n    const sku = str(l?.['cac:Item']?.['cac:SellersItemIdentification']?.['cbc:ID']);\n    requireValue(sku && !seen.has(sku),'missing or repeated SKU');\n    seen.add(sku);\n    const matching = rows => rows.filter(r=>r.order_id===orderID && r.sku===sku);\n    const po=matching(ref.orders), gr=matching(ref.receipts);\n    requireValue(po.length===1 && gr.length===1,'ambiguous or missing match');\n    const order=po[0], receipt=gr[0], quantity=l['cbc:InvoicedQuantity'], price=l['cac:Price'];\n    const attr=(x,k)=>x?.$?.[k]??x?.[k];\n    requireValue(order.currency==='EUR' && attr(price?.['cbc:PriceAmount'],'currencyID')==='EUR' && order.unit===receipt.unit && order.unit===attr(quantity,'unitCode') && !l['cac:AllowanceCharge'] && !price?.['cbc:BaseQuantity'],'units or pricing basis');\n    const billed=integer(quantity), received=integer(receipt.quantity), ordered=integer(order.quantity);\n    const actual=cents(price['cbc:PriceAmount']), expected=cents(order.unit_price);\n    requireValue(cents(l['cbc:LineExtensionAmount'])===billed*actual,'line total');\n    const add=(team,reason,reference,invoice,delta)=>tasks.push({team,sku,reason,reference,invoice,netDeltaCents:delta});\n    if (actual!==expected) add('Purchasing','unit price (cents)',expected,actual,billed*(actual-expected));\n    if (billed!==received) add('Warehouse','quantity received',received,billed,(billed-received)*expected);\n    if (billed>ordered) add('Purchasing','order limit',ordered,billed,0);\n    difference+=billed*actual-received*expected;\n  }\n  requireValue(seen.size===ref.orders.length && seen.size===ref.receipts.length,'partial order');\n  return {invoice:str(header['cbc:ID']),orderID,status:tasks.length?'REVIEW':'MATCH',netDeltaEUR:(difference/100).toFixed(2),tasks};\n}\nreturn $input.all().map(({json},i)=>{\n  const ref=source[i].json;\n  try {return {json:{scenario:ref.scenario,...check(json,ref)},pairedItem:{item:i}};}\n  catch(e){return {json:{scenario:ref.scenario,status:'MANUAL',reason:e.message},pairedItem:{item:i}};}\n});\n"
+      },
+      "name": "Compare lines and assign tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        855,
+        140
+      ]
+    },
+    {
+      "id": "47f55928-4d95-467b-81d2-2e85d2eff346",
+      "name": "Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -52,
+        -360
+      ],
+      "parameters": {
+        "width": 1080,
+        "height": 430,
+        "content": "## Local XRechnung three-way match · DASTA GmbH\nRun manually. Open the last node for three results. Compare price and received quantity independently. No messages or payments.\n\n**Expected** · Two tasks (€30), one task (€20), no tasks (€0).\n\nLimited to these synthetic EUR fixtures and their UBL layout. Unsupported input requires human review. For production validate XML separately and design access, retention and approvals.\n\nDASTA GmbH · 2026 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Adapted notes for this collection. [Original workflow](https://github.com/DASTA-GmbH/erechnung-mcp/tree/main/examples/n8n)"
+      }
+    }
+  ],
+  "connections": {
+    "Start demo": {
+      "main": [
+        [
+          {
+            "node": "Three sample cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three sample cases": {
+      "main": [
+        [
+          {
+            "node": "Read UBL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read UBL": {
+      "main": [
+        [
+          {
+            "node": "Compare lines and assign tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "description": "Match synthetic XRechnung UBL lines against orders and goods receipts. Route price and quantity differences to separate review tasks."
+}
