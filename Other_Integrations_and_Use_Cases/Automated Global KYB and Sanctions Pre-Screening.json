@@ -1,0 +1,98 @@
+{
+  "name": "Automated Global KYB & Sanctions Pre-Screening (GLEIF, VIES, SEC, OFAC)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kyb-screen-entity",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-kyb",
+      "name": "New B2B Customer Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/3DPrintHelmstedt~global-kyb-due-diligence-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"entities\": [{\"name\": \"{{ $json.body.name }}\", \"country\": \"{{ $json.body.country }}\", \"domain\": \"{{ $json.body.domain }}\", \"vatId\": \"{{ $json.body.vatId }}\"}], \"checkSanctions\": true, \"checkSecEdgar\": true, \"checkDomainTrust\": true, \"resolveParents\": true}"
+      },
+      "id": "http-kyb",
+      "name": "Run Global KYB Engine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.riskTier }}",
+              "operation": "notEqual",
+              "value2": "LOW"
+            }
+          ]
+        }
+      },
+      "id": "if-risk",
+      "name": "Requires Manual Compliance Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "New B2B Customer Webhook": {
+      "main": [
+        [
+          {
+            "node": "Run Global KYB Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Global KYB Engine": {
+      "main": [
+        [
+          {
+            "node": "Requires Manual Compliance Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
