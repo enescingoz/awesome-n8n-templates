@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
-| [Исследования и аналитика](#topic-research) | 51 |
+| [Исследования и аналитика](#topic-research) | 52 |
 | [DevOps и мониторинг](#topic-devops) | 37 |
 | [Продуктивность и планирование](#topic-productivity) | 25 |
 | [Синхронизация и хранение](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Исследования и аналитика (51)
+### Исследования и аналитика (52)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -686,6 +686,7 @@
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Расписание | 11 |
 | [Daily EU tender alert by CPV code (TED to email or Slack)](../workflows/research/daily-eu-tender-alert-by-cpv-code-ted-to-email-or-slack.json) | Slack · Apify | Расписание | 5 |
 | [Daily EU tenders from TED to your inbox (Apify)](../workflows/research/daily-eu-tenders-from-ted-to-your-inbox-apify.json) | Apify | Вручную, Расписание | 9 |
+| [Daily EU/UK public tenders to Google Sheet and email (Apify)](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.json) · [Notes](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.md) | Google Sheets · Gmail · Apify | Расписание | 6 |
 | [Daily newsroom: ranked RSS brief with fallback and run log](../workflows/research/daily-newsroom-ranked-rss-brief-with-fallback-and-run-log.json) | Google Sheets · Gmail · Slack · RSS | Вручную, Расписание | 21 |
 | [Daily RSS &amp; Atom AI Digest to Slack (BYOK LLM + Error Branch)](../workflows/research/daily-rss-atom-ai-digest-to-slack-byok-llm-error-branch.json) | Slack · RSS | Расписание | 10 |
 | [Daily SEC Form 8-K Material Event Alerts](../workflows/research/daily-sec-form-8-k-material-event-alerts.json) | Google Sheets | Расписание | 12 |

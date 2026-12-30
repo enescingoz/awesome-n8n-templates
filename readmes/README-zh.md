@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
 | [财务与发票](#topic-finance) | 49 |
-| [研究与分析](#topic-research) | 51 |
+| [研究与分析](#topic-research) | 52 |
 | [DevOps 与监控](#topic-devops) | 37 |
 | [效率与日程安排](#topic-productivity) | 25 |
 | [数据同步与存储](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### 研究与分析 (51)
+### 研究与分析 (52)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -686,6 +686,7 @@
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | 定时 | 11 |
 | [Daily EU tender alert by CPV code (TED to email or Slack)](../workflows/research/daily-eu-tender-alert-by-cpv-code-ted-to-email-or-slack.json) | Slack · Apify | 定时 | 5 |
 | [Daily EU tenders from TED to your inbox (Apify)](../workflows/research/daily-eu-tenders-from-ted-to-your-inbox-apify.json) | Apify | 手动, 定时 | 9 |
+| [Daily EU/UK public tenders to Google Sheet and email (Apify)](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.json) · [Notes](../workflows/research/daily-eu-uk-public-tenders-to-google-sheet-and-email-apify.md) | Google Sheets · Gmail · Apify | 定时 | 6 |
 | [Daily newsroom: ranked RSS brief with fallback and run log](../workflows/research/daily-newsroom-ranked-rss-brief-with-fallback-and-run-log.json) | Google Sheets · Gmail · Slack · RSS | 手动, 定时 | 21 |
 | [Daily RSS &amp; Atom AI Digest to Slack (BYOK LLM + Error Branch)](../workflows/research/daily-rss-atom-ai-digest-to-slack-byok-llm-error-branch.json) | Slack · RSS | 定时 | 10 |
 | [Daily SEC Form 8-K Material Event Alerts](../workflows/research/daily-sec-form-8-k-material-event-alerts.json) | Google Sheets | 定时 | 12 |
