@@ -1,0 +1,226 @@
+{
+  "name": "Repair or catch broken JSON from AI nodes before it breaks your workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "425f8ba2-1d12-5798-ab3c-033b0f6effb2",
+      "name": "Test with sample replies",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this node with your AI node (OpenAI, Anthropic, Gemini, AI Agent...).\n// These are typical replies that break a workflow, so you can see the check work.\nreturn [\n  { output: '{\"title\":\"Desk lamp\",\"price\":24.5,\"tags\":[\"home\"]}' },\n  { output: 'Sure! Here is the JSON:\\n```json\\n{\"title\":\"Desk lamp\",\"price\":24.5,\"tags\":[\"home\"],}\\n```' },\n  { output: '{\"title\":\"Desk lamp\",\"price\":\"24.50\",\"tags\":\"home\"}' },\n  { output: '{\"title\": \"Desk lamp\", \"price\": 24.5' },\n].map(j => ({ json: j }));\n"
+      },
+      "id": "3fa7f7cf-dffe-5128-8385-1c7a148ab5b3",
+      "name": "Sample AI replies (replace me)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== CONFIG =====\n// Fields your AI must return, with their type: string, number, boolean, array, object.\nconst REQUIRED = { title: 'string', price: 'number', tags: 'array' };\n// Where the AI text is. Empty = try the usual places (output, text, content, message.content, choices[0].message.content).\nconst FIELD = '';\n// ===== end of CONFIG =====\n\nfunction pick(j) {\n  if (FIELD) return FIELD.split('.').reduce((o, k) => (o == null ? o : o[k]), j);\n  const c = [j.output, j.text, j.content, j.message && j.message.content, j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content];\n  return c.find(v => v !== undefined && v !== null);\n}\nfunction parse(raw) {\n  if (raw && typeof raw === 'object') return { data: raw, fixes: [] };\n  let s = String(raw ?? '').trim(); const fixes = [];\n  if (!s) throw new Error('the AI reply is empty');\n  const fence = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fence) { s = fence[1].trim(); fixes.push('removed ``` code fence'); }\n  const a = s.search(/[{[]/), b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']'));\n  if (a < 0) throw new Error('no JSON object found in the reply');\n  if (b < a) throw new Error('the JSON is cut off (no closing bracket): the reply may have hit the token limit');\n  if (a > 0 || b < s.length - 1) fixes.push('dropped text around the JSON');\n  s = s.slice(a, b + 1);\n  const t = s.replace(/[\\u201C\\u201D]/g, '\"').replace(/[\\u2018\\u2019]/g, \"'\");\n  if (t !== s) fixes.push('replaced curly quotes'); s = t;\n  try { return { data: JSON.parse(s), fixes }; } catch (e) {}\n  const u = s.replace(/,\\s*([}\\]])/g, '$1');\n  if (u !== s) { try { const d = JSON.parse(u); fixes.push('removed trailing comma'); return { data: d, fixes }; } catch (e) {} }\n  try { JSON.parse(u); } catch (e) { throw new Error('JSON does not parse: ' + e.message); }\n}\nfunction typeOf(v) { return Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v; }\n\nreturn $input.all().map(item => {\n  const raw = pick(item.json);\n  try {\n    const { data, fixes } = parse(raw);\n    const obj = Array.isArray(data) ? data[0] : data;\n    const problems = [];\n    for (const [k, t] of Object.entries(REQUIRED)) {\n      if (!obj || !(k in obj)) problems.push(`missing \"${k}\" (${t})`);\n      else if (typeOf(obj[k]) !== t) problems.push(`\"${k}\" should be ${t}, got ${typeOf(obj[k])}`);\n    }\n    return { json: { ok: problems.length === 0, data, problems, fixes, raw } };\n  } catch (e) {\n    return { json: { ok: false, data: null, problems: [e.message], fixes: [], raw } };\n  }\n});\n"
+      },
+      "id": "106405e6-5503-58f1-bd45-9ac4b712f1e4",
+      "name": "Check AI JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb23ff92-292f-5a0a-a44a-47292f3f71a7",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d2ddcb77-b81f-56a6-9702-5233c956ab9d",
+      "name": "Usable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "734bb9da-9457-5adc-a9be-0992f46fc637",
+      "name": "Use the data",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds a short follow-up message for your AI node. Send it back at most once or twice.\nconst MAX_TRIES = 2;\nreturn $input.all().map(item => {\n  const tries = (item.json.tries || 0) + 1;\n  return { json: { ...item.json, tries, giveUp: tries > MAX_TRIES,\n    retryPrompt: `Your last reply could not be used: ${item.json.problems.join('; ')}.\\n` +\n      `Reply again with ONLY one JSON object, no code fence, no text before or after.` } };\n});\n"
+      },
+      "id": "1fccc181-b3a6-53b0-a579-26ecf49acceb",
+      "name": "Build retry message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "859e783a-1374-5f69-91b1-a2817758261e",
+      "name": "Send back to your AI node",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Check JSON from AI nodes\nAI nodes sometimes wrap JSON in a code fence, add a sentence before it, leave a trailing comma, or return \"24.50\" instead of 24.5. The next node then fails, often on real client data.\n\n### How it works\n1. **Check AI JSON** finds the reply in the usual output fields and repairs small format slips: code fences, text around the JSON, trailing commas, curly quotes. Each repair is listed in `fixes`.\n2. It checks that every required field exists with the right type, and catches replies that were cut off.\n3. Usable replies go to the true branch. Others go to the false branch with a plain list of problems.\n4. **Build retry message** writes a short follow-up you can send back to the model, at most twice.\n\n### Setup\n1. Replace **Sample AI replies (replace me)** with your AI node.\n2. In **Check AI JSON**, set `REQUIRED`, for example `{ title: 'string', price: 'number' }`.\n3. Click Execute workflow to see the four sample replies first.\n\n### Customization\nSet `FIELD` if the AI text is somewhere unusual. Change `MAX_TRIES` in **Build retry message**.",
+        "width": 600,
+        "height": 640
+      },
+      "id": "a-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Repair and validate\nFixes format slips, then checks required fields and types.",
+        "width": 720,
+        "height": 300,
+        "color": 7
+      },
+      "id": "a-note-check",
+      "name": "Note check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Ask the model again\nWrites a follow-up listing what was wrong. `giveUp` turns true after two tries.",
+        "width": 480,
+        "height": 260,
+        "color": 7
+      },
+      "id": "a-note-retry",
+      "name": "Note retry",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        20
+      ]
+    }
+  ],
+  "connections": {
+    "Test with sample replies": {
+      "main": [
+        [
+          {
+            "node": "Sample AI replies (replace me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample AI replies (replace me)": {
+      "main": [
+        [
+          {
+            "node": "Check AI JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI JSON": {
+      "main": [
+        [
+          {
+            "node": "Usable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usable?": {
+      "main": [
+        [
+          {
+            "node": "Use the data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build retry message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build retry message": {
+      "main": [
+        [
+          {
+            "node": "Send back to your AI node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
