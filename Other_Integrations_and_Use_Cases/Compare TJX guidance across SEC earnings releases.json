@@ -1,0 +1,90 @@
+{
+  "name": "Compare TJX guidance across SEC earnings releases",
+  "active": false,
+  "nodes": [
+    {
+      "id": "281b56d2-5ebc-4cb2-b652-dacc49a223f0",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        320
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "281b56d2-5ebc-4cb2-b652-dacc49a223f1",
+      "name": "Read TJX guidance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        320
+      ],
+      "parameters": {
+        "url": "https://yieldterminalpro.com/api/apps/6a44fce3122251d9ebac82ed/functions/data-sample?endpoint=outlook&ticker=TJX",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "281b56d2-5ebc-4cb2-b652-dacc49a223f2",
+      "name": "Pair forecasts and SEC evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const output = [];\nfor (const item of $input.all()) {\n  const data = item.json;\n  if (data.endpoint !== \"outlook\" || data.ticker !== \"TJX\" || !Array.isArray(data.outlook)) throw new Error(\"Expected the TJX outlook sample\");\n  for (const row of data.outlook) {\n    const keys = [\"ticker\",\"period_code\",\"metric\",\"old_text\",\"new_text\",\"filed\",\"prev_filed\",\"source_url\",\"prev_source_url\",\"sentence\",\"prev_sentence\"];\n    if (!row || keys.some(k => typeof row[k] !== \"string\" || !row[k].trim())) continue;\n    if (row.ticker !== data.ticker || row.filed <= row.prev_filed || ![row.source_url,row.prev_source_url].every(s => s.startsWith(\"https://www.sec.gov/Archives/edgar/\"))) continue;\n    output.push({json:{ticker:row.ticker,period:row.period_code,metric:row.metric,previous:row.old_text,current:row.new_text,previousFiled:row.prev_filed,currentFiled:row.filed,previousQuote:row.prev_sentence,currentQuote:row.sentence,previousSource:row.prev_source_url,currentSource:row.source_url,attribution:\"Data: YieldTerminal Pro\"}});\n  }\n}\nif (!output.length) throw new Error(\"No complete filing pairs in this sample. Check the latest release before using it.\");\nreturn output;",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "8a48949b-bdf2-4ec7-9246-ba08fcaf2cf1",
+      "name": "How to verify the change",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -16
+      ],
+      "parameters": {
+        "width": 800,
+        "height": 290,
+        "content": "## Compare TJX guidance with the prior filing\nRun manually. No account, API key or schedule is required for this public TJX sample from YieldTerminal Pro.\n\nOpen **Pair forecasts and SEC evidence**. Compare previous and current for the same metric and period. Read both quotes and open the SEC links to check context before drawing conclusions.\n\nIncomplete pairs are skipped. If none remain, execution stops with an error. This historical example does not monitor new releases.\n\nData terms: https://yieldterminalpro.com/terms"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Read TJX guidance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read TJX guidance": {
+      "main": [
+        [
+          {
+            "node": "Pair forecasts and SEC evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Compare two TJX outlook statements for the same period, retaining both dates, excerpts and SEC filing links."
+}
