@@ -59,11 +59,10 @@ layout: "default"
 </section>
 <h2 id="import">How to import an n8n workflow</h2>
 <ol>
-<li>Open your own n8n instance or <a rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">sign up for n8n Cloud</a>.<br><small>* Referral link — this project receives a commission on eligible purchases.</small></li>
+<li>Open your n8n instance or <a rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">start an n8n Cloud trial</a>.<br><small>* Referral link — this project receives a commission on eligible purchases.</small></li>
 <li>Open the workflow on GitHub and download the raw JSON file.</li>
 <li>In the n8n editor menu, choose <strong>Import from File</strong>. Keep the workflow inactive.</li>
 <li>Inspect code, destinations, community nodes and model versions. Add your own credentials and test with sample data before activating.</li>
 </ol>
-<p><a class="cta-button" rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">Start an n8n Cloud Trial</a><br><small>* Referral link — this project receives a commission on eligible purchases.</small></p>
 <p><a href="https://enescingoz.github.io/awesome-n8n-templates/">Browse all tasks and integrations</a></p>
 {% endraw %}

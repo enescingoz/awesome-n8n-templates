@@ -150,21 +150,3 @@ NAMES = {
     "ar": "وكلاء الذكاء الاصطناعي ونماذج اللغة|استرجاع المعرفة وRAG|أتمتة البريد الإلكتروني|روبوتات المحادثة والرسائل|التسويق والشبكات الاجتماعية وتحسين البحث|الصور والصوت والفيديو|المبيعات وإدارة العملاء|التجارة الإلكترونية والمخزون|النماذج والمستندات|المالية والفواتير|البحث والتحليل|عمليات التطوير والمراقبة|الإنتاجية والجدولة|مزامنة البيانات وتخزينها|الموارد البشرية والتوظيف|دعم العملاء|الأمان والامتثال",
     "hi": "एआई एजेंट और भाषा मॉडल|RAG और ज्ञान खोज|ईमेल ऑटोमेशन|चैटबॉट और संदेश|मार्केटिंग, सोशल मीडिया और SEO|चित्र, ऑडियो और वीडियो|बिक्री और CRM|ई-कॉमर्स और स्टॉक|फ़ॉर्म और दस्तावेज़|वित्त और बिलिंग|शोध और विश्लेषण|DevOps और निगरानी|उत्पादकता और समय प्रबंधन|डेटा सिंक और स्टोरेज|मानव संसाधन और भर्ती|ग्राहक सहायता|सुरक्षा और अनुपालन",
 }
-
-
-CTA = {
-    "ar": "> 🚀 **أتمت أي سير عمل.** [ابدأ تجربة n8n Cloud ←](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* رابط إحالة — يحصل هذا المشروع على عمولة من عمليات الشراء المؤهلة.</small>",
-    "de": "> 🚀 **Automatisiere jeden Workflow.** [Starte eine n8n-Cloud-Testphase →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Empfehlungslink — dieses Projekt erhält bei qualifizierten Käufen eine Provision.</small>",
-    "en": "> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Referral link — this project receives a commission on eligible purchases.</small>",
-    "es": "> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>",
-    "fr": "> 🚀 **Automatisez n'importe quel workflow.** [Démarrez un essai n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Lien d'affiliation — ce projet perçoit une commission sur les achats éligibles.</small>",
-    "hi": "> 🚀 **Koi bhi workflow automate karein.** [n8n Cloud trial shuru karein →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Referral link — eligible purchases par is project ko commission milta hai.</small>",
-    "id": "> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>",
-    "it": "> 🚀 **Automatizza qualsiasi workflow.** [Avvia una prova di n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Link di affiliazione — questo progetto riceve una commissione sugli acquisti idonei.</small>",
-    "ja": "> 🚀 **あらゆるワークフローを自動化。** [n8n Cloudのトライアルを開始 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* 紹介リンク — 対象となる購入について、このプロジェクトに紹介料が支払われます。</small>",
-    "ko": "> 🚀 **모든 워크플로우를 자동화하세요.** [n8n Cloud 체험판 시작 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* 추천 링크 — 적격 구매에 대해 이 프로젝트가 수수료를 받습니다.</small>",
-    "pt": "> 🚀 **Automatize qualquer fluxo de trabalho.** [Inicie um teste do n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Link de indicação — este projeto recebe uma comissão sobre compras qualificadas.</small>",
-    "ru": "> 🚀 **Автоматизируйте любой процесс.** [Начать пробный период n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Реферальная ссылка — проект получает комиссию за отвечающие условиям покупки.</small>",
-    "tr": "> 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* Yönlendirme bağlantısı — bu proje uygun satın alımlardan komisyon alır.</small>",
-    "zh": "> 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)\n<br />\n<small>* 推荐链接 — 本项目会从符合条件的购买中获得佣金。</small>",
-}

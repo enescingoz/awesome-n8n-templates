@@ -25,22 +25,6 @@
   <a href="README-tr.md"><img src="https://img.shields.io/badge/Türkçe-Tıkla-crimson" alt="Türkçe" /></a> | <a href="../README.md"><img src="https://img.shields.io/badge/English-Click-yellow" alt="English" /></a> | <a href="README-zh.md"><img src="https://img.shields.io/badge/中文-点击查看-orange" alt="中文" /></a> | <a href="README-de.md"><img src="https://img.shields.io/badge/Deutsch-Klicken-blue" alt="Deutsch" /></a> | <a href="README-fr.md"><img src="https://img.shields.io/badge/Français-Cliquer-green" alt="Français" /></a> | <a href="README-es.md"><img src="https://img.shields.io/badge/Español-Clic-red" alt="Español" /></a> | <a href="README-pt.md"><img src="https://img.shields.io/badge/Português-Clique-brightgreen" alt="Português" /></a> | <a href="README-ja.md"><img src="https://img.shields.io/badge/日本語-クリック-blueviolet" alt="日本語" /></a> | <a href="README-ko.md"><img src="https://img.shields.io/badge/한국어-클릭-ff69b4" alt="한국어" /></a> | <a href="README-hi.md"><img src="https://img.shields.io/badge/हिन्दी-क्लिक-orange" alt="हिन्दी" /></a> | <a href="README-ar.md"><img src="https://img.shields.io/badge/العربية-انقر-green" alt="العربية" /></a> | <a href="README-id.md"><img src="https://img.shields.io/badge/Bahasa_Indonesia-Klik-red" alt="Bahasa Indonesia" /></a> | <a href="README-ru.md"><img src="https://img.shields.io/badge/Русский-Нажмите-blue" alt="Русский" /></a> | <a href="README-it.md"><img src="https://img.shields.io/badge/Italiano-Clicca-brightgreen" alt="Italiano" /></a>
 </p>
 
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="../img/n8n.png" alt="platform otomasi n8n" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-</p>
-
 ---
 
 <!-- catalog-nav -->
@@ -73,7 +57,7 @@
 
 ## Panduan Cepat: Cara Menggunakan Template Ini
 
-1. **[Daftar n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe)** (uji coba n8n Cloud tersedia)
+1. Buka instans n8n Anda atau [coba n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe).
    <br />
    <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 2. Unduh file template `.json` dari repositori ini
@@ -83,9 +67,7 @@
 
 ## Mengapa n8n?
 
-[n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) adalah platform otomasi workflow fair-code dengan kode sumber yang tersedia untuk menghubungkan layanan dan sistem. Platform ini dapat di-hosting sendiri, sehingga Anda memiliki kendali atas data dan infrastruktur.
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
+n8n adalah platform otomasi workflow fair-code dengan kode sumber yang tersedia untuk menghubungkan layanan dan sistem. Platform ini dapat di-hosting sendiri, sehingga Anda memiliki kendali atas data dan infrastruktur.
 
 <!-- catalog-tables -->
 ## Alur kerja
@@ -134,10 +116,6 @@
 | [Siri AI Agent with Apple Shortcuts](../workflows/ai-agents/siri-ai-agent-with-apple-shortcuts.json)<br>Membuat agen AI yang didukung Siri menggunakan Apple Shortcuts. | OpenAI | Webhook | 4 |
 | [Use OpenRouter in n8n versions 1.78](../workflows/ai-agents/use-openrouter-in-n8n-versions-1-78.json) | OpenAI | Obrolan | 5 |
 | [Using External Workflows as Tools in n8n](../workflows/ai-agents/using-external-workflows-as-tools-in-n8n.json)<br>Mendemonstrasikan cara menggunakan workflow eksternal sebagai alat di dalam n8n. | HTTP | Subalur | 3 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -189,10 +167,6 @@
 | [Vector Database as a Big Data Analysis Tool for AI Agents &#91;3/3 - anomaly&#93;](../workflows/knowledge-search/vector-database-as-a-big-data-analysis-tool-for-ai-agents-3-3-anomaly.json)<br>Menyelesaikan seri penggunaan vector database untuk analisis big data, fokus pada deteksi anomali. | HTTP · Code | Subalur | 9 |
 | [Visualize SQL Agent queries with OpenAI and Quickchart.io](../workflows/knowledge-search/visualize-sql-agent-queries-with-openai-and-quickchart-io.json)<br>Membuat visualisasi dari query SQL menggunakan OpenAI dan Quickchart.io. | OpenAI · PostgreSQL | Obrolan, Subalur | 16 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-email"></a>
@@ -226,10 +200,6 @@
 | [Send specific PDF attachments from Gmail to Google Drive using OpenAI](../workflows/email/send-specific-pdf-attachments-from-gmail-to-google-drive-using-openai.json) | Gmail · Google Drive · OpenAI | Peristiwa | 16 |
 | [Summarize your emails with A.I. (via Openrouter) and send to Line messenger](../workflows/email/summarize-your-emails-with-a-i-via-openrouter-and-send-to-line-messenger.json) | HTTP | Peristiwa | 3 |
 | [Weekly Domain Deliverability (SPF/DMARC/RDAP) &amp; SEO/llms.txt Monitor](../workflows/email/weekly-domain-deliverability-spf-dmarc-rdap-seo-llms-txt-monitor.json) | HTTP · Code | Jadwal | 9 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -271,10 +241,6 @@
 | [Wafly — laboratório de migração Evolution 2 e Z-API (offline)](../workflows/messaging/wafly-laboratorio-de-migracao-evolution-2-e-z-api-offline.json) | Code | Manual | 3 |
 | [WhatsApp after-hours auto-reply for small businesses - Spanish](../workflows/messaging/whatsapp-after-hours-auto-reply-for-small-businesses-spanish.json) | WhatsApp | Peristiwa | 9 |
 | [WhatsApp Webhook Auto-Reply and Group Filter with LoginWA](../workflows/messaging/whatsapp-webhook-auto-reply-and-group-filter-with-loginwa.json) | WhatsApp | Webhook | 3 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -351,10 +317,6 @@
 | [Weekly Technical SEO and Broken Link Alert to Slack](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | Jadwal | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Manual, Jadwal | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Menulis artikel WordPress dengan AI hanya dari beberapa kata kunci, menyederhanakan proses pembuatan konten. | OpenAI · WordPress | Formulir | 15 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -437,10 +399,6 @@
 | [Upscale Video to 4K with VideoUpscaler](../workflows/media/upscale-video-to-4k-with-videoupscaler.json) | HTTP | Manual | 8 |
 | [YouTube Playlist Transcript &amp; Chapters to AI RAG Chunks](../workflows/media/youtube-playlist-transcript-chapters-to-ai-rag-chunks.json) | YouTube | Manual | 3 |
 | [YouTube Transcript to Executive Summary (Free)](../workflows/media/youtube-transcript-to-executive-summary-free.json) | OpenAI · YouTube | Webhook | 6 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -540,10 +498,6 @@
 | [Website-Grounded Cold Email Writer](../workflows/sales-crm/website-grounded-cold-email-writer.json) | OpenAI | Formulir | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](../workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | OpenAI · Apify | Manual | 10 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-ecommerce"></a>
@@ -577,10 +531,6 @@
 | [Universal E-Commerce Product Price and Schema Normalizer](../workflows/ecommerce/universal-e-commerce-product-price-and-schema-normalizer.json) | HTTP | Manual | 5 |
 | [Weekly Shopify 1-Star Merchant Churn Pain-Point Monitor](../workflows/ecommerce/weekly-shopify-1-star-merchant-churn-pain-point-monitor.json) | Google Sheets · Telegram · Shopify | Jadwal | 5 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-documents"></a>
@@ -608,10 +558,6 @@
 | [Send a fax with human approval](../workflows/documents/send-a-fax-with-human-approval.json) | HTTP | Manual | 19 |
 | [Summarize the New Documents from Google Drive and Save Summary in Google Sheet](../workflows/documents/summarize-the-new-documents-from-google-drive-and-save-summary-in-google-sheet.json)<br>Memantau dokumen baru di Google Drive, merangkum dengan AI, dan menyimpan ringkasan di Google Sheet. | Google Sheets · Google Drive · OpenAI | Peristiwa | 6 |
 | [Transport Request Intake Lite](../workflows/documents/transport-request-intake-lite.json) | n8n | Webhook | 5 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -671,10 +617,6 @@
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](../workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Google Drive · Gemini | Manual | 12 |
 | [Validate EU E-Invoices (XRechnung / ZUGFeRD) and export to DATEV EXTF](../workflows/finance/validate-eu-e-invoices-xrechnung-zugferd-and-export-to-datev-extf.json) | HTTP | Webhook | 4 |
 | [Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore](../workflows/finance/verify-supplier-invoice-pdf-and-iban-before-wire-transfer-with-intelliacore.json) | HTTP · Code | Formulir | 7 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -738,10 +680,6 @@
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Manual, Subalur | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Manual | 6 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-devops"></a>
@@ -788,10 +726,6 @@
 | [Visual Regression Testing with Apify and AI Vision Model](../workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json)<br>Melakukan pengujian regresi visual menggunakan Apify dan model AI vision untuk mendeteksi perubahan UI. | Google Sheets · Google Drive · Gemini · Apify | Manual, Jadwal | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](../workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | HTTP · Code | Kesalahan, Peristiwa | 11 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-productivity"></a>
@@ -826,10 +760,6 @@
 | [Use AI to organize your Todoist Inbox](../workflows/productivity/use-ai-to-organize-your-todoist-inbox.json)<br>Mengorganisir tugas di Todoist secara otomatis menggunakan AI. | OpenAI | Jadwal | 7 |
 | [Zoom AI meeting assistant](../workflows/productivity/zoom-ai-meeting-assistant.json)<br>Membuat ringkasan rapat, tugas ClickUp, dan menjadwalkan tindak lanjut dari rapat Zoom. | OpenAI · Outlook | Manual | 22 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-data-sync"></a>
@@ -852,10 +782,6 @@
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Manual, Jadwal | 12 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Mendemonstrasikan operasi insertion, upsertion, dan retrieval di Supabase untuk vector embedding dan metadata. | Google Drive · OpenAI · Supabase | Obrolan | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -900,10 +826,6 @@
 | [Track salary ranges on Lever job boards in Google Sheets and Slack with Apify](../workflows/recruiting/track-salary-ranges-on-lever-job-boards-in-google-sheets-and-slack-with-apify.json) | Google Sheets · Slack · Apify | Manual, Jadwal | 11 |
 | [Watch competitor hiring across four ATS job boards](../workflows/recruiting/watch-competitor-hiring-across-four-ats-job-boards.json) | Slack · Apify | Jadwal | 6 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 
 <a id="topic-customer-support"></a>
@@ -932,10 +854,6 @@
 | [Telegram AI Support Bot with Conversation Memory](../workflows/customer-support/telegram-ai-support-bot-with-conversation-memory.json) | OpenAI · Telegram | Peristiwa | 5 |
 | [Telegram FAQ Bot with Lead Capture](../workflows/customer-support/telegram-faq-bot-with-lead-capture.json) | Google Sheets · Telegram | Peristiwa | 9 |
 | [WordPress - AI Chatbot to enhance user experience - with Supabase and OpenAI](../workflows/customer-support/wordpress-ai-chatbot-to-enhance-user-experience-with-supabase-and-openai.json)<br>Mengintegrasikan chatbot AI ke WordPress menggunakan Supabase dan OpenAI untuk meningkatkan pengalaman pengguna. | OpenAI · PostgreSQL · WordPress · Supabase | Manual, Jadwal, Obrolan | 45 |
-
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
 
 [↑ Jelajahi menurut tugas](#catalog)
 
@@ -977,28 +895,14 @@
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Jadwal | 6 |
 | [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](../workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | HTTP | Jadwal | 3 |
 
-> 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-
 [↑ Jelajahi menurut tugas](#catalog)
 <!-- /catalog-tables -->
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-</p>
 
 ## FAQ
 
 ### Bagaimana cara mengimpor template n8n dari repositori ini?
 
-Unduh file `.json` untuk template yang ingin Anda gunakan. Buka instance n8n Anda (baik self-hosted atau di [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe)), navigasikan ke Workflows, klik "Import from File," dan pilih file JSON yang telah diunduh. Workflow akan muncul di editor Anda siap untuk dikonfigurasi. Anda perlu menambahkan kredensial sendiri untuk setiap layanan yang terhubung sebelum mengaktifkan workflow.
-<br />
-<small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
+Unduh file `.json` untuk template yang ingin Anda gunakan. Buka instance n8n Anda (baik self-hosted atau di n8n Cloud), navigasikan ke Workflows, klik "Import from File," dan pilih file JSON yang telah diunduh. Workflow akan muncul di editor Anda siap untuk dikonfigurasi. Anda perlu menambahkan kredensial sendiri untuk setiap layanan yang terhubung sebelum mengaktifkan workflow.
 
 ### Apa itu n8n dan mengapa saya harus menggunakannya untuk otomasi?
 
@@ -1033,23 +937,3 @@ File template dapat diunduh tanpa biaya dari repositori ini, tetapi setiap templ
 ### **Sponsor**
 - [mahezsh](https://github.com/mahezsh)
 - [Dumpling AI](https://github.com/Dumpling-AI)
-
----
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="../img/n8n.png" alt="platform otomasi n8n" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Tautan referral — proyek ini menerima komisi dari pembelian yang memenuhi syarat.</small>
-</p>
-
----

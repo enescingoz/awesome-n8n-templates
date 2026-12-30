@@ -11,7 +11,7 @@ layout: "default"
 <h1>Airtable workflows for n8n</h1>
 <p>Browse 28 n8n workflows for Airtable. Compare triggers and node counts, inspect the workflow on GitHub or download the JSON file.</p>
 <details><summary>Related task guides</summary><p class="directory"><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/customer-support.html">Customer support</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/data-sync.html">Data sync and storage</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/documents.html">Forms and documents</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/ecommerce.html">Ecommerce and inventory</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/email.html">Email automation</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/knowledge-search.html">RAG and knowledge search</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/marketing.html">Marketing, social media and SEO</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/media.html">Images, audio and video</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html">Chatbots and messaging</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/productivity.html">Productivity and scheduling</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/recruiting.html">HR and recruiting</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/research.html">Research and analytics</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/sales-crm.html">Sales and CRM</a></p></details>
-<p><a class="cta-button" rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">Start an n8n Cloud Trial -- Automate Airtable</a><br><small>* Referral link — this project receives a commission on eligible purchases.</small></p>
+<p><a href="#import">How to import these workflows</a></p>
 <div id="filter" hidden>
 <label for="query">Search workflows</label>
 <input type="search" id="query" placeholder="Try Telegram or invoices" autocomplete="off">
@@ -50,11 +50,10 @@ layout: "default"
 </section>
 <h2 id="import">How to import an n8n workflow</h2>
 <ol>
-<li>Open your own n8n instance or <a rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">sign up for n8n Cloud</a>.<br><small>* Referral link — this project receives a commission on eligible purchases.</small></li>
+<li>Open your n8n instance or <a rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">start an n8n Cloud trial</a>.<br><small>* Referral link — this project receives a commission on eligible purchases.</small></li>
 <li>Open the workflow on GitHub and download the raw JSON file.</li>
 <li>In the n8n editor menu, choose <strong>Import from File</strong>. Keep the workflow inactive.</li>
 <li>Inspect code, destinations, community nodes and model versions. Add your own credentials and test with sample data before activating.</li>
 </ol>
-<p><a class="cta-button" rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">Start an n8n Cloud Trial</a><br><small>* Referral link — this project receives a commission on eligible purchases.</small></p>
 <p><a href="https://enescingoz.github.io/awesome-n8n-templates/">Browse all tasks and integrations</a></p>
 {% endraw %}

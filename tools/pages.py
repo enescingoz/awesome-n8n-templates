@@ -3,7 +3,6 @@
 import json
 import re
 from html import escape
-from pathlib import Path
 
 from labels import NAMES, TOPICS
 
@@ -124,7 +123,6 @@ GUIDES = {
 
 REF = "https://n8n.partnerlinks.io/h1pwwf5m4toe"
 NOTE = "<small>* Referral link — this project receives a commission on eligible purchases.</small>"
-TRIAL = f'<a class="cta-button" rel="sponsored" href="{REF}">Start an n8n Cloud Trial</a><br>{NOTE}'
 
 
 def page(title, description, date, body, schema):
@@ -173,7 +171,7 @@ def render_pages(groups, entries, date, repo, site):
     search += f'\n<script defer src="{site}/catalog.js"></script>'
     guide = f"""<h2 id="import">How to import an n8n workflow</h2>
 <ol>
-<li>Open your own n8n instance or <a rel="sponsored" href="{REF}">sign up for n8n Cloud</a>.<br>{NOTE}</li>
+<li>Open your n8n instance or <a rel="sponsored" href="{REF}">start an n8n Cloud trial</a>.<br>{NOTE}</li>
 <li>Open the workflow on GitHub and download the raw JSON file.</li>
 <li>In the n8n editor menu, choose <strong>Import from File</strong>. Keep the workflow inactive.</li>
 <li>Inspect code, destinations, community nodes and model versions. Add your own credentials and test with sample data before activating.</li>
@@ -199,26 +197,17 @@ def render_pages(groups, entries, date, repo, site):
                 + "".join(links)
                 + "</p></details>"
             )
-        # Preserve each page's original campaign wording.
         path = f"docs/{section}/{slug}.md"
-        cta = re.search(
-            r">(Start an n8n Cloud Trial -- [^<]+)<",
-            Path(path).read_text() if Path(path).exists() else "",
-        )
-        banner = TRIAL.replace(
-            "Start an n8n Cloud Trial", cta[1] if cta else "Start an n8n Cloud Trial"
-        )
         body = f"""<nav class="breadcrumb"><a href="{site}/">All workflows</a> / {label}</nav>
 <h1>{label} workflows for n8n</h1>
 <p>{intro}</p>
 {context}
-<p>{banner if section == "categories" else '<a href="#import">How to import these workflows</a>'}</p>
+<p><a href="#import">How to import these workflows</a></p>
 {search}
 <section class="list">
 {listing(rows)}
 </section>
 {guide}
-<p>{TRIAL}</p>
 <p><a href="{site}/">Browse all tasks and integrations</a></p>"""
         schema = {
             "@type": "CollectionPage",
@@ -243,11 +232,10 @@ def render_pages(groups, entries, date, repo, site):
         f'<p>{TOPICS[k]} <a href="{site}/tasks/{k}.html">{names[k]} guide</a></p>\n{listing(rows)}\n<a href="#browse">Back to search</a></section>'
         for k, rows in groups.items()
     )
-    summary = f"Explore {len(entries)} n8n workflow templates in {len(groups)} categories. Find JSON examples for AI agents, Gmail, Telegram, sales, invoices and server monitoring."
+    summary = f"Search {len(entries)} free n8n workflow templates by app, task or trigger. Download JSON to label Gmail messages, check Google Sheets data or send Telegram digests."
     body = f"""<h1>Awesome n8n Templates</h1>
 <p>{summary}</p>
 <p>Curated by <a href="https://github.com/enescingoz">Enes Cingoz</a> · Updated <time>{date}</time> · <a href="#import">Import guide</a> · <a href="{site}/catalog.jsonl">JSON Lines</a></p>
-<p>{TRIAL}</p>
 <h2 id="browse">Find a workflow</h2>
 {search}
 <p class="directory">{topics}</p>
@@ -255,13 +243,11 @@ def render_pages(groups, entries, date, repo, site):
 <p>These views overlap. A workflow that reads Gmail and writes to Sheets appears under both apps.</p></details>
 {guide}
 <h2>Can I run these workflows for free?</h2>
-<p>The files are free to download. You can self-host <a rel="sponsored" href="{REF}">n8n</a>. Some integrations require paid APIs, community nodes or a particular version of n8n.<br>{NOTE}</p>
+<p>The files are free to download. You can self-host n8n. Some integrations require paid APIs, community nodes or a particular version of n8n.</p>
 <h2>Which examples work in the cloud?</h2>
-<p>Review the node list before importing into <a rel="sponsored" href="{REF}">n8n Cloud</a>. Shell commands and local files may require a self-hosted setup.<br>{NOTE}</p>
+<p>Review the node list before importing into n8n Cloud. Shell commands and local files may require a self-hosted setup.</p>
 <p>The catalog counts distinct exports. Node counts exclude sticky notes. Older examples may reference retired services. See <a href="{repo}">GitHub</a> for translations, license information and contributions.</p>
-{contents}
-<p>For hosted automation, check the <a rel="sponsored" href="{REF}">n8n Cloud trial</a> terms.<br>{NOTE}</p>
-<p>{TRIAL}</p>"""
+{contents}"""
     schema = {
         "@type": "Dataset",
         "name": "Awesome n8n Templates",

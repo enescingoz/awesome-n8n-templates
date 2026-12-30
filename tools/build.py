@@ -11,8 +11,8 @@ import os
 import re
 from pathlib import Path
 
-from labels import COPY, CTA, NAMES, TOPICS, TRIGGERS
-from pages import render_pages
+from labels import COPY, NAMES, TOPICS, TRIGGERS
+from pages import REF, render_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/enescingoz/awesome-n8n-templates"
@@ -213,11 +213,16 @@ def readme(lang, groups, translations):
                     title += "<br>" + cell(translated)
             starts = ", ".join(labels[k] for k in row["triggers"])
             body.append(f"| {title} | {info} | {starts} | {row['nodes']} |")
-        body += ["", CTA[lang], "", f"[↑ {heading}](#catalog)", ""]
+        body += ["", f"[↑ {heading}](#catalog)", ""]
     text = section(text, "catalog-nav", '<a id="catalog"></a>\n\n' + "\n".join(nav))
     text = section(text, "catalog-tables", "\n".join(body))
-    if len(text.encode()) >= 500 * 1024 or text.count("n8n.partnerlinks.io/h1pwwf5m4toe") != 26:
+    if len(text.encode()) >= 500 * 1024 or text.count(REF) != 2:
         raise ValueError(f"Check size or referral links in {lang}")
+    for paragraph in text.split("\n\n"):
+        if REF in paragraph and "<small>*" not in paragraph:
+            raise ValueError(f"Missing referral disclosure in {lang}")
+    if re.search(r"(?im)^\**last updated:", text):
+        raise ValueError(f"Remove the manual update date in {lang}")
     return "\n".join(l.rstrip() for l in text.splitlines()).strip() + "\n"
 
 

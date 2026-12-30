@@ -1,6 +1,6 @@
 # Awesome n8n Templates
 
-> Download n8n workflow templates for AI agents, RAG, Gmail, Telegram, Google Sheets, sales and more. Browse by task, compare triggers and inspect the JSON before importing.
+> Download free n8n workflow templates as JSON. Label Gmail messages with AI, catch duplicate rows before a Google Sheets import, or send an RSS digest to Telegram.
 
 <!-- stats -->
 <p align="center">
@@ -23,22 +23,6 @@
 
 <p align="center">
   <a href="readmes/README-tr.md"><img src="https://img.shields.io/badge/Türkçe-Tıkla-crimson" alt="Türkçe" /></a> | <a href="README.md"><img src="https://img.shields.io/badge/English-Click-yellow" alt="English" /></a> | <a href="readmes/README-zh.md"><img src="https://img.shields.io/badge/中文-点击查看-orange" alt="中文" /></a> | <a href="readmes/README-de.md"><img src="https://img.shields.io/badge/Deutsch-Klicken-blue" alt="Deutsch" /></a> | <a href="readmes/README-fr.md"><img src="https://img.shields.io/badge/Français-Cliquer-green" alt="Français" /></a> | <a href="readmes/README-es.md"><img src="https://img.shields.io/badge/Español-Clic-red" alt="Español" /></a> | <a href="readmes/README-pt.md"><img src="https://img.shields.io/badge/Português-Clique-brightgreen" alt="Português" /></a> | <a href="readmes/README-ja.md"><img src="https://img.shields.io/badge/日本語-クリック-blueviolet" alt="日本語" /></a> | <a href="readmes/README-ko.md"><img src="https://img.shields.io/badge/한국어-클릭-ff69b4" alt="한국어" /></a> | <a href="readmes/README-hi.md"><img src="https://img.shields.io/badge/हिन्दी-क्लिक-orange" alt="हिन्दी" /></a> | <a href="readmes/README-ar.md"><img src="https://img.shields.io/badge/العربية-انقر-green" alt="العربية" /></a> | <a href="readmes/README-id.md"><img src="https://img.shields.io/badge/Bahasa_Indonesia-Klik-red" alt="Bahasa Indonesia" /></a> | <a href="readmes/README-ru.md"><img src="https://img.shields.io/badge/Русский-Нажмите-blue" alt="Русский" /></a> | <a href="readmes/README-it.md"><img src="https://img.shields.io/badge/Italiano-Clicca-brightgreen" alt="Italiano" /></a>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="img/n8n.png" alt="n8n automation platform" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
 </p>
 
 ---
@@ -81,7 +65,9 @@ Use **Ctrl+F** or **⌘F** to find Gmail, Google Sheets, OpenAI, Telegram, Slack
 
 ## How to import an n8n workflow
 
-1. **[Sign up for n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe)** (n8n Cloud trial available)
+**First time using n8n?** Try the [duplicate row checker](workflows/data-sync/guard-row-keys-and-conflicting-duplicates-before-google-sheets-import.json). It uses sample data and needs no Google account or API keys.
+
+1. Open n8n on your own server or [start an n8n Cloud trial](https://n8n.partnerlinks.io/h1pwwf5m4toe).
    <br />
    <small>* Referral link — this project receives a commission on eligible purchases.</small>
 2. Select a workflow title below. On GitHub, use **Download raw file** to save the JSON.
@@ -89,13 +75,13 @@ Use **Ctrl+F** or **⌘F** to find Gmail, Google Sheets, OpenAI, Telegram, Slack
 4. Set your own credentials, replace placeholder IDs and check any community node requirements.
 5. Keep the workflow inactive while you inspect code, external URLs, permissions and model availability. Test with sample data before enabling schedules or sending messages.
 
+Run the demo manually. The last node should return two rows from three sample rows because one is a duplicate.
+
 Some workflows require a self-hosted installation, paid services or a specific n8n version. A valid export can still call a retired API. Check your provider’s model deprecations and test the output before connecting production accounts.
 
 ## What can I build with n8n?
 
-[n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) connects apps, APIs and databases in visual workflows. A trigger starts a run. Nodes then read, transform or send data. For example, a Gmail trigger can start a classifier that labels each new message.
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
+n8n connects apps, APIs and databases in visual workflows. A trigger starts a run. Nodes then read, transform or send data. For example, a Gmail trigger can start a classifier that labels each new message.
 
 <!-- catalog-tables -->
 ## Workflows
@@ -144,10 +130,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Siri AI Agent with Apple Shortcuts](workflows/ai-agents/siri-ai-agent-with-apple-shortcuts.json) | Creates a Siri-powered AI agent using Apple Shortcuts. | Webhook | 4 |
 | [Use OpenRouter in n8n versions 1.78](workflows/ai-agents/use-openrouter-in-n8n-versions-1-78.json) | Route model requests through OpenRouter on older n8n installations. | Chat | 5 |
 | [Using External Workflows as Tools in n8n](workflows/ai-agents/using-external-workflows-as-tools-in-n8n.json) | Demonstrates how to use external workflows as tools within n8n. | Subworkflow | 3 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -199,10 +181,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Vector Database as a Big Data Analysis Tool for AI Agents &#91;3/3 - anomaly&#93;](workflows/knowledge-search/vector-database-as-a-big-data-analysis-tool-for-ai-agents-3-3-anomaly.json) | &#91;3/3&#93; Anomaly detection tool (crops dataset). | Subworkflow | 9 |
 | [Visualize SQL Agent queries with OpenAI and Quickchart.io](workflows/knowledge-search/visualize-sql-agent-queries-with-openai-and-quickchart-io.json) | Creates visualizations from SQL queries using OpenAI and Quickchart.io. | Chat, Subworkflow | 16 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-email"></a>
@@ -236,10 +214,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Send specific PDF attachments from Gmail to Google Drive using OpenAI](workflows/email/send-specific-pdf-attachments-from-gmail-to-google-drive-using-openai.json) | Filter Gmail attachments and save matching PDFs to Google Drive. | Event | 16 |
 | [Summarize your emails with A.I. (via Openrouter) and send to Line messenger](workflows/email/summarize-your-emails-with-a-i-via-openrouter-and-send-to-line-messenger.json) | Summarize email with OpenRouter and deliver the digest in LINE. | Event | 3 |
 | [Weekly Domain Deliverability (SPF/DMARC/RDAP) &amp; SEO/llms.txt Monitor](workflows/email/weekly-domain-deliverability-spf-dmarc-rdap-seo-llms-txt-monitor.json) | Runs weekly zero-auth DoH DNS/SPF/DMARC/RDAP deliverability checks and technical SEO + AI crawler (/llms.txt, robots.txt) audits in parallel, alerting Slack on score regressions or expiring domains. | Schedule | 9 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -281,10 +255,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Wafly — laboratório de migração Evolution 2 e Z-API (offline)](workflows/messaging/wafly-laboratorio-de-migracao-evolution-2-e-z-api-offline.json) | Offline lab for normalizing fictional individual-text events from Evolution 2, Z-API and Wafly. Uses 13 samples, no credentials or network calls, and marks duplicates only within the sample run. | Manual | 3 |
 | [WhatsApp after-hours auto-reply for small businesses - Spanish](workflows/messaging/whatsapp-after-hours-auto-reply-for-small-businesses-spanish.json) | Replies automatically to WhatsApp messages received outside opening hours and emails the owner if the reply fails. Built for small local businesses (hair salons, clinics, restaurants); texts in Spanish, editable in the «Configuración» node. | Event | 9 |
 | [WhatsApp Webhook Auto-Reply and Group Filter with LoginWA](workflows/messaging/whatsapp-webhook-auto-reply-and-group-filter-with-loginwa.json) | Receives incoming WhatsApp messages via webhook, ignores group chats (@g.us) and non-message events, and sends an automated reply using only built-in n8n nodes (Webhook, IF, HTTP Request) with full support for both standard numbers and WhatsApp @lid sender IDs. | Webhook | 3 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -361,10 +331,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Weekly Technical SEO and Broken Link Alert to Slack](workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Runs weekly via pure-HTTP Apify Actor to audit up to 50 pages for 4xx/5xx broken links, broken #fragment anchors, redirect chains, canonicals, and llms.txt, then formats Slack alerts for pages with issues. | Schedule | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Runs a weekly SEO audit, structured data check, broken link scan and security header check for a list of sites, scores each site against the previous week, and posts a Markdown digest to Slack. Requires a prepaid Van Born Labs credit key and a Slack bot. | Manual, Schedule | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json) | This workflow uses AI to write WordPress posts based on a few keywords, simplifying the content creation process. | Form | 15 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -447,10 +413,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Upscale Video to 4K with VideoUpscaler](workflows/media/upscale-video-to-4k-with-videoupscaler.json) | Submit a video URL to the VideoUpscaler REST API (POST /api/v1/upscale) with an execution idempotency key and long-poll GET /api/v1/tasks/{id}?wait=45 until the enhanced 1080p, 2K, or 4K MP4 output URL is ready. Core HTTP nodes only (or use the n8n-nodes-videoupscaler community node). | Manual | 8 |
 | [YouTube Playlist Transcript &amp; Chapters to AI RAG Chunks](workflows/media/youtube-playlist-transcript-chapters-to-ai-rag-chunks.json) | Extracts timestamped YouTube video/playlist transcripts, chapters, and flattened RAG chunks ready for vector stores using pure-HTTP Apify extraction. | Manual | 3 |
 | [YouTube Transcript to Executive Summary (Free)](workflows/media/youtube-transcript-to-executive-summary-free.json) | Fetches a YouTube video transcript and generates a clean 3-5 paragraph executive summary using OpenAI GPT-4o-mini. Webhook-triggered, returns JSON with summary. | Webhook | 6 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -550,10 +512,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Website-Grounded Cold Email Writer](workflows/sales-crm/website-grounded-cold-email-writer.json) | Fetches each lead's real website, extracts the page text, and writes a personalized cold email grounded only in that content. Flags thin or broken sites for human review instead of inventing facts. | Form | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | Deterministic B2B intent pre-filter &amp; tech stack enrichment pipeline saving 97.6% LLM tokens. | Manual | 10 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-ecommerce"></a>
@@ -587,10 +545,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Universal E-Commerce Product Price and Schema Normalizer](workflows/ecommerce/universal-e-commerce-product-price-and-schema-normalizer.json) | Normalizes any public product URL, batch list, or store sitemap.xml across WooCommerce, BigCommerce, Shopify, and custom stores (JSON-LD, ProductGroup, OpenGraph, Microdata) into clean product JSON in 128 MB RAM via Apify (CxgeyQ1JilYZVqgtM). | Manual | 5 |
 | [Weekly Shopify 1-Star Merchant Churn Pain-Point Monitor](workflows/ecommerce/weekly-shopify-1-star-merchant-churn-pain-point-monitor.json) | Pulls 1-star Shopify App Store competitor reviews with 7-category churn tagging (billing shock, support failures, switches) to Google Sheets and Telegram. | Schedule | 5 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-documents"></a>
@@ -618,10 +572,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Send a fax with human approval](workflows/documents/send-a-fax-with-human-approval.json) | Prepares a document, quotes it, asks a person to approve when the Fax for Agents API requires it, sends, then polls until the carrier reports delivered, failed, partial or unknown. HTTP Request nodes only, one Bearer Auth credential, free sandbox key. | Manual | 19 |
 | [Summarize the New Documents from Google Drive and Save Summary in Google Sheet](workflows/documents/summarize-the-new-documents-from-google-drive-and-save-summary-in-google-sheet.json) | Monitors Google Drive for new documents, summarizes their content using AI, and saves these summaries into a Google Sheet for quick overview and analysis. | Event | 6 |
 | [Transport Request Intake Lite](workflows/documents/transport-request-intake-lite.json) | Free n8n workflow for normalizing a simple transport request and validating required fields. | Webhook | 5 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -681,10 +631,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Convert scanned bank statements into Markdown with Gemini Vision. | Manual | 12 |
 | [Validate EU E-Invoices (XRechnung / ZUGFeRD) and export to DATEV EXTF](workflows/finance/validate-eu-e-invoices-xrechnung-zugferd-and-export-to-datev-extf.json) | Receives XRechnung 3.0, ZUGFeRD 2.5, Factur-X, or Peppol BIS 3.0 XML/PDF via webhook, runs deterministic EN 16931 validation (BR-DE-15, BR-CO-10/15, IBAN Mod-97) via stateless HTTP nodes, and exports valid invoices directly to German DATEV EXTF Buchungsstapel CSV with zero LLM hallucinations. Free daily tier, no signup required. | Webhook | 4 |
 | [Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore](workflows/finance/verify-supplier-invoice-pdf-and-iban-before-wire-transfer-with-intelliacore.json) | Screens uploaded supplier invoice PDFs in volatile memory before wire transfer (IBAN Mod-97 &amp; national check digits, issuing bank vs stated bank mismatch across 11 countries, PDF %%EOF incremental-revision markers, and corporate ID consistency) and routes anomalous invoices to an Accounts Payable callback hold without using an AI model. | Form | 7 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -748,10 +694,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Extract information from web pages with a vision model and save it to Sheets. | Manual, Subworkflow | 14 |
 | [Website to AI Company Summary](workflows/research/website-to-ai-company-summary.json) | Turns a company website URL into a research card with pitch, summary, industry, B2B/B2C type, tech stack, LinkedIn, public emails and three outreach hooks, using any OpenAI-compatible AI API. | Manual | 6 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-devops"></a>
@@ -798,10 +740,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Visual Regression Testing with Apify and AI Vision Model](workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json) | Performs visual regression testing using Apify and an AI vision model to detect UI changes. | Manual, Schedule | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | When any workflow fails, pushes a high priority card to your phone with the workflow, failed node, error and execution link, plus I'm on it and Retry buttons; Retry reruns the execution through the n8n API. Needs the @getbeepo/n8n-nodes-beepo community node. | Error, Event | 11 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-productivity"></a>
@@ -836,10 +774,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Use AI to organize your Todoist Inbox](workflows/productivity/use-ai-to-organize-your-todoist-inbox.json) | Automatically organizes tasks in Todoist using AI. | Schedule | 7 |
 | [Zoom AI meeting assistant](workflows/productivity/zoom-ai-meeting-assistant.json) | Creates meeting summaries, ClickUp tasks, and schedules follow-ups from Zoom meetings. | Manual | 22 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-data-sync"></a>
@@ -862,10 +796,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Restore approved Supabase row updates with HTTP Request](workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Restores a previously captured Supabase row update after human approval in Rewind, with revision/conflict checks. Requires Rewind and connector SQL; verify the actual row and keep inactive until tested. Author: Kanishq Sharma (FloatingPegasus). | Manual, Schedule | 12 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](workflows/data-sync/supabase-insertion-upsertion-retrieval.json) | This workflow demonstrates how to perform insertion, upsertion, and retrieval operations with Supabase, specifically for handling vector embeddings and associated metadata. | Chat | 16 |
 | [Validated Webhook Capture to Google Sheets](workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Captures form or webhook submissions, normalises and validates them before writing, and routes rejects to a separate sheet so bad payloads are visible instead of silently lost. | Webhook | 7 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -910,10 +840,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Track salary ranges on Lever job boards in Google Sheets and Slack with Apify](workflows/recruiting/track-salary-ranges-on-lever-job-boards-in-google-sheets-and-slack-with-apify.json) | Watches public Lever job boards, keeps postings that publish a salary range, appends new ones to a Google Sheets salary register and posts a Slack digest sorted by pay, with a per-run cost cap. Uses a paid Apify Actor by the template author (first 25 jobs per run free). | Manual, Schedule | 11 |
 | [Watch competitor hiring across four ATS job boards](workflows/recruiting/watch-competitor-hiring-across-four-ats-job-boards.json) | Reads the Greenhouse, Lever, Ashby and SmartRecruiters boards of the companies you list every morning and reports only the adverts that are new since the previous run. Uses the verified Apify node, so it works on n8n Cloud. | Schedule | 6 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 
 <a id="topic-customer-support"></a>
@@ -942,10 +868,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Telegram AI Support Bot with Conversation Memory](workflows/customer-support/telegram-ai-support-bot-with-conversation-memory.json) | Turns a Telegram bot into an AI support assistant with per-customer conversation memory and multilingual replies; works with OpenAI or local models via Ollama. | Event | 5 |
 | [Telegram FAQ Bot with Lead Capture](workflows/customer-support/telegram-faq-bot-with-lead-capture.json) | Answers FAQs in Telegram and captures leads when it cannot, scoring them HOT/WARM/COLD and sending admin alerts. MIT licensed. | Event | 9 |
 | [WordPress - AI Chatbot to enhance user experience - with Supabase and OpenAI](workflows/customer-support/wordpress-ai-chatbot-to-enhance-user-experience-with-supabase-and-openai.json) | This workflow integrates an AI chatbot into WordPress using Supabase and OpenAI to enhance user experience by providing intelligent interactions. | Manual, Schedule, Chat | 45 |
-
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
 
 [↑ Browse by task](#catalog)
 
@@ -987,32 +909,18 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Checks a configurable list of URLs every 15 minutes for HTTP downtime, TLS/SSL issues, high latency, and regex-matched price or content changes, sending Telegram alerts only when an issue or change is detected. Uses built-in n8n nodes and environment variables with no external monitoring service required. | Schedule | 6 |
 | [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | Audits domain SPF 10-lookup limits, DMARC/DKIM/BIMI/MTA-STS, and WCAG 2.2 accessibility via stateless HTTP nodes, alerting on score regressions. Free daily calls, pure HTTP nodes. | Schedule | 3 |
 
-> 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
 [↑ Browse by task](#catalog)
 <!-- /catalog-tables -->
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
-</p>
 
 ## FAQ
 
 ### Can I use these templates with a self-hosted instance?
 
-Yes. Both self-hosted n8n and [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe) can import workflow JSON. Local filesystem access, shell commands and some community nodes require a compatible self-hosted setup.
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
+Yes. Both self-hosted n8n and n8n Cloud can import workflow JSON. Local filesystem access, shell commands and some community nodes require a compatible self-hosted setup.
 
 ### What does it cost to run a workflow?
 
-The templates are free to download. Hosting, model calls and connected APIs may cost money. Review the pricing of each service and check the [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe) trial terms before scheduling runs.
+The JSON files are free to download. Hosting, AI models and connected APIs may cost money. If you prefer a hosted workspace, [check n8n Cloud trial terms](https://n8n.partnerlinks.io/h1pwwf5m4toe).
 <br />
 <small>* Referral link — this project receives a commission on eligible purchases.</small>
 
@@ -1053,23 +961,3 @@ Thanks to everyone who contributed a workflow, translation or fix. [View contrib
 ### **Sponsors**
 - [mahezsh](https://github.com/mahezsh)
 - [Dumpling AI](https://github.com/Dumpling-AI)
-
----
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="img/n8n.png" alt="n8n automation platform" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
-</p>
-
----

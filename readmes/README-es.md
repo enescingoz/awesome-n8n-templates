@@ -25,22 +25,6 @@
   <a href="README-tr.md"><img src="https://img.shields.io/badge/Türkçe-Tıkla-crimson" alt="Türkçe" /></a> | <a href="../README.md"><img src="https://img.shields.io/badge/English-Click-yellow" alt="English" /></a> | <a href="README-zh.md"><img src="https://img.shields.io/badge/中文-点击查看-orange" alt="中文" /></a> | <a href="README-de.md"><img src="https://img.shields.io/badge/Deutsch-Klicken-blue" alt="Deutsch" /></a> | <a href="README-fr.md"><img src="https://img.shields.io/badge/Français-Cliquer-green" alt="Français" /></a> | <a href="README-es.md"><img src="https://img.shields.io/badge/Español-Clic-red" alt="Español" /></a> | <a href="README-pt.md"><img src="https://img.shields.io/badge/Português-Clique-brightgreen" alt="Português" /></a> | <a href="README-ja.md"><img src="https://img.shields.io/badge/日本語-クリック-blueviolet" alt="日本語" /></a> | <a href="README-ko.md"><img src="https://img.shields.io/badge/한국어-클릭-ff69b4" alt="한국어" /></a> | <a href="README-hi.md"><img src="https://img.shields.io/badge/हिन्दी-क्लिक-orange" alt="हिन्दी" /></a> | <a href="README-ar.md"><img src="https://img.shields.io/badge/العربية-انقر-green" alt="العربية" /></a> | <a href="README-id.md"><img src="https://img.shields.io/badge/Bahasa_Indonesia-Klik-red" alt="Bahasa Indonesia" /></a> | <a href="README-ru.md"><img src="https://img.shields.io/badge/Русский-Нажмите-blue" alt="Русский" /></a> | <a href="README-it.md"><img src="https://img.shields.io/badge/Italiano-Clicca-brightgreen" alt="Italiano" /></a>
 </p>
 
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="../img/n8n.png" alt="plataforma de automatizacion n8n" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-</p>
-
 ---
 
 <!-- catalog-nav -->
@@ -73,7 +57,7 @@
 
 ## Inicio Rapido: Como Usar Estas Plantillas
 
-1. **[Registrate en n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe)** (prueba de n8n Cloud disponible)
+1. Abre tu instancia de n8n o [prueba n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe).
    <br />
    <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 2. Descarga cualquier archivo de plantilla `.json` de este repositorio
@@ -83,9 +67,7 @@
 
 ## Por que n8n?
 
-[n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) es una plataforma de automatizacion de flujos de trabajo fair-code y con codigo fuente disponible que permite conectar servicios y sistemas. Puede autoalojarse, lo que te da control sobre tus datos e infraestructura.
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
+n8n es una plataforma de automatizacion de flujos de trabajo fair-code y con codigo fuente disponible que permite conectar servicios y sistemas. Puede autoalojarse, lo que te da control sobre tus datos e infraestructura.
 
 <!-- catalog-tables -->
 ## Flujos de trabajo
@@ -134,10 +116,6 @@
 | [Siri AI Agent with Apple Shortcuts](../workflows/ai-agents/siri-ai-agent-with-apple-shortcuts.json)<br>Crea un agente de IA para Siri usando Apple Shortcuts. | OpenAI | Webhook | 4 |
 | [Use OpenRouter in n8n versions 1.78](../workflows/ai-agents/use-openrouter-in-n8n-versions-1-78.json) | OpenAI | Chat | 5 |
 | [Using External Workflows as Tools in n8n](../workflows/ai-agents/using-external-workflows-as-tools-in-n8n.json)<br>Demuestra como usar flujos de trabajo externos como herramientas dentro de n8n. | HTTP | Subflujo | 3 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -189,10 +167,6 @@
 | [Vector Database as a Big Data Analysis Tool for AI Agents &#91;3/3 - anomaly&#93;](../workflows/knowledge-search/vector-database-as-a-big-data-analysis-tool-for-ai-agents-3-3-anomaly.json)<br>Concluye el uso de una base de datos vectorial para analisis de big data, centrándose en deteccion de anomalias para agentes de IA. | HTTP · Code | Subflujo | 9 |
 | [Visualize SQL Agent queries with OpenAI and Quickchart.io](../workflows/knowledge-search/visualize-sql-agent-queries-with-openai-and-quickchart-io.json)<br>Crea visualizaciones a partir de consultas SQL usando OpenAI y Quickchart.io. | OpenAI · PostgreSQL | Chat, Subflujo | 16 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-email"></a>
@@ -226,10 +200,6 @@
 | [Send specific PDF attachments from Gmail to Google Drive using OpenAI](../workflows/email/send-specific-pdf-attachments-from-gmail-to-google-drive-using-openai.json) | Gmail · Google Drive · OpenAI | Evento | 16 |
 | [Summarize your emails with A.I. (via Openrouter) and send to Line messenger](../workflows/email/summarize-your-emails-with-a-i-via-openrouter-and-send-to-line-messenger.json) | HTTP | Evento | 3 |
 | [Weekly Domain Deliverability (SPF/DMARC/RDAP) &amp; SEO/llms.txt Monitor](../workflows/email/weekly-domain-deliverability-spf-dmarc-rdap-seo-llms-txt-monitor.json) | HTTP · Code | Programado | 9 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -271,10 +241,6 @@
 | [Wafly — laboratório de migração Evolution 2 e Z-API (offline)](../workflows/messaging/wafly-laboratorio-de-migracao-evolution-2-e-z-api-offline.json) | Code | Manual | 3 |
 | [WhatsApp after-hours auto-reply for small businesses - Spanish](../workflows/messaging/whatsapp-after-hours-auto-reply-for-small-businesses-spanish.json) | WhatsApp | Evento | 9 |
 | [WhatsApp Webhook Auto-Reply and Group Filter with LoginWA](../workflows/messaging/whatsapp-webhook-auto-reply-and-group-filter-with-loginwa.json) | WhatsApp | Webhook | 3 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -351,10 +317,6 @@
 | [Weekly Technical SEO and Broken Link Alert to Slack](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | Programado | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Manual, Programado | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Este flujo usa IA para escribir entradas de WordPress a partir de unas pocas palabras clave, simplificando el proceso de creacion de contenido. | OpenAI · WordPress | Formulario | 15 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -437,10 +399,6 @@
 | [Upscale Video to 4K with VideoUpscaler](../workflows/media/upscale-video-to-4k-with-videoupscaler.json) | HTTP | Manual | 8 |
 | [YouTube Playlist Transcript &amp; Chapters to AI RAG Chunks](../workflows/media/youtube-playlist-transcript-chapters-to-ai-rag-chunks.json) | YouTube | Manual | 3 |
 | [YouTube Transcript to Executive Summary (Free)](../workflows/media/youtube-transcript-to-executive-summary-free.json) | OpenAI · YouTube | Webhook | 6 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -540,10 +498,6 @@
 | [Website-Grounded Cold Email Writer](../workflows/sales-crm/website-grounded-cold-email-writer.json) | OpenAI | Formulario | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](../workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | OpenAI · Apify | Manual | 10 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-ecommerce"></a>
@@ -577,10 +531,6 @@
 | [Universal E-Commerce Product Price and Schema Normalizer](../workflows/ecommerce/universal-e-commerce-product-price-and-schema-normalizer.json) | HTTP | Manual | 5 |
 | [Weekly Shopify 1-Star Merchant Churn Pain-Point Monitor](../workflows/ecommerce/weekly-shopify-1-star-merchant-churn-pain-point-monitor.json) | Google Sheets · Telegram · Shopify | Programado | 5 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-documents"></a>
@@ -608,10 +558,6 @@
 | [Send a fax with human approval](../workflows/documents/send-a-fax-with-human-approval.json) | HTTP | Manual | 19 |
 | [Summarize the New Documents from Google Drive and Save Summary in Google Sheet](../workflows/documents/summarize-the-new-documents-from-google-drive-and-save-summary-in-google-sheet.json)<br>Monitoriza Google Drive en busca de nuevos documentos, resume su contenido usando IA y guarda los resumenes en una hoja de Google Sheets para una revision rapida. | Google Sheets · Google Drive · OpenAI | Evento | 6 |
 | [Transport Request Intake Lite](../workflows/documents/transport-request-intake-lite.json) | n8n | Webhook | 5 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -671,10 +617,6 @@
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](../workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Google Drive · Gemini | Manual | 12 |
 | [Validate EU E-Invoices (XRechnung / ZUGFeRD) and export to DATEV EXTF](../workflows/finance/validate-eu-e-invoices-xrechnung-zugferd-and-export-to-datev-extf.json) | HTTP | Webhook | 4 |
 | [Verify supplier invoice PDF and IBAN before wire transfer with Intelliacore](../workflows/finance/verify-supplier-invoice-pdf-and-iban-before-wire-transfer-with-intelliacore.json) | HTTP · Code | Formulario | 7 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -738,10 +680,6 @@
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Manual, Subflujo | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Manual | 6 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-devops"></a>
@@ -788,10 +726,6 @@
 | [Visual Regression Testing with Apify and AI Vision Model](../workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json)<br>Realiza pruebas de regresion visual usando Apify y un modelo de vision con IA para detectar cambios en la interfaz. | Google Sheets · Google Drive · Gemini · Apify | Manual, Programado | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](../workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | HTTP · Code | Error, Evento | 11 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-productivity"></a>
@@ -826,10 +760,6 @@
 | [Use AI to organize your Todoist Inbox](../workflows/productivity/use-ai-to-organize-your-todoist-inbox.json)<br>Organiza automaticamente las tareas de Todoist usando IA. | OpenAI | Programado | 7 |
 | [Zoom AI meeting assistant](../workflows/productivity/zoom-ai-meeting-assistant.json)<br>Crea resumenes de reuniones, tareas en ClickUp y programa seguimientos a partir de reuniones de Zoom. | OpenAI · Outlook | Manual | 22 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-data-sync"></a>
@@ -852,10 +782,6 @@
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Manual, Programado | 12 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Este flujo demuestra como realizar operaciones de insercion, actualizacion e insercion (upsert) y recuperacion con Supabase, especificamente para gestionar embeddings vectoriales y metadatos asociados. | Google Drive · OpenAI · Supabase | Chat | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -900,10 +826,6 @@
 | [Track salary ranges on Lever job boards in Google Sheets and Slack with Apify](../workflows/recruiting/track-salary-ranges-on-lever-job-boards-in-google-sheets-and-slack-with-apify.json) | Google Sheets · Slack · Apify | Manual, Programado | 11 |
 | [Watch competitor hiring across four ATS job boards](../workflows/recruiting/watch-competitor-hiring-across-four-ats-job-boards.json) | Slack · Apify | Programado | 6 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 
 <a id="topic-customer-support"></a>
@@ -932,10 +854,6 @@
 | [Telegram AI Support Bot with Conversation Memory](../workflows/customer-support/telegram-ai-support-bot-with-conversation-memory.json) | OpenAI · Telegram | Evento | 5 |
 | [Telegram FAQ Bot with Lead Capture](../workflows/customer-support/telegram-faq-bot-with-lead-capture.json) | Google Sheets · Telegram | Evento | 9 |
 | [WordPress - AI Chatbot to enhance user experience - with Supabase and OpenAI](../workflows/customer-support/wordpress-ai-chatbot-to-enhance-user-experience-with-supabase-and-openai.json)<br>Este flujo integra un chatbot de IA en WordPress usando Supabase y OpenAI para mejorar la experiencia del usuario proporcionando interacciones inteligentes. | OpenAI · PostgreSQL · WordPress · Supabase | Manual, Programado, Chat | 45 |
-
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
 
 [↑ Explorar por tarea](#catalog)
 
@@ -977,28 +895,14 @@
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Programado | 6 |
 | [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](../workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | HTTP | Programado | 3 |
 
-> 🚀 **Automatiza cualquier flujo de trabajo.** [Inicia una prueba de n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-
 [↑ Explorar por tarea](#catalog)
 <!-- /catalog-tables -->
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-</p>
 
 ## Preguntas Frecuentes
 
 ### Como importo una plantilla de n8n de este repositorio?
 
-Descarga el archivo `.json` de cualquier plantilla que desees usar. Abre tu instancia de n8n (ya sea autoalojada o en [n8n Cloud](https://n8n.partnerlinks.io/h1pwwf5m4toe)), navega a Workflows, haz clic en "Import from File" y selecciona el archivo JSON descargado. El flujo de trabajo aparecera en tu editor listo para configurar. Necesitaras agregar tus propias credenciales para cada servicio conectado antes de activar el flujo de trabajo.
-<br />
-<small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
+Descarga el archivo `.json` de cualquier plantilla que desees usar. Abre tu instancia de n8n (ya sea autoalojada o en n8n Cloud), navega a Workflows, haz clic en "Import from File" y selecciona el archivo JSON descargado. El flujo de trabajo aparecera en tu editor listo para configurar. Necesitaras agregar tus propias credenciales para cada servicio conectado antes de activar el flujo de trabajo.
 
 ### Que es n8n y por que deberia usarlo para automatizacion?
 
@@ -1033,23 +937,3 @@ Los archivos de las plantillas se pueden descargar sin coste desde este reposito
 ### **Patrocinadores**
 - [mahezsh](https://github.com/mahezsh)
 - [Dumpling AI](https://github.com/Dumpling-AI)
-
----
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="https://img.shields.io/badge/n8n_Cloud-Start_Trial-orange?style=for-the-badge" alt="Start an n8n Cloud trial" />
-  </a>
-  <br />
-  <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-</p>
-
-<p align="center">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe">
-    <img src="../img/n8n.png" alt="plataforma de automatizacion n8n" style="max-height: 300px;" />
-  </a>
-  <br />
-  <small>* Enlace de referido — este proyecto recibe una comisión por las compras elegibles.</small>
-</p>
-
----
