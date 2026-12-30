@@ -132,7 +132,7 @@ EXAMPLES = [
         "workflows/research/rss-to-telegram-digest.json",
         "Send Hacker News posts to Telegram",
         "A Telegram bot and a test chat ID",
-        "Replace the sample chat ID. Run RSS Read and Limit to preview up to five posts. Add a Schedule Trigger before RSS Read for recurring delivery.",
+        "Set a private chat ID and preview up to five posts with the manual trigger. For recurring delivery, add a schedule and filter out links already sent.",
     ),
     (
         "workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json",

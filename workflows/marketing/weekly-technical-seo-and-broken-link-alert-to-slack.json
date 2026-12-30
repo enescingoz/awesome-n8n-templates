@@ -1,5 +1,5 @@
 {
-  "name": "Weekly Technical SEO & Broken Link Alert to Slack",
+  "name": "Prepare Slack messages for technical SEO issues",
   "nodes": [
     {
       "parameters": {
@@ -16,14 +16,17 @@
       "name": "Weekly Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/deliberate_gratitude_shj~http-seo-link-auditor/run-sync-get-dataset-items",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpQueryAuth",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -42,7 +45,10 @@
       "name": "Run HTTP SEO Auditor (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
@@ -71,7 +77,10 @@
       "name": "Filter Pages With Critical SEO or Link Issues",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, 300]
+      "position": [
+        720,
+        300
+      ]
     },
     {
       "parameters": {
@@ -91,7 +100,25 @@
       "name": "Format Slack SEO Alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [960, 240]
+      "position": [
+        960,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConnect an Apify Header Auth credential with Authorization set to Bearer followed by your token. Check actor charges and replace sample inputs with a small authorized test case. Review the output of Format Slack SEO Alert. Connect a destination to send or save these results.",
+        "width": 540,
+        "height": 260
+      },
+      "id": "4438e702-ff61-47d8-be91-5b68533d3871",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -80
+      ]
     }
   ],
   "pinData": {},

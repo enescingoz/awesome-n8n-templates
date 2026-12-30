@@ -12,7 +12,10 @@
       "name": "Webhook: POST {pdfUrl, lotLabel}",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -21,19 +24,27 @@
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
-            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ pdfUrls: [$json.body.pdfUrl || $json.pdfUrl], arena: 'auction', locale: 'it', lotLabel: $json.body.lotLabel || $json.lotLabel || '' }) }}",
-        "options": { "timeout": 240000 }
+        "options": {
+          "timeout": 240000
+        }
       },
       "id": "p202-extract",
       "name": "Apify: Quote-Verified Perizia Extraction",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
@@ -43,13 +54,55 @@
       "name": "Compute Discount & Deal-Breaker Flags",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [740, 300]
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nProtect the webhook. Configure APIFY_TOKEN and verify actor pricing. Test with a public sample PDF using pdfUrl and lotLabel. Apify receives the document URL. Check extracted values and page references against the source.",
+        "width": 540,
+        "height": 230
+      },
+      "id": "768c9543-05ca-477e-b28d-b441e271c03c",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -5
+      ]
     }
   ],
   "connections": {
-    "Webhook: POST {pdfUrl, lotLabel}": { "main": [[{ "node": "Apify: Quote-Verified Perizia Extraction", "type": "main", "index": 0 }]] },
-    "Apify: Quote-Verified Perizia Extraction": { "main": [[{ "node": "Compute Discount & Deal-Breaker Flags", "type": "main", "index": 0 }]] }
+    "Webhook: POST {pdfUrl, lotLabel}": {
+      "main": [
+        [
+          {
+            "node": "Apify: Quote-Verified Perizia Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: Quote-Verified Perizia Extraction": {
+      "main": [
+        [
+          {
+            "node": "Compute Discount & Deal-Breaker Flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": false }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
 }

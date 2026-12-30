@@ -18,6 +18,13 @@ python3 tools/build.py --check
 
 Use Python 3.9 or newer from the repository root. The builder uses the standard library. To reproduce a particular snapshot, pass `--date YYYY-MM-DD`. Normal builds refresh contributor avatars from public GitHub accounts linked to commits on main. Offline builds and builds with `--date` use the saved contributor list. The check command uses the catalog date in `docs/index.md` and the saved list without network access or file changes.
 
+## Workflow quality
+
+- Show what the workflow does with its input and where the result goes. A short workflow is welcome if it solves a real task. A trigger that only calls a vendor endpoint is insufficient.
+- Include setup notes, a sample input and the expected result. Identify paid dependencies and explain which data leaves n8n. Never forward passwords, verification codes or private messages to a shared destination.
+- Keep author credits and license notices. Leave sales pitches, upgrade prompts and unrelated backlinks out of node names, notes, metadata and request headers. Identify the actual client in HTTP requests where required.
+- Describe only implemented behavior. An alert needs a delivery step. A filtered result in the execution log can be useful, but describe it as a filter.
+
 ## Editing documentation
 
 - Edit introductory text, FAQs and guides outside the generated comment markers. The builder replaces the statistics, navigation and workflow tables.

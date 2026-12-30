@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -24,14 +27,23 @@
       "name": "Apify: BetterSites Discovery & Audit",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300]
+      "position": [
+        520,
+        300
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "boolean": [
-            { "value1": "={{ $json.reachable }}", "value2": true },
-            { "value1": "={{ $json.isParkedDomain }}", "value2": false }
+            {
+              "value1": "={{ $json.reachable }}",
+              "value2": true
+            },
+            {
+              "value1": "={{ $json.isParkedDomain }}",
+              "value2": false
+            }
           ],
           "number": [
             {
@@ -46,7 +58,10 @@
       "name": "Filter Qualified Prospects (Score >= 25)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [800, 300]
+      "position": [
+        800,
+        300
+      ]
     },
     {
       "parameters": {
@@ -93,18 +108,61 @@
       "name": "Google Sheets: Save Qualified Leads",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1080, 280]
+      "position": [
+        1080,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConnect an Apify Header Auth credential with Authorization set to Bearer followed by your token. Check actor charges and replace sample inputs with a small authorized test case. Review the output of Google Sheets: Save Qualified Leads. Choose a test spreadsheet and connect Google Sheets first.",
+        "width": 540,
+        "height": 260
+      },
+      "id": "914b6e29-96cf-4feb-af4e-4840dc6b3ce1",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -40
+      ]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "Apify: BetterSites Discovery & Audit", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Apify: BetterSites Discovery & Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Apify: BetterSites Discovery & Audit": {
-      "main": [[{ "node": "Filter Qualified Prospects (Score >= 25)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Filter Qualified Prospects (Score >= 25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Filter Qualified Prospects (Score >= 25)": {
-      "main": [[{ "node": "Google Sheets: Save Qualified Leads", "type": "main", "index": 0 }], []]
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Save Qualified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
   "settings": {

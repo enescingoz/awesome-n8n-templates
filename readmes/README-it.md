@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 672 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-672-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,23 +52,23 @@
 
 | Categoria | Flussi di lavoro |
 |---|---|
-| [Agenti IA e modelli linguistici](#topic-ai-agents) | 38 |
+| [Agenti IA e modelli linguistici](#topic-ai-agents) | 37 |
 | [RAG e ricerca di informazioni](#topic-knowledge-search) | 41 |
 | [Posta elettronica](#topic-email) | 25 |
-| [Chatbot e messaggi](#topic-messaging) | 32 |
-| [Marketing, social media e SEO](#topic-marketing) | 67 |
+| [Chatbot e messaggi](#topic-messaging) | 31 |
+| [Marketing, social media e SEO](#topic-marketing) | 65 |
 | [Immagini, audio e video](#topic-media) | 73 |
-| [Vendite e CRM](#topic-sales-crm) | 89 |
-| [E-commerce e inventario](#topic-ecommerce) | 24 |
+| [Vendite e CRM](#topic-sales-crm) | 85 |
+| [E-commerce e inventario](#topic-ecommerce) | 22 |
 | [Moduli e documenti](#topic-documents) | 19 |
-| [Finanza e fatturazione](#topic-finance) | 50 |
-| [Ricerca e analisi](#topic-research) | 53 |
+| [Finanza e fatturazione](#topic-finance) | 49 |
+| [Ricerca e analisi](#topic-research) | 51 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
 | [Produttività e pianificazione](#topic-productivity) | 25 |
 | [Sincronizzazione e archiviazione](#topic-data-sync) | 14 |
-| [Risorse umane e selezione](#topic-recruiting) | 34 |
+| [Risorse umane e selezione](#topic-recruiting) | 32 |
 | [Assistenza clienti](#topic-customer-support) | 20 |
-| [Sicurezza e conformità](#topic-security) | 31 |
+| [Sicurezza e conformità](#topic-security) | 29 |
 <!-- /catalog-nav -->
 
 ## Guida Rapida: Come Usare Questi Template
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### Agenti IA e modelli linguistici (38)
+### Agenti IA e modelli linguistici (37)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -124,7 +124,6 @@
 | [GCF Token Optimization for LLM Tool Responses](../workflows/ai-agents/gcf-token-optimization-for-llm-tool-responses.json) | HTTP · Code | Manuale | 5 |
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | Manuale | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>Tutorial di base sull'uso degli strumenti HTTP in n8n. | OpenAI | Manuale | 9 |
-| [JevModel System One Decision Triage Routing](../workflows/ai-agents/jevmodel-system-one-decision-triage-routing.json) | HTTP | Webhook | 3 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | Chat | 12 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | Manuale | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | Chat, Sottoflusso | 12 |
@@ -235,7 +234,7 @@
 
 <a id="topic-messaging"></a>
 
-### Chatbot e messaggi (32)
+### Chatbot e messaggi (31)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -250,7 +249,6 @@
 | [Creating a AI Slack Bot with Google Gemini](../workflows/messaging/creating-a-ai-slack-bot-with-google-gemini.json)<br>Costruisce un bot Slack AI con Google Gemini, gestendo webhook, agente AI, memoria e risposte ai messaggi. | Slack · Gemini | Webhook | 5 |
 | [DeepSeek AI Agent + Telegram + LONG TERM Memory 🧠](../workflows/messaging/deepseek-ai-agent-telegram-long-term-memory.json) | OpenAI · Telegram | Webhook | 15 |
 | [Discord AI-powered bot](../workflows/messaging/discord-ai-powered-bot.json)<br>Bot Discord basato su AI che categorizza i messaggi degli utenti e li smista al reparto appropriato. | OpenAI · Discord | Manuale, Webhook | 9 |
-| [iPhone SMS to Google Sheets row (Fwrd webhook)](../workflows/messaging/iphone-sms-to-google-sheets-row-fwrd-webhook.json) | Google Sheets | Webhook | 3 |
 | [ISS Pass Alert for Your Town](../workflows/messaging/iss-pass-alert-for-your-town.json) | HTTP · Code | Pianificato | 4 |
 | [Listingrail Daily Property Alerts to Slack and Google Sheets](../workflows/messaging/listingrail-daily-property-alerts-to-slack-and-google-sheets.json) | Google Sheets · Slack | Pianificato | 8 |
 | [Post New Live Tennis Matches to Discord on a Schedule](../workflows/messaging/post-new-live-tennis-matches-to-discord-on-a-schedule.json) | Discord | Pianificato | 5 |
@@ -280,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media e SEO (67)
+### Marketing, social media e SEO (65)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -307,7 +305,6 @@
 | [Bulk SEO Meta, OG &amp; Robots.txt Watchdog](../workflows/marketing/bulk-seo-meta-og-robots-txt-watchdog.json) | Gmail | Pianificato | 5 |
 | [Check every claim in a draft article against its sources before you publish, with Automatio](../workflows/marketing/check-every-claim-in-a-draft-article-against-its-sources-before-you-publish-with.json) | HTTP · Code | Modulo | 11 |
 | [Claude AI Content Generator](../workflows/marketing/claude-ai-content-generator.json) | HTTP · Code | Webhook | 5 |
-| [Clickwise - Find affiliate programs (no key)](../workflows/marketing/clickwise-find-affiliate-programs-no-key.json) | n8n | Manuale | 2 |
 | [Collect up to 100 LinkedIn Profiles a Day into Google Sheets with Google Custom Search (No LinkedIn API)](../workflows/marketing/collect-up-to-100-linkedin-profiles-a-day-into-google-sheets-with-google-custom-search.json) | Google Sheets · LinkedIn | Modulo | 8 |
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](../workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | LinkedIn | Pianificato | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](../workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Slack · YouTube | Pianificato | 5 |
@@ -326,6 +323,7 @@
 | [OpenAI-powered tweet generator](../workflows/marketing/openai-powered-tweet-generator.json)<br>Genera tweet usando i modelli linguistici di OpenAI. | OpenAI · Airtable | Manuale | 5 |
 | [Perplexity Research to HTML: AI-Powered Content Creation](../workflows/marketing/perplexity-research-to-html-ai-powered-content-creation.json)<br>Trasforma ricerche Perplexity AI in contenuti HTML per la creazione di contenuti con AI. | OpenAI · Telegram | Webhook, Sottoflusso | 38 |
 | [Pre-Launch Website QA and AI-Readiness Gate](../workflows/marketing/pre-launch-website-qa-and-ai-readiness-gate.json) | HTTP · Code | Webhook | 3 |
+| [Prepare Slack messages for technical SEO issues](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | Pianificato | 4 |
 | [Reddit AI digest](../workflows/marketing/reddit-ai-digest.json)<br>Crea un digest di contenuti Reddit generato dall'AI. | OpenAI | Manuale | 11 |
 | [Reddit keyword monitor to Slack with Social Fetch](../workflows/marketing/reddit-keyword-monitor-to-slack-with-social-fetch.json) | Slack | Pianificato | 7 |
 | [Request Google Reviews on WhatsApp and Draft AI Replies in the Reviewer's Language](../workflows/marketing/request-google-reviews-on-whatsapp-and-draft-ai-replies-in-the-reviewer-s-language.json) | Google Sheets · OpenAI · Telegram · WhatsApp | Pianificato | 13 |
@@ -346,9 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>Aggiorna il banner Twitter tramite richieste HTTP. | HTTP | Manuale | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Automatizza il caricamento di contenuti multimediali da Google Drive a Instagram e TikTok. | Google Drive · OpenAI · Telegram | Errore, Evento | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>Crea link UTM, genera codici QR e programma report di Google Analytics. | Gmail · OpenAI · Airtable | Manuale, Pianificato | 11 |
-| [Weekly AI-Readiness and llms.txt Domain Auditor](../workflows/marketing/weekly-ai-readiness-and-llms-txt-domain-auditor.json) | HTTP | Pianificato | 3 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | Pianificato | 4 |
-| [Weekly Technical SEO and Broken Link Alert to Slack](../workflows/marketing/weekly-technical-seo-and-broken-link-alert-to-slack.json) | Slack | Pianificato | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Manuale, Pianificato | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Usa l'AI per scrivere articoli WordPress partendo da poche parole chiave, semplificando la creazione di contenuti. | OpenAI · WordPress | Modulo | 15 |
 
@@ -377,7 +373,6 @@
 | [Automatic Background Removal for Images in Google Drive](../workflows/media/automatic-background-removal-for-images-in-google-drive.json)<br>Rimuove automaticamente lo sfondo dalle immagini in Google Drive per cataloghi prodotti o materiali marketing. | Google Drive | Evento | 12 |
 | [Build a podcast transcript library in Google Sheets from RSS feeds with Apify](../workflows/media/build-a-podcast-transcript-library-in-google-sheets-from-rss-feeds-with-apify.json) | Google Sheets · Apify · RSS | Manuale, Pianificato | 9 |
 | [Build Your Own Image Search Using AI Object Detection, CDN and ElasticSearch](../workflows/media/build-your-own-image-search-using-ai-object-detection-cdn-and-elasticsearch.json)<br>Motore di ricerca immagini con rilevamento oggetti AI, CDN ed Elasticsearch. | HTTP | Manuale | 10 |
-| [CastTranscript Podcast RSS to Transcript MCP](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | Evento | 3 |
 | [Configure your own Image Creation API Using OpenAI DALLE-3](../workflows/media/configure-your-own-image-creation-api-using-openai-dalle-3.json) | OpenAI | Webhook | 3 |
 | [Convert an approved training deck to a narrated video with VideoGen](../workflows/media/convert-an-approved-training-deck-to-a-narrated-video-with-videogen.json) | HTTP · Code | Manuale | 9 |
 | [Convert text to speech with OpenAI](../workflows/media/convert-text-to-speech-with-openai.json) | OpenAI | Manuale | 3 |
@@ -391,6 +386,7 @@
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](../workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Google Drive | Manuale | 9 |
 | [Generate 9:16 images from brand guidelines](../workflows/media/generate-9-16-images-from-brand-guidelines.json) | OpenAI · Airtable | Manuale | 27 |
 | [Generate a product image with Magic Hour](../workflows/media/generate-a-product-image-with-magic-hour.json) · [License](../workflows/media/magic-hour.LICENSE) | HTTP | Manuale | 5 |
+| [Generate a Seedance video from an AI prompt with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | Manuale | 3 |
 | [Generate a Song from a Form (Tunova)](../workflows/media/generate-a-song-from-a-form-tunova.json) | HTTP | Modulo | 5 |
 | [Generate a Song via Webhook (Tunova / Suno API)](../workflows/media/generate-a-song-via-webhook-tunova-suno-api.json) | HTTP | Webhook | 5 |
 | [Generate a Veo 3.1 clip with BeatAPI and bounded polling](../workflows/media/generate-a-veo-3-1-clip-with-beatapi-and-bounded-polling.json) | HTTP | Manuale | 6 |
@@ -404,7 +400,6 @@
 | [Hacker News to Video Content](../workflows/media/hacker-news-to-video-content.json)<br>Converte articoli di Hacker News in contenuti video automaticamente. | Google Drive · OpenAI · YouTube · LinkedIn | Manuale | 39 |
 | [Image Creation with OpenAI and Telegram](../workflows/media/image-creation-with-openai-and-telegram.json) | OpenAI · Telegram | Evento | 5 |
 | [Interactive Image Editor with FLUX.1 Fill Tool for Inpainting](../workflows/media/interactive-image-editor-with-flux-1-fill-tool-for-inpainting.json) | HTTP | Webhook | 12 |
-| [Kling 4.5 and Seedance 2.5 AI Video Automation with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | Manuale | 3 |
 | [Latchshot — capture a public webpage](../workflows/media/latchshot-capture-a-public-webpage.json) | HTTP | Manuale | 3 |
 | [LinkedIn Autopilot - AI Post and Image Every Weekday with Google Sheets History](../workflows/media/linkedin-autopilot-ai-post-and-image-every-weekday-with-google-sheets-history.json) | Google Sheets · Gmail · OpenAI · LinkedIn | Pianificato, Errore | 15 |
 | [Merge video clips, voiceover and captions into one MP4 with Apify](../workflows/media/merge-video-clips-voiceover-and-captions-into-one-mp4-with-apify.json) | Apify | Manuale | 4 |
@@ -416,6 +411,7 @@
 | [OpenAI examples ChatGPT, DALLE-2, Whisper-1 – 5-in-1](../workflows/media/openai-examples-chatgpt-dalle-2-whisper-1-5-in-1.json) | OpenAI | Manuale | 17 |
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](../workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | HTTP · Code | Webhook | 7 |
 | [Post New YouTube Videos to X](../workflows/media/post-new-youtube-videos-to-x.json)<br>Pubblica automaticamente nuovi video YouTube su X (ex Twitter). | OpenAI · YouTube | Pianificato | 4 |
+| [Prepare podcast episodes for transcription with CastTranscript](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | Evento | 3 |
 | [Prompt-based Object Detection with Gemini 2.0](../workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Gemini | Manuale | 7 |
 | [Publish one video natively to TikTok Instagram and YouTube with PostWire](../workflows/media/publish-one-video-natively-to-tiktok-instagram-and-youtube-with-postwire.json) | YouTube | Manuale | 4 |
 | [Publish one video to TikTok YouTube Instagram and more with Multi Upload Tool](../workflows/media/publish-one-video-to-tiktok-youtube-instagram-and-more-with-multi-upload-tool.json) | YouTube | Manuale | 5 |
@@ -446,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Vendite e CRM (89)
+### Vendite e CRM (85)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -474,7 +470,6 @@
 | [Clean a messy lead CSV export into importable rows](../workflows/sales-crm/clean-a-messy-lead-csv-export-into-importable-rows.json) | Code | Manuale | 4 |
 | [ClientFlow Lite - Client Onboarding Automation](../workflows/sales-crm/clientflow-lite-client-onboarding-automation.json) | Google Sheets · Gmail | Webhook | 5 |
 | [Collect quote requests in Google Sheets and ask for missing details](../workflows/sales-crm/collect-quote-requests-in-google-sheets-and-ask-for-missing-details.json) | Google Sheets · Gmail | Modulo | 12 |
-| [DACH B2B Company Impressum Enrichment and EU VIES VAT Check](../workflows/sales-crm/dach-b2b-company-impressum-enrichment-and-eu-vies-vat-check.json) | HTTP | Webhook | 2 |
 | [Daily Deals Report from CRM to Telegram](../workflows/sales-crm/daily-deals-report-from-crm-to-telegram.json) | Telegram | Pianificato | 4 |
 | [Daily Funded Startups Slack Digest with FundedThisWeek](../workflows/sales-crm/daily-funded-startups-slack-digest-with-fundedthisweek.json) | Slack | Pianificato | 7 |
 | [Daily Sales Summary from Google Sheets to Telegram (Indonesian)](../workflows/sales-crm/daily-sales-summary-from-google-sheets-to-telegram-indonesian.json) | Google Sheets · Telegram | Pianificato | 5 |
@@ -488,15 +483,14 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | Manuale, Pianificato | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | Manuale, Pianificato | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>Arricchisce i dati delle organizzazioni Pipedrive con GPT-4o e notifica il canale Slack. | OpenAI · Slack | Evento | 7 |
+| [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | Manuale | 4 |
+| [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | Pianificato | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | Manuale | 8 |
 | [Find and enrich realtor leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-realtor-leads-with-apify-leadsmith.json) | Google Sheets · Apify | Manuale | 8 |
 | [Find and verify work emails for a lead list with looot](../workflows/sales-crm/find-and-verify-work-emails-for-a-lead-list-with-looot.json) | Google Sheets | Manuale | 10 |
 | [Find buying-intent leads on Reddit and save them to Google Sheets and Slack](../workflows/sales-crm/find-buying-intent-leads-on-reddit-and-save-them-to-google-sheets-and-slack.json) | Google Sheets · Slack · Apify | Pianificato | 7 |
-| [Find EU TED software tenders with Apify](../workflows/sales-crm/find-eu-ted-software-tenders-with-apify.json) | Apify | Manuale, Pianificato | 3 |
 | [Find Google Maps business leads with Apify and Google Sheets](../workflows/sales-crm/find-google-maps-business-leads-with-apify-and-google-sheets.json) | Google Sheets · Apify | Pianificato | 6 |
 | [Find local businesses without a website in any city](../workflows/sales-crm/find-local-businesses-without-a-website-in-any-city.json) | Google Sheets | Manuale, Pianificato | 9 |
-| [Find recent SEC Form D funding events with Apify](../workflows/sales-crm/find-recent-sec-form-d-funding-events-with-apify.json) | Apify | Manuale, Pianificato | 3 |
-| [Find UK software tenders and contract awards with Apify](../workflows/sales-crm/find-uk-software-tenders-and-contract-awards-with-apify.json) | Apify | Manuale, Pianificato | 3 |
 | [Form lead to HubSpot and Slack with spam trap](../workflows/sales-crm/form-lead-to-hubspot-and-slack-with-spam-trap.json) | Slack · HubSpot | Webhook | 10 |
 | [Form lead to supacrm, an open-source CRM](../workflows/sales-crm/form-lead-to-supacrm-an-open-source-crm.json) | HTTP · Code | Modulo | 5 |
 | [Generate candidate email addresses from names and company domains](../workflows/sales-crm/generate-candidate-email-addresses-from-names-and-company-domains.json) | Code | Manuale | 4 |
@@ -516,7 +510,6 @@
 | [Live SEC Form D Startup Funding and 409A Lead Tracker](../workflows/sales-crm/live-sec-form-d-startup-funding-and-409a-lead-tracker.json) | HTTP · Code | Manuale | 4 |
 | [Monitor SEC EDGAR Form D Startup Funding to Slack](../workflows/sales-crm/monitor-sec-edgar-form-d-startup-funding-to-slack.json) | Slack | Pianificato | 6 |
 | [Monitor SEC Form D Corporate Filings to Slack with Apify](../workflows/sales-crm/monitor-sec-form-d-corporate-filings-to-slack-with-apify.json) | Slack · Apify | Pianificato | 5 |
-| [Monitor SEC Form D filings and funding alerts on a schedule](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | Pianificato | 3 |
 | [Personalize lemlist campaigns with GPT-3](../workflows/sales-crm/personalize-lemlist-campaigns-with-gpt-3.json) | OpenAI · Slack · HubSpot | Evento | 12 |
 | [Prioritize federal bid deadline changes from a BidWindow export](../workflows/sales-crm/prioritize-federal-bid-deadline-changes-from-a-bidwindow-export.json) | Code | Manuale | 3 |
 | [Qualify new leads in Google Sheets via OpenAI's GPT-4](../workflows/sales-crm/qualify-new-leads-in-google-sheets-via-openai-s-gpt-4.json)<br>Usa GPT-4 per analizzare e qualificare nuovi lead in Google Sheet, aiutando i team commerciali a dare priorita. | Google Sheets · OpenAI | Evento | 5 |
@@ -535,7 +528,6 @@
 | [Webhook Lead Capture to Google Sheets and Slack](../workflows/sales-crm/webhook-lead-capture-to-google-sheets-and-slack.json) | Google Sheets · Slack | Webhook | 6 |
 | [Website Audit Request Form with CRM Callback](../workflows/sales-crm/website-audit-request-form-with-crm-callback.json) | HTTP | Webhook | 3 |
 | [Website enquiry to Google Sheets with round robin and auto-reply](../workflows/sales-crm/website-enquiry-to-google-sheets-with-round-robin-and-auto-reply.json) | Google Sheets · Gmail | Modulo | 11 |
-| [Website Lead Enrichment and Email Hygiene Pipeline with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | Manuale | 4 |
 | [Website leads to Google Sheets with Telegram alert and auto-reply (Italian)](../workflows/sales-crm/website-leads-to-google-sheets-with-telegram-alert-and-auto-reply-italian.json) | Google Sheets · Gmail · Telegram | Webhook | 5 |
 | [Website-Grounded Cold Email Writer](../workflows/sales-crm/website-grounded-cold-email-writer.json) | OpenAI | Modulo | 6 |
 | [Zero-Token-Waste B2B Lead Enrichment &amp; Intent Pre-Filter](../workflows/sales-crm/zero-token-waste-b2b-lead-enrichment-intent-pre-filter.json) | OpenAI · Apify | Manuale | 10 |
@@ -548,12 +540,11 @@
 
 <a id="topic-ecommerce"></a>
 
-### E-commerce e inventario (24)
+### E-commerce e inventario (22)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](../workflows/ecommerce/ai-powered-woocommerce-support-agent.json)<br>Agente di supporto AI per negozi WooCommerce. | OpenAI | Webhook, Chat, Sottoflusso | 31 |
-| [Clickwise - Products by GTIN with your tracked links](../workflows/ecommerce/clickwise-products-by-gtin-with-your-tracked-links.json) | n8n | Manuale | 3 |
 | [Download product files into ZIP folders by SKU with Apify](../workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Apify | Manuale | 9 |
 | [Electric Peace order an Art QR code](../workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | HTTP | Manuale | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](../workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json)<br>Arricchisce inventari immobiliari con riconoscimento immagini e agenti AI. | OpenAI · Airtable | Manuale, Sottoflusso | 19 |
@@ -568,7 +559,6 @@
 | [Personal Shopper Chatbot for WooCommerce with RAG using Google Drive and openAI](../workflows/ecommerce/personal-shopper-chatbot-for-woocommerce-with-rag-using-google-drive-and-openai.json) | Google Drive · OpenAI · Qdrant | Manuale, Chat | 21 |
 | [Process store orders from webhook to supplier, shipping, CRM and ERP with stock checks](../workflows/ecommerce/process-store-orders-from-webhook-to-supplier-shipping-crm-and-erp-with-stock-checks.json) | HTTP · Code | Pianificato, Webhook, Errore | 24 |
 | [Review inventory updates after a partial sync](../workflows/ecommerce/review-inventory-updates-after-a-partial-sync.json) | Code | Manuale | 3 |
-| [SaaS Competitor Pricing Tracker (MarketScope API)](../workflows/ecommerce/saas-competitor-pricing-tracker-marketscope-api.json) | HTTP | Pianificato | 3 |
 | [Scheduled Competitor Pricing Watcher with Postgres Snapshots](../workflows/ecommerce/scheduled-competitor-pricing-watcher-with-postgres-snapshots.json) | Slack · PostgreSQL | Pianificato, Errore | 9 |
 | [Shopify Competitor Churn Leads to Slack (Apify)](../workflows/ecommerce/shopify-competitor-churn-leads-to-slack-apify.json) | Slack · Apify · Shopify | Pianificato | 4 |
 | [Shopify Competitor Price Drop, Discount and Restock Monitor](../workflows/ecommerce/shopify-competitor-price-drop-discount-and-restock-monitor.json) | Shopify | Manuale | 5 |
@@ -617,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### Finanza e fatturazione (50)
+### Finanza e fatturazione (49)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -625,7 +615,6 @@
 | [AI-Powered RAG Workflow For Stock Earnings Report Analysis](../workflows/finance/ai-powered-rag-workflow-for-stock-earnings-report-analysis.json)<br>Analisi dei report sugli utili azionari con workflow RAG. | Google Sheets · Google Drive · OpenAI · Gemini | Manuale | 15 |
 | [Analyze tradingview.com charts with Chrome extension, N8N and OpenAI](../workflows/finance/analyze-tradingview-com-charts-with-chrome-extension-n8n-and-openai.json)<br>Analizza grafici TradingView tramite estensione Chrome, n8n e OpenAI per insight automatizzati. | OpenAI | Webhook | 3 |
 | [Audit EU Factur-X 2026 PDF Invoices and Run Supplier KYB Checks](../workflows/finance/audit-eu-factur-x-2026-pdf-invoices-and-run-supplier-kyb-checks.json) | HTTP | Modulo | 6 |
-| [Automate B2B overdue invoice follow-ups and payment-promise alerts with NexaPilot](../workflows/finance/automate-b2b-overdue-invoice-follow-ups-and-payment-promise-alerts-with-nexapilot.json) | HTTP · Code | Pianificato | 3 |
 | [Automatic payment reminders from Google Sheets (Italian)](../workflows/finance/automatic-payment-reminders-from-google-sheets-italian.json) | Google Sheets · Gmail | Pianificato | 4 |
 | [Batch ZUGFeRD and XRechnung ZIP to DATEV EXTF and Excel](../workflows/finance/batch-zugferd-and-xrechnung-zip-to-datev-extf-and-excel.json) | Excel | Webhook | 10 |
 | [Bitcoin price alert to Telegram with CoinPaprika](../workflows/finance/bitcoin-price-alert-to-telegram-with-coinpaprika.json) | Telegram | Pianificato | 4 |
@@ -646,7 +635,6 @@
 | [Extract spending history from gmail to google sheet](../workflows/finance/extract-spending-history-from-gmail-to-google-sheet.json) | Google Sheets · Gmail · Gemini | Evento | 21 |
 | [Extract, validate and post supplier invoices with AI and route exceptions for review](../workflows/finance/extract-validate-and-post-supplier-invoices-with-ai-and-route-exceptions-for-review.json) | HTTP · Code | Webhook, Errore | 16 |
 | [FDIC Bank Counterparty Financial Health &amp; Failure Risk Monitor](../workflows/finance/fdic-bank-counterparty-financial-health-failure-risk-monitor.json) | HTTP | Pianificato | 4 |
-| [Generate Print-Ready PDF Invoices from JSON via Onyxcine PDF](../workflows/finance/generate-print-ready-pdf-invoices-from-json-via-onyxcine-pdf.json) | HTTP | Webhook | 2 |
 | [Gmail Invoice Extractor with 5 Deterministic JS Guardrails](../workflows/finance/gmail-invoice-extractor-with-5-deterministic-js-guardrails.json) | Google Sheets · Gmail · Slack | Evento | 8 |
 | [Inbox Rail Audit - Gmail payment rails to Google Sheets](../workflows/finance/inbox-rail-audit-gmail-payment-rails-to-google-sheets.json) | Google Sheets · Gmail | Manuale | 12 |
 | [Invoice Anomaly Router (Zero-Credential Self-Hosted Demo)](../workflows/finance/invoice-anomaly-router-zero-credential-self-hosted-demo.json) | Code | Manuale, Webhook | 7 |
@@ -654,7 +642,7 @@
 | [Match XRechnung lines with orders and receipts locally](../workflows/finance/match-xrechnung-lines-with-orders-and-receipts-locally.json) | Code | Manuale | 4 |
 | [Monthly WhatsApp Business API cost report with budget alert from Meta pricing analytics](../workflows/finance/monthly-whatsapp-business-api-cost-report-with-budget-alert-from-meta-pricing-analytics.json) | Gmail · WhatsApp | Pianificato | 15 |
 | [Nano (XNO) payment received alert to Telegram](../workflows/finance/nano-xno-payment-received-alert-to-telegram.json) | Telegram | Pianificato | 4 |
-| [Polymarket &amp; Kalshi Live Odds &amp; Cross-Venue Spread Monitor](../workflows/finance/polymarket-kalshi-live-odds-cross-venue-spread-monitor.json) | HTTP · Code | Pianificato | 3 |
+| [Normalize Polymarket and Kalshi odds with Apify](../workflows/finance/polymarket-kalshi-live-odds-cross-venue-spread-monitor.json) | Apify | Pianificato | 3 |
 | [Polymarket vs Kalshi Arbitrage Telegram Alert Bot](../workflows/finance/polymarket-vs-kalshi-arbitrage-telegram-alert-bot.json) | Telegram | Pianificato | 5 |
 | [Process German e-invoices (XRechnung and ZUGFeRD) with validation and Telegram approval](../workflows/finance/process-german-e-invoices-xrechnung-and-zugferd-with-validation-and-telegram-approval.json) | Google Sheets · Gmail · Google Drive · Telegram | Manuale, Pianificato, Webhook, Modulo, Evento | 31 |
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](../workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json)<br>Estrae notizie finanziarie da FT.com e le invia quotidianamente alla tua casella Outlook per aggiornamenti tempestivi sui mercati. | Outlook · Gemini | Pianificato | 7 |
@@ -666,6 +654,7 @@
 | [Simple Expense Tracker with n8n Chat, AI Agent and Google Sheets](../workflows/finance/simple-expense-tracker-with-n8n-chat-ai-agent-and-google-sheets.json) | Google Sheets · OpenAI | Chat, Sottoflusso | 9 |
 | [Stripe Payment Tax Receipt and Google Sheets Ledger](../workflows/finance/stripe-payment-tax-receipt-and-google-sheets-ledger.json) | Google Sheets · Slack · Stripe | Errore, Evento | 9 |
 | [Stripe test refund with Allowly approval](../workflows/finance/stripe-test-refund-with-allowly-approval.json) | Stripe | Manuale | 23 |
+| [Summarize overdue NexaPilot invoices by currency](../workflows/finance/automate-b2b-overdue-invoice-follow-ups-and-payment-promise-alerts-with-nexapilot.json) | HTTP · Code | Pianificato | 3 |
 | [Supplier bills from Gmail to Google Sheets with AI checks](../workflows/finance/supplier-bills-from-gmail-to-google-sheets-with-ai-checks.json) | Google Sheets · Gmail · OpenAI · Anthropic | Evento | 16 |
 | [Track Telegram expenses with Data Tables and monthly reports](../workflows/finance/track-telegram-expenses-with-data-tables-and-monthly-reports.json) | Telegram | Evento | 17 |
 | [Transcribing Bank Statements To Markdown Using Gemini Vision AI](../workflows/finance/transcribing-bank-statements-to-markdown-using-gemini-vision-ai.json) | Google Drive · Gemini | Manuale | 12 |
@@ -680,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Ricerca e analisi (53)
+### Ricerca e analisi (51)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -697,7 +686,6 @@
 | [Daily AI News Briefing from RSS with AI Summary](../workflows/research/daily-ai-news-briefing-from-rss-with-ai-summary.json) | Gmail · Slack · RSS | Pianificato | 11 |
 | [Daily EU tender alert by CPV code (TED to email or Slack)](../workflows/research/daily-eu-tender-alert-by-cpv-code-ted-to-email-or-slack.json) | Slack · Apify | Pianificato | 5 |
 | [Daily EU tenders from TED to your inbox (Apify)](../workflows/research/daily-eu-tenders-from-ted-to-your-inbox-apify.json) | Apify | Manuale, Pianificato | 9 |
-| [Daily EU UK US Public Tenders Procurement Alert](../workflows/research/daily-eu-uk-us-public-tenders-procurement-alert.json) | HTTP | Pianificato | 3 |
 | [Daily newsroom: ranked RSS brief with fallback and run log](../workflows/research/daily-newsroom-ranked-rss-brief-with-fallback-and-run-log.json) | Google Sheets · Gmail · Slack · RSS | Manuale, Pianificato | 21 |
 | [Daily RSS &amp; Atom AI Digest to Slack (BYOK LLM + Error Branch)](../workflows/research/daily-rss-atom-ai-digest-to-slack-byok-llm-error-branch.json) | Slack · RSS | Pianificato | 10 |
 | [Daily SEC Form 8-K Material Event Alerts](../workflows/research/daily-sec-form-8-k-material-event-alerts.json) | Google Sheets | Pianificato | 12 |
@@ -709,12 +697,11 @@
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](../workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Google Sheets | Pianificato | 5 |
 | [EU TED and US Grants.gov Daily Digest](../workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | HTTP · Code | Pianificato | 6 |
 | [Extract source-backed company website metadata with Apify](../workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Apify | Manuale | 5 |
-| [Find French BODACC company events in Paris with Apify](../workflows/research/find-french-bodacc-company-events-in-paris-with-apify.json) | Apify | Manuale, Pianificato | 3 |
 | [Find popular n8n workflows by creator](../workflows/research/find-popular-n8n-workflows-by-creator.json) | OpenAI · Ollama | Chat, Sottoflusso | 27 |
 | [Hacker News Throwback Machine](../workflows/research/hacker-news-throwback-machine.json)<br>Mostra cosa era popolare su Hacker News in questo giorno negli anni precedenti. | Telegram · Gemini | Pianificato | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](../workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json)<br>Configura un agente di ricerca approfondita AI self-hosted con n8n, Apify e OpenAI. | OpenAI · Notion · Gemini · Apify | Modulo, Sottoflusso | 66 |
 | [Integrating AI with Open-Meteo API](../workflows/research/integrating-ai-with-open-meteo-api.json)<br>Migliora le previsioni meteo con analisi AI. | OpenAI | Chat | 6 |
-| [Internet Pulse - 7 Public APIs, LLM Bulletin to a Web Page](../workflows/research/internet-pulse-7-public-apis-llm-bulletin-to-a-web-page.json) | HTTP · Code | Pianificato, Webhook, Sottoflusso | 15 |
+| [Internet Pulse with six public feeds and a custom status monitor](../workflows/research/internet-pulse-7-public-apis-llm-bulletin-to-a-web-page.json) | HTTP · Code | Pianificato, Webhook, Sottoflusso | 15 |
 | [Learn Anything from HN - Get Top Resource Recommendations from Hacker News](../workflows/research/learn-anything-from-hn-get-top-resource-recommendations-from-hacker-news.json)<br>Estrae le migliori risorse consigliate da Hacker News per apprendere qualsiasi argomento. | Gemini | Modulo | 10 |
 | [Live Web Research Agent with Superhighway](../workflows/research/live-web-research-agent-with-superhighway.json) | HTTP · Code | Manuale | 5 |
 | [Monitor Google Play 1-Star Bug and Billing Pain-Point Reviews with Apify](../workflows/research/monitor-google-play-1-star-bug-and-billing-pain-point-reviews-with-apify.json) | Gmail · OpenAI · Slack · PostgreSQL | Manuale, Pianificato, Errore | 23 |
@@ -725,7 +712,7 @@
 | [Public SaaS Pricing Change Watcher Lite](../workflows/research/public-saas-pricing-change-watcher-lite.json) | HTTP · Code | Manuale, Pianificato | 6 |
 | [Report on top n8n creators](../workflows/research/report-on-top-n8n-creators.json) | Gmail · Google Drive · OpenAI · Telegram | Pianificato, Sottoflusso | 31 |
 | [Research Brief With a QA Gate (Planner, Researcher, Critic, Writer)](../workflows/research/research-brief-with-a-qa-gate-planner-researcher-critic-writer.json) | OpenAI | Modulo | 25 |
-| [RSS to Telegram Digest](../workflows/research/rss-to-telegram-digest.json) | Telegram · RSS | Altro | 3 |
+| [RSS to Telegram Digest](../workflows/research/rss-to-telegram-digest.json) | Telegram · RSS | Manuale | 4 |
 | [Scrape and summarize posts of a news site without RSS feed using AI and save them to a NocoDB](../workflows/research/scrape-and-summarize-posts-of-a-news-site-without-rss-feed-using-ai-and-save-them-to-a.json)<br>Scrapa e sintetizza articoli di siti di notizie senza feed RSS usando AI, salvandoli in NocoDB. | OpenAI · RSS | Pianificato | 18 |
 | [Scrape and summarize webpages with AI](../workflows/research/scrape-and-summarize-webpages-with-ai.json)<br>Scrapa e sintetizza contenuti di pagine web usando l'AI. | OpenAI | Manuale | 13 |
 | [Scrape Trustpilot Reviews with DeepSeek, Analyze Sentiment with OpenAI](../workflows/research/scrape-trustpilot-reviews-with-deepseek-analyze-sentiment-with-openai.json)<br>Scrapa recensioni Trustpilot con DeepSeek e analizza il sentiment con OpenAI. | Google Sheets · OpenAI | Manuale | 16 |
@@ -861,36 +848,34 @@
 
 <a id="topic-recruiting"></a>
 
-### Risorse umane e selezione (34)
+### Risorse umane e selezione (32)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
 | [AI Automated HR Workflow for CV Analysis and Candidate Evaluation](../workflows/recruiting/ai-automated-hr-workflow-for-cv-analysis-and-candidate-evaluation.json) | Google Sheets · Google Drive · OpenAI | Modulo | 12 |
 | [AI-Powered Candidate Shortlisting Automation for ERPNext](../workflows/recruiting/ai-powered-candidate-shortlisting-automation-for-erpnext.json)<br>Automazione dello shortlisting candidati con ERPNext. | WhatsApp · Outlook · Gemini | Webhook | 23 |
 | [ATS Live Hiring Intent &amp; Tech Stack Outreach](../workflows/recruiting/ats-live-hiring-intent-tech-stack-outreach.json) | Gmail · Slack | Pianificato | 13 |
-| [B2B Hiring Intent and Lead Enrichment Pipeline with Apify](../workflows/recruiting/b2b-hiring-intent-and-lead-enrichment-pipeline-with-apify.json) | Apify | Manuale | 5 |
 | [B2B Hiring Signals Radar with SignalGrid](../workflows/recruiting/b2b-hiring-signals-radar-with-signalgrid.json) | HTTP · Code | Pianificato | 3 |
 | [B2B Outbound Engine: ATS Hiring Signals, MX Email Validation &amp; AI Outreach](../workflows/recruiting/b2b-outbound-engine-ats-hiring-signals-mx-email-validation-ai-outreach.json) | Google Sheets · Gmail · OpenAI · Slack | Manuale, Pianificato | 14 |
 | [BambooHR AI-Powered Company Policies and Benefits Chatbot](../workflows/recruiting/bamboohr-ai-powered-company-policies-and-benefits-chatbot.json) | OpenAI · Supabase | Manuale, Chat, Sottoflusso | 39 |
 | [Conversational Interviews with AI Agents and n8n Forms](../workflows/recruiting/conversational-interviews-with-ai-agents-and-n8n-forms.json)<br>Implementa interviste conversazionali basate su AI usando n8n Forms per la raccolta dati interattiva. | Google Sheets · Redis | Webhook, Modulo | 30 |
 | [CV Resume PDF Parsing with Multimodal Vision AI](../workflows/recruiting/cv-resume-pdf-parsing-with-multimodal-vision-ai.json)<br>Converte curriculum PDF in immagini e usa un modello Vision AI per valutare l'idoneita dei candidati. | Google Drive · Gemini | Manuale | 8 |
 | [CV Screening with OpenAI](../workflows/recruiting/cv-screening-with-openai.json) | OpenAI | Manuale | 6 |
-| [Daily ATS Hiring Signals to Slack and Sheets](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | Pianificato | 4 |
 | [Daily B2B ATS Hiring Signals Monitor (Greenhouse Ashby Personio)](../workflows/recruiting/daily-b2b-ats-hiring-signals-monitor-greenhouse-ashby-personio.json) | Google Sheets · Telegram | Pianificato | 6 |
 | [Daily new jobs from Greenhouse, Lever, Ashby and Workday boards to a CSV file](../workflows/recruiting/daily-new-jobs-from-greenhouse-lever-ashby-and-workday-boards-to-a-csv-file.json) | HTTP | Pianificato | 8 |
 | [Daily Remote High-Salary Tech Jobs Digest from 125 Direct ATS Boards](../workflows/recruiting/daily-remote-high-salary-tech-jobs-digest-from-125-direct-ats-boards.json) | HTTP · Code | Pianificato | 3 |
 | [Daily Remote Tech Jobs Digest (Greenhouse Lever Ashby)](../workflows/recruiting/daily-remote-tech-jobs-digest-greenhouse-lever-ashby.json) | HTTP · Code | Pianificato | 5 |
 | [Deduplicate multi-location Greenhouse jobs by ID and export to CSV](../workflows/recruiting/deduplicate-multi-location-greenhouse-jobs-by-id-and-export-to-csv.json) | HTTP · Code | Manuale | 5 |
 | [Extract data from resume and create PDF with Gotenberg](../workflows/recruiting/extract-data-from-resume-and-create-pdf-with-gotenberg.json)<br>Estrae dati strutturati dai curriculum con AI e genera un PDF ben formattato con Gotenberg. | OpenAI · Telegram | Evento | 33 |
-| [Greenhouse, Ashby &amp; Lever ATS Hiring &amp; Disclosed Salary Alerts](../workflows/recruiting/greenhouse-ashby-lever-ats-hiring-disclosed-salary-alerts.json) | HTTP · Code | Pianificato | 3 |
+| [Filter hiring data by job title or disclosed salary](../workflows/recruiting/greenhouse-ashby-lever-ats-hiring-disclosed-salary-alerts.json) | HTTP · Code | Pianificato | 3 |
 | [Hacker News Job Listing Scraper and Parser](../workflows/recruiting/hacker-news-job-listing-scraper-and-parser.json)<br>Scrapa e analizza annunci di lavoro da Hacker News. | OpenAI · Airtable | Manuale | 15 |
 | [Handling Job Application Submissions with AI and n8n Forms](../workflows/recruiting/handling-job-application-submissions-with-ai-and-n8n-forms.json)<br>Automatizza l'elaborazione delle candidature estraendo informazioni dai curriculum PDF con AI. | OpenAI · Airtable | Modulo | 15 |
 | [HR &amp; IT Helpdesk Chatbot with Audio Transcription](../workflows/recruiting/hr-it-helpdesk-chatbot-with-audio-transcription.json) | OpenAI · Telegram · PostgreSQL | Manuale, Evento | 21 |
 | [HR Job Posting and Evaluation with AI](../workflows/recruiting/hr-job-posting-and-evaluation-with-ai.json) | Google Drive · Google Calendar · OpenAI · Airtable | Modulo | 30 |
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>Estrae e analizza gli annunci di stage dai canali Telegram utilizzando l'IA, esegue lo scraping delle pagine di candidatura tramite Firecrawl, filtra per idoneità e invia avvisi su WhatsApp. | Google Sheets · Google Calendar · OpenAI · Telegram | Evento | 30 |
-| [Live Remote AI Jobs Digest with SignalGrid](../workflows/recruiting/live-remote-ai-jobs-digest-with-signalgrid.json) | HTTP | Pianificato | 2 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | Manuale, Pianificato | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | Pianificato | 6 |
+| [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | Pianificato | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>Un assistente per curriculum e lettere di presentazione basato su IA su Telegram che analizza curriculum in formato PDF, aggiorna i profili utente in Supabase e compila curriculum LaTeX personalizzati tramite SSH. | OpenAI · Telegram · Supabase | Evento | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>Automatizza lo screening dei candidati con AI, notifica le risorse umane e salva i dati in Google Sheet. | Google Sheets · Gmail · Gemini | Modulo | 7 |
 | [SignalDelta Zero-Proxy Stateful ATS Hiring-Signal Delta](../workflows/recruiting/signaldelta-zero-proxy-stateful-ats-hiring-signal-delta.json) | HTTP · Code | Pianificato | 6 |
@@ -941,7 +926,7 @@
 
 <a id="topic-security"></a>
 
-### Sicurezza e conformità (31)
+### Sicurezza e conformità (29)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -952,7 +937,6 @@
 | [Audit PDF redaction leaks and hidden metadata locally before AI or RAG ingestion](../workflows/security/audit-pdf-redaction-leaks-and-hidden-metadata-locally-before-ai-or-rag-ingestion.json) | HTTP · Code | Webhook | 9 |
 | [Automate SIEM Alert Enrichment](../workflows/security/automate-siem-alert-enrichment.json)<br>Arricchisce gli alert SIEM con dati MITRE ATT&amp;CK e integra con Zendesk. | Google Drive · OpenAI · Qdrant | Manuale, Chat | 23 |
 | [Automated GitHub PR Security &amp; Code Diff Reviewer](../workflows/security/automated-github-pr-security-code-diff-reviewer.json) | GitHub | Webhook | 7 |
-| [Automated Global KYB and Sanctions Pre-Screening](../workflows/security/automated-global-kyb-and-sanctions-pre-screening.json) | HTTP | Webhook | 3 |
 | [B2B Domain Enrichment, Email Security &amp; SSL Monitor](../workflows/security/b2b-domain-enrichment-email-security-ssl-monitor.json) | HTTP | Manuale | 5 |
 | [Certificate Transparency Watcher for Your Domains](../workflows/security/certificate-transparency-watcher-for-your-domains.json) | HTTP · Code | Pianificato | 5 |
 | [CISA KEV and EPSS Zero-Day Alert](../workflows/security/cisa-kev-and-epss-zero-day-alert.json) | HTTP · Code | Pianificato | 6 |
@@ -975,7 +959,6 @@
 | [Signed Webhook HMAC Guard with Timestamp Window](../workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Code | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](../workflows/security/venafi-cloud-slack-cert-bot.json)<br>Bot Slack per la gestione certificati con Venafi Cloud, con controllo stato e avvisi. | OpenAI · Slack | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Pianificato | 6 |
-| [Weekly DMARC, SPF 10-lookup &amp; WCAG 2.2 domain compliance monitor](../workflows/security/weekly-dmarc-spf-10-lookup-wcag-2-2-domain-compliance-monitor.json) | HTTP | Pianificato | 3 |
 
 > 🚀 **Automatizza qualsiasi workflow.** [Avvia una prova di n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

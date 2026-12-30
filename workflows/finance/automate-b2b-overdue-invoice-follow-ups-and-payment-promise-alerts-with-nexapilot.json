@@ -1,5 +1,5 @@
 {
-  "name": "NexaPilot — Daily Multi-Currency Overdue Invoice Summary & Escalation",
+  "name": "Summarize overdue NexaPilot invoices by currency",
   "nodes": [
     {
       "parameters": {
@@ -16,7 +16,10 @@
       "name": "Weekday 9 AM Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        240,
+        300
+      ]
     },
     {
       "parameters": {
@@ -29,7 +32,10 @@
       "name": "NexaPilot: Fetch Overdue Invoices",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "notes": "Set HTTP Header Auth credential: Name = Authorization, Value = Bearer np_live_YOUR_API_KEY"
     },
     {
@@ -40,22 +46,64 @@
       "name": "Summarize Multi-Currency Overdue AR",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [760, 300]
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConfirm the NexaPilot endpoint belongs to your provider before connecting Header Auth. Test on sample invoices and adjust the currency thresholds in the Code node. This workflow produces a summary and does not contact customers.",
+        "width": 540,
+        "height": 230
+      },
+      "id": "03903f35-75d9-431a-a2e7-170d378465d6",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -5
+      ]
     }
   ],
   "connections": {
     "Weekday 9 AM Trigger": {
-      "main": [[{ "node": "NexaPilot: Fetch Overdue Invoices", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "NexaPilot: Fetch Overdue Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "NexaPilot: Fetch Overdue Invoices": {
-      "main": [[{ "node": "Summarize Multi-Currency Overdue AR", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Summarize Multi-Currency Overdue AR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "meta": {
     "templateCredsSetupCompleted": false,
     "instanceId": "nexapilot-n8n-ar-template"
   },
-  "tags": ["accounts-receivable", "invoices", "whatsapp", "multi-currency", "nexapilot"]
+  "tags": [
+    "accounts-receivable",
+    "invoices",
+    "whatsapp",
+    "multi-currency",
+    "nexapilot"
+  ]
 }

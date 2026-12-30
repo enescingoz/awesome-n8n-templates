@@ -1,5 +1,5 @@
 {
-  "name": "SignalGrid: Domain -> Contacts + Tech Stack + Verified Emails Pipeline",
+  "name": "Extract and verify email addresses with SignalGrid",
   "nodes": [
     {
       "parameters": {},
@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 300]
+      "position": [
+        200,
+        300
+      ]
     },
     {
       "parameters": {
@@ -16,19 +19,26 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Content-Type", "value": "application/json" },
-            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"urls\": [\"https://linear.app\", \"https://stripe.com\"],\n  \"mode\": \"lead_enrichment\",\n  \"maxPagesPerDomain\": 3,\n  \"includeAeoAudit\": true\n}"
+        "jsonBody": "{\n  \"urls\": [\"https://linear.app\", \"https://stripe.com\"],\n  \"mode\": \"lead_enrichment\",\n  \"maxPagesPerDomain\": 3,\n  \"includeAeoAudit\": true\n}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "extract-1",
       "name": "FastWeb Extract Contacts & Tech",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -38,7 +48,10 @@
       "name": "Collect Extracted Emails",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
     },
     {
       "parameters": {
@@ -47,25 +60,77 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Content-Type", "value": "application/json" },
-            { "name": "Authorization", "value": "Bearer {{$env.SIGNALGRID_API_KEY}}" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ emails: $json.emails }) }}"
+        "jsonBody": "={{ JSON.stringify({ emails: $json.emails }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "verify-1",
       "name": "EmailGuard Verify Deliverability",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [920, 300]
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConfigure Header Auth on each SignalGrid request with Authorization and your Bearer token. Check pricing and test with a small sample. Use only authorized test domains. Extracted email addresses are sent to the verification API.",
+        "width": 540,
+        "height": 230
+      },
+      "id": "ae589045-c979-4b3d-889f-1cd85750f850",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -5
+      ]
     }
   ],
   "connections": {
-    "Manual Trigger": { "main": [[{ "node": "FastWeb Extract Contacts & Tech", "type": "main", "index": 0 }]] },
-    "FastWeb Extract Contacts & Tech": { "main": [[{ "node": "Collect Extracted Emails", "type": "main", "index": 0 }]] },
-    "Collect Extracted Emails": { "main": [[{ "node": "EmailGuard Verify Deliverability", "type": "main", "index": 0 }]] }
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "FastWeb Extract Contacts & Tech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FastWeb Extract Contacts & Tech": {
+      "main": [
+        [
+          {
+            "node": "Collect Extracted Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Extracted Emails": {
+      "main": [
+        [
+          {
+            "node": "EmailGuard Verify Deliverability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "active": false,
   "settings": {}

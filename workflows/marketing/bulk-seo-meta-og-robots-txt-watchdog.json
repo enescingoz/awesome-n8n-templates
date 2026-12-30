@@ -28,14 +28,8 @@
             {
               "id": "assign-urls",
               "name": "urls",
-              "value": "[\"https://matiascorrea2024-star.github.io/lumastudio-seo-tools/\"]",
+              "value": "[\"https://example.com/\"]",
               "type": "array"
-            },
-            {
-              "id": "assign-token",
-              "name": "apifyToken",
-              "value": "PASTE_YOUR_APIFY_TOKEN_HERE",
-              "type": "string"
             }
           ]
         },
@@ -54,15 +48,6 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/lunastudio~og-robots-seo-bulk-auditor/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ 'Bearer ' + $json.apifyToken }}"
-            }
-          ]
-        },
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -77,7 +62,9 @@
         "jsonBody": "={{ JSON.stringify({ urls: $json.urls, maxConcurrency: 5 }) }}",
         "options": {
           "timeout": 130000
-        }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "node-apify-3",
       "name": "Run Apify (og-robots-seo-bulk-auditor)",
@@ -116,6 +103,21 @@
       "position": [
         1240,
         300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConnect an Apify Header Auth credential with Authorization set to Bearer followed by your token. Check actor charges and replace sample inputs with a small authorized test case. Review the output of Create Gmail Alert / Outreach Draft. Use a test mailbox to inspect the drafts.",
+        "width": 540,
+        "height": 260
+      },
+      "id": "4c0addf6-9bc9-499b-b9bb-225744e8a26c",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -20
       ]
     }
   ],
