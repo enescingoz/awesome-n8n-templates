@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG और ज्ञान खोज](#topic-knowledge-search) | 41 |
 | [ईमेल ऑटोमेशन](#topic-email) | 25 |
 | [चैटबॉट और संदेश](#topic-messaging) | 31 |
-| [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
+| [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 66 |
 | [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
 | [बिक्री और CRM](#topic-sales-crm) | 85 |
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### मार्केटिंग, सोशल मीडिया और SEO (65)
+### मार्केटिंग, सोशल मीडिया और SEO (66)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -331,6 +331,7 @@
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](../workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Google Sheets · Notion · Apify | मैन्युअल | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](../workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Slack · Apify | मैन्युअल, समयबद्ध | 7 |
 | [Send new posts from subreddits to Slack every hour without Reddit RSS](../workflows/marketing/send-new-posts-from-subreddits-to-slack-every-hour-without-reddit-rss.json) | Slack · Apify · RSS | समयबद्ध | 6 |
+| [Send new YouTube replies to Slack](../workflows/marketing/send-new-youtube-replies-to-slack.json) · [Notes](../workflows/marketing/send-new-youtube-replies-to-slack.md) · [License](../workflows/marketing/send-new-youtube-replies-to-slack.LICENSE) | Slack · YouTube | मैन्युअल, समयबद्ध | 14 |
 | [Set up an Instagram comment-to-DM automation for your next post (CommentKeyword)](../workflows/marketing/set-up-an-instagram-comment-to-dm-automation-for-your-next-post-commentkeyword.json) | HTTP | मैन्युअल | 4 |
 | [Social Media Analysis and Automated Email Generation](../workflows/marketing/social-media-analysis-and-automated-email-generation.json)<br>Social media data analysis aur auto email reports. | Google Sheets · OpenAI | इवेंट | 13 |
 | [SocialPulse Lite - Reddit Trend Monitor](../workflows/marketing/socialpulse-lite-reddit-trend-monitor.json) | Google Sheets · OpenAI | समयबद्ध | 6 |

@@ -1,0 +1,483 @@
+{
+  "name": "Send new YouTube replies to Slack",
+  "nodes": [
+    {
+      "name": "Preview instructions",
+      "id": "685764b8-023e-5b5b-95d2-f3442437512d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -400
+      ],
+      "parameters": {
+        "width": 545,
+        "height": 400,
+        "color": 5,
+        "content": "## 01   Preview · no network\nRun **Preview digest** to see two synthetic replies, one ignored question, one old reply and a duplicate become one Slack payload. This branch has no route to Apify or Slack. Example links use fake IDs."
+      }
+    },
+    {
+      "name": "Manual preview",
+      "id": "6c181798-71d2-591f-97ef-d2fd63c6325e",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -190
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Live setup",
+      "id": "3ce4c354-0654-5be1-9399-a0c2ece44246",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        60
+      ],
+      "parameters": {
+        "width": 775,
+        "height": 510,
+        "color": 6,
+        "content": "## 02   Set up one video\n**Settings** → paste the YouTube URL or ID and a Slack channel ID. Create two Header Auth credentials. Set Authorization to Bearer followed by a space and your token. Bind Apify on the three Apify HTTP nodes by name and Slack on **Send one digest** only. Invite your Slack bot with chat:write to the destination channel. Then enable liveMode and publish. The schedule runs hourly."
+      }
+    },
+    {
+      "name": "Hourly check",
+      "id": "ce271599-a635-5a2b-a0ef-708e6d84d649",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 12
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Settings",
+      "id": "8d063eba-f535-514e-b927-0f1bebd7f8a8",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        210,
+        360
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e905e25-3035-5789-b943-6f295b278b8a",
+              "name": "video",
+              "value": "PASTE_VIDEO_URL_OR_ID",
+              "type": "string"
+            },
+            {
+              "id": "13fbe4e4-6ccf-56de-966b-bf7280b0b6b0",
+              "name": "slackChannel",
+              "value": "PASTE_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "03700d35-7d31-5ecf-9304-bd74f98f0683",
+              "name": "liveMode",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Prepare one video",
+      "id": "d6e0c688-fd32-5bcf-9cce-00d2d9a482f6",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $input.first().json;\nif (cfg.liveMode !== true) return [];\nconst value = String(cfg.video || '').trim();\nconst watch = value.match(/^https?:\\/\\/(?:(?:www|m)\\.)?youtube\\.com\\/watch\\?([^#\\s]+)/i);\nconst short = value.match(/^https?:\\/\\/(?:(?:www\\.)?youtu\\.be\\/|(?:(?:www|m)\\.)?youtube\\.com\\/(?:shorts|live|embed)\\/)([a-zA-Z0-9_-]{11})(?:[?&#/]|$)/i);\nconst id = watch ? (watch[1].match(/(?:^|&)v=([a-zA-Z0-9_-]{11})(?:&|$)/)||[])[1] : short ? short[1] : value;\nif (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error('Set exactly one YouTube video ID or watch URL.');\nconst channel = String(cfg.slackChannel || '').trim();\nif (!/^[CG][A-Z0-9]{8,}$/.test(channel)) throw new Error('Set a Slack channel ID. Direct messages are disabled.');\nconst namespace = String($workflow.id || '').replace(/[^A-Za-z0-9_-]/g,'');\nif (!namespace) throw new Error('Save the workflow before scheduling.');\nconst feedName = 'forge-replies-' + namespace + '-' + id;\nconst payload = {\n  videoUrls: ['https://www.youtube.com/watch?v=' + id],\n  maxCommentsPerVideo: 40, includeReplies: true, maxRepliesPerComment: 20,\n  onlyNewSinceLastRun: true, sortBy: 'newest', feedName,\n  revisitWatchedThreads: true, replyWatchlistMaxThreads: 50,\n  replyWatchlistMaxAgeDays: 14, anonymizeAuthors: true, deduplicate: true\n};\nreturn [{json: {videoId:id,channel,feedName,payload}}];"
+      }
+    },
+    {
+      "name": "Polling guide",
+      "id": "91870fae-e216-57bf-ae0f-d4738415f309",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        690,
+        60
+      ],
+      "parameters": {
+        "width": 1100,
+        "height": 600,
+        "color": 4,
+        "content": "## 03   Apify · $0.01 maximum per check\nFrom January 13, 2027 at 17:55 UTC, comments cost $0.50 per 1,000 rows. The $0.01 cap then covers 20 rows at list price. To retain 40 rows, change `maxTotalChargeUsd` in **Apify | Start** to 0.02.\nChoose the Apify credential on **Start**, **Poll** and **Fetch**. One Actor start per check. The first run with a new feed sets a baseline. Apify bills all returned rows, including top-level comments. Zero unseen rows costs $0. Only a successful run can reach Slack. Failed polling stops without starting another run."
+      }
+    },
+    {
+      "name": "Apify | Start",
+      "id": "1e9506c5-dee6-5a4c-b689-02244483313d",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/forge-data~youtube-comments-scraper/runs?maxTotalChargeUsd=0.01&timeout=300",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}"
+      }
+    },
+    {
+      "name": "Wait 10 seconds",
+      "id": "98372626-5c94-5592-81b8-35b1042168e8",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        360
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 10,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Apify | Poll",
+      "id": "71ab06cf-df5f-5186-8dcb-2788bc893373",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        360
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Validate run",
+      "id": "3e410a10-700f-5f5a-bc61-9c0435c7e6a8",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const run = $input.first().json.data;\nconst started = $('Apify | Start').first().json.data;\nif (!run || !run.id || run.id !== started.id) throw new Error('Invalid Apify poll response.');\nif (run.status === 'SUCCEEDED') {\n  if (!/^[a-zA-Z0-9_-]+$/.test(run.defaultDatasetId || '')) throw new Error('Missing output dataset.');\n} else {\n  if (!['READY','RUNNING','STARTING'].includes(run.status)) throw new Error('Apify stopped: ' + String(run.status));\n  if ($runIndex >= 35) throw new Error('Polling limit reached. Inspect run ' + run.id + ' before restarting.');\n}\nreturn [{json:{data:{id:run.id,status:run.status,defaultDatasetId:run.defaultDatasetId}}}];"
+      }
+    },
+    {
+      "name": "Run complete?",
+      "id": "a40a68a6-d6dd-5731-9707-55a0e4753623",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3f018af-9439-5958-a3fb-bb5c40f68028",
+              "leftValue": "={{ $json.data.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "SUCCEEDED"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Alerts guide",
+      "id": "1cb1dc77-89bd-5fbb-8422-3da86d74101d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1830,
+        0
+      ],
+      "parameters": {
+        "width": 930,
+        "height": 550,
+        "color": 3,
+        "content": "## 04   One reply digest · Slack\n**Fetch** uses Apify. **Send one digest** uses a separate Slack bot credential. Only unseen replies on watched threads qualify. A quiet run sends nothing. Up to five plain-text previews plus links to the remaining matches. No Google Sheet or webhook URL needed. Delivery errors stop the workflow. Retry the saved failed execution after checking Slack."
+      }
+    },
+    {
+      "name": "Apify | Fetch",
+      "id": "2eb9e70d-0f94-5f59-8a36-cc130616ea38",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1870,
+        255
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?format=json&clean=true&limit=41&fields=commentId,videoId,isNewReply,isReply,text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Preview digest",
+      "id": "f1fcee6c-2be0-5cff-a230-722dfc9b4bf9",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        -190
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function buildDigest(input, ctx, delivered) {\n  const rows=input.flatMap(item=>Array.isArray(item.json)?item.json:[item.json]);\n  if (rows.length>40) throw new Error('Unexpected dataset size. Check the one-video limit.');\n  const seen=new Set(delivered);\n  const replies=[];\n  for (const r of rows) {\n    if (!r || r.isNewReply!==true || r.isReply!==true) continue;\n    const id=r.commentId;\n    if (typeof id!=='string' || !/^[a-zA-Z0-9_.-]{1,150}$/.test(id)) throw new Error('Missing or invalid reply ID.');\n    if (r.videoId && r.videoId!==ctx.videoId) throw new Error('Reply belongs to another video.');\n    if (seen.has(id)) continue;\n    seen.add(id);\n    const text=String(r.text||'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim();\n    const chars=Array.from(text);\n    const snippet=chars.length>160?chars.slice(0,159).join('')+'…':text;\n    const url='https://www.youtube.com/watch?v='+ctx.videoId+'&lc='+id;\n    replies.push({id, snippet, url});\n  }\n  if (!replies.length) return [];\n  const n=replies.length;\n  const title=n+' new YouTube '+(n===1?'reply':'replies');\n  const blocks=[{type:'header',text:{type:'plain_text',text:title,emoji:false}}];\n  for (const [i,r] of replies.slice(0,5).entries()) {\n    blocks.push({type:'section',text:{type:'plain_text',text:r.snippet||'(No text)',emoji:false}});\n    blocks.push({type:'context',elements:[{type:'mrkdwn',text:'<'+r.url+'|Open reply '+(i+1)+'>',verbatim:true}]});\n  }\n  for (let i=5;i<n;i+=5) {\n    const text=replies.slice(i,i+5).map((r,j)=>'<'+r.url+'|Reply '+(i+j+1)+'>').join('   ·   ');\n    blocks.push({type:'context',elements:[{type:'mrkdwn',text,verbatim:true}]});\n  }\n  const slack={channel:ctx.channel, text:title+' on video '+ctx.videoId+'. Open the first reply at '+replies[0].url,\n    blocks, unfurl_links:false,unfurl_media:false};\n  return [{json:{slack,feed:ctx.feedName,ids:replies.map(r=>r.id)}}];\n}\n\nconst ctx={channel:'PREVIEW_ONLY',videoId:'samplevid01',feedName:'fixture'};\nconst rows=[\n  {commentId:'parent1',isReply:false,isNewReply:false,text:'Does this work?',likeCount:400},\n  {commentId:'parent1.old',isReply:true,isNewReply:false,text:'An older reply'},\n  {commentId:'parent1.r1',isReply:true,isNewReply:true,text:'The update fixed the missing captions.'},\n  {commentId:'parent1.r1',isReply:true,isNewReply:true,text:'Duplicate from the same run'},\n  {commentId:'parent2.r2',isReply:true,isNewReply:true,text:'Can you share your camera settings?'}\n];\nconst result=buildDigest([{json:rows}],ctx,[]);\nif (result.length!==1 || result[0].json.ids.length!==2) throw new Error('Fixture failed.');\nreturn [{json:{previewOnly:true, inputRows:rows.length,matchingReplies:2,slackRequests:0,preview:result[0].json.slack}}];"
+      }
+    },
+    {
+      "name": "Select new replies",
+      "id": "01fc4e6c-f4c0-5443-bb5e-dd8225134bd5",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        255
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function buildDigest(input, ctx, delivered) {\n  const rows=input.flatMap(item=>Array.isArray(item.json)?item.json:[item.json]);\n  if (rows.length>40) throw new Error('Unexpected dataset size. Check the one-video limit.');\n  const seen=new Set(delivered);\n  const replies=[];\n  for (const r of rows) {\n    if (!r || r.isNewReply!==true || r.isReply!==true) continue;\n    const id=r.commentId;\n    if (typeof id!=='string' || !/^[a-zA-Z0-9_.-]{1,150}$/.test(id)) throw new Error('Missing or invalid reply ID.');\n    if (r.videoId && r.videoId!==ctx.videoId) throw new Error('Reply belongs to another video.');\n    if (seen.has(id)) continue;\n    seen.add(id);\n    const text=String(r.text||'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/\\s+/g,' ').trim();\n    const chars=Array.from(text);\n    const snippet=chars.length>160?chars.slice(0,159).join('')+'…':text;\n    const url='https://www.youtube.com/watch?v='+ctx.videoId+'&lc='+id;\n    replies.push({id, snippet, url});\n  }\n  if (!replies.length) return [];\n  const n=replies.length;\n  const title=n+' new YouTube '+(n===1?'reply':'replies');\n  const blocks=[{type:'header',text:{type:'plain_text',text:title,emoji:false}}];\n  for (const [i,r] of replies.slice(0,5).entries()) {\n    blocks.push({type:'section',text:{type:'plain_text',text:r.snippet||'(No text)',emoji:false}});\n    blocks.push({type:'context',elements:[{type:'mrkdwn',text:'<'+r.url+'|Open reply '+(i+1)+'>',verbatim:true}]});\n  }\n  for (let i=5;i<n;i+=5) {\n    const text=replies.slice(i,i+5).map((r,j)=>'<'+r.url+'|Reply '+(i+j+1)+'>').join('   ·   ');\n    blocks.push({type:'context',elements:[{type:'mrkdwn',text,verbatim:true}]});\n  }\n  const slack={channel:ctx.channel, text:title+' on video '+ctx.videoId+'. Open the first reply at '+replies[0].url,\n    blocks, unfurl_links:false,unfurl_media:false};\n  return [{json:{slack,feed:ctx.feedName,ids:replies.map(r=>r.id)}}];\n}\n\nconst ctx = $('Prepare one video').first().json;\nconst state=$getWorkflowStaticData('global');\nconst recent = state.feed===ctx.feedName && Array.isArray(state.sent)?state.sent:[];\nreturn buildDigest($input.all(), ctx, recent);"
+      }
+    },
+    {
+      "name": "Send one digest",
+      "id": "fc3b8557-2466-52cb-9588-3c0b57fdb724",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2300,
+        255
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.slack) }}"
+      }
+    },
+    {
+      "name": "Confirm delivery",
+      "id": "c0217c3d-5bd3-5486-8810-67e209ec4531",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2510,
+        255
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ack=$input.first().json;\nif (ack.ok!==true || !ack.ts) throw new Error('Slack rejected delivery: '+String(ack.error||'missing timestamp'));\nconst sent=$('Select new replies').first().json;\nconst state=$getWorkflowStaticData('global');\nconst recent=state.feed===sent.feed && Array.isArray(state.sent)?state.sent:[];\nstate.feed=sent.feed;\nstate.sent=Array.from(new Set([...recent,...sent.ids])).slice(-500);\nreturn [{json:{replyCount:sent.ids.length,slackTimestamp:ack.ts,delivered:true}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual preview": {
+      "main": [
+        [
+          {
+            "node": "Preview digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hourly check": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare one video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare one video": {
+      "main": [
+        [
+          {
+            "node": "Apify | Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify | Start": {
+      "main": [
+        [
+          {
+            "node": "Wait 10 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10 seconds": {
+      "main": [
+        [
+          {
+            "node": "Apify | Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify | Poll": {
+      "main": [
+        [
+          {
+            "node": "Validate run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate run": {
+      "main": [
+        [
+          {
+            "node": "Run complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run complete?": {
+      "main": [
+        [
+          {
+            "node": "Apify | Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify | Fetch": {
+      "main": [
+        [
+          {
+            "node": "Select new replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select new replies": {
+      "main": [
+        [
+          {
+            "node": "Send one digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send one digest": {
+      "main": [
+        [
+          {
+            "node": "Confirm delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 900
+  },
+  "pinData": {}
+}
