@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Catégories</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Catégories</strong> 17<br>
   <a href="#catalog">Parcourir par tâche</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Rechercher dans le catalogue</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG et recherche documentaire](#topic-knowledge-search) | 41 |
 | [Messagerie électronique](#topic-email) | 25 |
 | [Chatbots et messagerie](#topic-messaging) | 31 |
-| [Marketing, réseaux sociaux et SEO](#topic-marketing) | 65 |
+| [Marketing, réseaux sociaux et SEO](#topic-marketing) | 66 |
 | [Images, audio et vidéo](#topic-media) | 73 |
 | [Ventes et CRM](#topic-sales-crm) | 85 |
 | [Commerce en ligne et stocks](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Marketing, réseaux sociaux et SEO (65)
+### Marketing, réseaux sociaux et SEO (66)
 
 | Workflow | Intégrations | Déclencheur | Nœuds |
 |---|---|---|---|
@@ -331,6 +331,7 @@
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](../workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Google Sheets · Notion · Apify | Manuel | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](../workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Slack · Apify | Manuel, Planifié | 7 |
 | [Send new posts from subreddits to Slack every hour without Reddit RSS](../workflows/marketing/send-new-posts-from-subreddits-to-slack-every-hour-without-reddit-rss.json) | Slack · Apify · RSS | Planifié | 6 |
+| [Send new YouTube replies to Slack](../workflows/marketing/send-new-youtube-replies-to-slack.json) · [Notes](../workflows/marketing/send-new-youtube-replies-to-slack.md) · [License](../workflows/marketing/send-new-youtube-replies-to-slack.LICENSE) | Slack · YouTube | Manuel, Planifié | 14 |
 | [Set up an Instagram comment-to-DM automation for your next post (CommentKeyword)](../workflows/marketing/set-up-an-instagram-comment-to-dm-automation-for-your-next-post-commentkeyword.json) | HTTP | Manuel | 4 |
 | [Social Media Analysis and Automated Email Generation](../workflows/marketing/social-media-analysis-and-automated-email-generation.json)<br>Analyse les donnees des reseaux sociaux et genere des rapports email automatises. | Google Sheets · OpenAI | Événement | 13 |
 | [SocialPulse Lite - Reddit Trend Monitor](../workflows/marketing/socialpulse-lite-reddit-trend-monitor.json) | Google Sheets · OpenAI | Planifié | 6 |

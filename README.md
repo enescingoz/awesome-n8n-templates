@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -72,7 +72,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
-| [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
+| [Marketing, social media and SEO](#topic-marketing) | 66 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
@@ -300,7 +300,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media and SEO (65)
+### Marketing, social media and SEO (66)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -353,6 +353,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Takes Reddit thread links and saves every comment, replies included, as a Google Sheets row, plus one Notion page per thread with the post and its top comments. Uses the Apify Reddit Scraper Actor instead of the Reddit node. | Manual | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Runs every Monday, reads competitors' ads from the Google Ads Transparency Center through an Apify Actor (HTTP Request node, no community nodes), and posts ads running now, new and stopped ads per competitor to Slack. | Manual, Schedule | 7 |
 | [Send new posts from subreddits to Slack every hour without Reddit RSS](workflows/marketing/send-new-posts-from-subreddits-to-slack-every-hour-without-reddit-rss.json) | Posts every new thread from your subreddits to Slack each hour and skips posts it already sent. Replaces a Reddit RSS feed with the Reddit Scraper Actor on Apify, so it needs no Reddit API app. | Schedule | 6 |
+| [Send new YouTube replies to Slack](workflows/marketing/send-new-youtube-replies-to-slack.json) · [Notes](workflows/marketing/send-new-youtube-replies-to-slack.md) · [License](workflows/marketing/send-new-youtube-replies-to-slack.LICENSE) | Hourly checks of one public YouTube video send a Slack digest of new replies, without repeated messages. Includes an offline manual preview. Requires paid Apify usage and no community nodes. | Manual, Schedule | 14 |
 | [Set up an Instagram comment-to-DM automation for your next post (CommentKeyword)](workflows/marketing/set-up-an-instagram-comment-to-dm-automation-for-your-next-post-commentkeyword.json) | Creates a comment-to-DM automation through CommentKeyword's REST API: people who comment your keyword on your next Instagram post or reel get your DM and an optional public reply. | Manual | 4 |
 | [Social Media Analysis and Automated Email Generation](workflows/marketing/social-media-analysis-and-automated-email-generation.json) | Analyzes social media data and generates automated email reports. | Event | 13 |
 | [SocialPulse Lite - Reddit Trend Monitor](workflows/marketing/socialpulse-lite-reddit-trend-monitor.json) | Monitors Reddit subreddits for trending topics and analyzes them with OpenAI. Saves insights to Google Sheets for tracking emerging trends. | Schedule | 6 |

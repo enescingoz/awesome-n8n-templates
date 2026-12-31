@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG ve bilgi arama](#topic-knowledge-search) | 41 |
 | [E-posta otomasyonu](#topic-email) | 25 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
-| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
+| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 66 |
 | [Görsel, ses ve video](#topic-media) | 73 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Pazarlama, sosyal medya ve SEO (65)
+### Pazarlama, sosyal medya ve SEO (66)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -331,6 +331,7 @@
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](../workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Google Sheets · Notion · Apify | Elle | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](../workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Slack · Apify | Elle, Zamanlama | 7 |
 | [Send new posts from subreddits to Slack every hour without Reddit RSS](../workflows/marketing/send-new-posts-from-subreddits-to-slack-every-hour-without-reddit-rss.json) | Slack · Apify · RSS | Zamanlama | 6 |
+| [Send new YouTube replies to Slack](../workflows/marketing/send-new-youtube-replies-to-slack.json) · [Notes](../workflows/marketing/send-new-youtube-replies-to-slack.md) · [License](../workflows/marketing/send-new-youtube-replies-to-slack.LICENSE) | Slack · YouTube | Elle, Zamanlama | 14 |
 | [Set up an Instagram comment-to-DM automation for your next post (CommentKeyword)](../workflows/marketing/set-up-an-instagram-comment-to-dm-automation-for-your-next-post-commentkeyword.json) | HTTP | Elle | 4 |
 | [Social Media Analysis and Automated Email Generation](../workflows/marketing/social-media-analysis-and-automated-email-generation.json)<br>Sosyal medya verilerini analiz eder ve otomatik e-posta raporları oluşturur. | Google Sheets · OpenAI | Olay | 13 |
 | [SocialPulse Lite - Reddit Trend Monitor](../workflows/marketing/socialpulse-lite-reddit-trend-monitor.json) | Google Sheets · OpenAI | Zamanlama | 6 |

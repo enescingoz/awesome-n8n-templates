@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG 与知识检索](#topic-knowledge-search) | 41 |
 | [邮件自动化](#topic-email) | 25 |
 | [聊天机器人与消息](#topic-messaging) | 31 |
-| [营销、社交媒体与 SEO](#topic-marketing) | 65 |
+| [营销、社交媒体与 SEO](#topic-marketing) | 66 |
 | [图像、音频与视频](#topic-media) | 73 |
 | [销售与 CRM](#topic-sales-crm) | 85 |
 | [电商与库存](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 营销、社交媒体与 SEO (65)
+### 营销、社交媒体与 SEO (66)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -331,6 +331,7 @@
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](../workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Google Sheets · Notion · Apify | 手动 | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](../workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Slack · Apify | 手动, 定时 | 7 |
 | [Send new posts from subreddits to Slack every hour without Reddit RSS](../workflows/marketing/send-new-posts-from-subreddits-to-slack-every-hour-without-reddit-rss.json) | Slack · Apify · RSS | 定时 | 6 |
+| [Send new YouTube replies to Slack](../workflows/marketing/send-new-youtube-replies-to-slack.json) · [Notes](../workflows/marketing/send-new-youtube-replies-to-slack.md) · [License](../workflows/marketing/send-new-youtube-replies-to-slack.LICENSE) | Slack · YouTube | 手动, 定时 | 14 |
 | [Set up an Instagram comment-to-DM automation for your next post (CommentKeyword)](../workflows/marketing/set-up-an-instagram-comment-to-dm-automation-for-your-next-post-commentkeyword.json) | HTTP | 手动 | 4 |
 | [Social Media Analysis and Automated Email Generation](../workflows/marketing/social-media-analysis-and-automated-email-generation.json)<br>分析社交媒体数据并生成自动邮件报告。 | Google Sheets · OpenAI | 事件 | 13 |
 | [SocialPulse Lite - Reddit Trend Monitor](../workflows/marketing/socialpulse-lite-reddit-trend-monitor.json) | Google Sheets · OpenAI | 定时 | 6 |
