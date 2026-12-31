@@ -1,0 +1,194 @@
+{
+  "name": "Parallel AI Agent MicroVM Sandbox Swarm with ChronoVM",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cvm-trigger-1",
+      "name": "Manual / Webhook Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = [\n  { worker: 'market-research', cmd: 'python3 -c \"import platform, os; print(\\'worker=market-research cpus=\\', os.cpu_count(), platform.release())\"' },\n  { worker: 'pricing-audit', cmd: 'python3 -c \"import platform, os; print(\\'worker=pricing-audit cpus=\\', os.cpu_count(), platform.release())\"' },\n  { worker: 'browser-scrape', cmd: 'python3 -c \"import platform, os; print(\\'worker=browser-scrape cpus=\\', os.cpu_count(), platform.release())\"' },\n  { worker: 'eval-verify', cmd: 'python3 -c \"import platform, os; print(\\'worker=eval-verify cpus=\\', os.cpu_count(), platform.release())\"' }\n];\nreturn tasks.map(t => ({ json: t }));"
+      },
+      "id": "cvm-fanout-2",
+      "name": "Fan Out 4 Swarm Tracks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chronovm.com/edge/v1/sandboxes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.CHRONOVM_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"template\":\"coding-agent\"}"
+      },
+      "id": "cvm-create-3",
+      "name": "ChronoVM Create MicroVM (12.8 ms TTI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chronovm.com/edge/v1/sandboxes/{{$json.vm_id}}/exec",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.CHRONOVM_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ cmd: $('Fan Out 4 Swarm Tracks').item.json.cmd }) }}"
+      },
+      "id": "cvm-exec-4",
+      "name": "ChronoVM Exec in Isolated Linux 6.12 KVM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chronovm.com/edge/v1/sandboxes/{{$('ChronoVM Create MicroVM (12.8 ms TTI)').item.json.vm_id}}/sleep",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.CHRONOVM_API_KEY}}"
+            }
+          ]
+        }
+      },
+      "id": "cvm-sleep-5",
+      "name": "ChronoVM Freeze at $0.00/hr (HITL Wait)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://chronovm.com/edge/v1/sandboxes/{{$('ChronoVM Create MicroVM (12.8 ms TTI)').item.json.vm_id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.CHRONOVM_API_KEY}}"
+            }
+          ]
+        }
+      },
+      "id": "cvm-cleanup-6",
+      "name": "ChronoVM Reclaim MicroVM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual / Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fan Out 4 Swarm Tracks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fan Out 4 Swarm Tracks": {
+      "main": [
+        [
+          {
+            "node": "ChronoVM Create MicroVM (12.8 ms TTI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChronoVM Create MicroVM (12.8 ms TTI)": {
+      "main": [
+        [
+          {
+            "node": "ChronoVM Exec in Isolated Linux 6.12 KVM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChronoVM Exec in Isolated Linux 6.12 KVM": {
+      "main": [
+        [
+          {
+            "node": "ChronoVM Freeze at $0.00/hr (HITL Wait)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChronoVM Freeze at $0.00/hr (HITL Wait)": {
+      "main": [
+        [
+          {
+            "node": "ChronoVM Reclaim MicroVM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "chronovm_version": "0.4.4",
+    "mcp_endpoint": "https://chronovm.com/mcp",
+    "openapi_spec": "https://chronovm.com/openapi.json",
+    "public_proof": "https://github.com/apenugon/chronovm/actions/runs/52901973839"
+  }
+}
