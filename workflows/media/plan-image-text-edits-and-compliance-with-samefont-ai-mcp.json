@@ -1,0 +1,81 @@
+{
+  "name": "Plan Image Text Edits and Compliance Checks with SameFont AI MCP",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "chat-trigger-1",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You plan browser image text edits using SameFont AI Remote MCP tools. Always call check_edit_compliance first to block prohibited official documents (passports, IDs, bank statements, diplomas, receipts) and suggest local privacy redaction when only masking is needed. For allowed edits, call plan_image_text_edit and estimate_edit_credits and return the recommended workflow URL, selection strategy, export format, and credit count."
+        }
+      },
+      "id": "ai-agent-1",
+      "name": "Image Text Edit Planner Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://samefontai.com/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "none",
+        "include": "all"
+      },
+      "id": "mcp-client-1",
+      "name": "SameFont AI MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Image Text Edit Planner Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SameFont AI MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Image Text Edit Planner Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

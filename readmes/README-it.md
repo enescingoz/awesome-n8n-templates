@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [Posta elettronica](#topic-email) | 25 |
 | [Chatbot e messaggi](#topic-messaging) | 31 |
 | [Marketing, social media e SEO](#topic-marketing) | 65 |
-| [Immagini, audio e video](#topic-media) | 73 |
+| [Immagini, audio e video](#topic-media) | 74 |
 | [Vendite e CRM](#topic-sales-crm) | 85 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
 | [Moduli e documenti](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### Immagini, audio e video (73)
+### Immagini, audio e video (74)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -410,6 +410,7 @@
 | [Obsidian Notes Read Aloud](../workflows/media/obsidian-notes-read-aloud.json)<br>Converte le note di Obsidian in formato audio come feed podcast. | Google Sheets · OpenAI | Webhook | 15 |
 | [OpenAI examples ChatGPT, DALLE-2, Whisper-1 – 5-in-1](../workflows/media/openai-examples-chatgpt-dalle-2-whisper-1-5-in-1.json) | OpenAI | Manuale | 17 |
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](../workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | HTTP · Code | Webhook | 7 |
+| [Plan Image Text Edits and Compliance Checks with SameFont AI MCP](../workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.json) · [Notes](../workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.md) | AI Agent | Chat | 3 |
 | [Post New YouTube Videos to X](../workflows/media/post-new-youtube-videos-to-x.json)<br>Pubblica automaticamente nuovi video YouTube su X (ex Twitter). | OpenAI · YouTube | Pianificato | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | Evento | 3 |
 | [Prompt-based Object Detection with Gemini 2.0](../workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Gemini | Manuale | 7 |

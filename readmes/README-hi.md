@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [ईमेल ऑटोमेशन](#topic-email) | 25 |
 | [चैटबॉट और संदेश](#topic-messaging) | 31 |
 | [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
-| [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
+| [चित्र, ऑडियो और वीडियो](#topic-media) | 74 |
 | [बिक्री और CRM](#topic-sales-crm) | 85 |
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### चित्र, ऑडियो और वीडियो (73)
+### चित्र, ऑडियो और वीडियो (74)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -410,6 +410,7 @@
 | [Obsidian Notes Read Aloud](../workflows/media/obsidian-notes-read-aloud.json)<br>Obsidian notes ko audio/podcast feed mein convert. | Google Sheets · OpenAI | Webhook | 15 |
 | [OpenAI examples ChatGPT, DALLE-2, Whisper-1 – 5-in-1](../workflows/media/openai-examples-chatgpt-dalle-2-whisper-1-5-in-1.json) | OpenAI | मैन्युअल | 17 |
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](../workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | HTTP · Code | Webhook | 7 |
+| [Plan Image Text Edits and Compliance Checks with SameFont AI MCP](../workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.json) · [Notes](../workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.md) | AI Agent | चैट | 3 |
 | [Post New YouTube Videos to X](../workflows/media/post-new-youtube-videos-to-x.json)<br>Naye YouTube videos auto X par post karta hai. | OpenAI · YouTube | समयबद्ध | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | इवेंट | 3 |
 | [Prompt-based Object Detection with Gemini 2.0](../workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Gemini | मैन्युअल | 7 |

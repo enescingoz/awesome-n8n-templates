@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -73,7 +73,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
-| [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
+| [Images, audio and video](#topic-media) | 74 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
@@ -378,7 +378,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-media"></a>
 
-### Images, audio and video (73)
+### Images, audio and video (74)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -432,6 +432,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Obsidian Notes Read Aloud](workflows/media/obsidian-notes-read-aloud.json) | Converts Obsidian notes into audio format as a podcast feed. | Webhook | 15 |
 | [OpenAI examples ChatGPT, DALLE-2, Whisper-1 – 5-in-1](workflows/media/openai-examples-chatgpt-dalle-2-whisper-1-5-in-1.json) | Explore text, speech and image features in a single OpenAI workflow. | Manual | 17 |
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | Webhook gets a card id and language; finds where the ISS is (wheretheiss.at), reverse-geocodes the spot below (Nominatim, ocean names from code), and an OpenAI-compatible LLM writes a short postcard in that language with a template fallback; the site stores it with a NASA GIBS satellite image. | Webhook | 7 |
+| [Plan Image Text Edits and Compliance Checks with SameFont AI MCP](workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.json) · [Notes](workflows/media/plan-image-text-edits-and-compliance-with-samefont-ai-mcp.md) | Chat with an n8n AI agent backed by the official MCP Client Tool node and SameFont AI's zero-auth read-only Remote MCP server to screen prohibited official document edits, choose the matching browser workflow for posters, screenshots, JPGs, or local privacy redaction, and estimate credits. | Chat | 3 |
 | [Post New YouTube Videos to X](workflows/media/post-new-youtube-videos-to-x.json) | Automatically posts new YouTube videos to X (formerly Twitter). | Schedule | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | Checks a public podcast feed for new episodes and prepares a transcript handoff with the episode title, show metadata, and a link to select the episode. | Event | 3 |
 | [Prompt-based Object Detection with Gemini 2.0](workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Locate objects in images using prompts and Gemini. | Manual | 7 |
