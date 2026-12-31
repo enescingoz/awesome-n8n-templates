@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -65,7 +65,7 @@
 | [Araştırma ve analiz](#topic-research) | 51 |
 | [DevOps ve izleme](#topic-devops) | 37 |
 | [Verimlilik ve planlama](#topic-productivity) | 25 |
-| [Veri eşitleme ve depolama](#topic-data-sync) | 14 |
+| [Veri eşitleme ve depolama](#topic-data-sync) | 15 |
 | [İnsan kaynakları ve işe alım](#topic-recruiting) | 32 |
 | [Müşteri desteği](#topic-customer-support) | 20 |
 | [Güvenlik ve uyumluluk](#topic-security) | 29 |
@@ -821,7 +821,7 @@
 
 <a id="topic-data-sync"></a>
 
-### Veri eşitleme ve depolama (14)
+### Veri eşitleme ve depolama (15)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -837,6 +837,7 @@
 | [Prepare CSV files with GPT-4](../workflows/data-sync/prepare-csv-files-with-gpt-4.json) | OpenAI | Elle | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](../workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | HTTP · Code | Elle | 7 |
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Elle, Zamanlama | 12 |
+| [Review record conflicts before importing a CSV into your CRM](../workflows/data-sync/review-crm-import-conflicts.json) · [License](../workflows/data-sync/review-crm-import-conflicts.LICENSE) | Code | Elle | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Supabase'de vektör gömmeler ve meta veriler için ekleme, güncelleme ve sorgulama işlemleri. | Google Drive · OpenAI · Supabase | Sohbet | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
 

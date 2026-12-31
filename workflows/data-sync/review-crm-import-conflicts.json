@@ -1,0 +1,500 @@
+{
+  "name": "Review record conflicts before importing a CSV into your CRM",
+  "nodes": [
+    {
+      "id": "dc5199c5-35d3-5309-8b68-f14528cff707",
+      "name": "Start a private review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        80
+      ]
+    },
+    {
+      "id": "2725cdac-9613-5773-b40b-a0777cb48abf",
+      "name": "Paste CSV snapshots",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "name": "baseline",
+              "id": "a579b7ca-1aec-5fca-bddc-0da598067592",
+              "type": "string",
+              "value": "id,digest\nA,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nB,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nC,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nD,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nE,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nF,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            },
+            {
+              "name": "local",
+              "id": "056eeeb0-3e74-5448-af94-b539528c6f67",
+              "type": "string",
+              "value": "id,digest\nA,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nB,3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\nC,3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\nD,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nE,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            },
+            {
+              "name": "incoming",
+              "id": "9e91eb6b-748c-5894-a586-8ca3e8b3c8fa",
+              "type": "string",
+              "value": "id,digest\nA,3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\nB,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nC,2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6\nD,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nF,ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\nG,2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "0303e736-0aa4-5626-91b0-30b35cda2125",
+      "name": "Validate rows and keys",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Parse authorized CSV snapshots locally. No network or disk calls.\nconst input=$input.first().json;\nfunction fail(msg){throw Error(msg)}\nfunction readCSV(field,headers,cap,optional=false) {\n const text=input[field];\n if (typeof text!=='string') fail('Use a text value for '+field+'.');\n if (text.length>4000000) fail('Split '+field+' into files of at most 4 million characters.');\n if (!text.trim()&&optional) return [];\n const lines=text.replace(/^\\uFEFF/,'').split(/\\r\\n|\\n|\\r/);\n if (!lines[0].trim()) fail('Paste '+field+' including the header row.');\n const delim=[',',';','\\t'].filter(d=>lines[0].includes(d));\n if(delim.length!==1) fail('Use one consistent delimiter in '+field+'.');\n const sep=delim[0];\n function cells(line,row){\n  const values=[];let s='',quoted=false,closed=false;\n  for(let i=0;i<line.length;i++){\n   const ch=line[i];\n   if(quoted){\n    if(ch!=='\"')s+=ch;\n    else if(line[i+1]==='\"'){s+='\"';i++}\n    else {quoted=false;closed=true}\n   }else if(ch===sep){values.push(s.trim());s='';closed=false}\n   else if(ch==='\"'&&!s&&!closed)quoted=true;\n   else if(ch==='\"'||closed)fail('Check quoting in '+field+' on line '+row+'.');\n   else s+=ch;\n  }\n  if(quoted)fail('Use one record per line in '+field+' on line '+row+'.');\n  values.push(s.trim());return values;\n }\n const keys=cells(lines[0],1).map(s=>s.toLowerCase());\n if(keys.length!==headers.length||headers.some(k=>!keys.includes(k)))fail('Use these columns only in '+field+' — '+headers.join(', ')+'.');\n const records=[],seen=new Set();\n for(let i=1;i<lines.length;i++){\n  if(!lines[i].trim())continue;\n  if(records.length>=cap)fail('Split '+field+' into groups of at most '+cap+' data rows.');\n  const parts=cells(lines[i],i+1);\n  if(parts.length!==keys.length)fail('Check the number of columns in '+field+' on line '+(i+1)+'.');\n  const obj=Object.fromEntries(keys.map((k,j)=>[k,parts[j]]));\n  for(const name of keys){\n   const v=obj[name],issue=field+' line '+(i+1)+' ('+name+').';\n   if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(v))fail('Use plain non-empty keys, numbers or codes in '+issue);\n   if(name==='digest'&&!/^[a-f0-9]{64}$/.test(v))fail('Use a lowercase SHA-256 digest in '+issue);\n   if(['units','pack','moq','cents','shipping','days','due'].includes(name)){\n    if(!/^(?:0|[1-9]\\d{0,6})$/.test(v)||Number(v)>999999||!Number(v)&&!['shipping','days','moq','due'].includes(name))fail('Use whole counts or cents up to 999999 in '+issue);\n    obj[name]=Number(v);\n   }\n   if(name==='currency'&&!/^(USD|EUR|GBP|CAD|AUD)$/.test(v))fail('Use one supported two-decimal currency in '+issue);\n  }\n  const key=JSON.stringify([obj.id||obj.sku,obj.vendor]);\n  if(seen.has(key))fail('Remove duplicate keys in '+field+' on line '+(i+1)+'.');\n  seen.add(key);\n  records.push(obj);\n }\n if(!records.length&&!optional)fail('Add at least one data row in '+field+'.');\n return records;\n}\ntry {\n const baseline=readCSV(\"baseline\",[\"id\", \"digest\"],2000);\n const local=readCSV(\"local\",[\"id\", \"digest\"],2000);\n const incoming=readCSV(\"incoming\",[\"id\", \"digest\"],2000);\n return [{json:{ok:true,baseline,local,incoming}}];\n}catch(e){return [{json:{ok:false,fix:e.message}}]}"
+      },
+      "position": [
+        560,
+        80
+      ]
+    },
+    {
+      "id": "1266a22d-aa1d-596c-831a-abf308e2fef6",
+      "name": "Are inputs valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e0b00a0-d57c-5e8e-891c-61dd7a3b0c16",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        820,
+        80
+      ]
+    },
+    {
+      "id": "f86368b4-b1d7-564e-a4c9-410682e744d1",
+      "name": "Show how to fix input",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ $json.fix }}"
+      },
+      "position": [
+        1110,
+        424
+      ]
+    },
+    {
+      "id": "4ad3ffe9-563f-5734-9684-7f9af5c0e13e",
+      "name": "Compare three record states",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const {baseline,local,incoming}=$input.first().json;\nconst [a,b,c]=[baseline,local,incoming].map(arr=>new Map(arr.map(r=>[r.id,r.digest])));\nconst rows=[],summary={insert:0,update:0,conflict:0,missing:0,keep:0,equal:0};\nfor(const id of new Set([...a.keys(),...b.keys(),...c.keys()])){\n const x=a.get(id),y=b.get(id),z=c.get(id);\n const task=!z?'missing':!y?(x?'conflict':'insert'):y===z?'equal':x===y?'update':x===z?'keep':'conflict';\n const next={missing:'Check extract coverage before any removal',conflict:'Review both sources and ownership',insert:'Review new record',update:'Review incoming revision',keep:'Keep local revision',equal:'Skip unchanged record'}[task];\n summary[task]++;rows.push({id,task,baseline:x?'seen':'absent',local:y?'seen':'absent',incoming:z?'seen':'absent',next});\n}\nreturn [{json:{decision:summary.conflict+summary.missing?'review':'plan',rows,summary}}];\n"
+      },
+      "position": [
+        1130,
+        64
+      ]
+    },
+    {
+      "id": "b5784329-bb17-5346-8803-e9d2961d7ff4",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "selectedOtherFields",
+        "options": {},
+        "fieldsToInclude": "decision"
+      },
+      "position": [
+        1460,
+        64
+      ]
+    },
+    {
+      "id": "e194ad4d-39af-5360-93b6-a4fb9cf5cdba",
+      "name": "Select shareable columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "decision",
+              "id": "b83ab8ad-010a-50b1-bc33-7e0b93c28f81",
+              "type": "string",
+              "value": "={{ String($json.decision) }}"
+            },
+            {
+              "name": "id",
+              "id": "8b2255d4-a12b-5093-9ad4-92026e8241ef",
+              "type": "string",
+              "value": "={{ String($json.rows.id) }}"
+            },
+            {
+              "name": "task",
+              "id": "7ff9a534-bc01-523f-afa2-fb3439a0a003",
+              "type": "string",
+              "value": "={{ String($json.rows.task) }}"
+            },
+            {
+              "name": "baseline",
+              "id": "602213ac-1109-5e9c-b6f4-9a66b00f6a24",
+              "type": "string",
+              "value": "={{ String($json.rows.baseline) }}"
+            },
+            {
+              "name": "local",
+              "id": "f1edb5d3-97d3-5cbe-9882-21526b402e8c",
+              "type": "string",
+              "value": "={{ String($json.rows.local) }}"
+            },
+            {
+              "name": "incoming",
+              "id": "1e81462e-8072-5b42-8668-b92f5bfb336d",
+              "type": "string",
+              "value": "={{ String($json.rows.incoming) }}"
+            },
+            {
+              "name": "next",
+              "id": "d4ee39d8-7167-55d6-aa47-954acd331408",
+              "type": "string",
+              "value": "={{ String($json.rows.next) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1730,
+        64
+      ]
+    },
+    {
+      "id": "8d867491-fdd1-5e38-8c8f-a14e65483ef7",
+      "name": "Download decisions",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "conflicts-decisions.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        2000,
+        64
+      ]
+    },
+    {
+      "id": "cb02265b-85b7-50f1-beec-026f5a8332ac",
+      "name": "Remove identifiers",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "decision",
+              "id": "b83ab8ad-010a-50b1-bc33-7e0b93c28f81",
+              "type": "string",
+              "value": "={{ String($json.decision) }}"
+            },
+            {
+              "name": "insert",
+              "id": "8d1e22a8-6768-5a13-b2b3-26b7ec57a355",
+              "type": "string",
+              "value": "={{ String($json.summary.insert) }}"
+            },
+            {
+              "name": "update",
+              "id": "75452f09-438a-546b-9b98-f9cd360bd2ff",
+              "type": "string",
+              "value": "={{ String($json.summary.update) }}"
+            },
+            {
+              "name": "conflict",
+              "id": "afe5e6fb-aaa3-5307-8436-fce11f86d9d6",
+              "type": "string",
+              "value": "={{ String($json.summary.conflict) }}"
+            },
+            {
+              "name": "missing",
+              "id": "b57521f8-9e4f-5dde-bbf5-53cc0db57036",
+              "type": "string",
+              "value": "={{ String($json.summary.missing) }}"
+            },
+            {
+              "name": "keep",
+              "id": "99de15dc-9267-52a9-8331-dba5b20b1bd8",
+              "type": "string",
+              "value": "={{ String($json.summary.keep) }}"
+            },
+            {
+              "name": "equal",
+              "id": "b1280c72-d3ba-57d6-a434-e972456615b2",
+              "type": "string",
+              "value": "={{ String($json.summary.equal) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1460,
+        540
+      ]
+    },
+    {
+      "id": "60cc32f9-d1ed-5a6d-ac89-a3a32ab680c7",
+      "name": "Download totals",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "conflicts-totals.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1740,
+        540
+      ]
+    },
+    {
+      "id": "462def76-6396-5eea-8995-ee79efba4640",
+      "name": "How it works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -770,
+        -340
+      ],
+      "parameters": {
+        "color": 1,
+        "width": 660,
+        "height": 1300,
+        "content": "### How it works\nCompare the last approved import with a fresh local export and a proposed import. Identify competing edits and protect local work. No records are written or deleted.\n\n### Setup\n1. Run the synthetic sample manually. No account connection is needed. Open **Download decisions** and **Download totals**. Expect A for update, B kept, C and F in conflict, D unchanged, E missing and G new. An incoming record that was locally removed requires review. The counts omit record identifiers.\n2. Save your own private copy. In **Paste CSV snapshots** replace every sample with an authorized snapshot including headers. baseline is the shared record state at the last accepted import. local is the current destination. incoming is the proposed source snapshot. Each file needs unique stable IDs and lowercase SHA-256 digests of the same normalized fields in the same order. Exclude timestamps that change on export.\n3. Run again and save both CSV files before leaving. Keep all identifiers private. Check the execution storage settings on your own instance.\n\n### Customization\nCheck conflicts at the source. Refresh the baseline only after an approved successful import. Treat absence as a coverage question even for a full export.\n\nTested with n8n 2.49.7."
+      }
+    },
+    {
+      "id": "c3f881a2-d994-577f-aed0-259a55b13da8",
+      "name": "Prepare the inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -70,
+        -275
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 550,
+        "height": 625,
+        "content": "### Prepare the inputs\nUse 1 to 2,000 rows per field. Comma, semicolon or tab. One record per line. Keep IDs as text. Use alphanumeric codes starting with a letter or digit. Dots, hyphens, colons and underscores can follow."
+      }
+    },
+    {
+      "id": "6b9718fc-e348-5326-9932-c96e1794dd4d",
+      "name": "Stop early",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        495,
+        -275
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 525,
+        "height": 625,
+        "content": "### Stop early\nEmpty input, duplicate keys, invalid values and wrong headers go to a clear error. No files are created on this branch."
+      }
+    },
+    {
+      "id": "5fd59398-aaa8-5acc-b085-a89b0acb1aab",
+      "name": "Read the decision",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -275
+      ],
+      "parameters": {
+        "color": 6,
+        "width": 330,
+        "height": 625,
+        "content": "### Read the decision\nCheck each flag before changing source records. Absence alone never proves removal."
+      }
+    },
+    {
+      "id": "88374dc7-8957-54f0-955c-938961f35fba",
+      "name": "Private detail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1395,
+        -275
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 835,
+        "height": 625,
+        "content": "### Private detail\nDownload this CSV for line-by-line review. Import text columns as text to preserve leading zeroes. Keep the report inside the authorized team."
+      }
+    },
+    {
+      "id": "2f056730-c11b-5f39-8373-86707db1a826",
+      "name": "Summary",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1395,
+        380
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 835,
+        "height": 480,
+        "content": "### Summary\nCounts exclude all IDs. Reconcile them with the decision file before sharing."
+      }
+    }
+  ],
+  "connections": {
+    "Start a private review": {
+      "main": [
+        [
+          {
+            "node": "Paste CSV snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste CSV snapshots": {
+      "main": [
+        [
+          {
+            "node": "Validate rows and keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate rows and keys": {
+      "main": [
+        [
+          {
+            "node": "Are inputs valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select shareable columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select shareable columns": {
+      "main": [
+        [
+          {
+            "node": "Download decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove identifiers": {
+      "main": [
+        [
+          {
+            "node": "Download totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Are inputs valid?": {
+      "main": [
+        [
+          {
+            "node": "Compare three record states",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show how to fix input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare three record states": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remove identifiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "active": false
+}

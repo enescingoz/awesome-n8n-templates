@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -65,7 +65,7 @@
 | [Riset dan analisis](#topic-research) | 51 |
 | [DevOps dan pemantauan](#topic-devops) | 37 |
 | [Produktivitas dan penjadwalan](#topic-productivity) | 25 |
-| [Sinkronisasi dan penyimpanan](#topic-data-sync) | 14 |
+| [Sinkronisasi dan penyimpanan](#topic-data-sync) | 15 |
 | [SDM dan rekrutmen](#topic-recruiting) | 32 |
 | [Dukungan pelanggan](#topic-customer-support) | 20 |
 | [Keamanan dan kepatuhan](#topic-security) | 29 |
@@ -821,7 +821,7 @@
 
 <a id="topic-data-sync"></a>
 
-### Sinkronisasi dan penyimpanan (14)
+### Sinkronisasi dan penyimpanan (15)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -837,6 +837,7 @@
 | [Prepare CSV files with GPT-4](../workflows/data-sync/prepare-csv-files-with-gpt-4.json) | OpenAI | Manual | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](../workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | HTTP · Code | Manual | 7 |
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Manual, Jadwal | 12 |
+| [Review record conflicts before importing a CSV into your CRM](../workflows/data-sync/review-crm-import-conflicts.json) · [License](../workflows/data-sync/review-crm-import-conflicts.LICENSE) | Code | Manual | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Mendemonstrasikan operasi insertion, upsertion, dan retrieval di Supabase untuk vector embedding dan metadata. | Google Drive · OpenAI · Supabase | Obrolan | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
 

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -81,7 +81,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
-| [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
+| [Data sync and storage](#topic-data-sync) | 15 | Validate rows, remove duplicates and move data between systems. |
 | [HR and recruiting](#topic-recruiting) | 32 | Track job postings, organize applications and support HR teams. |
 | [Customer support](#topic-customer-support) | 20 | Triage support requests, summarize feedback and escalate conversations. |
 | [Security and compliance](#topic-security) | 29 | Check domains, monitor advisories and redact sensitive data. |
@@ -843,7 +843,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-data-sync"></a>
 
-### Data sync and storage (14)
+### Data sync and storage (15)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -859,6 +859,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Prepare CSV files with GPT-4](workflows/data-sync/prepare-csv-files-with-gpt-4.json) | Prepare tabular data for CSV output with GPT. | Manual | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | Demonstrates a credential-free REST API sync with bounded retries, record normalization, schema validation, and sanitized failure output. | Manual | 7 |
 | [Restore approved Supabase row updates with HTTP Request](workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Restores a previously captured Supabase row update after human approval in Rewind, with revision/conflict checks. Requires Rewind and connector SQL; verify the actual row and keep inactive until tested. Author: Kanishq Sharma (FloatingPegasus). | Manual, Schedule | 12 |
+| [Review record conflicts before importing a CSV into your CRM](workflows/data-sync/review-crm-import-conflicts.json) · [License](workflows/data-sync/review-crm-import-conflicts.LICENSE) | Compare an approved snapshot with local and incoming CSV digests. Download a decision list and summary counts. No external API required. | Manual | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](workflows/data-sync/supabase-insertion-upsertion-retrieval.json) | This workflow demonstrates how to perform insertion, upsertion, and retrieval operations with Supabase, specifically for handling vector embeddings and associated metadata. | Chat | 16 |
 | [Validated Webhook Capture to Google Sheets](workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Captures form or webhook submissions, normalises and validates them before writing, and routes rejects to a separate sheet so bad payloads are visible instead of silently lost. | Webhook | 7 |
 
