@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -75,7 +75,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
-| [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
+| [Ecommerce and inventory](#topic-ecommerce) | 23 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
@@ -562,11 +562,12 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-ecommerce"></a>
 
-### Ecommerce and inventory (22)
+### Ecommerce and inventory (23)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](workflows/ecommerce/ai-powered-woocommerce-support-agent.json) | Creates an AI-powered support agent for WooCommerce stores. | Webhook, Chat, Subworkflow | 31 |
+| [Compare supplier price lists by SKU](workflows/ecommerce/compare-supplier-price-lists-by-sku.json) · [Notes](workflows/ecommerce/compare-supplier-price-lists-by-sku.md) | Compare two product snapshots, rank price changes by percentage and list new or missing SKUs. Requires a paid Apify Actor with a $0.02 run limit. | Manual | 6 |
 | [Download product files into ZIP folders by SKU with Apify](workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Save product images and PDF manuals by SKU and return every ZIP part as a binary item. Requires a metered Apify Actor with a $0.01 sample cap. | Manual | 9 |
 | [Electric Peace order an Art QR code](workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | Starts from a manual trigger, sets the buyer email, target URL and art prompt, sends the order to the Electric Peace ordering API (no API key), and returns the order id, Stripe Checkout link, status URL and amount. The finished digital file is emailed after payment. | Manual | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json) | Enhances property inventory surveys with image recognition and AI agents for automated data enrichment. | Manual, Subworkflow | 19 |

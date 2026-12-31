@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [マーケティング・SNS・SEO](#topic-marketing) | 65 |
 | [画像・音声・動画](#topic-media) | 73 |
 | [営業と CRM](#topic-sales-crm) | 85 |
-| [EC と在庫管理](#topic-ecommerce) | 22 |
+| [EC と在庫管理](#topic-ecommerce) | 23 |
 | [フォームと文書](#topic-documents) | 19 |
 | [経理と請求](#topic-finance) | 49 |
 | [調査と分析](#topic-research) | 51 |
@@ -540,11 +540,12 @@
 
 <a id="topic-ecommerce"></a>
 
-### EC と在庫管理 (22)
+### EC と在庫管理 (23)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](../workflows/ecommerce/ai-powered-woocommerce-support-agent.json)<br>WooCommerceストア向けのAIサポートエージェントを構築。 | OpenAI | Webhook, チャット, サブフロー | 31 |
+| [Compare supplier price lists by SKU](../workflows/ecommerce/compare-supplier-price-lists-by-sku.json) · [Notes](../workflows/ecommerce/compare-supplier-price-lists-by-sku.md) | HTTP · Code | 手動 | 6 |
 | [Download product files into ZIP folders by SKU with Apify](../workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Apify | 手動 | 9 |
 | [Electric Peace order an Art QR code](../workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | HTTP | 手動 | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](../workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json)<br>画像認識とAIエージェントで不動産インベントリ調査を強化し、データエンリッチメントを自動化します。 | OpenAI · Airtable | 手動, サブフロー | 19 |

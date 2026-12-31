@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
-| [전자상거래와 재고](#topic-ecommerce) | 22 |
+| [전자상거래와 재고](#topic-ecommerce) | 23 |
 | [양식 및 문서](#topic-documents) | 19 |
 | [재무 및 청구](#topic-finance) | 49 |
 | [조사와 분석](#topic-research) | 51 |
@@ -540,11 +540,12 @@
 
 <a id="topic-ecommerce"></a>
 
-### 전자상거래와 재고 (22)
+### 전자상거래와 재고 (23)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](../workflows/ecommerce/ai-powered-woocommerce-support-agent.json)<br>WooCommerce 매장용 AI 지원 에이전트입니다. | OpenAI | Webhook, 채팅, 하위 워크플로 | 31 |
+| [Compare supplier price lists by SKU](../workflows/ecommerce/compare-supplier-price-lists-by-sku.json) · [Notes](../workflows/ecommerce/compare-supplier-price-lists-by-sku.md) | HTTP · Code | 수동 | 6 |
 | [Download product files into ZIP folders by SKU with Apify](../workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Apify | 수동 | 9 |
 | [Electric Peace order an Art QR code](../workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | HTTP | 수동 | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](../workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json)<br>이미지 인식과 AI로 부동산 재고 조사를 강화합니다. | OpenAI · Airtable | 수동, 하위 워크플로 | 19 |

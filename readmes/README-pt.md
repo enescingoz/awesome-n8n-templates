@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Fluxos de trabalho</strong> 655 · <strong>Categorias</strong> 17<br>
+  <strong>Fluxos de trabalho</strong> 656 · <strong>Categorias</strong> 17<br>
   <a href="#catalog">Explorar por tarefa</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Pesquisar no catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [Marketing, redes sociais e SEO](#topic-marketing) | 65 |
 | [Imagens, áudio e vídeo](#topic-media) | 73 |
 | [Vendas e CRM](#topic-sales-crm) | 85 |
-| [Comércio eletrônico e estoque](#topic-ecommerce) | 22 |
+| [Comércio eletrônico e estoque](#topic-ecommerce) | 23 |
 | [Formulários e documentos](#topic-documents) | 19 |
 | [Finanças e faturamento](#topic-finance) | 49 |
 | [Pesquisa e análise](#topic-research) | 51 |
@@ -540,11 +540,12 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 
 <a id="topic-ecommerce"></a>
 
-### Comércio eletrônico e estoque (22)
+### Comércio eletrônico e estoque (23)
 
 | Fluxo de trabalho | Integrações | Gatilho | Nós |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](../workflows/ecommerce/ai-powered-woocommerce-support-agent.json)<br>Cria um agente de suporte com IA para lojas WooCommerce. | OpenAI | Webhook, Chat, Subfluxo | 31 |
+| [Compare supplier price lists by SKU](../workflows/ecommerce/compare-supplier-price-lists-by-sku.json) · [Notes](../workflows/ecommerce/compare-supplier-price-lists-by-sku.md) | HTTP · Code | Manual | 6 |
 | [Download product files into ZIP folders by SKU with Apify](../workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Apify | Manual | 9 |
 | [Electric Peace order an Art QR code](../workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | HTTP | Manual | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](../workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json)<br>Aprimora pesquisas de inventario de imoveis com reconhecimento de imagem e agentes de IA para enriquecimento automatizado de dados. | OpenAI · Airtable | Manual, Subfluxo | 19 |
