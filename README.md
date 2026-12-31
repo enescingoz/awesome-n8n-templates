@@ -796,6 +796,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Uptime Ping Alert](workflows/devops/uptime-ping-alert.json) | Pings a URL every 5 minutes and notifies Telegram only when the up/down state actually changes (no repeated alerts while it stays down). No external API key beyond a Telegram bot token. | Schedule | 4 |
 | [Visual Regression Testing with Apify and AI Vision Model](workflows/devops/visual-regression-testing-with-apify-and-ai-vision-model.json) | Performs visual regression testing using Apify and an AI vision model to detect UI changes. | Manual, Schedule | 24 |
 | [Workflow Failure Alert with Retry Button via Beepo](workflows/devops/workflow-failure-alert-with-retry-button-via-beepo.json) | When any workflow fails, pushes a high priority card to your phone with the workflow, failed node, error and execution link, plus I'm on it and Retry buttons; Retry reruns the execution through the n8n API. Needs the @getbeepo/n8n-nodes-beepo community node. | Error, Event | 11 |
+| [Webhook HMAC Guard & Dead-Letter Alert](workflows/devops/webhook-hmac-guard-dead-letter-alert.json) | Verifies X-Webhook-Signature with timing-safe HMAC-SHA256, derives deterministic X-Idempotency-Key, forwards downstream with continueOnFail, and alerts Telegram + returns 202 on failure. | Webhook | 9 |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
