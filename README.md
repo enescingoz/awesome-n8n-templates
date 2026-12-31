@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -75,7 +75,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
-| [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
+| [Ecommerce and inventory](#topic-ecommerce) | 23 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
@@ -562,7 +562,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-ecommerce"></a>
 
-### Ecommerce and inventory (22)
+### Ecommerce and inventory (23)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -580,6 +580,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Optimize &amp; Update Printify Title and Description](workflows/ecommerce/optimize-update-printify-title-and-description.json) | Automates optimization of Printify product titles and descriptions. | Manual, Event | 20 |
 | [Personal Shopper Chatbot for WooCommerce with RAG using Google Drive and openAI](workflows/ecommerce/personal-shopper-chatbot-for-woocommerce-with-rag-using-google-drive-and-openai.json) | Recommend WooCommerce products using a searchable Google Drive catalog. | Manual, Chat | 21 |
 | [Process store orders from webhook to supplier, shipping, CRM and ERP with stock checks](workflows/ecommerce/process-store-orders-from-webhook-to-supplier-shipping-crm-and-erp-with-stock-checks.json) | Verifies the store webhook signature, de-duplicates by order id, checks supplier stock, then raises the purchase order, shipping label, customer email, CRM upsert and ERP inventory update, or tags a backorder with the lead time; a scheduled branch syncs inventory to the CRM and posts a low stock digest. | Schedule, Webhook, Error | 24 |
+| [Reconcile physical inventory by SKU and location](workflows/ecommerce/reconcile-stocktake-by-location.json) · [Notes](workflows/ecommerce/reconcile-stocktake-by-location.md) · [License](workflows/ecommerce/reconcile-stocktake-by-location.LICENSE) | Compare two inventory CSVs by SKU and location and download a JSON summary and a CSV worksheet for recounts and missing records. | Manual | 5 |
 | [Review inventory updates after a partial sync](workflows/ecommerce/review-inventory-updates-after-a-partial-sync.json) | Classify stock readbacks after timeouts, rejected writes and manual edits in a local exercise with no credentials. | Manual | 3 |
 | [Scheduled Competitor Pricing Watcher with Postgres Snapshots](workflows/ecommerce/scheduled-competitor-pricing-watcher-with-postgres-snapshots.json) | Polls competitor pricing endpoints on a schedule with HTTP retries, summarizes tier shifts with AI, and logs snapshots to Postgres. | Schedule, Error | 9 |
 | [Shopify Competitor Churn Leads to Slack (Apify)](workflows/ecommerce/shopify-competitor-churn-leads-to-slack-apify.json) | Monitors competitor Shopify App Store listings on a schedule and posts newest 1–2 star churned merchant reviews with pain signals and store tenure to Slack. | Schedule | 4 |

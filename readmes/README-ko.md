@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
-| [전자상거래와 재고](#topic-ecommerce) | 22 |
+| [전자상거래와 재고](#topic-ecommerce) | 23 |
 | [양식 및 문서](#topic-documents) | 19 |
 | [재무 및 청구](#topic-finance) | 49 |
 | [조사와 분석](#topic-research) | 51 |
@@ -540,7 +540,7 @@
 
 <a id="topic-ecommerce"></a>
 
-### 전자상거래와 재고 (22)
+### 전자상거래와 재고 (23)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -558,6 +558,7 @@
 | [Optimize &amp; Update Printify Title and Description](../workflows/ecommerce/optimize-update-printify-title-and-description.json)<br>Printify 상품 제목과 설명을 최적화합니다. | Google Sheets · OpenAI | 수동, 이벤트 | 20 |
 | [Personal Shopper Chatbot for WooCommerce with RAG using Google Drive and openAI](../workflows/ecommerce/personal-shopper-chatbot-for-woocommerce-with-rag-using-google-drive-and-openai.json) | Google Drive · OpenAI · Qdrant | 수동, 채팅 | 21 |
 | [Process store orders from webhook to supplier, shipping, CRM and ERP with stock checks](../workflows/ecommerce/process-store-orders-from-webhook-to-supplier-shipping-crm-and-erp-with-stock-checks.json) | HTTP · Code | 예약, Webhook, 오류 | 24 |
+| [Reconcile physical inventory by SKU and location](../workflows/ecommerce/reconcile-stocktake-by-location.json) · [Notes](../workflows/ecommerce/reconcile-stocktake-by-location.md) · [License](../workflows/ecommerce/reconcile-stocktake-by-location.LICENSE) | Code | 수동 | 5 |
 | [Review inventory updates after a partial sync](../workflows/ecommerce/review-inventory-updates-after-a-partial-sync.json) | Code | 수동 | 3 |
 | [Scheduled Competitor Pricing Watcher with Postgres Snapshots](../workflows/ecommerce/scheduled-competitor-pricing-watcher-with-postgres-snapshots.json) | Slack · PostgreSQL | 예약, 오류 | 9 |
 | [Shopify Competitor Churn Leads to Slack (Apify)](../workflows/ecommerce/shopify-competitor-churn-leads-to-slack-apify.json) | Slack · Apify · Shopify | 예약 | 4 |
