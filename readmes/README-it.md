@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [Marketing, social media e SEO](#topic-marketing) | 65 |
 | [Immagini, audio e video](#topic-media) | 73 |
 | [Vendite e CRM](#topic-sales-crm) | 85 |
-| [E-commerce e inventario](#topic-ecommerce) | 22 |
+| [E-commerce e inventario](#topic-ecommerce) | 23 |
 | [Moduli e documenti](#topic-documents) | 19 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
 | [Ricerca e analisi](#topic-research) | 51 |
@@ -540,7 +540,7 @@
 
 <a id="topic-ecommerce"></a>
 
-### E-commerce e inventario (22)
+### E-commerce e inventario (23)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -558,6 +558,7 @@
 | [Optimize &amp; Update Printify Title and Description](../workflows/ecommerce/optimize-update-printify-title-and-description.json)<br>Automatizza l'ottimizzazione di titoli e descrizioni dei prodotti Printify. | Google Sheets · OpenAI | Manuale, Evento | 20 |
 | [Personal Shopper Chatbot for WooCommerce with RAG using Google Drive and openAI](../workflows/ecommerce/personal-shopper-chatbot-for-woocommerce-with-rag-using-google-drive-and-openai.json) | Google Drive · OpenAI · Qdrant | Manuale, Chat | 21 |
 | [Process store orders from webhook to supplier, shipping, CRM and ERP with stock checks](../workflows/ecommerce/process-store-orders-from-webhook-to-supplier-shipping-crm-and-erp-with-stock-checks.json) | HTTP · Code | Pianificato, Webhook, Errore | 24 |
+| [Reconcile physical inventory by SKU and location](../workflows/ecommerce/reconcile-stocktake-by-location.json) · [Notes](../workflows/ecommerce/reconcile-stocktake-by-location.md) · [License](../workflows/ecommerce/reconcile-stocktake-by-location.LICENSE) | Code | Manuale | 5 |
 | [Review inventory updates after a partial sync](../workflows/ecommerce/review-inventory-updates-after-a-partial-sync.json) | Code | Manuale | 3 |
 | [Scheduled Competitor Pricing Watcher with Postgres Snapshots](../workflows/ecommerce/scheduled-competitor-pricing-watcher-with-postgres-snapshots.json) | Slack · PostgreSQL | Pianificato, Errore | 9 |
 | [Shopify Competitor Churn Leads to Slack (Apify)](../workflows/ecommerce/shopify-competitor-churn-leads-to-slack-apify.json) | Slack · Apify · Shopify | Pianificato | 4 |

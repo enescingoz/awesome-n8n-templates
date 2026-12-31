@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Fluxos de trabalho</strong> 655 · <strong>Categorias</strong> 17<br>
+  <strong>Fluxos de trabalho</strong> 656 · <strong>Categorias</strong> 17<br>
   <a href="#catalog">Explorar por tarefa</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Pesquisar no catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [Marketing, redes sociais e SEO](#topic-marketing) | 65 |
 | [Imagens, áudio e vídeo](#topic-media) | 73 |
 | [Vendas e CRM](#topic-sales-crm) | 85 |
-| [Comércio eletrônico e estoque](#topic-ecommerce) | 22 |
+| [Comércio eletrônico e estoque](#topic-ecommerce) | 23 |
 | [Formulários e documentos](#topic-documents) | 19 |
 | [Finanças e faturamento](#topic-finance) | 49 |
 | [Pesquisa e análise](#topic-research) | 51 |
@@ -540,7 +540,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 
 <a id="topic-ecommerce"></a>
 
-### Comércio eletrônico e estoque (22)
+### Comércio eletrônico e estoque (23)
 
 | Fluxo de trabalho | Integrações | Gatilho | Nós |
 |---|---|---|---|
@@ -558,6 +558,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 | [Optimize &amp; Update Printify Title and Description](../workflows/ecommerce/optimize-update-printify-title-and-description.json)<br>Automatiza a otimizacao de titulos e descricoes de produtos no Printify. | Google Sheets · OpenAI | Manual, Evento | 20 |
 | [Personal Shopper Chatbot for WooCommerce with RAG using Google Drive and openAI](../workflows/ecommerce/personal-shopper-chatbot-for-woocommerce-with-rag-using-google-drive-and-openai.json) | Google Drive · OpenAI · Qdrant | Manual, Chat | 21 |
 | [Process store orders from webhook to supplier, shipping, CRM and ERP with stock checks](../workflows/ecommerce/process-store-orders-from-webhook-to-supplier-shipping-crm-and-erp-with-stock-checks.json) | HTTP · Code | Agendamento, Webhook, Erro | 24 |
+| [Reconcile physical inventory by SKU and location](../workflows/ecommerce/reconcile-stocktake-by-location.json) · [Notes](../workflows/ecommerce/reconcile-stocktake-by-location.md) · [License](../workflows/ecommerce/reconcile-stocktake-by-location.LICENSE) | Code | Manual | 5 |
 | [Review inventory updates after a partial sync](../workflows/ecommerce/review-inventory-updates-after-a-partial-sync.json) | Code | Manual | 3 |
 | [Scheduled Competitor Pricing Watcher with Postgres Snapshots](../workflows/ecommerce/scheduled-competitor-pricing-watcher-with-postgres-snapshots.json) | Slack · PostgreSQL | Agendamento, Erro | 9 |
 | [Shopify Competitor Churn Leads to Slack (Apify)](../workflows/ecommerce/shopify-competitor-churn-leads-to-slack-apify.json) | Slack · Apify · Shopify | Agendamento | 4 |
