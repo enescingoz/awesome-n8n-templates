@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
 | [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
 | [बिक्री और CRM](#topic-sales-crm) | 85 |
-| [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
+| [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 23 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
 | [वित्त और बिलिंग](#topic-finance) | 49 |
 | [शोध और विश्लेषण](#topic-research) | 51 |
@@ -540,11 +540,12 @@
 
 <a id="topic-ecommerce"></a>
 
-### ई-कॉमर्स और स्टॉक (22)
+### ई-कॉमर्स और स्टॉक (23)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
 | [AI-powered WooCommerce Support-Agent](../workflows/ecommerce/ai-powered-woocommerce-support-agent.json)<br>WooCommerce ke liye AI support agent. | OpenAI | Webhook, चैट, उप-वर्कफ़्लो | 31 |
+| [Compare supplier price lists by SKU](../workflows/ecommerce/compare-supplier-price-lists-by-sku.json) · [Notes](../workflows/ecommerce/compare-supplier-price-lists-by-sku.md) | HTTP · Code | मैन्युअल | 6 |
 | [Download product files into ZIP folders by SKU with Apify](../workflows/ecommerce/download-product-files-into-zip-folders-by-sku-with-apify.json) | Apify | मैन्युअल | 9 |
 | [Electric Peace order an Art QR code](../workflows/ecommerce/electric-peace-order-an-art-qr-code.json) | HTTP | मैन्युअल | 4 |
 | [Enrich Property Inventory Survey with Image Recognition and AI Agent](../workflows/ecommerce/enrich-property-inventory-survey-with-image-recognition-and-ai-agent.json)<br>Image recognition se property survey data enrichment. | OpenAI · Airtable | मैन्युअल, उप-वर्कफ़्लो | 19 |

@@ -1,0 +1,220 @@
+{
+  "name": "Compare supplier price lists and flag price drops by SKU",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8214e6de-3c35-564c-9b05-688ddc6b0b95",
+      "name": "Run price check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"previousRows\": [\n    {\n      \"sku\": \"A42\",\n      \"price\": 25\n    },\n    {\n      \"sku\": \"B18\",\n      \"price\": 14\n    },\n    {\n      \"sku\": \"C27\",\n      \"price\": 50\n    }\n  ],\n  \"currentRows\": [\n    {\n      \"sku\": \"A42\",\n      \"price\": 20\n    },\n    {\n      \"sku\": \"B18\",\n      \"price\": 14.01\n    },\n    {\n      \"sku\": \"D35\",\n      \"price\": 18\n    }\n  ],\n  \"keyFields\": [\n    \"sku\"\n  ],\n  \"numericFields\": [\n    \"price\"\n  ],\n  \"minAbsoluteDelta\": 0.05,\n  \"duplicates\": \"error\",\n  \"includeUnchanged\": false,\n  \"offset\": 0,\n  \"maxResults\": 50\n}",
+        "options": {}
+      },
+      "id": "f3c39a2f-019b-5c44-97e4-1996f667f5a8",
+      "name": "Supplier snapshots",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/mndgns~dataset-diff-price-changes/run-sync?maxTotalChargeUsd=0.02",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 205000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c2f70b3f-f701-508f-9bb7-1a3e39f7a806",
+      "name": "Compare price lists",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        320
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const result = $input.first().json;\nconst { totals, eligible, emitted, offset, truncated, nextOffset, budgetLimited } = result;\nconst count = value => Number.isSafeInteger(value) && value >= 0;\nif (![eligible, emitted, offset, totals?.added, totals?.changed, totals?.removed, totals?.unchanged].every(count)\n  || typeof truncated !== 'boolean' || typeof budgetLimited !== 'boolean'\n  || !(nextOffset === null || count(nextOffset)) || emitted > eligible) {\n  throw new Error('Missing comparison summary. Check the Apify run before retrying.');\n}\n// Discard the signed URL. Pass only the validated store ID to a fixed Apify endpoint.\nconst match = /^https:\\/\\/api\\.apify\\.com\\/v2\\/key-value-stores\\/([A-Za-z0-9]{17})\\/records\\/changes\\.json(?:\\?|$)/.exec(result.jsonUrl ?? '');\nif (!match) throw new Error('The comparison did not return a valid changes.json location.');\nreturn [{ json: {\n  storeId: match[1], totals, eligible, emitted, offset, truncated, nextOffset, budgetLimited\n} }];"
+      },
+      "id": "1e46aaf6-9b30-50c4-bfa0-1d0d27112381",
+      "name": "Read comparison summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/key-value-stores/{{ $json.storeId }}/records/changes.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "da108595-acb7-5be8-8475-ed69ba1f1562",
+      "name": "Fetch changed rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const summary = $('Read comparison summary').first().json;\nconst rows = $input.first().json.body;\nif (!Array.isArray(rows) || rows.length !== summary.emitted) {\n  throw new Error('The number of returned rows differs from the comparison summary. Check the Apify run.');\n}\n\nconst priceDrops = [], priceIncreases = [], newProducts = [], missingProducts = [], otherChanges = [];\nfor (const row of rows) {\n  const sku = row.after?.sku ?? row.before?.sku;\n  if (sku === null || sku === undefined || String(sku).trim() === '') {\n    throw new Error('Each product must have a sku. Check your column names.');\n  }\n  const entry = {\n    sku: String(sku).trim(),\n    previousPrice: row.before?.price ?? null,\n    currentPrice: row.after?.price ?? null,\n    changedFields: row.changedFields ?? []\n  };\n  if (row.status === 'added') newProducts.push(entry);\n  else if (row.status === 'removed') missingProducts.push(entry);\n  else if (row.status === 'changed') {\n    const delta = row.deltas?.price;\n    if (!delta) {\n      // Missing or null prices and edits to other fields have no numeric price delta.\n      otherChanges.push(entry);\n      continue;\n    }\n    if (!Number.isFinite(delta.absolute) || (delta.percent !== null && !Number.isFinite(delta.percent))) {\n      throw new Error('A numeric price change is invalid. Check the source data.');\n    }\n    const move = { ...entry, absolute: delta.absolute, percent: delta.percent };\n    if (delta.absolute < 0) priceDrops.push(move);\n    else if (delta.absolute > 0) priceIncreases.push(move);\n    else otherChanges.push(entry);\n  } else if (row.status !== 'unchanged') {\n    throw new Error('Unknown change status. Check the Actor output.');\n  }\n}\n\n// Rank known percentages first. A previous price of zero has no defined percentage.\nconst rank = (a, b) => Math.abs(b.percent ?? 0) - Math.abs(a.percent ?? 0)\n  || Number(a.percent === null) - Number(b.percent === null)\n  || Math.abs(b.absolute) - Math.abs(a.absolute);\npriceDrops.sort(rank);\npriceIncreases.sort(rank);\n\nconst { totals, eligible, emitted, offset, nextOffset, budgetLimited, truncated } = summary;\nconst complete = offset === 0 && !truncated && emitted === eligible;\nconst lines = [\n  complete ? 'Supplier price report' : 'Partial supplier price report',\n  'Returned ' + emitted + ' of ' + eligible + ' eligible rows.',\n  'This page: ' + priceDrops.length + ' price drops, ' + priceIncreases.length + ' increases, '\n    + newProducts.length + ' new, ' + missingProducts.length + ' missing, ' + otherChanges.length + ' other changes.'\n];\nif (complete && eligible === 0) lines.push('No reportable changes.');\nfor (const item of priceDrops.slice(0, 3)) {\n  const percent = item.percent === null ? 'percentage unavailable' : item.percent + '%';\n  lines.push(item.sku.replace(/[\\r\\n]/g, ' ') + ' fell from ' + item.previousPrice + ' to ' + item.currentPrice + ' (' + percent + ').');\n}\nif (missingProducts.length) lines.push('Check the source coverage before treating missing products as discontinued.');\nif (nextOffset !== null) lines.push('Continue with the same snapshots and offset ' + nextOffset + '.');\nelse if (budgetLimited && truncated) lines.push('The spending cap prevented delivery. Review the run before retrying.');\n\nreturn [{ json: {\n  report: lines.join('\\n'), complete, totals,\n  page: { offset, eligible, emitted, nextOffset, truncated, budgetLimited },\n  priceDrops, priceIncreases, newProducts, missingProducts, otherChanges\n} }];"
+      },
+      "id": "4539286c-ebef-57f8-acf5-d2129eb23a7c",
+      "name": "Supplier price report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "width": 650,
+        "height": 232,
+        "color": 5,
+        "content": "## 1 · Compare two price lists by SKU\n1. Connect the same Apify **Header Auth** credential to both HTTP nodes. Use the name **Authorization** and value **Bearer** followed by a space and your API token.\n2. Run the workflow manually. The sample returns three billable rows ($0.0012 at the base rate). One run is capped at $0.02.\n3. Replace the example rows in **Supplier snapshots** with your own data."
+      },
+      "id": "0e9ec711-f741-502e-b1d8-75757581f036",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "width": 740,
+        "height": 232,
+        "color": 4,
+        "content": "## 2 · Open Supplier price report\nThe sample finds a 20% drop for **A42**, one new SKU and one missing SKU. The one-cent move for B18 is below the 0.05 threshold.\n\nCheck **complete** before using the report. A partial result covers only the current page. Use **page.nextOffset** with the same data to fetch the next page. Each execution starts a new paid run."
+      },
+      "id": "7f425d4e-6553-548b-be51-f451f96e9302",
+      "name": "Read the results",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        648,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run price check": {
+      "main": [
+        [
+          {
+            "node": "Supplier snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supplier snapshots": {
+      "main": [
+        [
+          {
+            "node": "Compare price lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare price lists": {
+      "main": [
+        [
+          {
+            "node": "Read comparison summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read comparison summary": {
+      "main": [
+        [
+          {
+            "node": "Fetch changed rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch changed rows": {
+      "main": [
+        [
+          {
+            "node": "Supplier price report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
