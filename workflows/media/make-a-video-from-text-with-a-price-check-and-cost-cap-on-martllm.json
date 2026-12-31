@@ -1,0 +1,533 @@
+{
+  "name": "Make a video from text on MartLLM with a free price check and a cost cap",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Make a video from text on MartLLM, with a price check first\n\n1. Create an n8n **Header Auth** credential named `MartLLM API key`:\n   - Name: `Authorization`\n   - Value: `Bearer <your MartLLM API key>`\n   Pick it in the four HTTP Request nodes.\n2. Edit **Video request**: `prompt`, `model`, `duration_seconds` and `budget_usd` (the most this video may cost, in US dollars).\n3. Run it with **Start**.\n\n`best-price:text-to-video` picks the cheapest text-to-video model on sale. For a fixed model, list them with `GET https://api.martllm.com/v1/models?type=video` and put its id in `model`.\n\nAPI guide: https://martllm.com/docs/media",
+        "height": 420,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-setup",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## How the money side works\n\n- **Get price (free)** sends the real request with `validate: true`. Nothing is made and nothing is charged; the answer has `cost_usd` and `max_cost_usd` (what is held while the job runs).\n- **Start video job** sends `budget_usd` as `max_cost`, so the job is never billed above it, and an `Idempotency-Key` tied to the execution, so a resent start does not make a second video.\n- A job that ends `failed`, `canceled` or `expired` is not billed.",
+        "height": 340,
+        "width": 400,
+        "color": 5
+      },
+      "id": "note-money",
+      "name": "Sticky Note - Price",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Polling and the file\n\n- **Check job** reads the job every 15 seconds while it is `queued` or `running`, up to 120 checks (about 30 minutes).\n- On `succeeded`, **Download video** fetches the MP4 from `/v1/media/artifacts/<job id>/0` with the same key into the binary property `video`. Files are kept about 3 hours, so save it somewhere lasting.\n- After 120 checks the workflow stops with the job id; the job keeps running and `GET /v1/video/generations/<job id>` still answers.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "note-poll",
+      "name": "Sticky Note - Polling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "req-prompt",
+              "name": "prompt",
+              "value": "A red paper boat drifting down a rain-filled street gutter at dusk, close tracking shot, soft reflections",
+              "type": "string"
+            },
+            {
+              "id": "req-model",
+              "name": "model",
+              "value": "best-price:text-to-video",
+              "type": "string"
+            },
+            {
+              "id": "req-duration",
+              "name": "duration_seconds",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "req-budget",
+              "name": "budget_usd",
+              "value": 0.5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "video-request",
+      "name": "Video request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.martllm.com/v1/video/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: $json.model, prompt: $json.prompt, duration_seconds: $json.duration_seconds, validate: true } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "get-price",
+      "name": "Get price (free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "MartLLM API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fits",
+              "leftValue": "={{ $json.max_cost_usd }}",
+              "rightValue": "={{ $('Video request').item.json.budget_usd }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fits-budget",
+      "name": "Fits budget?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'This video would hold $' + $json.max_cost_usd + ' on ' + $json.model + ', over budget_usd ($' + $('Video request').item.json.budget_usd + '). Nothing was charged. Raise budget_usd, shorten duration_seconds or pick another model.' }}"
+      },
+      "id": "over-budget",
+      "name": "Over budget",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        880,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.martllm.com/v1/video/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n-' + $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: $('Video request').item.json.model, prompt: $('Video request').item.json.prompt, duration_seconds: $('Video request').item.json.duration_seconds, max_cost: $('Video request').item.json.budget_usd } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "start-job",
+      "name": "Start video job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "MartLLM API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "wait",
+      "name": "Wait 15 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        560
+      ],
+      "webhookId": "e3b7a1c2-58d4-4f0e-9a26-7c41b9d0f8e3"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.martllm.com/v1/video/generations/' + $('Start video job').item.json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "check-job",
+      "name": "Check job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "MartLLM API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-ok",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "succeeded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-end",
+                    "leftValue": "={{ ['failed', 'canceled', 'expired'].includes($json.status) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ended"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-wait",
+                    "leftValue": "={{ $runIndex < 119 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "still working"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "took too long"
+        }
+      },
+      "id": "job-status",
+      "name": "Job status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.martllm.com/v1/media/artifacts/' + $json.id + '/0' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          }
+        }
+      },
+      "id": "download",
+      "name": "Download video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "MartLLM API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Video job ' + $json.id + ' ended ' + $json.status + ': ' + (($json.error && $json.error.message) || 'no reason given') + '. It is not billed.' }}"
+      },
+      "id": "job-ended",
+      "name": "Job ended",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Video job ' + $json.id + ' is still ' + $json.status + ' after 120 checks. It keeps running: read it later with GET https://api.martllm.com/v1/video/generations/' + $json.id }}"
+      },
+      "id": "too-long",
+      "name": "Took too long",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        940
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Video request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video request": {
+      "main": [
+        [
+          {
+            "node": "Get price (free)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get price (free)": {
+      "main": [
+        [
+          {
+            "node": "Fits budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fits budget?": {
+      "main": [
+        [
+          {
+            "node": "Start video job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Over budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start video job": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 s": {
+      "main": [
+        [
+          {
+            "node": "Check job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check job": {
+      "main": [
+        [
+          {
+            "node": "Job status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job status": {
+      "main": [
+        [
+          {
+            "node": "Download video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Job ended",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 15 s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Took too long",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
