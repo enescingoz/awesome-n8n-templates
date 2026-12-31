@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -77,7 +77,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
-| [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
+| [Finance and invoicing](#topic-finance) | 50 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
@@ -629,7 +629,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-finance"></a>
 
-### Finance and invoicing (49)
+### Finance and invoicing (50)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -670,6 +670,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json) | Extracts financial news from FT.com and delivers daily updates to your Outlook inbox. Automates content extraction and email delivery for timely market insights. | Schedule | 7 |
 | [Reciprocal Ruler x402 Settlement Reconciliation](workflows/finance/reciprocal-ruler-x402-settlement-reconciliation.json) | Locks the terms two agents agreed on into a deterministic quote_hash, then reconciles the amount that actually settled against the agreed holdback and classifies it as MATCHED, EXCEPTION or PENDING, compensating the shortfall out of the holdback. Paid per call over x402 in USDC on Base; a free trial endpoint returns the same judgment for three evaluation calls. | Manual, Webhook | 17 |
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json) | Reconciles rent payments by comparing local Excel spreadsheets with data processed by OpenAI. | Event | 11 |
+| [Refund a Stripe payment only after approval on your phone](workflows/finance/refund-a-stripe-payment-only-after-approval-on-your-phone.json) | A form takes a payment ID, an amount and a reason. The workflow checks the payment in Stripe, asks a person on their phone, and creates the refund only after a yes. No answer within 10 minutes means no refund. Needs the n8n-nodes-pushary community node and a paid Pushary plan (3-day trial). | Form | 10 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | Picks the approval tier by request type and amount, routes to the named deputy when the approver is out of office, never lets a requester approve their own request, validates each decision callback so only the current approver can decide once, and escalates anything past the SLA on an hourly sweep. | Schedule, Webhook, Error | 30 |
 | [Run month end close checks and send a management pack with AI commentary](workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | Pulls this month's and last month's trial balance, runs seven close checks against a materiality figure, builds the P&amp;L against last month, drafts the commentary with an AI step and distributes the management pack, or blocks the close and sends the failed checks instead. | Schedule, Webhook, Error | 20 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Reads open invoices from Google Sheets every morning and sends a tiered Hebrew WhatsApp reminder when an invoice is exactly 7, 14 or 30 days overdue, then logs the sent tier and date back to the sheet so no customer is reminded twice. | Schedule | 5 |

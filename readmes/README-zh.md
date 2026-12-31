@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [销售与 CRM](#topic-sales-crm) | 85 |
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
-| [财务与发票](#topic-finance) | 49 |
+| [财务与发票](#topic-finance) | 50 |
 | [研究与分析](#topic-research) | 51 |
 | [DevOps 与监控](#topic-devops) | 37 |
 | [效率与日程安排](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### 财务与发票 (49)
+### 财务与发票 (50)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -648,6 +648,7 @@
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](../workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json)<br>从FT.com提取财经新闻并将每日更新发送到您的Outlook收件箱。自动化内容提取和邮件传递以获取及时的市场洞察。 | Outlook · Gemini | 定时 | 7 |
 | [Reciprocal Ruler x402 Settlement Reconciliation](../workflows/finance/reciprocal-ruler-x402-settlement-reconciliation.json) | Slack | 手动, Webhook | 17 |
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>通过比较本地Excel电子表格与OpenAI处理的数据来对租金支付进行对账。 | OpenAI · Excel | 事件 | 11 |
+| [Refund a Stripe payment only after approval on your phone](../workflows/finance/refund-a-stripe-payment-only-after-approval-on-your-phone.json) | Stripe | 表单 | 10 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | 定时, Webhook, 错误 | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | 定时, Webhook, 错误 | 20 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | 定时 | 5 |

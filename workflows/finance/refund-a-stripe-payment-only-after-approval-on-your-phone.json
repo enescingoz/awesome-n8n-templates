@@ -1,0 +1,472 @@
+{
+  "name": "Refund a Stripe payment only after approval on your phone",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 500,
+        "height": 700,
+        "color": 4,
+        "content": "## Refund a Stripe payment only after a yes on your phone\n\n### How it works\nSomeone fills in the form with a payment, an amount and a reason. The workflow reads the payment from Stripe, checks that the amount can still be refunded, and asks you on your phone. Stripe is told to refund only when you tap yes. A no, no answer within 10 minutes, or an error means no refund. To ask again, send the form again.\n\n### Setup\n1. Install the community node `n8n-nodes-pushary`. Pushary is a paid service with a trial.\n2. Add your Stripe credential to **Get payment** and **Create refund**. Start with a Stripe test key.\n3. Add your Pushary credential to **Ask on the phone** and **Read the answer**.\n4. Set a login on the form before you share it. Everyone who can open it can ask for a refund.\n\n### Try it\nPayment `pi_...` from Stripe test mode, amount `4800`, reason `Parcel arrived broken`. Tap yes, and a refund of 48.00 appears in Stripe. Send it again and tap no, and nothing is refunded.\n\n### What leaves n8n\nPushary gets the amount, the payment ID and the reason. Leave customer names out of the reason. Stripe gets the refund."
+      },
+      "id": "5b0c5d0e-0001-4a51-9d10-3c5a7be10001",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 680,
+        "height": 380,
+        "color": 7,
+        "content": "## 1. Check the request\nThe amount and currency in the question come from Stripe, so you never approve a number that somebody only typed."
+      },
+      "id": "5b0c5d0e-0002-4a51-9d10-3c5a7be10002",
+      "name": "Note: check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 880,
+        "height": 700,
+        "color": 7,
+        "content": "## 2. Ask once, then wait\nThe question goes out one time. The workflow reads the answer every minute. Pushary closes the question after 10 minutes."
+      },
+      "id": "5b0c5d0e-0003-4a51-9d10-3c5a7be10003",
+      "name": "Note: ask",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 480,
+        "height": 700,
+        "color": 7,
+        "content": "## 3. Refund, or do nothing\nOnly an explicit yes reaches Stripe. Each question can create one refund at most, also when you retry a failed run."
+      },
+      "id": "5b0c5d0e-0004-4a51-9d10-3c5a7be10004",
+      "name": "Note: refund",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Ask for a refund",
+        "formDescription": "A person approves every refund before any money moves.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Payment ID",
+              "placeholder": "pi_...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Amount in smallest currency unit",
+              "fieldType": "number",
+              "placeholder": "4800 for 48.00 EUR",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0005-4a51-9d10-3c5a7be10005",
+      "name": "Refund request",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        40,
+        60
+      ],
+      "webhookId": "8c6f3a52-7d1e-4b57-9a35-000000000001"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.stripe.com/v1/payment_intents/{{ encodeURIComponent($json['Payment ID'].trim()) }}",
+        "nodeCredentialType": "stripeApi",
+        "authentication": "predefinedCredentialType",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expand[]",
+              "value": "latest_charge"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0006-4a51-9d10-3c5a7be10006",
+      "name": "Get payment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        60
+      ],
+      "credentials": {
+        "stripeApi": {
+          "id": "REPLACE_ME",
+          "name": "Stripe account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uses Stripe's own record of the payment, not what was typed in the form, wherever both exist.\nconst form = $('Refund request').first().json;\nconst payment = $input.first().json;\nconst amount = Number(form['Amount in smallest currency unit']);\nconst refundable = payment.latest_charge\n  ? payment.latest_charge.amount_captured - payment.latest_charge.amount_refunded\n  : 0;\n\nif (payment.status !== 'succeeded') throw new Error('This payment did not succeed, so there is nothing to refund.');\nif (!Number.isSafeInteger(amount) || amount < 1) throw new Error('Enter the amount as a whole number, for example 4800 for 48.00 EUR.');\nif (amount > refundable) throw new Error('The amount is more than what is left to refund on this payment.');\n\n// Stripe's currencies without decimals, and those with three.\nconst NO_DECIMALS = ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','vnd','vuv','xaf','xof','xpf'];\nconst THREE_DECIMALS = ['bhd','jod','kwd','omr','tnd'];\nconst decimals = NO_DECIMALS.includes(payment.currency) ? 0 : THREE_DECIMALS.includes(payment.currency) ? 3 : 2;\nconst show = (value) => `${(value / 10 ** decimals).toFixed(decimals)} ${payment.currency.toUpperCase()}`;\nconst reason = String(form.Reason).replace(/\\s+/g, ' ').trim().slice(0, 200);\n\nreturn [{ json: {\n  payment_intent: payment.id,\n  amount,\n  question: `Refund ${show(amount)} of ${show(refundable)}? Payment ${payment.id}. Reason: ${reason}`,\n  ask_until: Date.now() + 11 * 60 * 1000,\n} }];"
+      },
+      "id": "5b0c5d0e-0007-4a51-9d10-3c5a7be10007",
+      "name": "Check the amount",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "notification",
+        "operation": "ask",
+        "question": "={{ $json.question }}",
+        "questionType": "confirm",
+        "agentName": "Refund workflow",
+        "waitForAnswer": false
+      },
+      "id": "5b0c5d0e-0008-4a51-9d10-3c5a7be10008",
+      "name": "Ask on the phone",
+      "type": "n8n-nodes-pushary.pushary",
+      "typeVersion": 1,
+      "position": [
+        760,
+        60
+      ],
+      "credentials": {
+        "pusharyApi": {
+          "id": "REPLACE_ME",
+          "name": "Pushary account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "notification",
+        "operation": "getAnswer",
+        "correlationId": "={{ $('Ask on the phone').first().json.correlationId }}"
+      },
+      "id": "5b0c5d0e-0009-4a51-9d10-3c5a7be10009",
+      "name": "Read the answer",
+      "type": "n8n-nodes-pushary.pushary",
+      "typeVersion": 1,
+      "position": [
+        980,
+        60
+      ],
+      "credentials": {
+        "pusharyApi": {
+          "id": "REPLACE_ME",
+          "name": "Pushary account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "approved",
+              "leftValue": "={{ $json.status === 'answered' && $json.answered === true && $json.type === 'confirm' && $json.value === 'yes' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0010-4a51-9d10-3c5a7be10010",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "waiting",
+              "leftValue": "={{ $json.status === 'pending' && $now.toMillis() < $('Check the amount').first().json.ask_until }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0011-4a51-9d10-3c5a7be10011",
+      "name": "Still waiting?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "5b0c5d0e-0012-4a51-9d10-3c5a7be10012",
+      "name": "Wait 1 minute",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        300
+      ],
+      "webhookId": "8c6f3a52-7d1e-4b57-9a35-000000000002"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.stripe.com/v1/refunds",
+        "nodeCredentialType": "stripeApi",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-refund-{{ $('Ask on the phone').first().json.correlationId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "payment_intent",
+              "value": "={{ $('Check the amount').first().json.payment_intent }}"
+            },
+            {
+              "name": "amount",
+              "value": "={{ $('Check the amount').first().json.amount }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0013-4a51-9d10-3c5a7be10013",
+      "name": "Create refund",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        60
+      ],
+      "credentials": {
+        "stripeApi": {
+          "id": "REPLACE_ME",
+          "name": "Stripe account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "refunded",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "r2",
+              "name": "why",
+              "value": "={{ $json.value === 'no' ? 'The approver said no' : 'Nobody said yes in time' }}",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "payment_intent",
+              "value": "={{ $('Check the amount').first().json.payment_intent }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b0c5d0e-0014-4a51-9d10-3c5a7be10014",
+      "name": "No refund",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1700,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Refund request": {
+      "main": [
+        [
+          {
+            "node": "Get payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get payment": {
+      "main": [
+        [
+          {
+            "node": "Check the amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the amount": {
+      "main": [
+        [
+          {
+            "node": "Ask on the phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask on the phone": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the answer": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create refund",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still waiting?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still waiting?": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 minute",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No refund",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 minute": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

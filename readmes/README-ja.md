@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [営業と CRM](#topic-sales-crm) | 85 |
 | [EC と在庫管理](#topic-ecommerce) | 22 |
 | [フォームと文書](#topic-documents) | 19 |
-| [経理と請求](#topic-finance) | 49 |
+| [経理と請求](#topic-finance) | 50 |
 | [調査と分析](#topic-research) | 51 |
 | [DevOps と監視](#topic-devops) | 37 |
 | [業務効率化と予定管理](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### 経理と請求 (49)
+### 経理と請求 (50)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
@@ -648,6 +648,7 @@
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](../workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json)<br>FT.comから金融ニュースを抽出し、Outlookの受信トレイに毎日配信。コンテンツ抽出とメール配信を自動化して、タイムリーな市場情報を入手できます。 | Outlook · Gemini | 定期実行 | 7 |
 | [Reciprocal Ruler x402 Settlement Reconciliation](../workflows/finance/reciprocal-ruler-x402-settlement-reconciliation.json) | Slack | 手動, Webhook | 17 |
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>ローカルのExcelスプレッドシートとOpenAI処理データを比較して家賃支払いを照合します。 | OpenAI · Excel | イベント | 11 |
+| [Refund a Stripe payment only after approval on your phone](../workflows/finance/refund-a-stripe-payment-only-after-approval-on-your-phone.json) | Stripe | フォーム | 10 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | 定期実行, Webhook, エラー | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | 定期実行, Webhook, エラー | 20 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | 定期実行 | 5 |

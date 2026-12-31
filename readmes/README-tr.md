@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
-| [Finans ve faturalama](#topic-finance) | 49 |
+| [Finans ve faturalama](#topic-finance) | 50 |
 | [Araştırma ve analiz](#topic-research) | 51 |
 | [DevOps ve izleme](#topic-devops) | 37 |
 | [Verimlilik ve planlama](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### Finans ve faturalama (49)
+### Finans ve faturalama (50)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -648,6 +648,7 @@
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](../workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json)<br>FT.com'dan finansal haberleri çıkarır ve günlük güncellemeleri Outlook gelen kutunuza iletir. | Outlook · Gemini | Zamanlama | 7 |
 | [Reciprocal Ruler x402 Settlement Reconciliation](../workflows/finance/reciprocal-ruler-x402-settlement-reconciliation.json) | Slack | Elle, Webhook | 17 |
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>Yerel Excel tablolarını OpenAI ile karşılaştırarak kira ödemelerini eşleştirir. | OpenAI · Excel | Olay | 11 |
+| [Refund a Stripe payment only after approval on your phone](../workflows/finance/refund-a-stripe-payment-only-after-approval-on-your-phone.json) | Stripe | Form | 10 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | Zamanlama, Webhook, Hata | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | Zamanlama, Webhook, Hata | 20 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | Zamanlama | 5 |

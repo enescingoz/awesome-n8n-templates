@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
 | [양식 및 문서](#topic-documents) | 19 |
-| [재무 및 청구](#topic-finance) | 49 |
+| [재무 및 청구](#topic-finance) | 50 |
 | [조사와 분석](#topic-research) | 51 |
 | [DevOps 및 모니터링](#topic-devops) | 37 |
 | [생산성과 일정 관리](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### 재무 및 청구 (49)
+### 재무 및 청구 (50)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -648,6 +648,7 @@
 | [Receive Daily Market News from FT.com to your Microsoft outlook inbox](../workflows/finance/receive-daily-market-news-from-ft-com-to-your-microsoft-outlook-inbox.json)<br>FT.com 금융 뉴스를 매일 Outlook으로 자동 전송합니다. | Outlook · Gemini | 예약 | 7 |
 | [Reciprocal Ruler x402 Settlement Reconciliation](../workflows/finance/reciprocal-ruler-x402-settlement-reconciliation.json) | Slack | 수동, Webhook | 17 |
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>Excel과 OpenAI로 임대료 결제를 대조합니다. | OpenAI · Excel | 이벤트 | 11 |
+| [Refund a Stripe payment only after approval on your phone](../workflows/finance/refund-a-stripe-payment-only-after-approval-on-your-phone.json) | Stripe | 양식 | 10 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | 예약, Webhook, 오류 | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | 예약, Webhook, 오류 | 20 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | 예약 | 5 |
