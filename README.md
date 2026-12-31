@@ -114,7 +114,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-ai-agents"></a>
 
-### AI agents and LLMs (37)
+### AI agents and LLMs (38)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -149,6 +149,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Local Multi-LLM Testing &amp; Performance Tracker](workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Compare local language models and record performance metrics. | Chat | 12 |
 | [n8n + Local LLM (Ollama) Basic Setup](workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Connect n8n with local LLMs (Llama 3, Mistral, Phi-3) for 100% free AI automation. No API keys required. | Manual | 2 |
 | [OpenAI assistant with custom tools](workflows/ai-agents/openai-assistant-with-custom-tools.json) | Extend a conversational assistant with callable tools. | Chat, Subworkflow | 12 |
+| [Parallel AI Agent MicroVM Sandbox Swarm with ChronoVM](workflows/ai-agents/chronovm-parallel-microvm-sandbox-swarm.json) | Fans out four parallel agent tasks into isolated Linux KVM microVMs via HTTP Request nodes, runs shell or Python commands in each sandbox, freezes state during waits, and cleans up sandboxes automatically. Requires a CHRONOVM_API_KEY environment variable (free starter credit or optional n8n-nodes-chronovm community node). | Manual | 6 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Host a private chat assistant using a local Ollama instance. | Chat | 6 |
 | [Repair or catch broken JSON from AI nodes before it breaks your workflow](workflows/ai-agents/repair-or-catch-broken-json-from-ai-nodes-before-it-breaks-your-workflow.json) | Repairs code fences, surrounding text, trailing commas and curly quotes in AI replies, checks required fields and types, catches cut-off JSON, and builds a retry message for the model. | Manual | 7 |
 | [Sidehop Open-Model Chat with Automatic Fallback](workflows/ai-agents/sidehop-open-model-chat-with-automatic-fallback.json) | Chat with GLM 5.3 on Sidehop and fall back to DeepSeek V4.1 Flash if the call fails, through one OpenAI-compatible API key. Uses the built-in OpenAI Chat Model node with a custom Base URL, so any Sidehop model ID can be swapped in. | Chat | 4 |
@@ -163,7 +164,6 @@ Some workflows require a self-hosted installation, paid services or a specific n
 [↑ Browse by task](#catalog)
 
 <a id="topic-knowledge-search"></a>
-
 ### RAG and knowledge search (41)
 
 | Workflow | Description | Trigger | Nodes |
