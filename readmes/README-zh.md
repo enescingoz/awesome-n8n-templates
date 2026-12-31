@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [销售与 CRM](#topic-sales-crm) | 85 |
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
-| [财务与发票](#topic-finance) | 49 |
+| [财务与发票](#topic-finance) | 50 |
 | [研究与分析](#topic-research) | 51 |
 | [DevOps 与监控](#topic-devops) | 37 |
 | [效率与日程安排](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### 财务与发票 (49)
+### 财务与发票 (50)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -650,6 +650,7 @@
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>通过比较本地Excel电子表格与OpenAI处理的数据来对租金支付进行对账。 | OpenAI · Excel | 事件 | 11 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | 定时, Webhook, 错误 | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | 定时, Webhook, 错误 | 20 |
+| [SEC EDGAR Form D Startup Fundraises Digest to Slack](../workflows/finance/sec-edgar-form-d-startup-fundraises-slack-digest.json) | Slack | 定时 | 6 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | 定时 | 5 |
 | [Simple Expense Tracker with n8n Chat, AI Agent and Google Sheets](../workflows/finance/simple-expense-tracker-with-n8n-chat-ai-agent-and-google-sheets.json) | Google Sheets · OpenAI | 聊天, 子工作流 | 9 |
 | [Stripe Payment Tax Receipt and Google Sheets Ledger](../workflows/finance/stripe-payment-tax-receipt-and-google-sheets-ledger.json) | Google Sheets · Slack · Stripe | 错误, 事件 | 9 |

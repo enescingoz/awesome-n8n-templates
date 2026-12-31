@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 | [Penjualan dan CRM](#topic-sales-crm) | 85 |
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
 | [Formulir dan dokumen](#topic-documents) | 19 |
-| [Keuangan dan faktur](#topic-finance) | 49 |
+| [Keuangan dan faktur](#topic-finance) | 50 |
 | [Riset dan analisis](#topic-research) | 51 |
 | [DevOps dan pemantauan](#topic-devops) | 37 |
 | [Produktivitas dan penjadwalan](#topic-productivity) | 25 |
@@ -607,7 +607,7 @@
 
 <a id="topic-finance"></a>
 
-### Keuangan dan faktur (49)
+### Keuangan dan faktur (50)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -650,6 +650,7 @@
 | [Reconcile Rent Payments with Local Excel Spreadsheet and OpenAI](../workflows/finance/reconcile-rent-payments-with-local-excel-spreadsheet-and-openai.json)<br>Merekonsiliasi pembayaran sewa dengan membandingkan spreadsheet Excel lokal dan data dari OpenAI. | OpenAI · Excel | Peristiwa | 11 |
 | [Route spend requests to approvers by threshold with deputies, reminders and escalation](../workflows/finance/route-spend-requests-to-approvers-by-threshold-with-deputies-reminders-and-escalation.json) | HTTP · Code | Jadwal, Webhook, Kesalahan | 30 |
 | [Run month end close checks and send a management pack with AI commentary](../workflows/finance/run-month-end-close-checks-and-send-a-management-pack-with-ai-commentary.json) | HTTP · Code | Jadwal, Webhook, Kesalahan | 20 |
+| [SEC EDGAR Form D Startup Fundraises Digest to Slack](../workflows/finance/sec-edgar-form-d-startup-fundraises-slack-digest.json) | Slack | Jadwal | 6 |
 | [Send Escalating WhatsApp Invoice Reminders from Google Sheets (Hebrew)](../workflows/finance/send-escalating-whatsapp-invoice-reminders-from-google-sheets-hebrew.json) | Google Sheets · WhatsApp | Jadwal | 5 |
 | [Simple Expense Tracker with n8n Chat, AI Agent and Google Sheets](../workflows/finance/simple-expense-tracker-with-n8n-chat-ai-agent-and-google-sheets.json) | Google Sheets · OpenAI | Obrolan, Subalur | 9 |
 | [Stripe Payment Tax Receipt and Google Sheets Ledger](../workflows/finance/stripe-payment-tax-receipt-and-google-sheets-ledger.json) | Google Sheets · Slack · Stripe | Kesalahan, Peristiwa | 9 |

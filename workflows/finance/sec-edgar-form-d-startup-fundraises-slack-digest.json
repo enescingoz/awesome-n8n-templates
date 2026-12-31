@@ -1,0 +1,224 @@
+{
+  "name": "SEC EDGAR Form D Startup Fundraises Digest to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEC EDGAR Form D Startup Fundraises Digest\nEvery morning this workflow fetches newly filed US SEC Form D / D/A private fundraise notices via Apify, deduplicates them by accession number, and posts one structured digest to Slack.\n\n**Setup**\n1. In **Config**, set `searchQuery` (e.g. `California`, `New York`, or an industry keyword like `AI`) and `maxResults`.\n2. In **Fetch SEC Form D filings**, attach a *Header Auth* credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN` (works on Apify's free tier; pay per result).\n3. Pick your Slack credential and target channel in **Post to Slack**.\n\n**Data leaving n8n:** Only the `searchQuery`, `maxResults`, and date range parameters are sent to the Apify API. Keep inactive until tested with a private Slack channel.",
+        "height": 400,
+        "width": 440
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000002",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "searchQuery",
+              "value": "California",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "maxResults",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "c3",
+              "name": "daysBack",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000003",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/mirtung~sec-edgar-filings-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'startup_form_d', searchQuery: $json.searchQuery, maxResults: $json.maxResults, dateFrom: $now.minus({ days: $json.daysBack }).toISODate(), includeDocumentText: false }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000004",
+      "name": "Fetch SEC Form D filings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deduplicate SEC Form D filings and format one Slack digest message\nconst seen = new Set();\nconst filings = [];\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  if (!r.companyName) continue;\n  const key = r.accessionNumber || `${r.companyName}|${r.filingDate || ''}`;\n  if (seen.has(key)) continue;\n  seen.add(key);\n  filings.push(r);\n}\n\nif (filings.length === 0) {\n  return [{ json: { count: 0, text: 'No new SEC Form D startup filings matched today.' } }];\n}\n\nfilings.sort((a, b) => String(b.filingDate || '').localeCompare(String(a.filingDate || '')));\n\nconst lines = filings.slice(0, 20).map((f) => {\n  const loc = f.businessLocation ? ` (${f.businessLocation})` : '';\n  const form = f.form || 'D';\n  const date = f.filingDate || 'recent';\n  const link = f.documentUrl || f.indexUrl || 'https://www.sec.gov/edgar/searchedgar/companysearch';\n  return `*${f.companyName}*${loc} — Form ${form} (${date})\\n<${link}|View official SEC filing>`;\n});\n\nconst more = filings.length > 20 ? `\\n_...and ${filings.length - 20} more filings_` : '';\nreturn [{\n  json: {\n    count: filings.length,\n    text: `*${filings.length} new SEC Form D startup fundraises*\\n\\n` + lines.join('\\n\\n') + more\n  }\n}];"
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000005",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000006",
+      "name": "Any new filings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1140,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "e1d2c3b4-1000-4000-8000-000000000007",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        -20
+      ],
+      "webhookId": "e1d2c3b4-1000-4000-8000-0000000000aa"
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch SEC Form D filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SEC Form D filings": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Any new filings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any new filings?": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
