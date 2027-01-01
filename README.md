@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -74,7 +74,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
-| [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
+| [Sales and CRM](#topic-sales-crm) | 86 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
@@ -464,7 +464,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-sales-crm"></a>
 
-### Sales and CRM (85)
+### Sales and CRM (86)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -499,6 +499,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Daily SEC Form D Startup Funding Alerts to Slack](workflows/sales-crm/daily-sec-form-d-startup-funding-alerts-to-slack.json) | Scheduled daily monitor for newly filed U.S. SEC EDGAR Form D funding rounds and Form 8-K sales triggers (M&amp;A, executive changes), formatting structured alerts for a Slack webhook. Uses APIFY_TOKEN via environment variable. | Schedule | 4 |
 | [Daily SEC Form D Startup Funding Leads to Airtable &amp; Slack (BYOK)](workflows/sales-crm/daily-sec-form-d-startup-funding-leads-to-airtable-slack-byok.json) | Pulls PII-free U.S. SEC EDGAR Form D private placement filings for operating startups via Apify, filters by funding threshold, upserts qualified leads into Airtable CRM, and alerts Slack with error handling. | Schedule | 10 |
 | [Dental Clinic Lead Capture and Instant Follow-up](workflows/sales-crm/dental-clinic-lead-capture-and-instant-follow-up.json) | Captures website leads on a webhook, validates and de-duplicates them, scores them, stores them in Google Sheets, pings the front desk, and sends the lead an instant email with the next step. | Webhook | 10 |
+| [Discover and enrich B2B domain tech stacks with Sumlator](workflows/sales-crm/b2b-technographics-lead-enrichment-sumlator.json) | Queries Sumlator's public read-only explore and domain endpoints to find websites matching a technology and country filter, then enriches each domain with global rank, DNS, email provider, CDN, registrar, DMARC status, and backlink count into CRM-ready rows. No API key required. | Manual | 6 |
 | [Enrich a Google Sheet of companies with EU business register data](workflows/sales-crm/enrich-a-google-sheet-of-companies-with-eu-business-register-data.json) | Takes a column of company names from a Google Sheet, looks each one up in the official register of seven European countries, and writes the registration number, VAT number, status and address back to the sheet. | Manual | 5 |
 | [Enrich B2B domains with tech stack emails and DNS intelligence via Apify](workflows/sales-crm/enrich-b2b-domains-with-tech-stack-emails-and-dns-intelligence-via-apify.json) | Takes a list of company domains, runs the proxy-free Apify B2B Domain Tech-Stack, Email &amp; Signal Enricher Actor via HTTP, and flattens public business emails, phones, social profiles, 75+ tech-stack fingerprints, DNS MX/SPF/DMARC intelligence, and lead readiness scores into CRM-ready columns. Requires an Apify API token (APIFY_TOKEN). | Manual | 4 |
 | [Enrich B2B Domains with Verified Email, MX/DMARC and Tech Stack](workflows/sales-crm/enrich-b2b-domains-with-verified-email-mx-dmarc-and-tech-stack.json) | Takes a list of company domains, calls a pure-HTTP Apify enrichment endpoint via the core HTTP Request node (works on n8n Cloud and self-hosted), decodes Cloudflare-protected emails, checks DNS MX/SPF/DMARC and 100+ tech stack signals, filters leads with valid MX and email, and outputs clean CRM rows. | Manual | 5 |

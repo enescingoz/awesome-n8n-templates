@@ -1,0 +1,297 @@
+{
+  "name": "Discover and Enrich B2B Domain Tech Stacks with Sumlator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-query",
+              "name": "query",
+              "value": "tech:shopify country:DE",
+              "type": "string"
+            },
+            {
+              "id": "cfg-limit",
+              "name": "limit",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "cfg-apikey",
+              "name": "api_key",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Set Search Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "notes": "Set the operator query (e.g. 'tech:shopify country:DE') and result limit. api_key is optional for public read-only requests."
+    },
+    {
+      "parameters": {
+        "url": "https://sumlator.com/api/v1/explore",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.limit }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{ $json.api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "retry": {
+            "enabled": true,
+            "maxTries": 3,
+            "waitBetweenTries": 2000
+          }
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Fetch Matching Domains",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Split Out Domains",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://sumlator.com/api/v1/domain/{{ encodeURIComponent($json.domain) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Set Search Query').item.json.api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1200
+            }
+          },
+          "retry": {
+            "enabled": true,
+            "maxTries": 3,
+            "waitBetweenTries": 3000
+          }
+        }
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Enrich Domain Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1160,
+        300
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-domain",
+              "name": "domain",
+              "value": "={{ $json.domain || $('Split Out Domains').item.json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "out-rank",
+              "name": "global_rank",
+              "value": "={{ $json.global_rank ?? $('Split Out Domains').item.json.global_rank }}",
+              "type": "number"
+            },
+            {
+              "id": "out-country",
+              "name": "primary_country",
+              "value": "={{ $json.primary_country || $('Split Out Domains').item.json.primary_country || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-grade",
+              "name": "security_grade",
+              "value": "={{ $json.security_grade || $json.tech?.security_grade || $('Split Out Domains').item.json.security_grade || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-tech",
+              "name": "tech_stack",
+              "value": "={{ ($json.search_index?.tech_stack || $('Split Out Domains').item.json.tech_stack || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "out-cdn",
+              "name": "cdn_provider",
+              "value": "={{ $json.tech?.cdn_provider || $('Split Out Domains').item.json.cdn_provider || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-dns",
+              "name": "dns_provider",
+              "value": "={{ $json.tech?.dns_provider || $('Split Out Domains').item.json.dns_provider || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-email",
+              "name": "email_provider",
+              "value": "={{ $json.tech?.email_provider || $('Split Out Domains').item.json.email_provider || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-registrar",
+              "name": "registrar",
+              "value": "={{ $json.tech?.registrar || $('Split Out Domains').item.json.registrar || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "out-dmarc",
+              "name": "has_dmarc",
+              "value": "={{ $json.tech?.has_dmarc ?? $('Split Out Domains').item.json.has_dmarc ?? false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "out-backlinks",
+              "name": "cc_in_degree",
+              "value": "={{ $json.cc_in_degree ?? null }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Format Lead Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        300
+      ],
+      "notes": "Connect to Google Sheets, HubSpot, Airtable, or Postgres to store enriched domain rows."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Query": {
+      "main": [
+        [
+          {
+            "node": "Fetch Matching Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Matching Domains": {
+      "main": [
+        [
+          {
+            "node": "Split Out Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Domains": {
+      "main": [
+        [
+          {
+            "node": "Enrich Domain Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domain Profile": {
+      "main": [
+        [
+          {
+            "node": "Format Lead Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

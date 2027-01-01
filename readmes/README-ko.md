@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [챗봇과 메시지](#topic-messaging) | 31 |
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
-| [영업 및 CRM](#topic-sales-crm) | 85 |
+| [영업 및 CRM](#topic-sales-crm) | 86 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
 | [양식 및 문서](#topic-documents) | 19 |
 | [재무 및 청구](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 영업 및 CRM (85)
+### 영업 및 CRM (86)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -477,6 +477,7 @@
 | [Daily SEC Form D Startup Funding Alerts to Slack](../workflows/sales-crm/daily-sec-form-d-startup-funding-alerts-to-slack.json) | Slack | 예약 | 4 |
 | [Daily SEC Form D Startup Funding Leads to Airtable &amp; Slack (BYOK)](../workflows/sales-crm/daily-sec-form-d-startup-funding-leads-to-airtable-slack-byok.json) | Slack · Airtable | 예약 | 10 |
 | [Dental Clinic Lead Capture and Instant Follow-up](../workflows/sales-crm/dental-clinic-lead-capture-and-instant-follow-up.json) | Google Sheets | Webhook | 10 |
+| [Discover and enrich B2B domain tech stacks with Sumlator](../workflows/sales-crm/b2b-technographics-lead-enrichment-sumlator.json) | HTTP | 수동 | 6 |
 | [Enrich a Google Sheet of companies with EU business register data](../workflows/sales-crm/enrich-a-google-sheet-of-companies-with-eu-business-register-data.json) | Google Sheets · Apify | 수동 | 5 |
 | [Enrich B2B domains with tech stack emails and DNS intelligence via Apify](../workflows/sales-crm/enrich-b2b-domains-with-tech-stack-emails-and-dns-intelligence-via-apify.json) | Apify | 수동 | 4 |
 | [Enrich B2B Domains with Verified Email, MX/DMARC and Tech Stack](../workflows/sales-crm/enrich-b2b-domains-with-verified-email-mx-dmarc-and-tech-stack.json) | HTTP · Code | 수동 | 5 |

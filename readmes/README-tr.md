@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
 | [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
 | [Görsel, ses ve video](#topic-media) | 73 |
-| [Satış ve CRM](#topic-sales-crm) | 85 |
+| [Satış ve CRM](#topic-sales-crm) | 86 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
 | [Finans ve faturalama](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Satış ve CRM (85)
+### Satış ve CRM (86)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -477,6 +477,7 @@
 | [Daily SEC Form D Startup Funding Alerts to Slack](../workflows/sales-crm/daily-sec-form-d-startup-funding-alerts-to-slack.json) | Slack | Zamanlama | 4 |
 | [Daily SEC Form D Startup Funding Leads to Airtable &amp; Slack (BYOK)](../workflows/sales-crm/daily-sec-form-d-startup-funding-leads-to-airtable-slack-byok.json) | Slack · Airtable | Zamanlama | 10 |
 | [Dental Clinic Lead Capture and Instant Follow-up](../workflows/sales-crm/dental-clinic-lead-capture-and-instant-follow-up.json) | Google Sheets | Webhook | 10 |
+| [Discover and enrich B2B domain tech stacks with Sumlator](../workflows/sales-crm/b2b-technographics-lead-enrichment-sumlator.json) | HTTP | Elle | 6 |
 | [Enrich a Google Sheet of companies with EU business register data](../workflows/sales-crm/enrich-a-google-sheet-of-companies-with-eu-business-register-data.json) | Google Sheets · Apify | Elle | 5 |
 | [Enrich B2B domains with tech stack emails and DNS intelligence via Apify](../workflows/sales-crm/enrich-b2b-domains-with-tech-stack-emails-and-dns-intelligence-via-apify.json) | Apify | Elle | 4 |
 | [Enrich B2B Domains with Verified Email, MX/DMARC and Tech Stack](../workflows/sales-crm/enrich-b2b-domains-with-verified-email-mx-dmarc-and-tech-stack.json) | HTTP · Code | Elle | 5 |
