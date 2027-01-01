@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
-| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
+| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 66 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 마케팅, 소셜 미디어 및 SEO (65)
+### 마케팅, 소셜 미디어 및 SEO (66)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -318,6 +318,7 @@
 | [Grounded Article to Thread and LinkedIn Post](../workflows/marketing/grounded-article-to-thread-and-linkedin-post.json) | OpenAI · LinkedIn | 양식 | 4 |
 | [Instagram Keyword Comment to Private DM with Zumpo](../workflows/marketing/instagram-keyword-comment-to-private-dm-with-zumpo.json) | n8n | 이벤트 | 3 |
 | [Keyword research in Google Sheets with search volume, difficulty and trademark risk](../workflows/marketing/keyword-research-in-google-sheets-with-search-volume-difficulty-and-trademark-risk.json) | Google Sheets | 수동, 예약 | 8 |
+| [LLMs.txt &amp; AI Crawler GEO Readiness Auditor](../workflows/marketing/llms-txt-geo-readiness-auditor.json) | Google Sheets · Gmail · Slack | 수동, 양식, 오류 | 26 |
 | [Meta Ad Library Competitor Monitor with Fetchproof](../workflows/marketing/meta-ad-library-competitor-monitor-with-fetchproof.json) | HTTP · Code | 예약 | 5 |
 | [Monitor Competitor Google Ads Transparency Creatives to Slack](../workflows/marketing/monitor-competitor-google-ads-transparency-creatives-to-slack.json) | Google Sheets · Slack | 수동, 예약 | 16 |
 | [OpenAI-powered tweet generator](../workflows/marketing/openai-powered-tweet-generator.json)<br>OpenAI로 트윗을 자동 생성합니다. | OpenAI · Airtable | 수동 | 5 |

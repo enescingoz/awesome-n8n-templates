@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -72,7 +72,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
-| [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
+| [Marketing, social media and SEO](#topic-marketing) | 66 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
@@ -300,7 +300,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media and SEO (65)
+### Marketing, social media and SEO (66)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -340,6 +340,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Grounded Article to Thread and LinkedIn Post](workflows/marketing/grounded-article-to-thread-and-linkedin-post.json) | Turns a pasted article or transcript into a numbered X/Twitter thread and a LinkedIn post, with every fact grounded in the source text. Flags thin input for human review instead of padding filler. | Form | 4 |
 | [Instagram Keyword Comment to Private DM with Zumpo](workflows/marketing/instagram-keyword-comment-to-private-dm-with-zumpo.json) | Listens for new Instagram post comments via a Zumpo webhook trigger, checks for a configurable keyword (case-insensitive), and sends an automated private DM reply with a resource link. Requires the n8n-nodes-zumpo community node and a Zumpo API credential. | Event | 3 |
 | [Keyword research in Google Sheets with search volume, difficulty and trademark risk](workflows/marketing/keyword-research-in-google-sheets-with-search-volume-difficulty-and-trademark-risk.json) | Reads keyword ideas from a Google Sheet, gets Google and Amazon monthly search volume, CPC, difficulty, intent and a US trademark risk flag through the Keyword Search Volume Actor on Apify, then writes a GO / HARD / LOW VOLUME / AVOID verdict back to each row. Needs an Apify account (pay per keyword). | Manual, Schedule | 8 |
+| [LLMs.txt &amp; AI Crawler GEO Readiness Auditor](workflows/marketing/llms-txt-geo-readiness-auditor.json) | Audits target domains for /llms.txt, /llms-full.txt, robots.txt AI crawler rules (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot), and JSON-LD schema; computes a 0-100 readiness score with historical scoreDelta tracking in Google Sheets and sends regression alerts via Slack or email. | Manual, Form, Error | 26 |
 | [Meta Ad Library Competitor Monitor with Fetchproof](workflows/marketing/meta-ad-library-competitor-monitor-with-fetchproof.json) | Every Monday, pulls a competitor's active Facebook and Instagram ads from the Meta Ad Library through the Fetchproof API, flattens them to one row per ad and sorts by days running, so the ads they keep paying for come first. | Schedule | 5 |
 | [Monitor Competitor Google Ads Transparency Creatives to Slack](workflows/marketing/monitor-competitor-google-ads-transparency-creatives-to-slack.json) | Screens competitor domains against Google Ads Transparency Center for active creatives, ad copy, formats, and EU DSA reach disclosures without headless browsers. | Manual, Schedule | 16 |
 | [OpenAI-powered tweet generator](workflows/marketing/openai-powered-tweet-generator.json) | Generates tweets using OpenAI's language models. | Manual | 5 |
