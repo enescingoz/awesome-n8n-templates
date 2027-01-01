@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Nano (XNO) payment alert (public node, no API key)\n\nChecks a Nano account every 5 minutes and sends a Telegram message for each new incoming payment, with the amount in XNO, the sender and a link to the block on the Nanexplorer explorer.\n\n**Setup**\n1. In *Get account history*, replace the example address with your own `nano_...` address.\n2. Add your Telegram credential to *Send Telegram alert* and set your chat id (replace YOUR_TELEGRAM_CHAT_ID).\n3. Activate the workflow. The first run only remembers the newest block, so old payments are not announced.\n\n**How it works**\nThe HTTP node POSTs the standard `account_history` RPC call to SomeNano's public node (`https://node.somenano.com/proxy`, no key); you can use your own node instead. Amounts come in raw (1 XNO = 10^30 raw) and are converted exactly with BigInt. A payment that was sent but not yet received by the wallet (\"receivable\") appears once the wallet receives it.\n\nDocs: https://docs.nano.org/commands/rpc-protocol/#account_history",
+        "content": "## Nano (XNO) payment alert (public node, no API key)\n\nChecks a Nano account every 5 minutes and sends a Telegram message for each new incoming payment, with the amount in XNO, the sender and a link to the block on the Nanexplorer explorer.\n\n**Setup**\n1. In *Get account history*, replace the example address with your own `nano_...` address.\n2. Add your Telegram credential to *Send Telegram alert* and set your chat id (replace YOUR_TELEGRAM_CHAT_ID).\n3. Activate the workflow. The first run only remembers the newest block, so old payments are not announced.\n\n**How it works**\nThe HTTP node POSTs the standard `account_history` RPC call to the public Rainstorm City node (`https://rainstorm.city/api`, no key); you can use your own node instead. Amounts come in raw (1 XNO = 10^30 raw) and are converted exactly with BigInt. A payment that was sent but not yet received by the wallet (\"receivable\") appears once the wallet receives it.\n\nDocs: https://docs.nano.org/commands/rpc-protocol/#account_history",
         "height": 520,
         "width": 420
       },
@@ -39,7 +39,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://node.somenano.com/proxy",
+        "url": "https://rainstorm.city/api",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\"action\": \"account_history\", \"account\": \"nano_1nanode8ngaakzbck8smq6ru9bethqwyehomf79sae1k7xd47dkidjqzffeg\", \"count\": \"20\"}",
