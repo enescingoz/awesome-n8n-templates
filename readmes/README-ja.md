@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,7 +52,7 @@
 
 | カテゴリ | ワークフロー数 |
 |---|---|
-| [AI エージェントと LLM](#topic-ai-agents) | 37 |
+| [AI エージェントと LLM](#topic-ai-agents) | 38 |
 | [RAG とナレッジ検索](#topic-knowledge-search) | 41 |
 | [メール自動化](#topic-email) | 25 |
 | [チャットボットとメッセージ](#topic-messaging) | 31 |
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### AI エージェントと LLM (37)
+### AI エージェントと LLM (38)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | 手動 | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>n8nのHTTPツールの基本的な使い方チュートリアル。 | OpenAI | 手動 | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | チャット | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](../workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Slack | 定期実行 | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | 手動 | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | チャット, サブフロー | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](../workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Ollama | チャット | 6 |

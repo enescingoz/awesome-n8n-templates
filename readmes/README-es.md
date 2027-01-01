@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flujos de trabajo</strong> 655 · <strong>Categorías</strong> 17<br>
+  <strong>Flujos de trabajo</strong> 656 · <strong>Categorías</strong> 17<br>
   <a href="#catalog">Explorar por tarea</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Buscar en el catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,7 +52,7 @@
 
 | Categoría | Flujos de trabajo |
 |---|---|
-| [Agentes de IA y modelos de lenguaje](#topic-ai-agents) | 37 |
+| [Agentes de IA y modelos de lenguaje](#topic-ai-agents) | 38 |
 | [RAG y búsqueda de información](#topic-knowledge-search) | 41 |
 | [Correo electrónico](#topic-email) | 25 |
 | [Chatbots y mensajería](#topic-messaging) | 31 |
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### Agentes de IA y modelos de lenguaje (37)
+### Agentes de IA y modelos de lenguaje (38)
 
 | Flujo de trabajo | Integraciones | Activador | Nodos |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | Manual | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>Tutorial basico sobre el uso de herramientas HTTP en n8n. | OpenAI | Manual | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | Chat | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](../workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Slack | Programado | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | Manual | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | Chat, Subflujo | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](../workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Ollama | Chat | 6 |

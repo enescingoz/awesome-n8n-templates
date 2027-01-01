@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,7 +52,7 @@
 
 | الفئة | مسارات العمل |
 |---|---|
-| [وكلاء الذكاء الاصطناعي ونماذج اللغة](#topic-ai-agents) | 37 |
+| [وكلاء الذكاء الاصطناعي ونماذج اللغة](#topic-ai-agents) | 38 |
 | [استرجاع المعرفة وRAG](#topic-knowledge-search) | 41 |
 | [أتمتة البريد الإلكتروني](#topic-email) | 25 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### وكلاء الذكاء الاصطناعي ونماذج اللغة (37)
+### وكلاء الذكاء الاصطناعي ونماذج اللغة (38)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | يدوي | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>مقدمة لاستخدام أدوات HTTP في n8n | OpenAI | يدوي | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | محادثة | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](../workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Slack | مجدول | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | يدوي | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | محادثة, سير عمل فرعي | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](../workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Ollama | محادثة | 6 |

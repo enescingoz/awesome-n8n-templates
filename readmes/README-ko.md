@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,7 +52,7 @@
 
 | 분류 | 워크플로 수 |
 |---|---|
-| [AI 에이전트와 언어 모델](#topic-ai-agents) | 37 |
+| [AI 에이전트와 언어 모델](#topic-ai-agents) | 38 |
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### AI 에이전트와 언어 모델 (37)
+### AI 에이전트와 언어 모델 (38)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | 수동 | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>n8n HTTP 도구 기본 튜토리얼입니다. | OpenAI | 수동 | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | 채팅 | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](../workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Slack | 예약 | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | 수동 | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | 채팅, 하위 워크플로 | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](../workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Ollama | 채팅 | 6 |

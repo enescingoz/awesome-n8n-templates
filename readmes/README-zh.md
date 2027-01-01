@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -52,7 +52,7 @@
 
 | 分类 | 工作流数量 |
 |---|---|
-| [AI 智能体与大语言模型](#topic-ai-agents) | 37 |
+| [AI 智能体与大语言模型](#topic-ai-agents) | 38 |
 | [RAG 与知识检索](#topic-knowledge-search) | 41 |
 | [邮件自动化](#topic-email) | 25 |
 | [聊天机器人与消息](#topic-messaging) | 31 |
@@ -92,7 +92,7 @@
 
 <a id="topic-ai-agents"></a>
 
-### AI 智能体与大语言模型 (37)
+### AI 智能体与大语言模型 (38)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -125,6 +125,7 @@
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](../workflows/ai-agents/heli-chat-completion-openai-compatible.json) | OpenAI | 手动 | 4 |
 | [Introduction to the HTTP Tool](../workflows/ai-agents/introduction-to-the-http-tool.json)<br>n8n中使用HTTP工具的基本教程。 | OpenAI | 手动 | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](../workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Google Sheets · OpenAI | 聊天 | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](../workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Slack | 定时 | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](../workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Ollama | 手动 | 2 |
 | [OpenAI assistant with custom tools](../workflows/ai-agents/openai-assistant-with-custom-tools.json) | OpenAI | 聊天, 子工作流 | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](../workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Ollama | 聊天 | 6 |
