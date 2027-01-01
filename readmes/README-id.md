@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
 | [Formulir dan dokumen](#topic-documents) | 19 |
 | [Keuangan dan faktur](#topic-finance) | 49 |
-| [Riset dan analisis](#topic-research) | 51 |
+| [Riset dan analisis](#topic-research) | 52 |
 | [DevOps dan pemantauan](#topic-devops) | 37 |
 | [Produktivitas dan penjadwalan](#topic-productivity) | 25 |
 | [Sinkronisasi dan penyimpanan](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Riset dan analisis (51)
+### Riset dan analisis (52)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -697,6 +697,7 @@
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](../workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Google Sheets | Jadwal | 5 |
 | [EU TED and US Grants.gov Daily Digest](../workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | HTTP · Code | Jadwal | 6 |
 | [Extract source-backed company website metadata with Apify](../workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Apify | Manual | 5 |
+| [Filter duplicate news by feed and publisher URL](../workflows/research/filter-news-by-feed-and-publisher-url.json) | HTTP · Code | Manual | 4 |
 | [Find popular n8n workflows by creator](../workflows/research/find-popular-n8n-workflows-by-creator.json) | OpenAI · Ollama | Obrolan, Subalur | 27 |
 | [Hacker News Throwback Machine](../workflows/research/hacker-news-throwback-machine.json)<br>Menampilkan apa yang populer di Hacker News pada hari ini di tahun-tahun sebelumnya. | Telegram · Gemini | Jadwal | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](../workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json)<br>Menyiapkan agen riset mendalam AI self-hosted menggunakan n8n, Apify, dan OpenAI. | OpenAI · Notion · Gemini · Apify | Formulir, Subalur | 66 |

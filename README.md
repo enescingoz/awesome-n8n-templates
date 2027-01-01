@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -78,7 +78,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
-| [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
+| [Research and analytics](#topic-research) | 52 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
@@ -691,7 +691,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-research"></a>
 
-### Research and analytics (51)
+### Research and analytics (52)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -719,6 +719,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Daily 08:00 watcher querying official EU TED v3 (27 EU countries) and French BOAMP public procurement tenders with buyer contacts, upserting deduplicated rows to Google Sheets and alerting Slack. | Schedule | 5 |
 | [EU TED and US Grants.gov Daily Digest](workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | Fetches daily EU TED v3 tenders and US Grants.gov opportunities (PII stripped), deduplicates with SHA-256 contentHash, and sends a webhook digest. | Schedule | 6 |
 | [Extract source-backed company website metadata with Apify](workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Validates one company domain, runs a cost-capped Apify Actor, and accepts exactly one website-metadata candidate result with provenance for human CRM review. | Manual | 5 |
+| [Filter duplicate news by feed and publisher URL](workflows/research/filter-news-by-feed-and-publisher-url.json) | Keeps unseen links across sequential runs using both Google News and publisher URLs. Includes offline sample data and an optional paid Apify search. | Manual | 4 |
 | [Find popular n8n workflows by creator](workflows/research/find-popular-n8n-workflows-by-creator.json) | Find creators listed on the n8n workflows leaderboard. | Chat, Subworkflow | 27 |
 | [Hacker News Throwback Machine](workflows/research/hacker-news-throwback-machine.json) | Shows what was popular on Hacker News on this day in previous years. | Schedule | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json) | Sets up a self-hosted AI deep research agent using n8n, Apify, and OpenAI. | Form, Subworkflow | 66 |

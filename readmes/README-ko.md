@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
 | [양식 및 문서](#topic-documents) | 19 |
 | [재무 및 청구](#topic-finance) | 49 |
-| [조사와 분석](#topic-research) | 51 |
+| [조사와 분석](#topic-research) | 52 |
 | [DevOps 및 모니터링](#topic-devops) | 37 |
 | [생산성과 일정 관리](#topic-productivity) | 25 |
 | [데이터 동기화와 저장](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### 조사와 분석 (51)
+### 조사와 분석 (52)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -697,6 +697,7 @@
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](../workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Google Sheets | 예약 | 5 |
 | [EU TED and US Grants.gov Daily Digest](../workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | HTTP · Code | 예약 | 6 |
 | [Extract source-backed company website metadata with Apify](../workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Apify | 수동 | 5 |
+| [Filter duplicate news by feed and publisher URL](../workflows/research/filter-news-by-feed-and-publisher-url.json) | HTTP · Code | 수동 | 4 |
 | [Find popular n8n workflows by creator](../workflows/research/find-popular-n8n-workflows-by-creator.json) | OpenAI · Ollama | 채팅, 하위 워크플로 | 27 |
 | [Hacker News Throwback Machine](../workflows/research/hacker-news-throwback-machine.json)<br>과거 같은 날 인기 Hacker News 게시물을 보여줍니다. | Telegram · Gemini | 예약 | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](../workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json)<br>n8n, Apify, OpenAI로 자체 호스팅 딥 리서치 에이전트를 구축합니다. | OpenAI · Notion · Gemini · Apify | 양식, 하위 워크플로 | 66 |
