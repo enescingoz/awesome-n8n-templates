@@ -1,0 +1,143 @@
+{
+  "name": "Website AI-SEO and llms.txt Readiness Audit to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c202e300-0001-4000-8000-000000000001",
+      "name": "Manual Trigger / Prospect Batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dutran917~apify-geo-llmstxt-auditor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\n    \"https://apify.com\",\n    \"https://elevenlabs.io\",\n    \"https://linear.app\"\n  ],\n  \"maxPagesPerDomain\": 5,\n  \"generateLlmsFull\": false,\n  \"concurrency\": 6\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c202e300-0002-4000-8000-000000000002",
+      "name": "Apify: AI-SEO & llms.txt Bulk Auditor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-missing-llmstxt",
+              "leftValue": "={{ $json.hasExistingLlmsTxt }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c202e300-0003-4000-8000-000000000003",
+      "name": "Filter Prospects Missing /llms.txt (Hot Agency Leads)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "GEO_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "c202e300-0004-4000-8000-000000000004",
+      "name": "Export Score + Contact Emails + Ready llms.txt",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger / Prospect Batch": {
+      "main": [
+        [
+          {
+            "node": "Apify: AI-SEO & llms.txt Bulk Auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: AI-SEO & llms.txt Bulk Auditor": {
+      "main": [
+        [
+          {
+            "node": "Filter Prospects Missing /llms.txt (Hot Agency Leads)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Prospects Missing /llms.txt (Hot Agency Leads)": {
+      "main": [
+        [
+          {
+            "node": "Export Score + Contact Emails + Ready llms.txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}

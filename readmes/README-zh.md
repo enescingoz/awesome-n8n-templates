@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 657 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG 与知识检索](#topic-knowledge-search) | 41 |
 | [邮件自动化](#topic-email) | 25 |
 | [聊天机器人与消息](#topic-messaging) | 31 |
-| [营销、社交媒体与 SEO](#topic-marketing) | 65 |
+| [营销、社交媒体与 SEO](#topic-marketing) | 66 |
 | [图像、音频与视频](#topic-media) | 73 |
 | [销售与 CRM](#topic-sales-crm) | 85 |
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
 | [财务与发票](#topic-finance) | 49 |
-| [研究与分析](#topic-research) | 51 |
+| [研究与分析](#topic-research) | 52 |
 | [DevOps 与监控](#topic-devops) | 37 |
 | [效率与日程安排](#topic-productivity) | 25 |
 | [数据同步与存储](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 营销、社交媒体与 SEO (65)
+### 营销、社交媒体与 SEO (66)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>使用HTTP请求更新Twitter横幅。 | HTTP | 手动 | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>自动化从Google Drive直接上传媒体到Instagram和TikTok，简化社交媒体内容发布。 | Google Drive · OpenAI · Telegram | 错误, 事件 | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>创建UTM链接，生成二维码，并安排Google Analytics报告。 | Gmail · OpenAI · Airtable | 手动, 定时 | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | 手动 | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | 定时 | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | 手动, 定时 | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>此工作流程使用AI基于几个关键词撰写WordPress文章，简化内容创建过程。 | OpenAI · WordPress | 表单 | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### 研究与分析 (51)
+### 研究与分析 (52)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>用于从各种源提取数据的n8n综合抓取工作流程。 | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | 手动, 子工作流 | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | 手动 | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | 定时 | 6 |
 
 > 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

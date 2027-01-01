@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 657 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG dan pencarian informasi](#topic-knowledge-search) | 41 |
 | [Otomatisasi email](#topic-email) | 25 |
 | [Chatbot dan pesan](#topic-messaging) | 31 |
-| [Pemasaran, media sosial dan SEO](#topic-marketing) | 65 |
+| [Pemasaran, media sosial dan SEO](#topic-marketing) | 66 |
 | [Gambar, audio dan video](#topic-media) | 73 |
 | [Penjualan dan CRM](#topic-sales-crm) | 85 |
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
 | [Formulir dan dokumen](#topic-documents) | 19 |
 | [Keuangan dan faktur](#topic-finance) | 49 |
-| [Riset dan analisis](#topic-research) | 51 |
+| [Riset dan analisis](#topic-research) | 52 |
 | [DevOps dan pemantauan](#topic-devops) | 37 |
 | [Produktivitas dan penjadwalan](#topic-productivity) | 25 |
 | [Sinkronisasi dan penyimpanan](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Pemasaran, media sosial dan SEO (65)
+### Pemasaran, media sosial dan SEO (66)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>Memperbarui banner Twitter menggunakan HTTP request. | HTTP | Manual | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Mengotomasi unggahan media dari Google Drive langsung ke Instagram dan TikTok. | Google Drive · OpenAI · Telegram | Kesalahan, Peristiwa | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>Membuat link UTM, menghasilkan kode QR, dan menjadwalkan laporan Google Analytics. | Gmail · OpenAI · Airtable | Manual, Jadwal | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | Manual | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | Jadwal | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Manual, Jadwal | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Menulis artikel WordPress dengan AI hanya dari beberapa kata kunci, menyederhanakan proses pembuatan konten. | OpenAI · WordPress | Formulir | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### Riset dan analisis (51)
+### Riset dan analisis (52)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>Workflow scraping komprehensif untuk n8n untuk mengekstrak data dari berbagai sumber. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Manual, Subalur | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Manual | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | Jadwal | 6 |
 
 > 🚀 **Otomasi workflow apa pun.** [Mulai uji coba n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

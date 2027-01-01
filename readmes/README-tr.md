@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 657 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG ve bilgi arama](#topic-knowledge-search) | 41 |
 | [E-posta otomasyonu](#topic-email) | 25 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
-| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
+| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 66 |
 | [Görsel, ses ve video](#topic-media) | 73 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
 | [Finans ve faturalama](#topic-finance) | 49 |
-| [Araştırma ve analiz](#topic-research) | 51 |
+| [Araştırma ve analiz](#topic-research) | 52 |
 | [DevOps ve izleme](#topic-devops) | 37 |
 | [Verimlilik ve planlama](#topic-productivity) | 25 |
 | [Veri eşitleme ve depolama](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Pazarlama, sosyal medya ve SEO (65)
+### Pazarlama, sosyal medya ve SEO (66)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>HTTP istekleri ile Twitter bannerını günceller. | HTTP | Elle | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Google Drive'dan Instagram ve TikTok'a medya yüklemeyi otomatikleştirir. | Google Drive · OpenAI · Telegram | Hata, Olay | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>UTM bağlantıları oluşturur, QR kodları üretir ve Google Analytics raporları planlar. | Gmail · OpenAI · Airtable | Elle, Zamanlama | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | Elle | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | Zamanlama | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Elle, Zamanlama | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Birkaç anahtar kelimeden yola çıkarak yapay zeka ile WordPress yazısı oluşturur. | OpenAI · WordPress | Form | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### Araştırma ve analiz (51)
+### Araştırma ve analiz (52)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>Çeşitli kaynaklardan veri çıkarmak için kapsamlı n8n kazıma iş akışı. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Elle, Alt iş akışı | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Elle | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | Zamanlama | 6 |
 
 > 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

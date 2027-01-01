@@ -1,0 +1,217 @@
+{
+  "name": "Weekly YouTube Outlier Video and Hook Finder to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "b101d200-0001-4000-8000-000000000001",
+      "name": "Every Monday 8:00 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Outliers",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "b101d200-0005-4000-8000-000000000005",
+      "name": "Read Previous Outlier Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        430,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dutran917~apify-youtube-outlier-analyzer/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"queries\": [\n    \"ai automation agency\",\n    \"n8n workflow tutorial\",\n    \"b2b cold email strategy\"\n  ],\n  \"videoFormat\": \"longform\",\n  \"maxVideosPerQuery\": 20,\n  \"onlyOutliers\": true\n}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "b101d200-0002-4000-8000-000000000002",
+      "name": "Apify: YouTube Outlier & Hook Finder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "position": [
+        670,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-outlier-3x",
+              "leftValue": "={{ $json.outlierMultiplier }}",
+              "rightValue": 2.2,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "b101d200-0003-4000-8000-000000000003",
+      "name": "Filter Strong & Mega Outliers (>= 2.2x Baseline)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        910,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compute marginal view velocity since previous observation (hat tip @zvid)\nconst prevByVideoId = new Map();\ntry {\n  for (const row of $('Read Previous Outlier Rows').all()) {\n    const vid = row.json?.videoId;\n    const ts = Date.parse(row.json?.analyzedAt || '');\n    const views = Number(row.json?.viewCount);\n    if (!vid || Number.isNaN(ts) || Number.isNaN(views)) continue;\n    const existing = prevByVideoId.get(vid);\n    if (!existing || ts > existing.ts) {\n      prevByVideoId.set(vid, { ts, views });\n    }\n  }\n} catch {\n  // Empty sheet on Week 1 -> leave first observation blank\n}\n\nreturn $input.all().map((item) => {\n  const curr = item.json;\n  const nowTs = Date.parse(curr.analyzedAt || '') || Date.now();\n  const prev = prevByVideoId.get(curr.videoId);\n  let viewsPerDaySinceLastCheck = '';\n  let tractionStatus = prev ? 'TOO_SOON' : 'FIRST_SEEN';\n\n  if (prev) {\n    const elapsedDays = (nowTs - prev.ts) / 86400000;\n    // Require >= 0.5 days between checks so same-day test runs do not blow up the denominator\n    if (elapsedDays >= 0.5) {\n      const deltaViews = Math.max(0, Number(curr.viewCount || 0) - prev.views);\n      const recentVpd = Math.round(deltaViews / elapsedDays);\n      viewsPerDaySinceLastCheck = recentVpd;\n      const lifetimeVpd = Math.max(1, Number(curr.viewsPerDay || 1));\n      const ratio = recentVpd / lifetimeVpd;\n      tractionStatus = ratio >= 0.85 ? 'GAINING_TRACTION' : ratio < 0.35 ? 'FADING_SPIKE' : 'STEADY';\n    }\n  }\n\n  return {\n    json: {\n      ...curr,\n      viewsPerDaySinceLastCheck,\n      tractionStatus,\n    },\n  };\n});"
+      },
+      "id": "b101d200-0006-4000-8000-000000000006",
+      "name": "Compute viewsPerDaySinceLastCheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1150,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Outliers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "b101d200-0004-4000-8000-000000000004",
+      "name": "Save Outlier Hooks to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1390,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 8:00 AM": {
+      "main": [
+        [
+          {
+            "node": "Read Previous Outlier Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Previous Outlier Rows": {
+      "main": [
+        [
+          {
+            "node": "Apify: YouTube Outlier & Hook Finder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: YouTube Outlier & Hook Finder": {
+      "main": [
+        [
+          {
+            "node": "Filter Strong & Mega Outliers (>= 2.2x Baseline)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Strong & Mega Outliers (>= 2.2x Baseline)": {
+      "main": [
+        [
+          {
+            "node": "Compute viewsPerDaySinceLastCheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute viewsPerDaySinceLastCheck": {
+      "main": [
+        [
+          {
+            "node": "Save Outlier Hooks to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}
