@@ -1,0 +1,169 @@
+{
+  "name": "Generate a product image with Magic Hour",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Magic Hour",
+      "type": "@magichourhq/n8n-nodes-magichour.magicHour",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "resource": "image",
+        "operation": "generateImage",
+        "prompt": "A cobalt blue ceramic coffee mug on a plain cream studio background, clean ecommerce product photograph, no text.",
+        "options": {
+          "model": "flux-2-klein",
+          "resolution": "640px",
+          "aspectRatio": "1:1"
+        },
+        "waitForCompletion": true,
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "3",
+      "name": "Require complete",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-complete",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Download result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $json.outputUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "5",
+      "name": "Stop incomplete job",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        750,
+        500
+      ],
+      "parameters": {
+        "errorMessage": "={{ \"Generation is \" + $json.status + \". Keep project ID \" + $json.projectId + \" and use Project → Get Status. Do not submit another generation.\" }}"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -120
+      ],
+      "parameters": {
+        "content": "## Generate a product image\nAsk an owner or admin to install the verified **Magic Hour** node (`@magichourhq/n8n-nodes-magichour`). Select a **Magic Hour API** credential with your [API key](https://magichour.ai/developer?tab=api-keys).\n\nEdit the sample prompt. One square 640px image uses credits. Auto Reload may charge your card.\n\nOpen **Download result → Binary → data**. If the run stops, use the project ID from the **Magic Hour** output or error in **Project → Get Status → Image**. Repeating generation can cost credits.\n\nMIT © Magic Hour AI. See `docs/Magic Hour workflow license.txt`.",
+        "height": 390,
+        "width": 650
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Magic Hour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Magic Hour": {
+      "main": [
+        [
+          {
+            "node": "Require complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require complete": {
+      "main": [
+        [
+          {
+            "node": "Download result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop incomplete job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "description": "Generate one product image, require completion and download the result as binary data."
+}

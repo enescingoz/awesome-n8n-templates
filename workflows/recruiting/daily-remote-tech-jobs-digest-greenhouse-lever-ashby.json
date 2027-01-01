@@ -1,0 +1,174 @@
+{
+  "name": "Daily Remote Tech Jobs Digest (Greenhouse, Lever & Ashby via Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/omerblau~ats-remote-jobs-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\"typescript\", \"node\", \"backend\", \"ai\"],\n  \"remoteOnly\": true,\n  \"seniority\": [\"senior\", \"staff\"],\n  \"postedWithinHours\": 24,\n  \"maxResults\": 30\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-jobs-node-2",
+      "name": "Fetch ATS Remote Jobs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all().map(i => i.json).filter(j => j && j.title && j.url);\nif (jobs.length === 0) {\n  return [{ json: { hasJobs: false, count: 0, text: 'No new matching remote jobs in the last 24h.' } }];\n}\nconst top = jobs.slice(0, 15);\nconst lines = top.map((j, idx) => `${idx + 1}. *${j.title}* — ${j.company || 'Company'} (${j.source || 'ATS'})\\n   ${j.url}`);\nreturn [{\n  json: {\n    hasJobs: true,\n    count: jobs.length,\n    text: `*Daily Remote Tech Jobs (${jobs.length} new in last 24h)*\\n\\n` + lines.join('\\n\\n')\n  }\n}];"
+      },
+      "id": "format-digest-3",
+      "name": "Format Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.hasJobs }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-has-jobs-4",
+      "name": "Has New Jobs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "send-webhook-5",
+      "name": "Post to Slack / Discord Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nSet the environment variables APIFY_TOKEN, SLACK_WEBHOOK_URL. Check actor charges and replace sample inputs with a small authorized test case. Review the output of Post to Slack / Discord Webhook. Use a private test channel for the webhook.",
+        "width": 540,
+        "height": 260
+      },
+      "id": "8f7d03e7-1f85-4a2b-ac28-c2d9204e031b",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch ATS Remote Jobs (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch ATS Remote Jobs (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Format Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Digest": {
+      "main": [
+        [
+          {
+            "node": "Has New Jobs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has New Jobs?": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack / Discord Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateSource": "https://github.com/omerblau/agent-data-actors/tree/master/n8n-templates",
+    "actorUrl": "https://apify.com/omerblau/ats-remote-jobs-mcp"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "name": "Meta Ad Library Competitor Monitor with Fetchproof",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "77c659e7-dfd5-4abd-8c24-ae5989b55c77",
+      "name": "Every Monday 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d50cd6c-7dcc-4498-97a5-7358cb6711e0",
+              "name": "companyName",
+              "value": "Nike",
+              "type": "string"
+            },
+            {
+              "id": "1bc5d8fc-eccd-468c-a47b-73daf1ff5d3b",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bec74e18-dc8e-452a-8a36-a3985a75b719",
+      "name": "Competitor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.fetchproof.com/v1/facebook/adLibrary/company/ads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "companyName",
+              "value": "={{ $json.companyName }}"
+            },
+            {
+              "name": "country",
+              "value": "={{ $json.country }}"
+            },
+            {
+              "name": "status",
+              "value": "ACTIVE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ce73659-e207-46eb-835d-65a894ae39f8",
+      "name": "Get active ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One row per ad, flattened for a sheet or a database.\nconst res = $input.first().json;\nif (res.success === false) {\n  return [{ json: { ok: false, error: res.error || res.message || 'request failed' } }];\n}\nconst now = Date.now() / 1000;\nreturn (res.results ?? []).map((ad) => {\n  const s = ad.snapshot ?? {};\n  const card = (s.cards ?? [])[0] ?? {};\n  const started = ad.start_date ?? null;\n  const days = started ? Math.max(0, Math.round(((ad.is_active ? now : (ad.end_date ?? now)) - started) / 86400)) : null;\n  const hasVideo = (s.videos ?? []).length > 0 || !!card.video_sd_url || !!card.video_hd_url;\n  return {\n    json: {\n      ad_archive_id: ad.ad_archive_id,\n      page_name: ad.page_name,\n      active: ad.is_active,\n      started: ad.start_date_string ?? null,\n      days_running: days,\n      format: s.display_format ?? (hasVideo ? 'VIDEO' : 'IMAGE'),\n      platforms: (ad.publisher_platform ?? []).join(', '),\n      // Catalog ads use a template title like {{product.name}}; fall back to the first card.\n      headline: (s.title && !s.title.includes('{{')) ? s.title : (card.title ?? ''),\n      body: s.body?.text ?? card.body ?? '',\n      cta: s.cta_text ?? card.cta_text ?? '',\n      landing_url: s.link_url ?? card.link_url ?? '',\n      library_url: ad.url ?? `https://www.facebook.com/ads/library/?id=${ad.ad_archive_id}`,\n    },\n  };\n});"
+      },
+      "id": "1cfda804-6c15-4e6b-bb57-a0131214c6bf",
+      "name": "One row per ad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "days_running",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2919d6e5-29cd-4745-85e3-69c3f3cd6a9e",
+      "name": "Longest running first",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 8am": {
+      "main": [
+        [
+          {
+            "node": "Competitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor": {
+      "main": [
+        [
+          {
+            "node": "Get active ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get active ads": {
+      "main": [
+        [
+          {
+            "node": "One row per ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per ad": {
+      "main": [
+        [
+          {
+            "node": "Longest running first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

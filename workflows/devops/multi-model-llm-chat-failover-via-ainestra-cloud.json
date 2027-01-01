@@ -1,0 +1,80 @@
+{
+  "name": "Ainestra Cloud — Multi-Model Chat with Automatic Failover",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ainestra-chat",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "primary-model",
+      "name": "Primary Chat (deepseek-v4-pro)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260],
+      "continueOnFail": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'deepseek-v4-pro', messages: [{ role: 'user', content: $json.body?.prompt || 'Hello from n8n' }], temperature: 0.3 }) }}"
+      }
+    },
+    {
+      "id": "check-error",
+      "name": "Check Primary OK",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 260],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ Boolean($json.choices && $json.choices.length > 0) }}", "value2": true }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fallback-model",
+      "name": "Fallback Chat (glm-5.2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 380],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'glm-5.2', messages: [{ role: 'user', content: $('Webhook Trigger').item.json.body?.prompt || 'Hello from n8n' }], temperature: 0.3 }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": { "main": [[{ "node": "Primary Chat (deepseek-v4-pro)", "type": "main", "index": 0 }]] },
+    "Primary Chat (deepseek-v4-pro)": { "main": [[{ "node": "Check Primary OK", "type": "main", "index": 0 }]] },
+    "Check Primary OK": { "main": [[], [{ "node": "Fallback Chat (glm-5.2)", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

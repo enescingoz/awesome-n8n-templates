@@ -1,0 +1,602 @@
+{
+  "name": "Folder-Wiki Handoff Router (folder-wiki.handoff/v1)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Handoff Packet Router (folder-wiki.handoff/v1)\n\n### How it works\nThis workflow turns a `folder-wiki.handoff/v1` handoff packet into an agent decision. The Webhook trigger receives a JSON packet, then a Code node checks the schema name, task id and title, owner, reviewer, `prompts.execute`, and `event`. Invalid packets return HTTP 400 with the list of missing fields.\n\nValid packets are routed by event (`on_assign`, `on_review_request`, `on_feedback`, `on_done`) to your LLM or agent endpoint. The request carries the full packet: prompts, reviewer, and feedback history. The reply is normalized to `{ \"decision\": \"approve | revise\", \"feedback\": \"...\", \"result\": \"...\" }` and returned as the webhook response with HTTP 200. Any other event is ignored with HTTP 202. If the agent call fails, times out after 30 seconds, or returns an unclear decision, the result falls back to `revise` for manual review instead of auto-approving.\n\n### Setup\n1. Open **Set Agent Endpoint** and replace `https://agent.example.com/run` with your agent URL.\n2. Open **Call Agent Endpoint** and select a Bearer Auth credential for your API token (n8n adds the `Authorization: Bearer` prefix). If your endpoint needs no key, set Authentication to None.\n3. Save and activate the workflow, then POST a test packet to the production or test webhook URL. The Folder Tree Wiki orchestration tab exports packets in this format.\n\n### Customization\nEdit the JSON body in **Call Agent Endpoint** when your endpoint expects other field names. Add Slack, email, or database steps after **Format Agent Response** to record or announce decisions. The HTTP 400 and 202 responses are separate branches you can extend independently.\n",
+        "height": 640,
+        "width": 720
+      },
+      "id": "6315acf3-794a-48be-9b3a-1e4121aba16c",
+      "name": "Note · Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2048,
+        -850
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Validate Packet\n\nChecks the `folder-wiki.handoff/v1` schema, required task fields, prompts, and event name. Invalid packets return HTTP 400 with the list of missing fields.\n",
+        "height": 736,
+        "width": 1392,
+        "color": 7
+      },
+      "id": "5586ac54-e6d0-4a8f-9710-56e580cacfb2",
+      "name": "Section · Validate Packet",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2048,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Route by Event\n\nSends `on_assign`, `on_review_request`, `on_feedback`, and `on_done` to the agent call. Any other event is ignored with HTTP 202.\n",
+        "height": 1140,
+        "width": 348,
+        "color": 7
+      },
+      "id": "914ed693-0019-46d3-8827-c4bc89a9ee1c",
+      "name": "Section · Route by Event",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Call Agent\n\nEdit **Set Agent Endpoint** to your agent URL, then **Call Agent Endpoint** posts the packet. A failed call continues so the reply falls back to `revise`.\n",
+        "height": 340,
+        "width": 592,
+        "color": 7
+      },
+      "id": "547c6fc3-3244-4c5f-a4d3-7f21d0c4ea21",
+      "name": "Section · Call Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Format & Respond\n\nNormalizes the agent reply to `{ decision, feedback, result }`. Unknown or failed decisions become `revise`. Returns HTTP 200 with the result.\n",
+        "height": 340,
+        "width": 592,
+        "color": 7
+      },
+      "id": "2a7990c1-db0c-4b66-99f4-c1cef59d0bb6",
+      "name": "Section · Format & Respond",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "folder-wiki-handoff",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fa6d10c9-27b6-45b7-ba3f-02167dd4ec01",
+      "name": "Receive Handoff Packet",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2000,
+        0
+      ],
+      "webhookId": "2144e863-3fb1-4c8c-a07a-3c94f22b4ca6"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read the folder-wiki.handoff/v1 packet and check the required fields.\n// Webhook node v2 puts the request body in $json.body; a flat body is accepted too.\nconst first = $input.first() || { json: {} };\nconst incoming = first.json || {};\nconst raw = (incoming.body && typeof incoming.body === 'object') ? incoming.body : incoming;\n\nconst errors = [];\nconst schema = raw && typeof raw.schema === 'string' ? raw.schema : '';\nif (schema !== 'folder-wiki.handoff/v1') errors.push('schema must be \"folder-wiki.handoff/v1\"');\n\nconst task = (raw && raw.task && typeof raw.task === 'object') ? raw.task : null;\nif (!task || !task.id) errors.push('task.id is required');\nif (!task || !task.title) errors.push('task.title is required');\n\nconst owner = (task && task.owner) ? String(task.owner) : (raw && raw.owner ? String(raw.owner) : '');\nif (!owner) errors.push('owner is required (task.owner)');\n\nlet reviewer = '';\nif (task && task.reviewer) reviewer = String(task.reviewer);\nelse if (raw && raw.reviewer && typeof raw.reviewer === 'object') reviewer = String(raw.reviewer.name || '');\nelse if (raw && raw.reviewer) reviewer = String(raw.reviewer);\nif (!reviewer) errors.push('reviewer is required (task.reviewer or reviewer.name)');\n\nconst prompts = (raw && raw.prompts && typeof raw.prompts === 'object') ? raw.prompts : null;\nif (!prompts || !prompts.execute) errors.push('prompts.execute is required');\n\n// Only presence is checked here. The four known events are routed by \"Route by Event\";\n// any other non-empty value is answered with HTTP 202 (ignored) instead of a 400.\nconst event = raw && typeof raw.event === 'string' ? raw.event.trim() : '';\nif (!event) errors.push('event is required');\n\nconst packet = Object.assign({}, raw, {\n  event: event,\n  owner: owner,\n  reviewer_name: reviewer,\n  _valid: errors.length === 0,\n  _errors: errors\n});\nreturn [{ json: packet }];\n"
+      },
+      "id": "cd779f49-5966-42a4-b9c0-13c4575b03cd",
+      "name": "Parse and Validate Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "62824cdb-080c-4ab6-9700-77da3d6f7c07",
+              "leftValue": "={{ $json._valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6fbe28ca-038b-477f-9796-df2f50a83409",
+      "name": "Is Packet Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "19c136c8-9c2f-4542-bcdd-74a51be9a93f",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "on_assign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_assign"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "92222571-9ecd-4376-8264-f11632cdca97",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "on_review_request",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_review_request"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2314973c-a96f-4507-91c2-4b2743574653",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "on_feedback",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_feedback"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d727bb55-4312-406a-b494-a345ea913b6e",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "on_done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "on_done"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unknown_event"
+        }
+      },
+      "id": "7b13012b-937c-42bf-afec-544e7d77c49d",
+      "name": "Route by Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "395e4826-bf7c-4640-94a5-75ae3b1def73",
+              "name": "agent_endpoint",
+              "value": "https://agent.example.com/run",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "60efb588-cdd2-496f-a43f-0864176480dc",
+      "name": "Set Agent Endpoint",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.agent_endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ schema: $json.schema, event: $json.event, task: $json.task, from_role: $json.from_role, to_role: $json.to_role, reviewer: $json.reviewer, adapter: $json.adapter, prompts: $json.prompts, feedback_log: $json.feedback_log, webhook_spec: $json.webhook_spec, return_format: $json.return_format }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7d5976cc-5e5f-4988-b9a7-ba407e08dae2",
+      "name": "Call Agent Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize the agent reply into the return_format shape: { decision, feedback, result }.\n// Only \"approve\" and \"revise\" are allowed. Unknown decisions and failed calls fall back\n// to \"revise\" so a person reviews the result instead of auto-approving it.\nconst DECISIONS = ['approve', 'revise'];\n\nfunction parseMaybe(value) {\n  if (typeof value !== 'string') return value;\n  const s = value.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/i, '').trim();\n  try { return JSON.parse(s); } catch (e) { return null; }\n}\n\nconst first = $input.first() || { json: {} };\nlet out = first.json || {};\n\nif (out.error) {\n  const err = out.error || {};\n  const msg = err.message || err.description || (typeof err === 'string' ? err : 'agent endpoint error');\n  out = { decision: 'revise', feedback: 'Agent call failed: ' + msg, result: '' };\n} else if (out.choices && out.choices[0] && out.choices[0].message) {\n  // OpenAI-compatible chat completion: choices[0].message.content holds JSON text\n  const content = out.choices[0].message.content;\n  out = parseMaybe(content) || { result: typeof content === 'string' ? content : JSON.stringify(content) };\n} else if (Array.isArray(out.content)) {\n  // Anthropic Messages: content: [{ type: 'text', text: '...' }]\n  const text = out.content.map(function (c) { return (c && c.text) || ''; }).join('');\n  out = parseMaybe(text) || { result: text };\n} else if (typeof out === 'string') {\n  out = parseMaybe(out) || { result: out };\n} else if (typeof out.text === 'string' && !out.decision) {\n  out = parseMaybe(out.text) || { result: out.text };\n}\nif (!out || typeof out !== 'object') out = {};\n\nlet decision = String(out.decision == null ? '' : out.decision).trim().toLowerCase();\nif (DECISIONS.indexOf(decision) === -1) decision = 'revise';\n\nconst feedback = out.feedback == null\n  ? (decision === 'revise' ? 'The agent reply did not include feedback. Please review manually.' : '')\n  : (typeof out.feedback === 'string' ? out.feedback : JSON.stringify(out.feedback));\nconst result = out.result == null\n  ? ''\n  : (typeof out.result === 'string' ? out.result : JSON.stringify(out.result));\n\nreturn [{ json: { decision: decision, feedback: feedback, result: result } }];\n"
+      },
+      "id": "f40b411e-dd0d-4f72-96cb-26c945e84b35",
+      "name": "Format Agent Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9a4789a3-172c-4dee-b238-575591865db8",
+      "name": "Respond with Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c4a09066-325f-4010-bc29-05be60be169e",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "1fd462ae-18c0-43f5-aa59-4b0a6b727d6c",
+              "name": "error",
+              "value": "invalid_packet",
+              "type": "string"
+            },
+            {
+              "id": "2333b7cf-b815-4f6a-9f00-a5af3c6a59cc",
+              "name": "details",
+              "value": "={{ JSON.stringify($json._errors) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4885dffb-e9f5-4763-b6b8-26983d815070",
+      "name": "Build Invalid Packet Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "3484e69c-8582-4dbb-b220-e9b2f253331c",
+      "name": "Respond with 400 Invalid Packet",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e32f2cf-9f88-4da8-9fee-78da75d818af",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "5eabcbe1-b33e-49ed-b101-656b28b63a49",
+              "name": "status",
+              "value": "ignored",
+              "type": "string"
+            },
+            {
+              "id": "d3163e96-39c7-4264-ba42-ff0ccaa04ed4",
+              "name": "received_event",
+              "value": "={{ $json.event }}",
+              "type": "string"
+            },
+            {
+              "id": "89e65fd0-46c9-4cb6-a5cc-806f6d105672",
+              "name": "note",
+              "value": "Event is not one of on_assign / on_review_request / on_feedback / on_done.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8f9b813e-1a63-4c18-aae8-697c2c9158eb",
+      "name": "Build Unknown Event Notice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "8192e1e1-30ad-4cb6-b2f9-170837fbce69",
+      "name": "Respond with 202 Unknown Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        800
+      ]
+    }
+  ],
+  "connections": {
+    "Receive Handoff Packet": {
+      "main": [
+        [
+          {
+            "node": "Parse and Validate Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and Validate Packet": {
+      "main": [
+        [
+          {
+            "node": "Is Packet Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Packet Valid?": {
+      "main": [
+        [
+          {
+            "node": "Route by Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Invalid Packet Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Event": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Agent Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Agent Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Agent Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Unknown Event Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Call Agent Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Agent Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Format Agent Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Agent Response": {
+      "main": [
+        [
+          {
+            "node": "Respond with Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Invalid Packet Error": {
+      "main": [
+        [
+          {
+            "node": "Respond with 400 Invalid Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Unknown Event Notice": {
+      "main": [
+        [
+          {
+            "node": "Respond with 202 Unknown Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

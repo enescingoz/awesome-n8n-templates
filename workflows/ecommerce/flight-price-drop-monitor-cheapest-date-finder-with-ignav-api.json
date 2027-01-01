@@ -1,0 +1,382 @@
+{
+  "name": "Flight Price Drop Monitor & Cheapest-Date Finder with Ignav API",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Flight Price Drop Monitor & Cheapest-Date Finder (Ignav API)\n\nMonitors a flexible departure window (up to 31 days) for the lowest round-trip fare, verifies exact itineraries when a date drops at or below your target price, and fetches airline-direct booking links.\n\n### Setup\n1. Create a free Ignav account at https://ignav.com/signup (1,000 one-time free requests, no credit card required) and verify your email.\n2. Copy your API key from https://ignav.com/dashboard and set `IGNAV_API_KEY` as an environment variable on your n8n instance.\n3. Edit **Configure Route & Threshold** to choose your 3-letter IATA `origin`, `destination`, date window (`windowDays`, 1–31), `stayDays`, `targetMaxPrice`, `maxStops`, bag counts, and 2-letter `market`.\n4. Click **Test workflow** via **Run Manually**, or activate the workflow to run daily on **Daily Price Check**.\n5. Attach your preferred notification node (Email, Slack, Telegram, Discord, or Webhook) after **Format Alert Payload**.\n\n### Request Budget & Notes\n- Calls `POST /api/fares/cheapest-dates` (1 request covers up to 31 departure dates). Only calls `/api/fares/round-trip` and `/api/fares/booking-links` when the lowest calendar fare meets your `targetMaxPrice`.\n- Returned prices are snapshots (`observed_at`), not fare guarantees. Ignav does not sell or issue tickets; travelers complete checkout on the returned booking link.\n- Docs: https://ignav.com/docs/cheapest-dates | https://ignav.com/docs/solutions/price-tracking-alerts | https://ignav.com/pricing",
+        "height": 480,
+        "width": 520
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000001",
+      "name": "Setup & Usage",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1001-4000-8000-000000000002",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000003",
+      "name": "Daily Price Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -40,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit route, flexible date window (1-31 inclusive dates), and target price threshold.\nconst config = {\n  origin: 'SFO',\n  destination: 'JFK',\n  startDaysFromNow: 30,\n  windowDays: 14,\n  stayDays: 7,\n  targetMaxPrice: 350,\n  adults: 1,\n  cabinClass: 'economy',\n  maxStops: 0,\n  carryOnBags: 1,\n  checkedBags: 0,\n  market: 'US',\n  allowThirdParty: false,\n};\n\nconst clampedWindow = Math.min(31, Math.max(1, Number(config.windowDays) || 14));\nconst startOffset = Math.max(1, Number(config.startDaysFromNow) || 30);\n\nconst toIsoDate = (daysFromToday) => {\n  const d = new Date();\n  d.setUTCHours(0, 0, 0, 0);\n  d.setUTCDate(d.getUTCDate() + daysFromToday);\n  return d.toISOString().slice(0, 10);\n};\n\nreturn [\n  {\n    json: {\n      ...config,\n      windowDays: clampedWindow,\n      departureStart: toIsoDate(startOffset),\n      departureEnd: toIsoDate(startOffset + clampedWindow - 1),\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000004",
+      "name": "Configure Route & Threshold",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ignav.com/api/fares/cheapest-dates",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $env.IGNAV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  origin: $json.origin,\n  destination: $json.destination,\n  departure_date_range: {\n    start: $json.departureStart,\n    end: $json.departureEnd\n  },\n  stay_days: $json.stayDays,\n  adults: $json.adults,\n  cabin_class: $json.cabinClass,\n  max_stops: $json.maxStops,\n  carry_on_bags: $json.carryOnBags,\n  checked_bags: $json.checkedBags,\n  market: $json.market\n}) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000005",
+      "name": "Find Cheapest Dates (Ignav)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure Route & Threshold').first().json;\nconst calendar = $input.first().json;\nconst dates = Array.isArray(calendar.dates) ? calendar.dates : [];\n\nconst priced = dates\n  .filter((d) => d && d.status === 'priced' && d.price && typeof d.price.amount === 'number')\n  .sort((a, b) => a.price.amount - b.price.amount);\n\nif (priced.length === 0) {\n  return [\n    {\n      json: {\n        belowThreshold: false,\n        reason: 'no_priced_dates',\n        checkedDates: dates.length,\n        observedAt: calendar.observed_at ?? null,\n        config: cfg,\n      },\n    },\n  ];\n}\n\nconst lowestFare = priced[0];\nconst belowThreshold = lowestFare.price.amount <= cfg.targetMaxPrice;\n\nreturn [\n  {\n    json: {\n      belowThreshold,\n      lowestFare,\n      checkedDates: dates.length,\n      pricedDates: priced.length,\n      observedAt: calendar.observed_at ?? null,\n      config: cfg,\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000006",
+      "name": "Pick Lowest-Fare Date",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "below-target-price",
+              "leftValue": "={{ $json.belowThreshold }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000007",
+      "name": "Below Target Price?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ignav.com/api/fares/round-trip",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $env.IGNAV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  origin: $json.config.origin,\n  destination: $json.config.destination,\n  departure_date: $json.lowestFare.departure_date,\n  return_date: $json.lowestFare.return_date,\n  adults: $json.config.adults,\n  cabin_class: $json.config.cabinClass,\n  max_stops: $json.config.maxStops,\n  carry_on_bags: $json.config.carryOnBags,\n  checked_bags: $json.config.checkedBags,\n  max_price: $json.config.targetMaxPrice,\n  allow_third_party: $json.config.allowThirdParty,\n  market: $json.config.market\n}) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000008",
+      "name": "Search Exact Round-Trip (Ignav)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const search = $input.first().json;\nconst itineraries = Array.isArray(search.itineraries) ? search.itineraries : [];\nconst withId = itineraries\n  .filter((it) => it && it.ignav_id && it.price && typeof it.price.amount === 'number')\n  .sort((a, b) => a.price.amount - b.price.amount);\n\nif (withId.length === 0) {\n  return [\n    {\n      json: {\n        hasItinerary: false,\n        origin: search.origin,\n        destination: search.destination,\n        departureDate: search.departure_date,\n        returnDate: search.return_date ?? null,\n        observedAt: search.observed_at ?? null,\n      },\n    },\n  ];\n}\n\nconst top = withId[0];\nreturn [\n  {\n    json: {\n      hasItinerary: true,\n      ignavId: top.ignav_id,\n      origin: search.origin,\n      destination: search.destination,\n      departureDate: search.departure_date,\n      returnDate: search.return_date ?? null,\n      observedAt: search.observed_at ?? null,\n      itinerary: top,\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000009",
+      "name": "Select Top Itinerary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-itinerary",
+              "leftValue": "={{ $json.hasItinerary }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000010",
+      "name": "Itinerary Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1740,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ignav.com/api/fares/booking-links",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $env.IGNAV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ignav_id: $json.ignavId }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000011",
+      "name": "Get Direct Booking Links (Ignav)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const selected = $('Select Top Itinerary').first().json;\nconst booking = $input.first().json;\nconst it = booking.itinerary || selected.itinerary;\nconst options = Array.isArray(booking.booking_options) ? booking.booking_options : [];\n\nconst summarizeLeg = (leg) => {\n  if (!leg || !Array.isArray(leg.segments) || leg.segments.length === 0) return null;\n  const first = leg.segments[0];\n  const last = leg.segments[leg.segments.length - 1];\n  return {\n    carrier: leg.carrier ?? first.marketing_carrier_code ?? null,\n    route: `${first.departure_airport} -> ${last.arrival_airport}`,\n    departureLocal: first.departure_time_local,\n    arrivalLocal: last.arrival_time_local,\n    stops: Math.max(0, leg.segments.length - 1),\n    durationMinutes: leg.duration_minutes ?? null,\n  };\n};\n\nconst bookingGroups = options.map((opt) => ({\n  legs: opt.legs || [],\n  links: (opt.links || []).map((l) => ({\n    providerName: l.provider_name,\n    providerType: l.provider_type ?? null,\n    specificity: l.specificity ?? null,\n    fareName: l.fare_name ?? null,\n    price: l.price ?? null,\n    url: l.url,\n  })),\n}));\n\nconst priceText = `${it.price.amount} ${it.price.currency} (${it.price.status})`;\nconst primaryUrl = bookingGroups[0]?.links?.[0]?.url ?? null;\n\nreturn [\n  {\n    json: {\n      subject: `Flight Deal Alert: ${selected.origin} <-> ${selected.destination} for ${it.price.amount} ${it.price.currency}`,\n      route: `${selected.origin} <-> ${selected.destination}`,\n      departureDate: selected.departureDate,\n      returnDate: selected.returnDate,\n      price: it.price,\n      priceText,\n      cabinClass: it.cabin_class ?? null,\n      baggagePricing: it.baggage_pricing ?? null,\n      hasMixedCarriers: it.has_mixed_carriers ?? null,\n      observedAt: selected.observedAt,\n      outbound: summarizeLeg(it.outbound),\n      inbound: summarizeLeg(it.inbound),\n      separatePurchasesRequired: bookingGroups.length > 1,\n      bookingGroups,\n      primaryBookingUrl: primaryUrl,\n      summary: `${selected.origin}<->${selected.destination} (${selected.departureDate} to ${selected.returnDate}): ${priceText}. Observed at ${selected.observedAt ?? 'unknown'}. Book via: ${primaryUrl ?? 'no direct link returned'}`,\n    },\n  },\n];"
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000012",
+      "name": "Format Alert Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Configure Route & Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Price Check": {
+      "main": [
+        [
+          {
+            "node": "Configure Route & Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Route & Threshold": {
+      "main": [
+        [
+          {
+            "node": "Find Cheapest Dates (Ignav)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Cheapest Dates (Ignav)": {
+      "main": [
+        [
+          {
+            "node": "Pick Lowest-Fare Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Lowest-Fare Date": {
+      "main": [
+        [
+          {
+            "node": "Below Target Price?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Below Target Price?": {
+      "main": [
+        [
+          {
+            "node": "Search Exact Round-Trip (Ignav)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Search Exact Round-Trip (Ignav)": {
+      "main": [
+        [
+          {
+            "node": "Select Top Itinerary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Top Itinerary": {
+      "main": [
+        [
+          {
+            "node": "Itinerary Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Itinerary Found?": {
+      "main": [
+        [
+          {
+            "node": "Get Direct Booking Links (Ignav)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get Direct Booking Links (Ignav)": {
+      "main": [
+        [
+          {
+            "node": "Format Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "description": "Monitors a 1-to-31-day flexible departure window with the Ignav API, verifies exact round-trip itineraries when fares drop below a target price, and retrieves airline-direct booking links."
+}

@@ -1,0 +1,146 @@
+{
+  "name": "Daily SEC Form D Startup Funding Alerts to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily SEC Form D Startup Funding Alerts\n\n1. Set the `APIFY_TOKEN` environment variable in n8n (free $5/mo Apify credits included).\n2. Replace the Slack Webhook URL in the final node.\n3. Activate the workflow for weekday funding alerts.\n\nActor docs: https://apify.com/lveronez2/sec-funding-sales-triggers",
+        "height": 220,
+        "width": 360
+      },
+      "id": "6f7f153d-6003-4169-a3d8-b08af93f3491",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "baa4dd86-bc5e-45a8-a1ca-0b66bae84433",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/lveronez2~sec-funding-sales-triggers/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"trigger_sources\": [\"form_d\", \"form_8k\"], \"days_back\": 3, \"min_funding_usd\": 1000000, \"exclude_pooled_funds\": true, \"max_results\": 25, \"watchlist_name\": \"n8n-daily-alerts\"}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "d8dd29fe-e562-414f-a564-1406296c2046",
+      "name": "Fetch SEC Form D & 8-K Triggers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const d = item.json;\n  const raised = d.total_amount_sold_usd ? `$${Number(d.total_amount_sold_usd).toLocaleString()}` : 'N/A';\n  const text = `*${d.company_name || 'Unknown'}* (${d.form_type || 'SEC'})\\n\u2022 Raised: ${raised}\\n\u2022 Filed: ${d.filing_date || 'N/A'}\\n\u2022 Filing: ${d.filing_url || ''}`;\n  return { json: { ...d, slack_text: text } };\n});"
+      },
+      "id": "0e1248c4-e7df-48b9-a6bf-c9ffdf6b8676",
+      "name": "Format Slack Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}",
+        "options": {}
+      },
+      "id": "830ec265-8658-4f17-a430-a513617d7a65",
+      "name": "Send Alert to Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch SEC Form D & 8-K Triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SEC Form D & 8-K Triggers": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Alert to Slack Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

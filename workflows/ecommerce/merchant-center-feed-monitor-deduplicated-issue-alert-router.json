@@ -1,0 +1,480 @@
+{
+  "name": "Merchant Center Feed Monitor & Deduplicated Issue Alert Router",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replace with your approved public HTTPS targets. Use canonical paths without query strings.\nconst feeds = [{ url: 'https://example.com/feed.xml', enabled: true }];\nconst capMicroUsd = 5000000; // $5 per UTC month\nconst weekday = null; // Sunday = 0, null = daily\n\nfunction host(url) {\n  if (typeof url !== 'string' || url.length > 2048) return '';\n  if (!url.startsWith('https://')) return '';\n  const match = /^https:\\/\\/([a-z0-9.-]+)(?:\\/[a-z0-9._~%+&=:@,;!$'()*\\/-]*)?$/i.exec(url);\n  const domain = match?.[1].toLowerCase();\n  if (!domain || domain.length > 253 || !/\\.[a-z]{2,63}$/.test(domain) ||\n      /\\.(local|internal|test|invalid|localhost|lan|home|arpa|onion)$/.test(domain) ||\n      !domain.split('.').every(s => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s))) return '';\n  return domain;\n}\nconst targets = feeds.filter(t => t.enabled === true);\nif (!targets.length) return [];\nif (!targets.every(t => host(t.url)) || new Set(targets.map(t => t.url)).size !== targets.length)\n  return [{json:{allowed:false,error:'Use distinct public HTTPS targets'}}];\nconst runMicroUsd = targets.length * 30000;\nconst now = new Date();\nconst month = now.toISOString().slice(0,7);\nconst days = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();\nconst first = new Date(month+'-01T00:00:00Z').getUTCDay();\nconst runs = weekday === null ? days : Math.ceil((days - (weekday - first + 7) % 7) / 7);\nconst store = $getWorkflowStaticData('global');\nconst spent = store.budget?.month === month ? store.budget.reserved : 0;\nconst projected = Math.max(runs * runMicroUsd, spent + runMicroUsd);\nconst allowed = Number.isSafeInteger(capMicroUsd) && capMicroUsd > 0 && projected <= capMicroUsd;\nconst budget = { month, runs, runMicroUsd, projected, capMicroUsd, allowed };\nif (allowed) store.budget = { month, reserved: spent + runMicroUsd };\nif (!allowed) return [{json:{...budget,error:'Monthly budget exceeded'}}];\nreturn targets.map(({url}) => ({json:{url,domain:host(url),...budget}}));"
+      },
+      "id": "a7129459-33ba-49c0-aca8-16d04b7c704c",
+      "name": "Config & Monthly Budget Cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "63956fde-1f16-49f8-b6d8-7d2e7140f5c8",
+      "name": "Scheduled run",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -108
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "baf73aca-1007-4873-ad30-eb06ec20b94f",
+      "name": "Manual run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        108
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f499c698-93a6-4c28-81dd-b4fd05a4444f",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "762e81a8-ea46-464e-a981-63f2d703337b",
+      "name": "Budget Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "077421d9-21b5-4722-bb62-d9679565817a",
+      "name": "Feed loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "messageType": "text",
+        "text": "={{ 'Merchant feed request failed for ' + $('Feed loop').item.json.url + '. Check credits and feed availability. Previous issues retained.' }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "61e15725-9b92-4aef-bbde-c0448c876371",
+      "name": "Operational failure alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vanbornlabs.com/api/x402/v1/merchant-feed/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id + ':merchant-feed-check:' + $runIndex + ':' + $itemIndex }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { feed_url: $json.url } }}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "289a7a9c-cdc9-438d-b0f3-9c3032e22d6f",
+      "name": "Check merchant feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        90
+      ],
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d3f2355f-a209-4f82-b411-a393b0c79033",
+              "leftValue": "={{ $json.notify }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "17d8975a-42a7-4af1-8631-28774fe0e6a5",
+      "name": "New issues or incomplete check?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {url} = $('Feed loop').item.json;\nconst failure = [{json:{url,failed:true}}];\nconst r = $input.first().json;\nconst b = r.body;\nconst s = b?.summary;\nif (r.statusCode !== 200 || b?.error || !s || s.truncated !== false || s.skipped_row_count !== 0 ||\n    !Array.isArray(b.products) || !b.products.length || s.product_count !== b.products.length ||\n    s.products_in_feed !== b.products.length || !Number.isInteger(s.remaining_error_count) ||\n    !Number.isInteger(s.remaining_warning_count)) return failure;\nconst issues = new Map();\nlet errors = 0, warnings = 0;\nfor (const p of b.products) {\n  if (!Array.isArray(p?.remaining_issues)) return failure;\n  const sku = typeof p.id === 'string' ? p.id.trim() : '';\n  if (!sku && !Number.isInteger(p.row)) return failure;\n  const id = sku || 'row '+p.row;\n  for (const i of p.remaining_issues) {\n    if (typeof i?.code !== 'string' || !i.code.trim() || typeof i.field !== 'string' ||\n        !['error','warning'].includes(i.severity)) return failure;\n    if (i.severity === 'error') errors++; else warnings++;\n    const code = i.code.trim().toLowerCase();\n    const field = i.field.trim().toLowerCase();\n    const key = JSON.stringify([sku ? 'id' : 'row',id,code,field,i.severity]);\n    issues.set(key,{id,key,code,field,severity:i.severity});\n  }\n}\nif (errors !== s.remaining_error_count || warnings !== s.remaining_warning_count) return failure;\nreturn [{json:{url,failed:false,issues:[...issues.values()]}}];"
+      },
+      "id": "184ae8d3-3af1-43ad-b4dd-8c3728448b80",
+      "name": "Normalize product and issue IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {url,failed,issues} = $input.first().json;\nif (failed) return [{json:{url,failed,notify:true}}];\nconst store = $getWorkflowStaticData('global');\nconst old = new Set(store.feeds?.[url] ?? []);\nconst fresh = issues.filter(i => !old.has(i.key));\nconst retained = issues.filter(i => old.has(i.key)).map(i => i.key);\n// An authoritative clean or unchanged scan can retire resolved IDs without a message.\nif (!fresh.length) store.feeds = {...store.feeds,[url]:retained};\nreturn [{json:{url,notify:fresh.length > 0,fresh,retained}}];"
+      },
+      "id": "17fda137-e134-4078-a494-a81e51b3e963",
+      "name": "Deduplicate against global history",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {allowed,error,url,failed,fresh,retained} = $input.first().json;\nif (allowed === false) throw new Error('Budget Guard: ' + error);\nif (failed) return [{json:{url,failed,text:'Feed check incomplete for '+url+'. Inspect the execution. Previous issues retained.'}}];\nconst lines = ['*Merchant Center* | '+fresh.length+' new issues',url];\nconst delivered = [];\nfor (const issue of fresh) {\n  const line = [issue.severity,issue.id,issue.code,issue.field].join(' | ').replace(/[<>&\\r\\n]/g,' ').slice(0,240);\n  if (lines.join('\\n').length + line.length > 3700) break;\n  delivered.push(issue.key);\n  lines.push(line);\n}\nif (fresh.length > delivered.length) lines.push('More issues are queued for the next successful check.');\nreturn [{json:{url,keys:[...retained,...delivered],text:lines.join('\\n')}}];"
+      },
+      "id": "621c9dd6-e3b6-41ed-aee9-5836705af460",
+      "name": "Digest formatter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "id": "f6759f71-a745-4f62-bc87-6609c5fb71ff",
+      "name": "Slack issue digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {url,failed,keys} = $('Digest formatter').item.json;\nif ($input.first().json.ok !== true) throw new Error('Slack did not confirm delivery');\nif (!failed) {\n  const store = $getWorkflowStaticData('global');\n  store.feeds = {...store.feeds,[url]:keys};\n}\nreturn [{json:{url,delivered:true}}];"
+      },
+      "id": "685c7a32-25a6-4e00-89f4-5c70f548b345",
+      "name": "Delivery state saver",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Connect your feeds\nEdit Config, select enabled feed URLs and set the monthly cap. Create **Header Auth** with name `Authorization` and value `Bearer vblc_...` using your own key. Select it on every VBL request. Keep secrets out of JSON. Choose credentials and channels for both Slack nodes. Run once, then activate for 07:00 UTC.\n\n**Cost** $0.03 per successful check. 30 feeds x 30 days x $0.03 = $27. The gate counts actual days this month, so allow $27.90 for 31 days.",
+        "width": 770,
+        "height": 315,
+        "color": 5
+      },
+      "id": "0999bb8c-8438-4306-a565-415941473a51",
+      "name": "Guide 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -503.99999999999994
+      ]
+    }
+  ],
+  "connections": {
+    "Scheduled run": {
+      "main": [
+        [
+          {
+            "node": "Config & Monthly Budget Cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual run": {
+      "main": [
+        [
+          {
+            "node": "Config & Monthly Budget Cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config & Monthly Budget Cap": {
+      "main": [
+        [
+          {
+            "node": "Budget Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Budget Guard": {
+      "main": [
+        [
+          {
+            "node": "Feed loop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Digest formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check merchant feed": {
+      "main": [
+        [
+          {
+            "node": "Normalize product and issue IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Operational failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feed loop": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Check merchant feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operational failure alert": {
+      "main": [
+        [
+          {
+            "node": "Feed loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize product and issue IDs": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate against global history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate against global history": {
+      "main": [
+        [
+          {
+            "node": "New issues or incomplete check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New issues or incomplete check?": {
+      "main": [
+        [
+          {
+            "node": "Digest formatter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Feed loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest formatter": {
+      "main": [
+        [
+          {
+            "node": "Slack issue digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack issue digest": {
+      "main": [
+        [
+          {
+            "node": "Delivery state saver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivery state saver": {
+      "main": [
+        [
+          {
+            "node": "Feed loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

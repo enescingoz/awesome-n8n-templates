@@ -1,0 +1,237 @@
+{
+  "name": "Manage Floo Apps via the Floo MCP Server",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "037cf6aa-b56f-41f7-9988-2af1f6aeaacd",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Manage Floo Apps via the Floo MCP Server\n\nFloo lets you build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP. Docs: https://getfloo.com/docs/guides/mcp\n\n### Setup\n1. Get a Floo API key and create an n8n Header Auth credential named `Authorization` with value `Bearer YOUR_FLOO_KEY` (the key is your FLOO_KEY). Select it on the three HTTP Request nodes.\n2. In the **Set Floo Tool Call** node, set `tool_name` to any tool returned by **List Floo Tools** and `tool_arguments` to a JSON object string for that tool.\n3. Run the workflow: it opens an MCP session (`initialize`), lists Floo's tools (`tools/list`), then calls the chosen tool (`tools/call`).\n\nNo API key is stored in this template.",
+        "width": 520,
+        "height": 340,
+        "color": 4
+      },
+      "id": "9006a6ba-0f7f-4254-9dcb-5315a50e3a6e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f52b272b-fa30-43ba-9f6c-c263c68ab20e",
+              "name": "tool_name",
+              "type": "string",
+              "value": "YOUR_TOOL_NAME"
+            },
+            {
+              "id": "bfa65b52-9d4c-4ca2-a345-a4ec72b05fd9",
+              "name": "tool_arguments",
+              "type": "string",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ae27997-7ed7-4d91-8036-7ba09f70bbd4",
+      "name": "Set Floo Tool Call",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.getfloo.com/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'n8n', version: '1.0' } } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "61926c2a-8afc-4073-b632-fa9e76299796",
+      "name": "Initialize Floo MCP Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_IN_N8N",
+          "name": "Floo API Key (Header Auth: Authorization = Bearer YOUR_FLOO_KEY)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.getfloo.com/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "06ea3236-e0d1-49ae-a752-839573ea8983",
+      "name": "List Floo Tools",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_IN_N8N",
+          "name": "Floo API Key (Header Auth: Authorization = Bearer YOUR_FLOO_KEY)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.getfloo.com/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: $('Set Floo Tool Call').item.json.tool_name, arguments: JSON.parse($('Set Floo Tool Call').item.json.tool_arguments || '{}') } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "5882d70c-cbac-4014-9c78-7c913cc58460",
+      "name": "Call Floo Tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_IN_N8N",
+          "name": "Floo API Key (Header Auth: Authorization = Bearer YOUR_FLOO_KEY)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set Floo Tool Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Floo Tool Call": {
+      "main": [
+        [
+          {
+            "node": "Initialize Floo MCP Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Floo MCP Session": {
+      "main": [
+        [
+          {
+            "node": "List Floo Tools",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Floo Tools": {
+      "main": [
+        [
+          {
+            "node": "Call Floo Tool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

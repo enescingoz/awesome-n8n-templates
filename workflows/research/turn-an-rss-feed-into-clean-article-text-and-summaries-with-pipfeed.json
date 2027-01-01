@@ -1,0 +1,194 @@
+{
+  "name": "Turn an RSS Feed into Clean Article Text and Summaries with PipFeed",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "run"
+    },
+    {
+      "parameters": {
+        "url": "https://github.blog/feed/",
+        "options": {}
+      },
+      "name": "Read feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "read-feed"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "name": "First three",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "id": "first-three"
+    },
+    {
+      "parameters": {
+        "operation": "extractArticle",
+        "url": "={{ $json.link }}"
+      },
+      "name": "PipFeed",
+      "type": "n8n-nodes-pipfeed.pipFeed",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "id": "pipfeed",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "title",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "id": "url",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ ($json.summary || []).join(' ') }}"
+            },
+            {
+              "id": "markdown",
+              "name": "markdown",
+              "type": "string",
+              "value": "={{ $json.markdown }}"
+            },
+            {
+              "id": "sentimentScore",
+              "name": "sentimentScore",
+              "type": "number",
+              "value": "={{ $json.sentiment?.score }}"
+            },
+            {
+              "id": "error",
+              "name": "error",
+              "type": "string",
+              "value": "={{ $json.error }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Clean articles",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "id": "clean-articles"
+    },
+    {
+      "parameters": {
+        "content": "## RSS feed in, clean articles out\nReads a feed, takes the first three links and returns each article's **title, URL, summary, Markdown and sentiment score**. Use it to feed a digest, a research log or a RAG index.\n\nChange the address in **Read feed** to your own feed. A link that cannot be read keeps the run going and says why in `error`. Public articles only: it does not pass logins, paywalls or bot checks.",
+        "width": 520,
+        "height": 300
+      },
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ],
+      "id": "note-about"
+    },
+    {
+      "parameters": {
+        "content": "## Setup (self-hosted n8n only)\n1. Install the community node `n8n-nodes-pipfeed` (0.1.0, unverified, not on npm yet). As the n8n user, then restart:\n```\nnpm install --omit=peer --prefix ~/.n8n/nodes https://github.com/induciveai/n8n-nodes-pipfeed/releases/download/preview-1/n8n-nodes-pipfeed-0.1.0.tgz\n```\nDocker and source: https://github.com/induciveai/n8n-nodes-pipfeed\n2. Get a key: https://api.market/store/pipfeed/parse — check current usage costs.\n3. Add it as a **PipFeed API** credential on the PipFeed node. Each article is one call.",
+        "width": 620,
+        "height": 300,
+        "color": 4
+      },
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -420
+      ],
+      "id": "note-setup"
+    }
+  ],
+  "connections": {
+    "Run": {
+      "main": [
+        [
+          {
+            "node": "Read feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read feed": {
+      "main": [
+        [
+          {
+            "node": "First three",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First three": {
+      "main": [
+        [
+          {
+            "node": "PipFeed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PipFeed": {
+      "main": [
+        [
+          {
+            "node": "Clean articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

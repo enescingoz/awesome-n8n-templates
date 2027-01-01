@@ -1,0 +1,343 @@
+{
+  "name": "Daily AI News Briefing from RSS with AI Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 · Daily AI News Briefing\n\n**Runs:** every day at 07:00 (instance timezone)\n\n**What you change:**\n1. RSS URLs in the three RSS nodes (or add more).\n2. `OpenAI API Key` credential → Header Auth, name `Authorization`, value `Bearer sk-...`\n3. Slack channel ID in *Post to Slack* (`C0...`, not `#name`).\n4. Recipient address in *Email Briefing*.\n\n**Model:** gpt-4o-mini — swap the `model` value in *OpenAI Summary* to change.",
+        "height": 470,
+        "width": 460,
+        "color": 5
+      },
+      "id": "7cd9127b-5fee-46fa-9b17-a38ae481a760",
+      "name": "Note: 01 · Daily AI News Briefing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "c168435d-f81c-47bc-80cb-e451cc7823a9",
+      "name": "Daily 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -60,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "de754d46-521d-49fe-b5b2-111467d43bf9",
+      "name": "TechCrunch RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hnrss.org/frontpage?points=100",
+        "options": {}
+      },
+      "id": "256ca713-f495-4e8c-9f98-d3bdb9f6261b",
+      "name": "Hacker News RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.theverge.com/rss/index.xml",
+        "options": {}
+      },
+      "id": "066c56a6-aee6-4209-a7c4-049691238b5f",
+      "name": "The Verge RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "4a4bd5b2-05f3-4011-a1c4-2dddcb110cc0",
+      "name": "Merge Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep one item per link, newest first, then take the top N.\nconst MAX_ITEMS = 20;\nconst seen = new Set();\nconst stories = [];\n\nfor (const item of $input.all()) {\n  const j = item.json;\n  const link = j.link || j.url || '';\n  const title = (j.title || '').trim();\n  if (!link || !title || seen.has(link)) continue;\n  seen.add(link);\n  stories.push({\n    title,\n    link,\n    source: j.creator || j.author || (link.split('/')[2] || ''),\n    published: j.pubDate || j.isoDate || '',\n    snippet: String(j.contentSnippet || j.content || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 240),\n  });\n}\n\nstories.sort((a, b) => new Date(b.published || 0) - new Date(a.published || 0));\n\nreturn stories.slice(0, MAX_ITEMS).map((s) => ({ json: s }));"
+      },
+      "id": "7219d6c0-f421-452b-8e7c-8e399dafcd22",
+      "name": "Clean & Rank Stories",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the cleaned stories into a single prompt string.\nconst stories = $input.all().map((i) => i.json);\nconst today = new Date().toISOString().slice(0, 10);\n\nconst list = stories\n  .map((s, n) => `${n + 1}. [${s.source}] ${s.title}\\n   ${s.snippet}\\n   ${s.link}`)\n  .join('\\n');\n\nconst prompt =\n  `Date: ${today}\\n\\nBelow are ${stories.length} news items from the last day. ` +\n  `Write a briefing a busy founder can read in 2 minutes.\\n\\n` +\n  `Return plain text with exactly these sections:\\n` +\n  `1) HEADLINE - one sentence, the single most important development.\\n` +\n  `2) TOP STORIES - the 5 most relevant items. For each: a bold title line, ` +\n  `one sentence on why it matters, and the link.\\n` +\n  `3) WATCH LIST - 2 items worth tracking and what to watch for.\\n` +\n  `No preamble, no closing remarks, no invented links.\\n\\nItems:\\n${list}`;\n\nreturn [{ json: { prompt, story_count: stories.length, first_link: stories[0] ? stories[0].link : '' } }];"
+      },
+      "id": "082df4f9-5abd-4ae2-af95-75559e7caf8b",
+      "name": "Combine Into One Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "options": {
+          "timeout": 90000
+        },
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.3, max_tokens: 900, messages: [ { role: 'system', content: 'You are a precise news editor. You only use the items provided and never invent facts or links.' }, { role: 'user', content: $json.prompt } ] }) }}"
+      },
+      "id": "552f93be-7bf9-43b0-967c-7bda208c1db3",
+      "name": "OpenAI Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1060,
+        320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "OpenAI API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst text = res.choices?.[0]?.message?.content?.trim()\n  || 'The AI step returned an empty summary. Check the OpenAI credential and model name.';\nconst today = new Date().toISOString().slice(0, 10);\n\nconst headlineLine = text.split('\\n').map((l) => l.trim()).find((l) => l.length > 20) || 'Daily briefing';\n\nreturn [{\n  json: {\n    subject: `AI & business briefing - ${today}`,\n    headline: headlineLine.replace(/^[*#\\-\\d.\\s]+/, '').slice(0, 160),\n    body: text,\n    model: res.model || 'gpt-4o-mini',\n    tokens: res.usage?.total_tokens ?? null,\n  },\n}];"
+      },
+      "id": "4d53a6b6-8787-4c9b-9bc8-4dafbc4238be",
+      "name": "Format Briefing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=*{{ $json.subject }}*\n\n{{ $json.body }}",
+        "select": "channel",
+        "resource": "message",
+        "operation": "post",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0123456789",
+          "cachedResultName": "daily-briefing"
+        },
+        "otherOptions": {}
+      },
+      "id": "1b542993-c262-4768-adf4-fb51464a65a8",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1500,
+        200
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "you@yourcompany.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7c7c3488-3b47-4836-8438-e9746225d1fd",
+      "name": "Email Briefing",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1500,
+        440
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 07:00": {
+      "main": [
+        [
+          {
+            "node": "TechCrunch RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hacker News RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "The Verge RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TechCrunch RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The Verge RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Feeds": {
+      "main": [
+        [
+          {
+            "node": "Clean & Rank Stories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Rank Stories": {
+      "main": [
+        [
+          {
+            "node": "Combine Into One Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Into One Prompt": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Summary": {
+      "main": [
+        [
+          {
+            "node": "Format Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Briefing": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "description": "Turns any number of RSS feeds into one AI-written morning briefing."
+  }
+}

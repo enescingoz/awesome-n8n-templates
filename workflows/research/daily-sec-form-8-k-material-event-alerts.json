@@ -1,0 +1,476 @@
+{
+  "name": "Daily SEC Form 8-K Material Event Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily SEC Form 8-K Cyber Breach, CEO & M&A Alerts ($6/1k)\n**Setup (30 seconds):**\n1. Open **Config (Set Apify Token)** and replace `YOUR_APIFY_TOKEN` with your Apify token.\n2. Defaults poll official SEC EDGAR Form 8-K filings for **Item 1.05 Cyber Breaches, Item 5.02 CEO/C-Suite Departures & Item 1.01 M&A Material Agreements** (`itemCodes: [\"1.05\", \"5.02\", \"1.01\"]`, `onlyNew: true`) at `$0.006/filing` (zero proxies, zero API key — vs `$49-$500+/mo` SEC-API.io / AlphaSense / Bloomberg alerts).\n3. Optional: filter by `query` (e.g. ticker/company/keyword), add `2.01`, `2.02`, `1.03`, or `4.02` to `itemCodes`, or change the schedule to hourly.\n4. Enable category-routed Slack webhooks (**Cyber / High-Risk**, **CEO / C-Suite**, **M&A Deals**, **General 8-K**) plus optional **Discord**, **Email**, and **Google Sheets**.\n\nActor: [SEC Form 8-K Material Events API](https://apify.com/vimplement/sec-form-8k-material-events-api) · Free lookup: [vimplement-tools.pages.dev/sec-8k-events](https://vimplement-tools.pages.dev/sec-8k-events/)",
+        "height": 290,
+        "width": 760,
+        "color": 5
+      },
+      "id": "note-setup",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tok",
+              "name": "apifyToken",
+              "value": "={{ .APIFY_TOKEN }}",
+              "type": "string"
+            },
+            {
+              "id": "qry",
+              "name": "query",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "items",
+              "name": "itemCodes",
+              "value": "1.05,5.02,1.01",
+              "type": "string"
+            },
+            {
+              "id": "days",
+              "name": "daysBack",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "maxf",
+              "name": "maxFilings",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "slk-cyber",
+              "name": "slackCyberWebhookUrl",
+              "value": "YOUR_SLACK_CYBER_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "slk-csuite",
+              "name": "slackCsuiteWebhookUrl",
+              "value": "YOUR_SLACK_CSUITE_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "slk-ma",
+              "name": "slackMaWebhookUrl",
+              "value": "YOUR_SLACK_MA_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "slk-def",
+              "name": "slackDefaultWebhookUrl",
+              "value": "YOUR_SLACK_DEFAULT_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "discord",
+              "name": "discordWebhookUrl",
+              "value": "YOUR_DISCORD_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "alertEmail",
+              "value": "YOUR_ALERT_EMAIL",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-config",
+      "name": "Config (Set Apify Token)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/vimplement~sec-form-8k-material-events-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Config (Set Apify Token)').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: String($json.query || '').trim(), itemCodes: String($json.itemCodes || '1.05,5.02,1.01').split(',').map(s => s.trim()).filter(Boolean), daysBack: Number($json.daysBack) || 7, maxFilings: Number($json.maxFilings) || 50, onlyNew: true }) }}"
+      },
+      "id": "sec8k-fetch",
+      "name": "Fetch New SEC Form 8-K Events ($6/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ITEM_LABELS = {\n  '1.01': 'Material Agreement / M&A',\n  '1.02': 'Agreement Terminated',\n  '1.03': 'Bankruptcy / Receivership',\n  '1.05': 'Cybersecurity Incident',\n  '2.01': 'Acquisition / Disposition',\n  '2.02': 'Earnings / Results',\n  '3.01': 'Delisting Notice',\n  '4.01': 'Auditor Change',\n  '4.02': 'Financial Restatement',\n  '5.01': 'Change of Control',\n  '5.02': 'CEO / C-Suite / Board Change',\n  '7.01': 'Reg FD Disclosure',\n  '8.01': 'Other Events',\n  '9.01': 'Exhibits / Financials'\n};\nreturn items\n  .filter(i => i.json && (i.json.companyName || i.json.issuerName || i.json.accessionNumber || i.json.cik))\n  .map(i => {\n    const f = i.json;\n    const rawCodes = Array.isArray(f.itemCodes)\n      ? f.itemCodes\n      : (Array.isArray(f.items) ? f.items.map(x => (typeof x === 'string' ? x : x.code)) : []);\n    const itemCodes = [...new Set(rawCodes.map(c => String(c || '').trim()).filter(Boolean))];\n    const itemLabels = Array.isArray(f.itemLabels) && f.itemLabels.length\n      ? f.itemLabels.map(String)\n      : itemCodes.map(c => ITEM_LABELS[c] || `Item ${c}`);\n    const has = list => itemCodes.some(c => list.includes(c));\n    const alertCategory = has(['1.05', '1.03', '4.02', '3.01'])\n      ? 'cyber'\n      : (has(['5.02']) ? 'csuite' : (has(['1.01', '2.01', '5.01']) ? 'ma' : 'other'));\n    const catLabel = {\n      cyber: 'CYBER / HIGH-RISK',\n      csuite: 'CEO / C-SUITE',\n      ma: 'M&A / MATERIAL DEAL',\n      other: '8-K EVENT'\n    }[alertCategory];\n    const ticker = String(f.ticker || (Array.isArray(f.tickers) ? f.tickers[0] : '') || 'N/A').toUpperCase();\n    const companyName = String(f.companyName || f.issuerName || 'Unknown Issuer');\n    const cik = String(f.cik || '');\n    const form = String(f.form || '8-K');\n    const filingDate = String(f.filingDate || f.filedAt || '');\n    const periodOfReport = String(f.periodOfReport || '');\n    const accessionNumber = String(f.accessionNumber || '');\n    const secFilingUrl = String(f.secFilingUrl || f.url || '');\n    const itemsSummary = itemCodes.map((c, idx) => `${c} (${itemLabels[idx] || ITEM_LABELS[c] || 'Event'})`).join(' | ');\n    const slackText = [\n      `*[SEC ${form} · ${catLabel} · ${ticker}]* *${companyName}*`,\n      `Items: ${itemsSummary || 'N/A'}`,\n      `Filed: *${filingDate || '-'}*${periodOfReport ? ` | Event Date: ${periodOfReport}` : ''}${cik ? ` | CIK: ${cik}` : ''}`,\n      secFilingUrl ? `SEC Filing: ${secFilingUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    const discordContent = [\n      `**[SEC ${form} · ${catLabel} · ${ticker}] ${companyName}**`,\n      `Items: ${itemsSummary || 'N/A'}`,\n      `Filed: **${filingDate || '-'}**${periodOfReport ? ` | Event Date: ${periodOfReport}` : ''}${cik ? ` | CIK: ${cik}` : ''}`,\n      secFilingUrl ? `SEC Filing: ${secFilingUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    const emailSubject = `[SEC 8-K ${catLabel}] ${ticker} — ${companyName} (${itemCodes.join(', ')})`;\n    const emailBody = [\n      `SEC Form 8-K Material Event Alert (${catLabel})`,\n      `Company: ${companyName} (${ticker})`,\n      `Form: ${form} | CIK: ${cik || '-'} | Accession: ${accessionNumber || '-'}`,\n      `Filed: ${filingDate || '-'}${periodOfReport ? ` | Event Date: ${periodOfReport}` : ''}`,\n      `Items: ${itemsSummary || 'N/A'}`,\n      secFilingUrl ? `SEC Filing: ${secFilingUrl}` : ''\n    ].filter(Boolean).join('\\n');\n    return {\n      json: {\n        alertCategory,\n        categoryLabel: catLabel,\n        ticker,\n        companyName,\n        cik,\n        form,\n        filingDate,\n        periodOfReport,\n        accessionNumber,\n        itemCodes: itemCodes.join('; '),\n        itemLabels: itemLabels.join('; '),\n        secFilingUrl,\n        slackText,\n        discordContent,\n        emailSubject,\n        emailBody\n      }\n    };\n  });"
+      },
+      "id": "format-alerts",
+      "name": "Format & Categorize 8-K Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.alertCategory }}",
+                    "rightValue": "cyber",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cyber / High-Risk"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.alertCategory }}",
+                    "rightValue": "csuite",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CEO / C-Suite"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.alertCategory }}",
+                    "rightValue": "ma",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "M&A / Material Deals"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "route-category",
+      "name": "Route Slack Alert by Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.slackCyberWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}"
+      },
+      "id": "slack-cyber",
+      "name": "Slack: Cyber Breach & High-Risk (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        60
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.slackCsuiteWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}"
+      },
+      "id": "slack-csuite",
+      "name": "Slack: CEO & C-Suite Departures (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        200
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.slackMaWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}"
+      },
+      "id": "slack-ma",
+      "name": "Slack: M&A & Material Deals (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        340
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.slackDefaultWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slackText }) }}"
+      },
+      "id": "slack-default",
+      "name": "Slack: General 8-K Feed (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        480
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Set Apify Token)').first().json.discordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.discordContent }) }}"
+      },
+      "id": "discord-alert",
+      "name": "Send Alert to Discord Webhook (Enable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@yourdomain.com",
+        "toEmail": "={{ $('Config (Set Apify Token)').first().json.alertEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.emailBody }}"
+      },
+      "id": "email-alert",
+      "name": "Send 8-K Alert Email (Enable)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1240,
+        680
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SEC_Form_8K_Events",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "sheets-append",
+      "name": "Append to Google Sheets (Enable)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1240,
+        840
+      ],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config (Set Apify Token)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (Set Apify Token)": {
+      "main": [
+        [
+          {
+            "node": "Fetch New SEC Form 8-K Events ($6/1k)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New SEC Form 8-K Events ($6/1k)": {
+      "main": [
+        [
+          {
+            "node": "Format & Categorize 8-K Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format & Categorize 8-K Alert": {
+      "main": [
+        [
+          {
+            "node": "Route Slack Alert by Category",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Alert to Discord Webhook (Enable)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send 8-K Alert Email (Enable)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to Google Sheets (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Slack Alert by Category": {
+      "main": [
+        [
+          {
+            "node": "Slack: Cyber Breach & High-Risk (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: CEO & C-Suite Departures (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: M&A & Material Deals (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: General 8-K Feed (Enable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,676 @@
+{
+  "name": "CallAgentBench: ElevenAgents Omnichannel WhatsApp Business + SIP Booking & HMAC Verifier (2026)",
+  "nodes": [
+    {
+      "id": "50000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note: Architecture Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        40
+      ],
+      "parameters": {
+        "width": 1120,
+        "height": 150,
+        "color": 6,
+        "content": "## CallAgentBench Open-Source Blueprint · ElevenAgents WhatsApp Business + Voice Notes + PSTN SIP\nFull guide & live cost calculator: https://callagentbench.com/en/guides/elevenagents-whatsapp-workflows-automated-tests-guide-2026\nRequired env vars: `ELEVENAGENTS_TOOL_SECRET`, `ELEVENAGENTS_WEBHOOK_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `GOOGLE_CALENDAR_ID`."
+      }
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000002",
+      "name": "Sticky Note: Lane 1 Availability",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        220
+      ],
+      "parameters": {
+        "width": 1220,
+        "height": 220,
+        "color": 4,
+        "content": "### Lane 1 — Multilingual Availability Resolver (`POST /webhook/elevenagents-whatsapp-availability`)"
+      }
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000003",
+      "name": "Sticky Note: Lane 2 Atomic Booking",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        480
+      ],
+      "parameters": {
+        "width": 1520,
+        "height": 260,
+        "color": 5,
+        "content": "### Lane 2 — Anti-Double-Booking Mutex + WhatsApp Cloud API Confirmation (`POST /webhook/elevenagents-whatsapp-book`)"
+      }
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000004",
+      "name": "Sticky Note: Lane 3 HMAC Post-Call",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        780
+      ],
+      "parameters": {
+        "width": 1020,
+        "height": 220,
+        "color": 3,
+        "content": "### Lane 3 — Post-Call `ElevenLabs-Signature` HMAC-SHA256 & Compliance Audit (`POST /webhook/elevenagents-whatsapp-postcall`)"
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Check Availability",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        140,
+        300
+      ],
+      "webhookId": "elevenagents-whatsapp-availability",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-whatsapp-availability",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000002",
+      "name": "Code: Auth & Locale Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Timing-safe Bearer verification + multilingual timezone window for WhatsApp / PSTN SIP\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst authHeader = headers.authorization || headers.Authorization || '';\nconst expected = $env.ELEVENAGENTS_TOOL_SECRET || '';\n\nlet authorized = false;\nif (expected && authHeader.startsWith('Bearer ')) {\n  const token = authHeader.slice(7).trim();\n  const a = Buffer.from(token);\n  const b = Buffer.from(expected);\n  authorized = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nconst body = item.body || {};\nconst locale = ['en', 'de', 'ja', 'es', 'fr', 'it'].includes(body.locale) ? body.locale : 'en';\nconst channel = ['whatsapp_voice', 'whatsapp_text', 'pstn_sip'].includes(body.channel) ? body.channel : 'whatsapp_voice';\nconst dateStr = /^\\d{4}-\\d{2}-\\d{2}$/.test(body.date || '')\n  ? body.date\n  : new Date(Date.now() + 86400000).toISOString().slice(0, 10);\n\nconst regionTz = locale === 'ja'\n  ? { tz: 'Asia/Tokyo', offset: '+09:00' }\n  : locale === 'de' || locale === 'fr' || locale === 'it' || locale === 'es'\n    ? { tz: 'Europe/Berlin', offset: '+01:00' }\n    : { tz: 'America/New_York', offset: '-05:00' };\n\nreturn [{\n  json: {\n    authorized,\n    locale,\n    channel,\n    calendarId: $env.GOOGLE_CALENDAR_ID || 'primary',\n    timezone: regionTz.tz,\n    slotMinutes: 30,\n    dateStr,\n    timeMin: `${dateStr}T09:00:00${regionTz.offset}`,\n    timeMax: `${dateStr}T18:00:00${regionTz.offset}`,\n  }\n}];"
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000003",
+      "name": "IF: L1 Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        580,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000004",
+      "name": "Google Calendar: List Busy Slots",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        800,
+        260
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "calendar": "={{ $json.calendarId }}",
+        "options": {
+          "timeMin": "={{ $json.timeMin }}",
+          "timeMax": "={{ $json.timeMax }}",
+          "singleEvents": true
+        }
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000005",
+      "name": "Code: Format Multilingual Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Format 3 open slots natively in the caller's detected language\nconst cfg = $('Code: Auth & Locale Window').first().json;\nconst intlMap = { en: 'en-US', de: 'de-DE', ja: 'ja-JP', es: 'es-ES', fr: 'fr-FR', it: 'it-IT' };\nconst busy = $input.all()\n  .map((e) => e.json)\n  .filter((e) => e && e.start && (e.start.dateTime || e.start.date))\n  .map((e) => ({\n    s: new Date(e.start.dateTime || e.start.date).getTime(),\n    e: new Date(e.end?.dateTime || e.end?.date || e.start.dateTime).getTime(),\n  }));\n\nconst startMs = new Date(cfg.timeMin).getTime();\nconst endMs = new Date(cfg.timeMax).getTime();\nconst stepMs = cfg.slotMinutes * 60000;\nconst slots = [];\n\nfor (let t = startMs; t + stepMs <= endMs && slots.length < 3; t += stepMs) {\n  const sEnd = t + stepMs;\n  if (!busy.some((b) => t < b.e && sEnd > b.s)) {\n    slots.push({\n      startIso: new Date(t).toISOString(),\n      endIso: new Date(sEnd).toISOString(),\n      spokenLabel: new Intl.DateTimeFormat(intlMap[cfg.locale] || 'en-US', {\n        weekday: 'short',\n        month: 'short',\n        day: 'numeric',\n        hour: '2-digit',\n        minute: '2-digit',\n        timeZone: cfg.timezone,\n      }).format(new Date(t)),\n    });\n  }\n}\n\nreturn [{\n  json: {\n    ok: true,\n    channel: cfg.channel,\n    locale: cfg.locale,\n    timezone: cfg.timezone,\n    availableSlots: slots,\n  }\n}];"
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000006",
+      "name": "Respond: 200 Slots JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000007",
+      "name": "Respond: L1 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        380
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: \"Unauthorized\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Book Slot & WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        140,
+        580
+      ],
+      "webhookId": "elevenagents-whatsapp-book",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-whatsapp-book",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000002",
+      "name": "Code: Auth & Acquire Slot Mutex",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        580
+      ],
+      "parameters": {
+        "jsCode": "// Constant-time auth + 15-second atomic slot mutex to stop WhatsApp + SIP double-booking\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst authHeader = headers.authorization || headers.Authorization || '';\nconst expected = $env.ELEVENAGENTS_TOOL_SECRET || '';\n\nlet authorized = false;\nif (expected && authHeader.startsWith('Bearer ')) {\n  const token = authHeader.slice(7).trim();\n  const a = Buffer.from(token);\n  const b = Buffer.from(expected);\n  authorized = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nconst body = item.body || {};\nconst startIso = String(body.startIso || '').trim();\nconst endIso = String(body.endIso || '').trim();\nconst callerName = String(body.callerName || 'Guest').slice(0, 100);\nconst whatsappPhone = String(body.whatsappPhone || '').replace(/[^\\d]/g, '').slice(0, 16);\nconst locale = ['en', 'de', 'ja', 'es', 'fr', 'it'].includes(body.locale) ? body.locale : 'en';\nconst channel = String(body.channel || 'whatsapp_voice');\n\nlet lockAcquired = false;\nif (authorized && startIso && endIso) {\n  const store = $getWorkflowStaticData('global');\n  store.slotLocks = store.slotLocks || {};\n  const now = Date.now();\n  for (const [k, exp] of Object.entries(store.slotLocks)) {\n    if (exp < now) delete store.slotLocks[k];\n  }\n  const lockKey = `${$env.GOOGLE_CALENDAR_ID || 'primary'}::${startIso}`;\n  if (!store.slotLocks[lockKey]) {\n    store.slotLocks[lockKey] = now + 15000;\n    lockAcquired = true;\n  }\n}\n\nreturn [{\n  json: {\n    authorized,\n    lockAcquired,\n    canProceed: authorized && lockAcquired,\n    calendarId: $env.GOOGLE_CALENDAR_ID || 'primary',\n    startIso,\n    endIso,\n    callerName,\n    whatsappPhone,\n    locale,\n    channel,\n    bookingRef: `CAB-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,\n  }\n}];"
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000003",
+      "name": "IF: L2 Authorized & Lock Held?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        580,
+        580
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.canProceed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000004",
+      "name": "Google Calendar: Re-Check Slot",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        800,
+        540
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "calendar": "={{ $json.calendarId }}",
+        "options": {
+          "timeMin": "={{ $json.startIso }}",
+          "timeMax": "={{ $json.endIso }}",
+          "singleEvents": true
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000005",
+      "name": "IF: Exact Slot Still Free?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        540
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.id }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000006",
+      "name": "Google Calendar: Create Booking",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        500
+      ],
+      "parameters": {
+        "operation": "create",
+        "calendar": "={{ $('Code: Auth & Acquire Slot Mutex').first().json.calendarId }}",
+        "start": "={{ $('Code: Auth & Acquire Slot Mutex').first().json.startIso }}",
+        "end": "={{ $('Code: Auth & Acquire Slot Mutex').first().json.endIso }}",
+        "additionalFields": {
+          "summary": "={{ 'AI Booking: ' + $('Code: Auth & Acquire Slot Mutex').first().json.callerName + ' (' + $('Code: Auth & Acquire Slot Mutex').first().json.bookingRef + ')' }}"
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000007",
+      "name": "HTTP: Send WhatsApp Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://graph.facebook.com/v22.0/\" + $env.WHATSAPP_PHONE_NUMBER_ID + \"/messages\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.WHATSAPP_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: \"whatsapp\", to: $(\"Code: Auth & Acquire Slot Mutex\").first().json.whatsappPhone, type: \"template\", template: { name: \"appointment_confirmed\", language: { code: $(\"Code: Auth & Acquire Slot Mutex\").first().json.locale }, components: [{ type: \"body\", parameters: [{ type: \"text\", text: $(\"Code: Auth & Acquire Slot Mutex\").first().json.callerName }, { type: \"text\", text: $(\"Code: Auth & Acquire Slot Mutex\").first().json.bookingRef }] }] } }) }}"
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000008",
+      "name": "Respond: 200 Booked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        500
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, booked: true, bookingRef: $(\"Code: Auth & Acquire Slot Mutex\").first().json.bookingRef } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000009",
+      "name": "Respond: 409 Slot Taken",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        640
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, conflict: true, message: \"Slot just taken; offer next available time.\" } }}",
+        "options": {
+          "responseCode": 409
+        }
+      }
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000010",
+      "name": "Respond: L2 401 or Lock Busy",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        680
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.authorized ? \"Slot lock busy\" : \"Unauthorized\" } }}",
+        "options": {
+          "responseCode": "={{ $json.authorized ? 409 : 401 }}"
+        }
+      }
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Post-Call Telemetry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        140,
+        860
+      ],
+      "webhookId": "elevenagents-whatsapp-postcall",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevenagents-whatsapp-postcall",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000002",
+      "name": "Code: Verify ElevenLabs-Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        860
+      ],
+      "parameters": {
+        "jsCode": "// Timing-safe ElevenLabs-Signature (t=...,v0=...) HMAC-SHA256 verification with 300s replay guard\nconst crypto = require('crypto');\nconst firstInput = $input.first();\nconst item = firstInput.json || {};\nconst headers = item.headers || {};\nconst sigHeader = headers['elevenlabs-signature'] || headers['ElevenLabs-Signature'] || '';\nconst secret = $env.ELEVENAGENTS_WEBHOOK_SECRET || '';\n\nlet rawBody = '';\nif (typeof item.rawBody === 'string') {\n  rawBody = item.rawBody;\n} else if (firstInput.binary && firstInput.binary.data && firstInput.binary.data.data) {\n  rawBody = Buffer.from(firstInput.binary.data.data, 'base64').toString('utf8');\n} else {\n  rawBody = JSON.stringify(item.body || {});\n}\n\nconst parts = Object.fromEntries(\n  String(sigHeader).split(',').map((kv) => kv.split('=').map((s) => s.trim())).filter((p) => p.length === 2)\n);\nconst ts = Number(parts.t || 0);\nconst providedV0 = parts.v0 || '';\nconst nowSec = Math.floor(Date.now() / 1000);\nconst fresh = ts > 0 && Math.abs(nowSec - ts) <= 300;\n\nlet valid = false;\nif (secret && fresh && providedV0) {\n  const expectedV0 = crypto.createHmac('sha256', secret).update(`${ts}.${rawBody}`).digest('hex');\n  const a = Buffer.from(providedV0, 'utf8');\n  const b = Buffer.from(expectedV0, 'utf8');\n  valid = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nconst payload = item.body || {};\nconst data = payload.data || {};\nreturn [{\n  json: {\n    valid,\n    conversationId: data.conversation_id || 'unknown',\n    channel: data.metadata?.channel || 'whatsapp_or_sip',\n    detectedLanguage: data.metadata?.main_language || 'unknown',\n    durationSecs: Number(data.metadata?.call_duration_secs || 0),\n    summary: data.analysis?.transcript_summary || '',\n    consentVerified: Boolean(data.analysis?.evaluation_criteria_results?.consent_verified),\n  }\n}];"
+      }
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000003",
+      "name": "IF: HMAC Signature Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        620,
+        860
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000004",
+      "name": "Respond: 200 Post-Call Ack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        820
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, conversationId: $json.conversationId } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000005",
+      "name": "Respond: 401 Invalid HMAC",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        940
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: \"Invalid HMAC signature\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Check Availability": {
+      "main": [
+        [
+          {
+            "node": "Code: Auth & Locale Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Auth & Locale Window": {
+      "main": [
+        [
+          {
+            "node": "IF: L1 Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: L1 Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: List Busy Slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: L1 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: List Busy Slots": {
+      "main": [
+        [
+          {
+            "node": "Code: Format Multilingual Slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Format Multilingual Slots": {
+      "main": [
+        [
+          {
+            "node": "Respond: 200 Slots JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Book Slot & WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Code: Auth & Acquire Slot Mutex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Auth & Acquire Slot Mutex": {
+      "main": [
+        [
+          {
+            "node": "IF: L2 Authorized & Lock Held?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: L2 Authorized & Lock Held?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: Re-Check Slot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: L2 401 or Lock Busy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: Re-Check Slot": {
+      "main": [
+        [
+          {
+            "node": "IF: Exact Slot Still Free?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Exact Slot Still Free?": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar: Create Booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: 409 Slot Taken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar: Create Booking": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Send WhatsApp Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Send WhatsApp Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Respond: 200 Booked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Post-Call Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Code: Verify ElevenLabs-Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Verify ElevenLabs-Signature": {
+      "main": [
+        [
+          {
+            "node": "IF: HMAC Signature Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: HMAC Signature Valid?": {
+      "main": [
+        [
+          {
+            "node": "Respond: 200 Post-Call Ack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: 401 Invalid HMAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "source": "https://callagentbench.com/en/blueprints",
+    "license": "MIT",
+    "datasetVersion": "3.6.0"
+  }
+}

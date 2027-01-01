@@ -1,0 +1,151 @@
+{
+  "name": "IntelliFin Daily 8AM SEC Form D + Commercial Permits -> Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "trigger-8am",
+      "name": "Weekdays 8AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/intellifin-data~sec-form-d-kyb-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keyword\": \"software\",\n  \"minOfferingAmountUsd\": 1000000,\n  \"maxItems\": 15\n}"
+      },
+      "id": "apify-sec-formd",
+      "name": "Fetch SEC Form D KYB Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/intellifin-data~us-building-permits-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"cities\": [\"nyc\", \"chicago\", \"austin\", \"sf\"],\n  \"commercialOnly\": true,\n  \"minEstimatedCostUsd\": 100000,\n  \"maxItems\": 15\n}"
+      },
+      "id": "apify-us-permits",
+      "name": "Fetch High-Value Commercial Permits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SLACK_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text: 'Morning signal: ' + String($json.entityName || $json.contractorCompany || $json.address || 'Unknown').replace(/[<>&]/g, ' ') + ' | USD ' + ($json.totalOfferingAmountUsd ?? $json.estimatedCostUsd ?? 'N/A')}) }}"
+      },
+      "id": "slack-digest",
+      "name": "Post Lead Row to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nSet the environment variables APIFY_TOKEN, SLACK_WEBHOOK_URL. Check actor charges and replace sample inputs with a small authorized test case. Review the output of Post Lead Row to Slack. Use a private test channel for the webhook.",
+        "width": 540,
+        "height": 260
+      },
+      "id": "9b93c4e6-b2d7-49b6-8afe-f018e7029ff9",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Weekdays 8AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch SEC Form D KYB Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch High-Value Commercial Permits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SEC Form D KYB Leads": {
+      "main": [
+        [
+          {
+            "node": "Post Lead Row to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch High-Value Commercial Permits": {
+      "main": [
+        [
+          {
+            "node": "Post Lead Row to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {}
+}

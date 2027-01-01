@@ -1,0 +1,462 @@
+{
+	"name": "Workflow Failure Alert with Retry Button via Beepo",
+	"nodes": [
+		{
+			"parameters": {
+				"content": "## Beepo: alert on workflow failures, with a Retry button\n\n### How it works\n\nWhen any workflow fails, the Error Trigger starts this one. It builds a Beepo card with the workflow, the failed node, the error and a link to the execution, and pushes it to your phone at high priority with an **I'm on it** button. Workflows you list as safe to rerun also get a **Retry** button. Pressing Retry calls the n8n API to rerun that execution and posts the result in the same group on your phone, or a warning card if n8n refused.\n\n### Requirements\n\n- Community node **@getbeepo/n8n-nodes-beepo** 0.3.0 or later (verified, works on n8n Cloud). Install it from the nodes panel by searching \"Beepo\", or see https://n8n.io/integrations/beepo/ and https://www.npmjs.com/package/@getbeepo/n8n-nodes-beepo\n- A Beepo account and a source token: https://beepo.dev\n- An n8n API key (for Retry). Your n8n must be reachable over https for the button press to arrive (n8n Cloud is).\n- Tested with n8n 3.5.6 and node 0.3.0.\n\n### Setup steps\n\n1. Add your **Beepo API** credential (the source token) to the four Beepo nodes and the Beepo Trigger.\n2. In **Set Retry Parameters**, list the IDs of workflows that are safe to rerun in `retry_workflow_ids` (comma-separated). Leave it empty for no Retry button. `digest_only_workflow_ids` lists workflows that should not alert at all here.\n3. In **Set API URL**, set your n8n API base URL, and add an **n8n API** credential to **Post Retry Request**.\n4. Activate this workflow, so the Beepo Trigger can receive button presses.\n5. In each workflow you want to watch, open Settings and pick this one as its **Error workflow**.\n\n### Customization\n\nChange the retry list, the card's fields and wording, or the priority. Only add workflows to the retry list when running them twice does no harm.",
+				"height": 896,
+				"width": 480
+			},
+			"id": "b932fe9a-7699-5ed3-acd2-361a7cbc02fe",
+			"name": "Sticky Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-608, -256]
+		},
+		{
+			"parameters": {
+				"content": "## Capture failure details\n\nStarts from the n8n Error Trigger, reads the two lists, and turns the error into card fields. Works for node errors and trigger errors.",
+				"width": 640,
+				"height": 320,
+				"color": 7
+			},
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-48, -160],
+			"id": "b1e00001-0000-4000-8000-000000000001",
+			"name": "Sticky Note1"
+		},
+		{
+			"parameters": {
+				"content": "## Route failure alert\n\nWorkflows on the retry list get a card with **I'm on it** and **Retry**. All others get the card with **I'm on it** only.",
+				"width": 432,
+				"height": 512,
+				"color": 7
+			},
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [640, -256],
+			"id": "b1e00002-0000-4000-8000-000000000002",
+			"name": "Sticky Note2"
+		},
+		{
+			"parameters": {
+				"content": "## Handle retry press\n\nReceives the Retry button press from Beepo and sets the n8n API base URL for the request.",
+				"width": 416,
+				"height": 320,
+				"color": 7
+			},
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-48, 256],
+			"id": "b1e00003-0000-4000-8000-000000000003",
+			"name": "Sticky Note3"
+		},
+		{
+			"parameters": {
+				"content": "## Retry and report\n\nAsks the n8n API to rerun the failed execution, then posts the result to Beepo in the same group: retried, or a warning if n8n refused.",
+				"width": 448,
+				"height": 496,
+				"color": 7
+			},
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [400, 288],
+			"id": "b1e00004-0000-4000-8000-000000000004",
+			"name": "Sticky Note4"
+		},
+		{
+			"parameters": {},
+			"id": "0fcc7262-d8f7-5a56-bc72-2cded531cd3a",
+			"name": "When Workflow Error Occurs",
+			"type": "n8n-nodes-base.errorTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "be523751-4894-51b2-ab8f-db9167c090fb",
+							"name": "retry_workflow_ids",
+							"value": "",
+							"type": "string"
+						},
+						{
+							"id": "c6d414c3-76bd-52c1-b521-6574d1a2a71c",
+							"name": "digest_only_workflow_ids",
+							"value": "",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "f484ac02-0cc0-53d3-b347-fd90e00e1369",
+			"name": "Set Retry Parameters",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [220, 0]
+		},
+		{
+			"parameters": {
+				"jsCode": "// Turns the Error Trigger's output into card fields. Works for node errors and trigger errors.\nconst settings = $('Set Retry Parameters').first().json;\nconst input = $('When Workflow Error Occurs').first().json;\nconst list = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);\n\nconst workflow = input.workflow ?? {};\nconst execution = input.execution ?? {};\nconst error = execution.error ?? input.trigger?.error ?? {};\nconst workflowId = String(workflow.id ?? '');\n\n// Failures of these workflows wait for the daily digest instead.\nif (list(settings.digest_only_workflow_ids).includes(workflowId)) return [];\n\nconst description = error.description ? `\\n\\n${error.description}` : '';\nconst url = String(execution.url ?? '');\n\nreturn [{\n  json: {\n    workflow_id: workflowId,\n    workflow_name: workflow.name ?? 'A workflow',\n    node: error.node?.name ?? execution.lastNodeExecuted ?? (input.trigger ? 'Trigger' : 'unknown'),\n    message: `${error.message ?? 'Unknown error'}${description}`.slice(0, 4000),\n    execution_id: execution.id ? String(execution.id) : '',\n    // Beepo only links to https:// pages.\n    link: url.startsWith('https://') ? url : '',\n    mode: execution.mode ?? input.trigger?.mode ?? '',\n    can_retry: Boolean(execution.id) && list(settings.retry_workflow_ids).includes(workflowId),\n  },\n}];"
+			},
+			"id": "e40fa654-8f51-574e-8ba6-8954c9923fae",
+			"name": "Build Alert Fields",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [440, 0]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "5689b163-3755-5fc9-b2ff-76c51b10749b",
+							"leftValue": "={{ $json.can_retry }}",
+							"operator": {
+								"type": "boolean",
+								"operation": "true",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "327f2f76-abfd-5ce7-be74-b334f696d9fb",
+			"name": "Check Retry Viability",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [688, 0]
+		},
+		{
+			"parameters": {
+				"title": "={{ $json.workflow_name }} failed",
+				"dataFields": {
+					"field": [
+						{
+							"name": "workflow_id",
+							"value": "={{ $json.workflow_id }}"
+						},
+						{
+							"name": "node",
+							"value": "={{ $json.node }}"
+						},
+						{
+							"name": "execution",
+							"value": "={{ $json.execution_id }}"
+						},
+						{
+							"name": "mode",
+							"value": "={{ $json.mode }}"
+						}
+					]
+				},
+				"buttons": {
+					"button": [
+						{
+							"label": "I'm on it",
+							"id": "n8n-ack"
+						},
+						{
+							"label": "Retry",
+							"id": "n8n-retry",
+							"style": "primary",
+							"confirm": true,
+							"payload": "={{ JSON.stringify({ execution_id: $json.execution_id, workflow_id: $json.workflow_id, workflow_name: $json.workflow_name }) }}"
+						}
+					]
+				},
+				"additionalFields": {
+					"event": "n8n.workflow.failed",
+					"message": "={{ $json.message }}",
+					"priority": "high",
+					"status": "error",
+					"topic": "n8n",
+					"group": "=n8n-{{ $json.workflow_id }}",
+					"url": "={{ $json.link }}",
+					"idempotencyKey": "=n8n-failed-{{ $json.execution_id || $execution.id }}"
+				}
+			},
+			"id": "d25b12dc-c65b-59ae-b6fc-579ce92baeeb",
+			"name": "Send Retry Option Alert",
+			"type": "@getbeepo/n8n-nodes-beepo.beepo",
+			"typeVersion": 1,
+			"position": [928, -96]
+		},
+		{
+			"parameters": {
+				"title": "={{ $json.workflow_name }} failed",
+				"dataFields": {
+					"field": [
+						{
+							"name": "workflow_id",
+							"value": "={{ $json.workflow_id }}"
+						},
+						{
+							"name": "node",
+							"value": "={{ $json.node }}"
+						},
+						{
+							"name": "execution",
+							"value": "={{ $json.execution_id }}"
+						},
+						{
+							"name": "mode",
+							"value": "={{ $json.mode }}"
+						}
+					]
+				},
+				"buttons": {
+					"button": [
+						{
+							"label": "I'm on it",
+							"id": "n8n-ack"
+						}
+					]
+				},
+				"additionalFields": {
+					"event": "n8n.workflow.failed",
+					"message": "={{ $json.message }}",
+					"priority": "high",
+					"status": "error",
+					"topic": "n8n",
+					"group": "=n8n-{{ $json.workflow_id }}",
+					"url": "={{ $json.link }}",
+					"idempotencyKey": "=n8n-failed-{{ $json.execution_id || $execution.id }}"
+				}
+			},
+			"id": "d49a1ede-3d08-5350-bc82-ed895f4dcbf6",
+			"name": "Send Error Alert",
+			"type": "@getbeepo/n8n-nodes-beepo.beepo",
+			"typeVersion": 1,
+			"position": [928, 96]
+		},
+		{
+			"parameters": {
+				"event": "action",
+				"options": {
+					"buttonIds": "n8n-retry"
+				}
+			},
+			"id": "20e85c37-ef72-5946-8b3a-bb1008aa3e62",
+			"name": "When Retry Button Clicked",
+			"type": "@getbeepo/n8n-nodes-beepo.beepoTrigger",
+			"typeVersion": 1,
+			"position": [0, 420],
+			"webhookId": "de9d0c25-196d-55ea-8611-463668f5f015"
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "d46b2b59-df9f-51aa-992f-20d221ca9166",
+							"name": "n8n_api_url",
+							"value": "https://your-n8n.example.com/api/v1",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "17c77b8a-76bb-5e06-b8f5-e54d75972a57",
+			"name": "Set API URL",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [220, 420]
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "={{ $json.n8n_api_url.replace(/\\/+$/, '') }}/executions/{{ $('When Retry Button Clicked').first().json.payload.execution_id }}/retry",
+				"authentication": "predefinedCredentialType",
+				"nodeCredentialType": "n8nApi",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Idempotency-Key",
+							"value": "=beepo-press-{{ $('When Retry Button Clicked').first().json.id }}"
+						}
+					]
+				},
+				"sendBody": true,
+				"specifyBody": "json",
+				"jsonBody": "{\n  \"loadWorkflow\": true\n}",
+				"options": {}
+			},
+			"id": "505401eb-70fa-5c33-a260-171a4ebf2c4d",
+			"name": "Post Retry Request",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.2,
+			"position": [448, 528],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"title": "={{ $json.status === 'success' ? 'Retry worked: ' : 'Retried: ' }}{{ $('When Retry Button Clicked').first().json.payload.workflow_name }}",
+				"dataFields": {
+					"field": [
+						{
+							"name": "workflow_id",
+							"value": "={{ $('When Retry Button Clicked').first().json.payload.workflow_id }}"
+						},
+						{
+							"name": "execution",
+							"value": "={{ $json.id }}"
+						}
+					]
+				},
+				"additionalFields": {
+					"event": "n8n.workflow.retried",
+					"message": "={{ $('When Retry Button Clicked').first().json.user_name }} pressed Retry. New execution {{ $json.id }} ended as **{{ $json.status ?? 'running' }}**.",
+					"status": "={{ $json.status === 'success' ? 'success' : 'info' }}",
+					"topic": "n8n",
+					"group": "=n8n-{{ $('When Retry Button Clicked').first().json.payload.workflow_id }}"
+				}
+			},
+			"id": "7cb8e7ee-e863-5221-8250-bbaf2692a540",
+			"name": "Log Retry Success",
+			"type": "@getbeepo/n8n-nodes-beepo.beepo",
+			"typeVersion": 1,
+			"position": [704, 448]
+		},
+		{
+			"parameters": {
+				"title": "=Couldn't retry {{ $('When Retry Button Clicked').first().json.payload.workflow_name }}",
+				"dataFields": {
+					"field": [
+						{
+							"name": "workflow_id",
+							"value": "={{ $('When Retry Button Clicked').first().json.payload.workflow_id }}"
+						}
+					]
+				},
+				"additionalFields": {
+					"event": "n8n.workflow.retry_failed",
+					"message": "={{ $json.error?.message ?? $json.error ?? 'The n8n API refused the retry.' }}",
+					"status": "warning",
+					"topic": "n8n",
+					"group": "=n8n-{{ $('When Retry Button Clicked').first().json.payload.workflow_id }}"
+				}
+			},
+			"id": "7af1ffb0-d70b-5bce-b820-cea090bc3938",
+			"name": "Log Retry Failure",
+			"type": "@getbeepo/n8n-nodes-beepo.beepo",
+			"typeVersion": 1,
+			"position": [704, 640]
+		}
+	],
+	"connections": {
+		"When Workflow Error Occurs": {
+			"main": [
+				[
+					{
+						"node": "Set Retry Parameters",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Set Retry Parameters": {
+			"main": [
+				[
+					{
+						"node": "Build Alert Fields",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build Alert Fields": {
+			"main": [
+				[
+					{
+						"node": "Check Retry Viability",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Check Retry Viability": {
+			"main": [
+				[
+					{
+						"node": "Send Retry Option Alert",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Send Error Alert",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"When Retry Button Clicked": {
+			"main": [
+				[
+					{
+						"node": "Set API URL",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Set API URL": {
+			"main": [
+				[
+					{
+						"node": "Post Retry Request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Post Retry Request": {
+			"main": [
+				[
+					{
+						"node": "Log Retry Success",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Log Retry Failure",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}

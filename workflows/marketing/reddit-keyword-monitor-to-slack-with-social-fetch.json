@@ -1,0 +1,232 @@
+{
+  "name": "Reddit keyword monitor to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Reddit keyword monitor to Slack\n\n1. **Keywords** node: replace the sample searches.\n2. **Reddit search** node: add a *Header Auth* credential. Name `x-api-key`, value your `sfk_` key from https://app.socialfetch.dev/api-keys\n3. Run it once with **Post to Slack** deactivated. That run marks today's posts as seen, so your channel doesn't get them all at once.\n4. Connect Slack, pick a channel, then activate the workflow.\n\n**Cost:** 1 credit per keyword per run. Hourly, that's 24 credits a day for each keyword. An empty result is charged too.\n\nLabels are model estimates. Rows labelled as promotional are skipped.",
+        "height": 380,
+        "width": 420
+      },
+      "id": "note",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "schedule",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One search per line. Quotes match a phrase, subreddit: keeps it to one community.\nconst queries = [\n  '\"alternative to salesforce\"',\n  'subreddit:SaaS crm recommendation',\n];\nreturn queries.map((query) => ({ json: { query } }));"
+      },
+      "id": "keywords",
+      "name": "Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.socialfetch.dev/v1/reddit/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "sortBy",
+              "value": "new"
+            },
+            {
+              "name": "timeframe",
+              "value": "day"
+            },
+            {
+              "name": "labels",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "http",
+      "name": "Reddit search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = new Map(); // the same post can match two keywords\nfor (const item of $input.all()) {\n  for (const post of item.json.data.posts) {\n    if (post.labels?.sponsored) continue;\n    const flags = [];\n    if (post.labels?.purchaseIntent) flags.push('wants to buy');\n    if (post.labels?.complaint) flags.push('complaint');\n    if (post.labels?.question) flags.push('question');\n    rows.set(post.id, {\n      id: post.id,\n      where: `r/${post.subreddit}`,\n      author: `u/${post.author}`,\n      text: (post.title || post.bodyText || '').replace(/\\s+/g, ' ').slice(0, 200),\n      url: post.url,\n      flags,\n    });\n  }\n}\nreturn [...rows.values()].map((json) => ({ json }));"
+      },
+      "id": "rows",
+      "name": "Pick rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "id": "dedupe",
+      "name": "Only new posts",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Escaped so that post text such as <!channel> can't ping everyone.\nconst safe = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst MAX_ROWS = 20;\nconst rows = $input.all().map((item) => item.json);\nif (rows.length === 0) return [];\nconst lines = rows.slice(0, MAX_ROWS).map((row) => {\n  const flags = row.flags.length ? ` [${row.flags.join(', ')}]` : '';\n  return `- *${safe(row.where)}* by ${safe(row.author)}${flags}: ${safe(row.text)}\\n  ${row.url}`;\n});\nif (rows.length > MAX_ROWS) lines.push(`...and ${rows.length - MAX_ROWS} more`);\nreturn [{ json: { text: `Reddit: ${rows.length} new\\n${lines.join('\\n')}` } }];"
+      },
+      "id": "digest",
+      "name": "Write digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "mrkdwn": true,
+          "unfurl_links": false
+        }
+      },
+      "id": "slack",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords": {
+      "main": [
+        [
+          {
+            "node": "Reddit search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit search": {
+      "main": [
+        [
+          {
+            "node": "Pick rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick rows": {
+      "main": [
+        [
+          {
+            "node": "Only new posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new posts": {
+      "main": [
+        [
+          {
+            "node": "Write digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write digest": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

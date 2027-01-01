@@ -1,0 +1,172 @@
+{
+  "name": "Recover a completed video with Magic Hour",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Magic Hour",
+      "type": "@magichourhq/n8n-nodes-magichour.magicHour",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "resource": "project",
+        "operation": "get",
+        "projectId": "",
+        "projectType": "video-projects"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Require complete",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-complete",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "complete",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-download",
+              "leftValue": "={{ $json.downloads?.[0]?.url ?? '' }}",
+              "rightValue": "https://",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Download result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $json.downloads[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "5",
+      "name": "Stop incomplete job",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        750,
+        500
+      ],
+      "parameters": {
+        "errorMessage": "={{ \"No downloadable file for project \" + $json.id + \" (status \" + $json.status + \"). Check this ID before starting another generation.\" }}"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -120
+      ],
+      "parameters": {
+        "content": "## Recover an existing file\nAsk an owner or admin to install the verified **Magic Hour** node (`@magichourhq/n8n-nodes-magichour`). Select a **Magic Hour API** credential with your [API key](https://magichour.ai/developer?tab=api-keys).\n\nEnter the original `projectId` in **Project ID**. Leave **Project Type** on **Video** or select **Image** for a still. This workflow only reads the project.\n\nIf it is queued or rendering, retry this workflow later with the same ID. Open **Download result → Binary → data** when ready.\n\nMIT © Magic Hour AI. See `docs/Magic Hour workflow license.txt`.",
+        "height": 390,
+        "width": 650
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Magic Hour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Magic Hour": {
+      "main": [
+        [
+          {
+            "node": "Require complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require complete": {
+      "main": [
+        [
+          {
+            "node": "Download result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop incomplete job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "description": "Retrieve a completed video by its project ID without creating another paid generation; stop if unfinished."
+}

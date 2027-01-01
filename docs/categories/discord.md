@@ -1,44 +1,36 @@
 ---
-layout: default
-title: "Discord Automation Templates for n8n | Awesome n8n Templates"
-description: "3 n8n Discord templates. AI-powered bot routing, daily comic translation and posting, and YouTube video sharing with AI summaries."
+title: "Discord | 5 n8n workflows"
+description: "Browse 5 n8n workflows for Discord. Compare triggers and node counts, inspect the workflow on GitHub or download the JSON file."
+last_modified_at: "2026-12-30"
+layout: "default"
 ---
+{% raw %}
+<script type="application/ld+json">{"@type": "CollectionPage", "name": "Discord workflows for n8n", "url": "https://enescingoz.github.io/awesome-n8n-templates/categories/discord.html", "dateModified": "2026-12-30", "description": "Browse 5 n8n workflows for Discord. Compare triggers and node counts, inspect the workflow on GitHub or download the JSON file.", "mainEntity": {"@type": "ItemList", "numberOfItems": 5, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Discord AI-powered bot", "url": "https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-discord-ai-powered-bot"}, {"@type": "ListItem", "position": 2, "name": "Post New Live Tennis Matches to Discord on a Schedule", "url": "https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-post-new-live-tennis-matches-to-discord-on-a-schedule"}, {"@type": "ListItem", "position": 3, "name": "Send daily translated Calvin and Hobbes Comics to Discord", "url": "https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-send-daily-translated-calvin-and-hobbes-comics-to-discord"}, {"@type": "ListItem", "position": 4, "name": "Share YouTube Videos with AI Summaries on Discord", "url": "https://enescingoz.github.io/awesome-n8n-templates/tasks/media.html#workflow-media-share-youtube-videos-with-ai-summaries-on-discord"}, {"@type": "ListItem", "position": 5, "name": "Speed Up Social Media Banners With BannerBear.com", "url": "https://enescingoz.github.io/awesome-n8n-templates/tasks/marketing.html#workflow-marketing-speed-up-social-media-banners-with-bannerbear-com"}]}, "@context": "https://schema.org"}</script>
 
-<nav class="breadcrumb"><a href="{{ site.baseurl }}/">Home</a> / Discord</nav>
-
-# How can I automate Discord with n8n?
-
-This section contains 3 Discord automation templates for n8n. Build an AI-powered Discord bot that routes messages to the right department, automate daily comic translations and posts, or share YouTube videos with AI-generated summaries directly to your Discord server.
-
-<a href="https://n8n.partnerlinks.io/h1pwwf5m4toe" class="cta-button">Start an n8n Cloud Trial -- Automate Discord</a>
-<br />
-<small>* Referral link — this project receives a commission on eligible purchases.</small>
-
-## Templates
-
-| Template | Description | Department |
-|----------|-------------|------------|
-| [Discord AI-powered bot](https://github.com/enescingoz/awesome-n8n-templates/blob/main/Discord/Discord%20AI-powered%20bot.json) | AI-powered Discord bot that categorizes user messages and routes them to the appropriate department (customer success, IT, support). | Customer Support |
-| [Send daily translated Calvin and Hobbes Comics to Discord](https://github.com/enescingoz/awesome-n8n-templates/blob/main/Discord/Send%20daily%20translated%20Calvin%20and%20Hobbes%20Comics%20to%20Discord.json) | Retrieves Calvin and Hobbes comics daily, translates dialogues, and posts them to Discord. | Marketing/Content |
-| [Share YouTube Videos with AI Summaries on Discord](https://github.com/enescingoz/awesome-n8n-templates/blob/main/Discord/Share%20YouTube%20Videos%20with%20AI%20Summaries%20on%20Discord.json) | Automatically shares new YouTube videos on Discord with AI-generated summaries. | Marketing |
-
-## How to Use These Templates
-
-1. [Sign up for n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) (Cloud trial available)
-   <br />
-   <small>* Referral link — this project receives a commission on eligible purchases.</small>
-2. Download the JSON file for the template you want
-3. In n8n, go to **Workflows > Import from File**
-4. Connect your Discord webhook or bot token
-5. Connect your AI provider credentials if needed
-6. Activate and start automating
-
----
-
-<p style="text-align: center; margin: 40px 0;">
-  <a href="https://n8n.partnerlinks.io/h1pwwf5m4toe" class="cta-button">Start an n8n Cloud Trial</a>
-  <br />
-  <small>* Referral link — this project receives a commission on eligible purchases.</small>
-</p>
-
-[Back to all categories]({{ site.baseurl }}/)
+<nav class="breadcrumb"><a href="https://enescingoz.github.io/awesome-n8n-templates/">All workflows</a> / Discord</nav>
+<h1>Discord workflows for n8n</h1>
+<p>Browse 5 n8n workflows for Discord. Compare triggers and node counts, inspect the workflow on GitHub or download the JSON file.</p>
+<details><summary>Related task guides</summary><p class="directory"><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/marketing.html">Marketing, social media and SEO</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/media.html">Images, audio and video</a><a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html">Chatbots and messaging</a></p></details><p><strong>Triggers in this collection</strong> · Event (1) · Form (1) · Manual (1) · Schedule (2) · Webhook (1)</p>
+<p><a href="#import">How to import these workflows</a></p>
+<div id="filter" hidden>
+<label for="query">Search workflows</label>
+<input type="search" id="query" placeholder="Search apps, tasks or credential types" autocomplete="off">
+<label for="trigger">Trigger</label>
+<select id="trigger"><option value="">All triggers</option><option value="chat">Chat</option><option value="error">Error</option><option value="event">Event</option><option value="form">Form</option><option value="manual">Manual</option><option value="schedule">Schedule</option><option value="subworkflow">Subworkflow</option><option value="webhook">Webhook</option></select><output id="matches" aria-live="polite"></output></div>
+<script defer src="https://enescingoz.github.io/awesome-n8n-templates/catalog.js"></script>
+<section class="list">
+<article id="workflow-messaging-discord-ai-powered-bot"><h3><a href="https://github.com/enescingoz/awesome-n8n-templates/blob/main/workflows/messaging/discord-ai-powered-bot.json">Discord AI-powered bot</a></h3><p>This workflow creates an AI-powered Discord bot that categorizes user messages (success story, urgent issue, ticket) and routes them to the appropriate department (customer success, IT, customer support).</p><small>manual / webhook · 9 nodes · <a href="https://raw.githubusercontent.com/enescingoz/awesome-n8n-templates/main/workflows/messaging/discord-ai-powered-bot.json" aria-label="Raw JSON for Discord AI-powered bot">Raw JSON</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-discord-ai-powered-bot" aria-label="Permalink for Discord AI-powered bot">Permalink</a></small><details><summary>Setup and node types</summary><p>Credential types in this export: <code>openAiApi</code>. Other accounts or API keys may still be needed.</p><p>Node types: <code>n8n-nodes-base.discord, n8n-nodes-base.manualTrigger, n8n-nodes-base.noOp, n8n-nodes-base.openAi, n8n-nodes-base.set, n8n-nodes-base.switch, n8n-nodes-base.webhook</code></p></details></article>
+<article id="workflow-messaging-post-new-live-tennis-matches-to-discord-on-a-schedule"><h3><a href="https://github.com/enescingoz/awesome-n8n-templates/blob/main/workflows/messaging/post-new-live-tennis-matches-to-discord-on-a-schedule.json">Post New Live Tennis Matches to Discord on a Schedule</a></h3><p>Every 5 minutes, fetches the currently live tennis matches from the Live Tennis API, keeps only the ones newly in progress (deduplicated across executions), and posts a one-line alert (players and match status) to a Discord channel via a webhook. Free API tier, no card.</p><small>schedule · 5 nodes · <a href="https://raw.githubusercontent.com/enescingoz/awesome-n8n-templates/main/workflows/messaging/post-new-live-tennis-matches-to-discord-on-a-schedule.json" aria-label="Raw JSON for Post New Live Tennis Matches to Discord on a Schedule">Raw JSON</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-post-new-live-tennis-matches-to-discord-on-a-schedule" aria-label="Permalink for Post New Live Tennis Matches to Discord on a Schedule">Permalink</a></small><details><summary>Setup and node types</summary><p>Credential types in this export: <code>discordWebhookApi, httpHeaderAuth</code>. Other accounts or API keys may still be needed.</p><p>Check HTTP destinations and authentication.</p><p>Node types: <code>n8n-nodes-base.discord, n8n-nodes-base.httpRequest, n8n-nodes-base.removeDuplicates, n8n-nodes-base.scheduleTrigger, n8n-nodes-base.splitOut</code></p></details></article>
+<article id="workflow-messaging-send-daily-translated-calvin-and-hobbes-comics-to-discord"><h3><a href="https://github.com/enescingoz/awesome-n8n-templates/blob/main/workflows/messaging/send-daily-translated-calvin-and-hobbes-comics-to-discord.json">Send daily translated Calvin and Hobbes Comics to Discord</a></h3><p>This workflow automates the daily retrieval of Calvin and Hobbes comics, translates the dialogues into English and Korean (or other languages), and posts them to Discord.</p><small>schedule · 7 nodes · <a href="https://raw.githubusercontent.com/enescingoz/awesome-n8n-templates/main/workflows/messaging/send-daily-translated-calvin-and-hobbes-comics-to-discord.json" aria-label="Raw JSON for Send daily translated Calvin and Hobbes Comics to Discord">Raw JSON</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/messaging.html#workflow-messaging-send-daily-translated-calvin-and-hobbes-comics-to-discord" aria-label="Permalink for Send daily translated Calvin and Hobbes Comics to Discord">Permalink</a></small><details><summary>Setup and node types</summary><p>Credential types in this export: <code>discordWebhookApi, openAiApi</code>. Other accounts or API keys may still be needed.</p><p>Check HTTP destinations and authentication.</p><p>Node types: <code>@n8n/n8n-nodes-langchain.informationExtractor, @n8n/n8n-nodes-langchain.lmChatOpenAi, @n8n/n8n-nodes-langchain.openAi, n8n-nodes-base.discord, n8n-nodes-base.httpRequest, n8n-nodes-base.scheduleTrigger, n8n-nodes-base.set</code></p></details></article>
+<article id="workflow-media-share-youtube-videos-with-ai-summaries-on-discord"><h3><a href="https://github.com/enescingoz/awesome-n8n-templates/blob/main/workflows/media/share-youtube-videos-with-ai-summaries-on-discord.json">Share YouTube Videos with AI Summaries on Discord</a></h3><p>This workflow automatically shares new YouTube videos on Discord along with AI-generated summaries of their content, leveraging caption data.</p><small>event · 7 nodes · <a href="https://raw.githubusercontent.com/enescingoz/awesome-n8n-templates/main/workflows/media/share-youtube-videos-with-ai-summaries-on-discord.json" aria-label="Raw JSON for Share YouTube Videos with AI Summaries on Discord">Raw JSON</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/media.html#workflow-media-share-youtube-videos-with-ai-summaries-on-discord" aria-label="Permalink for Share YouTube Videos with AI Summaries on Discord">Permalink</a></small><details><summary>Setup and node types</summary><p>Credential types in this export: <code>discordWebhookApi, openAiApi, youTubeOAuth2Api</code>. Other accounts or API keys may still be needed.</p><p>Check HTTP destinations and authentication.</p><p>Node types: <code>@n8n/n8n-nodes-langchain.openAi, n8n-nodes-base.discord, n8n-nodes-base.extractFromFile, n8n-nodes-base.httpRequest, n8n-nodes-base.rssFeedReadTrigger, n8n-nodes-base.set</code></p></details></article>
+<article id="workflow-marketing-speed-up-social-media-banners-with-bannerbear-com"><h3><a href="https://github.com/enescingoz/awesome-n8n-templates/blob/main/workflows/marketing/speed-up-social-media-banners-with-bannerbear-com.json">Speed Up Social Media Banners With BannerBear.com</a></h3><p>Automates the creation of social media banners using BannerBear.com.</p><small>form · 7 nodes · <a href="https://raw.githubusercontent.com/enescingoz/awesome-n8n-templates/main/workflows/marketing/speed-up-social-media-banners-with-bannerbear-com.json" aria-label="Raw JSON for Speed Up Social Media Banners With BannerBear.com">Raw JSON</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/tasks/marketing.html#workflow-marketing-speed-up-social-media-banners-with-bannerbear-com" aria-label="Permalink for Speed Up Social Media Banners With BannerBear.com">Permalink</a></small><details><summary>Setup and node types</summary><p>Credential types in this export: <code>bannerbearApi, discordBotApi, httpQueryAuth, openAiApi</code>. Other accounts or API keys may still be needed.</p><p>Check HTTP destinations and authentication.</p><p>Node types: <code>@n8n/n8n-nodes-langchain.openAi, n8n-nodes-base.bannerbear, n8n-nodes-base.discord, n8n-nodes-base.formTrigger, n8n-nodes-base.httpRequest, n8n-nodes-base.set</code></p></details></article>
+</section>
+<h2 id="import">How to import an n8n workflow</h2>
+<ol>
+<li>Open your n8n instance or <a rel="sponsored" href="https://n8n.partnerlinks.io/h1pwwf5m4toe">start an n8n Cloud trial</a>.<br><small>* Referral link — this project receives a commission on eligible purchases.</small></li>
+<li>Open the workflow on GitHub and download the raw JSON file.</li>
+<li>In the n8n editor menu, choose <strong>Import from File</strong>. Keep the workflow inactive.</li>
+<li>Inspect code, destinations, community nodes and model versions. Add your own credentials and test with sample data before activating.</li>
+</ol>
+<p><a href="https://enescingoz.github.io/awesome-n8n-templates/">Browse all tasks and integrations</a></p>
+{% endraw %}

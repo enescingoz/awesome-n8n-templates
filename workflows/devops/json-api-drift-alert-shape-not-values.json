@@ -1,0 +1,155 @@
+{
+  "name": "JSON API Drift Alert (shape, not values)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "aa54a097-b5c0-5e38-a38d-f9145ab3e321",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://example.com/api/health",
+        "options": {}
+      },
+      "id": "b6c16499-efa2-5238-b393-6b1510e69b72",
+      "name": "Fetch API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Breaking-change check on response SHAPE (not values).\n// Paste a known-good response into BASELINE, point the HTTP node at your API.\nconst BASELINE = { id: 1, email: 'a@example.com', plan: 'free' };\nfunction shape(v, path, acc) {\n  if (v === null) { acc[path] = 'null'; return acc; }\n  if (Array.isArray(v)) { acc[path] = 'array'; if (v.length) shape(v[0], path + '[]', acc); return acc; }\n  if (typeof v === 'object') { acc[path] = 'object'; for (const k of Object.keys(v)) shape(v[k], path ? path + '.' + k : k, acc); return acc; }\n  acc[path] = typeof v; return acc;\n}\nconst current = $input.first().json;\nconst before = shape(BASELINE, '', {}), after = shape(current, '', {});\nconst breaking = [], added = [];\nfor (const p of Object.keys(before)) {\n  if (!(p in after)) breaking.push('removed: ' + p);\n  else if (before[p] !== after[p] && before[p] !== 'null') breaking.push('type change: ' + p + ' ' + before[p] + ' -> ' + after[p]);\n}\nfor (const p of Object.keys(after)) if (!(p in before)) added.push('added: ' + p);\nreturn [{ json: { breaking, added, hasBreaking: breaking.length > 0, checkedAt: new Date().toISOString() } }];"
+      },
+      "id": "31dd7f39-60c6-540e-be8a-d2eca076511d",
+      "name": "Compare shape to baseline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.hasBreaking }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "4786006b-09d7-5ae8-811c-83ef26f13d1e",
+      "name": "Breaking change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.example.com/REPLACE-WITH-YOUR-ALERT-URL",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "03fafcbb-d019-5c27-b30d-8a6eef0d50c9",
+      "name": "Send alert webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Fetch API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch API": {
+      "main": [
+        [
+          {
+            "node": "Compare shape to baseline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare shape to baseline": {
+      "main": [
+        [
+          {
+            "node": "Breaking change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Breaking change?": {
+      "main": [
+        [
+          {
+            "node": "Send alert webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

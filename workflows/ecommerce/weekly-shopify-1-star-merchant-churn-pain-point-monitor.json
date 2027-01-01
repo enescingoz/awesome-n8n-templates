@@ -1,0 +1,96 @@
+{
+  "name": "Weekly Shopify App Store 1-Star Churn & Pain-Point Monitor (FastData API -> Sheets & Telegram)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly Shopify 1-Star Merchant Churn & Pain-Point Alerts\n\nEvery Monday morning, this workflow fetches **1-star & 2-star reviews** for target Shopify competitor apps with automated 7-category pain-point tagging (`pricing_billing`, `customer_support`, `bugs_crashes`, `performance_speed`, `mentionsCompetitorSwitch`), saves them to Google Sheets, and sends high-signal churn alerts to Telegram.\n\n### Setup (2 minutes):\n1. Pre-configured for **`fastdata-api~shopify-appstore-reviews-mcp`** (https://apify.com/fastdata-api/shopify-appstore-reviews-mcp).\n2. Add HTTP Header Auth (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n3. Replace `appSlugs` with the Shopify competitor apps you want to monitor.\n4. Connect Telegram & Google Sheets (or Slack / Notion).",
+        "height": 310,
+        "width": 460,
+        "color": 4
+      },
+      "id": "note-shopify",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -160]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 9 * * 1" }]
+        }
+      },
+      "id": "trigger-weekly",
+      "name": "Mondays at 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [280, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fastdata-api~shopify-appstore-reviews-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"reviews\",\n  \"appSlugs\": [\"klaviyo-email-marketing\", \"judgeme\", \"loox\"],\n  \"ratingFilter\": 1,\n  \"maxItems\": 60\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-fetch-reviews",
+      "name": "Fetch 1-Star Shopify Pain Points (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "const list = $input.all().map(i => i.json).filter(r => r.reviewBody);\nconst top = list.slice(0, 10);\nconst lines = top.map((r, idx) => {\n  const tags = (r.painPointCategories || []).join(', ') || 'general';\n  const sw = r.mentionsCompetitorSwitch ? ' 🔄 SWITCHING' : '';\n  return `${idx + 1}. *${r.appSlug}* (${r.rating}★)${sw}\\n   🏷 ${tags}\\n   💬 \"${String(r.reviewBody).slice(0, 180)}...\"`;\n});\nreturn [{ json: { message: `🔥 *${list.length} Shopify 1-Star Churn Signals*\\n\\n` + lines.join('\\n\\n') } }];"
+      },
+      "id": "format-digest",
+      "name": "Format Pain-Point Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [800, 40]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": { "parse_mode": "Markdown", "disable_web_page_preview": true }
+      },
+      "id": "send-telegram",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1060, 40]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Sheet1", "mode": "name" },
+        "columns": { "mappingMode": "autoMapInputData", "value": {} },
+        "options": {}
+      },
+      "id": "save-sheets",
+      "name": "Save Reviews to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [800, 220]
+    }
+  ],
+  "connections": {
+    "Mondays at 09:00": { "main": [[{ "node": "Fetch 1-Star Shopify Pain Points (Apify)", "type": "main", "index": 0 }]] },
+    "Fetch 1-Star Shopify Pain Points (Apify)": {
+      "main": [
+        [
+          { "node": "Format Pain-Point Digest", "type": "main", "index": 0 },
+          { "node": "Save Reviews to Google Sheets", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Format Pain-Point Digest": { "main": [[{ "node": "Send Telegram Alert", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

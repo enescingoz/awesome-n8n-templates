@@ -1,0 +1,217 @@
+{
+  "name": "Monitor SEC EDGAR XBRL Filings and Shopify Price Drops via Apify and Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 5-Minute Shopify Flash-Sale Starter\n1. Create a free Apify account ($5/mo credit, no card): https://console.apify.com/settings/integrations\n2. Set `APIFY_TOKEN` and `SLACK_WEBHOOK_URL` in your n8n environment variables.\n3. Update `storeUrls` in `Fetch Shopify Prices & Stock` to any Shopify storefront.",
+        "height": 180,
+        "width": 540
+      },
+      "id": "b1c0a001-0001-4000-8000-000000000001",
+      "name": "Quickstart Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "b1c0a001-0002-4000-8000-000000000002",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ponderable_zeitgeist~ecommerce-shopify-price-stock-monitor/run-sync-get-dataset-items?clean=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"storeUrls\": [\"https://tentree.com\"],\n  \"maxProductsPerStore\": 15,\n  \"targetCurrency\": \"USD\",\n  \"includeAllVariants\": false\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1c0a001-0003-4000-8000-000000000003",
+      "name": "Fetch Shopify Prices & Stock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "disc-check-15",
+              "leftValue": "={{ $json.discountPct }}",
+              "rightValue": 15,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "b1c0a001-0004-4000-8000-000000000004",
+      "name": "If Markdown >= 15%",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Flash Markdown Alert on \" + $json.storeDomain + \": \" + $json.productTitle + \" is now $\" + $json.price + \" USD (-\" + $json.discountPct + \"%, SKU \" + ($json.sku || \"N/A\") + \") — \" + $json.productUrl\n}"
+      },
+      "id": "b1c0a001-0005-4000-8000-000000000005",
+      "name": "Send Slack Price-Drop Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ponderable_zeitgeist~sec-edgar-financial-filings-ai-rag-extractor/run-sync-get-dataset-items?clean=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"tickersOrCiks\": [\"NVDA\", \"MSFT\"],\n  \"formTypes\": [\"10-K\", \"10-Q\", \"8-K\"],\n  \"maxFilingsPerCompany\": 1,\n  \"includeXbrlFinancials\": true,\n  \"extractFilingMarkdownChunks\": false\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1c0a001-0006-4000-8000-000000000006",
+      "name": "Fetch SEC EDGAR XBRL Filings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"SEC \" + $json.formType + \" Alert [\" + $json.ticker + \"] filed \" + $json.filingDate + \" — \" + $json.filingUrl\n}"
+      },
+      "id": "b1c0a001-0007-4000-8000-000000000007",
+      "name": "Send Slack SEC Filing Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch Shopify Prices & Stock",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch SEC EDGAR XBRL Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Shopify Prices & Stock": {
+      "main": [
+        [
+          {
+            "node": "If Markdown >= 15%",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Markdown >= 15%": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Price-Drop Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch SEC EDGAR XBRL Filings": {
+      "main": [
+        [
+          {
+            "node": "Send Slack SEC Filing Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

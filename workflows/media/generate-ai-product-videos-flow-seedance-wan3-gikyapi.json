@@ -1,0 +1,124 @@
+{
+  "name": "Generate AI Product Videos with Google Flow AI, Seedance 2.5 & Wan 3 (GikyAPI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup (30 seconds)\n1. Get a pay-as-you-go API key at https://gikyapi.com/ (54+ AI video/image/music models).\n2. Add `GIKY_API_KEY` to your n8n environment variables.\n3. Switch `model` between `google-flow`, `seedance-2-5`, `wan-3-0`, `happy-wan`, or `nano-banana`.",
+        "height": 180,
+        "width": 360
+      },
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gikyapi.com/v1/tasks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.GIKY_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"model\":\"google-flow\",\"operation\":\"text-to-video\",\"input\":{\"prompt\":\"Cinematic 4K product commercial of a minimalist smartwatch rotating on sunlit basalt stone, smooth camera orbit\",\"aspect_ratio\":\"9:16\",\"duration\":8}}"
+      },
+      "name": "Create AI Video Task (GikyAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "name": "Wait for Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gikyapi.com/v1/tasks/{{$json.data.task_id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.GIKY_API_KEY}}"
+            }
+          ]
+        }
+      },
+      "name": "Fetch Rendered Video URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create AI Video Task (GikyAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create AI Video Task (GikyAPI)": {
+      "main": [
+        [
+          {
+            "node": "Wait for Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Render": {
+      "main": [
+        [
+          {
+            "node": "Fetch Rendered Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

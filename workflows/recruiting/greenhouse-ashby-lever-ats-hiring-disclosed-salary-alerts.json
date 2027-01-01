@@ -1,0 +1,110 @@
+{
+  "name": "Filter hiring data by job title or disclosed salary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "trigger-1",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ordiristudio~ats-company-jobs-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companies\": [\"stripe\", \"openai\", \"palantir\"],\n  \"onlyWithSalary\": false,\n  \"includeFullDescription\": false,\n  \"maxJobsPerCompany\": 20\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-ats-1",
+      "name": "Scrape ATS Jobs (ORDIRI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.filter(i => i.json.salaryMin || /ai|sales|enterprise/i.test(i.json.title || '')).map(i => ({\n  json: {\n    company: i.json.companyName,\n    ats: i.json.ats,\n    title: i.json.title,\n    department: i.json.department,\n    location: i.json.location,\n    salary: i.json.salarySummary || 'Not disclosed',\n    offersEquity: i.json.offersEquity,\n    url: i.json.jobUrl\n  }\n}));"
+      },
+      "id": "filter-high-signal",
+      "name": "Filter High-Signal Hiring Triggers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nConfigure APIFY_TOKEN and review actor fees. Test a small query manually. Inspect the output and connect a destination before enabling the schedule. Replace the sample company list in the request body.",
+        "width": 540,
+        "height": 230
+      },
+      "id": "16352956-d888-444a-84e6-2ab4ce18e8ef",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -5
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Scrape ATS Jobs (ORDIRI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape ATS Jobs (ORDIRI)": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Signal Hiring Triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

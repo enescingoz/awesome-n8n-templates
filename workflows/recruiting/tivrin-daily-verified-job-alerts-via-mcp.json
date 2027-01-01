@@ -1,0 +1,87 @@
+{
+  "name": "Tivrin Daily Verified Job Alerts (MCP -> Slack / Discord / Telegram)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "tivrin-schedule-trigger",
+      "name": "Weekday 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://tivrin.com/mcp/public",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Accept", "value": "application/json, text/event-stream" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_jobs\",\n    \"arguments\": {\n      \"country\": \"REMOTE\",\n      \"field\": \"software\",\n      \"posted_within_days\": 7,\n      \"limit\": 10\n    }\n  }\n}",
+        "options": {}
+      },
+      "id": "tivrin-mcp-search",
+      "name": "Query Tivrin Public MCP (search_jobs)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.first().json?.result?.structuredContent?.jobs || [];\nconst lines = jobs.slice(0, 8).map((j, i) => {\n  const pay = j.pay ? ` | ${j.pay}` : '';\n  const loc = j.location || j.country || 'Remote';\n  return `${i + 1}. *${j.employer}* — ${j.title} (${loc}${pay})\\n   https://tivrin.com/c/ai/${j.job_id}`;\n});\nreturn [{\n  json: {\n    count: jobs.length,\n    text: `*Today's Fresh Verified Jobs via Tivrin*\\n\\n${lines.join('\\n\\n')}\\n\\nApply in 1 click with AI Job Copilot by Tivrin: https://tivrin.com/extension`\n  }\n}];"
+      },
+      "id": "tivrin-format-digest",
+      "name": "Format Job Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.text) }},\n  \"content\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "id": "tivrin-post-webhook",
+      "name": "Post to Slack / Discord Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Weekday 9 AM Trigger": {
+      "main": [[{ "node": "Query Tivrin Public MCP (search_jobs)", "type": "main", "index": 0 }]]
+    },
+    "Query Tivrin Public MCP (search_jobs)": {
+      "main": [[{ "node": "Format Job Digest", "type": "main", "index": 0 }]]
+    },
+    "Format Job Digest": {
+      "main": [[{ "node": "Post to Slack / Discord Webhook", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "tivrin-mcp-n8n-template"
+  },
+  "tags": [{ "name": "tivrin" }, { "name": "mcp" }, { "name": "jobs" }]
+}

@@ -1,0 +1,110 @@
+{
+  "name": "RSS to Telegram Digest",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2a5602c8-7642-4e7e-aeb3-a2579c1bf2de",
+      "name": "Test feed manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -470,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hnrss.org/frontpage"
+      },
+      "id": "rss1",
+      "name": "RSS Read",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "limit1",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1.2,
+      "position": [
+        40,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TEST_CHAT_ID",
+        "text": "={{ $json.title + '\\n' + $json.link }}",
+        "additionalFields": {}
+      },
+      "id": "tg1",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before running\nPreview RSS Read and Limit before sending. Set Telegram bot credentials and a private test chat ID. The manual trigger sends up to five separate messages. For recurring runs add a schedule and deduplicate by link before sending.",
+        "width": 540,
+        "height": 230
+      },
+      "id": "49182476-34e6-4d82-9c20-032f49a8694b",
+      "name": "Setup and testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -470,
+        -365
+      ]
+    }
+  ],
+  "connections": {
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test feed manually": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

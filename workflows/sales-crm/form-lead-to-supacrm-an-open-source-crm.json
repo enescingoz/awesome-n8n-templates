@@ -1,0 +1,202 @@
+{
+  "name": "Form lead to supacrm, an open-source CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Form lead into an open-source CRM\n\nA visitor fills the form. The workflow asks the CRM if it already knows this email, keeps the lead with their message, and gives you `alreadyKnown` to route on.\n\n**Setup (5 minutes)**\n1. Run [supacrm](https://github.com/alexandre-sarfati/supacrm) (AGPL-3.0, Docker) or use the hosted one.\n2. In **Your supacrm**, put your address, ending in `/mcp`.\n3. In both HTTP nodes, choose a **Header Auth** credential: name `Authorization`, value `Bearer bk_...` (your key).\n4. Activate, then open the form's address.\n\nThe same person writing again stays one person, with both messages. Nothing is sent to the lead. Add Slack or email after **Result**.\n\nMade by the supacrm project.",
+        "height": 460,
+        "width": 520
+      },
+      "id": "n0",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Talk to us",
+        "formDescription": "Tell us what you need.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n1",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "form-lead-to-supacrm"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "url",
+              "value": "https://your-supacrm.example.com/mcp",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n2",
+      "name": "Your supacrm",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Your supacrm').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"supacrm_ask\", arguments: { person: $(\"Lead form\").first().json.Email.trim().toLowerCase() } } }) }}",
+        "options": {}
+      },
+      "id": "n3",
+      "name": "Already known?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Your supacrm').first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 2, method: \"tools/call\", params: { name: \"supacrm_log\", arguments: { lead: { id: $(\"Lead form\").first().json.Email.trim().toLowerCase(), name: $(\"Lead form\").first().json.Name.trim(), email: $(\"Lead form\").first().json.Email.trim().toLowerCase(), ...($(\"Lead form\").first().json.Company ? { company: $(\"Lead form\").first().json.Company.trim() } : {}) }, signal: { kind: \"wrote_to_us\", source: \"n8n_form\", externalId: $execution.id, detail: $(\"Lead form\").first().json.Message.replace(/\\s+/g, \" \").trim().slice(0, 300) } } } }) }}",
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Keep the lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const read = (name) => {\n  const { result, error } = $(name).first().json;\n  const text = result?.content?.[0]?.text ?? '';\n  let answer;\n  try { answer = JSON.parse(text); } catch { throw new Error(`supacrm: ${error?.message ?? (text || 'no answer')}`); }\n  return answer;\n};\nconst before = read('Already known?');\nconst kept = read('Keep the lead');\nif (kept.ok === false) throw new Error(`supacrm: ${kept.message ?? kept.error}`);\nconst form = $('Lead form').first().json;\nreturn [{ json: { name: form.Name, email: form.Email, message: form.Message, alreadyKnown: before.ok !== false } }];"
+      },
+      "id": "n5",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Your supacrm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your supacrm": {
+      "main": [
+        [
+          {
+            "node": "Already known?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already known?": {
+      "main": [
+        [
+          {
+            "node": "Keep the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the lead": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

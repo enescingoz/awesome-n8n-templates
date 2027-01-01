@@ -1,0 +1,275 @@
+{
+  "name": "Stripe Payment Tax Receipt and Google Sheets Ledger",
+  "nodes": [
+    {
+      "id": "7b84d41b-4053-4c41-a520-b9c2740f7adb",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        40
+      ],
+      "parameters": {
+        "content": "## Stripe Payment Tax Receipt and Google Sheets Ledger\n\nCaptures Stripe charge events, formats receipt summaries, appends net ledger rows to Google Sheets, and alerts Slack with retry hardening.\n\nSetup: configure credentials and environment variables before activating.",
+        "height": 180,
+        "width": 520
+      }
+    },
+    {
+      "id": "6151e8d0-e7f8-488d-a007-566165543fa7",
+      "name": "Stripe Event",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "events": [
+          "charge.succeeded"
+        ]
+      },
+      "webhookId": "0ec1e89c-a1b0-4014-a495-32f29edf8252"
+    },
+    {
+      "id": "df9ca914-417f-44ae-a3b8-bb8cf1222b61",
+      "name": "Normalize & Guard Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const data = item.json || {};\n  return {\n    json: {\n      ...data,\n      workflowSlug: 'stripe-sale-invoice-slack-alert',\n      receivedAt: new Date().toISOString(),\n      isValid: Object.keys(data).length > 0\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "aa62d561-7828-49bb-af6e-13ca77af3e3d",
+      "name": "Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9f7a2f6f-9819-44c4-a847-628b7890d511",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "11da6c80-3810-4aaf-a398-7b1bb4ba3f50",
+      "name": "Fetch Context API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.invoicemaker.example/v1/receipts",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.INVOICE_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "id": "c2d06f11-e758-478a-aace-572bb00e4d5c",
+      "name": "Log Skipped Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bbbe1964-d137-461d-a3b5-83a19775d6c3",
+              "name": "status",
+              "value": "skipped_invalid_payload",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3aa6c8b8-2651-4ed4-a807-bcb6b38febf3",
+      "name": "AI Decision Engine",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Format clean itemized customer receipt summary for transaction {{ $json.id }} amount {{ $json.amount_received }}"
+      }
+    },
+    {
+      "id": "02cfd66c-e860-40c6-a5e4-4ca574f69844",
+      "name": "Primary Action Sink",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1640,
+        220
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": "={{ $env.SHEET_LEDGER_ID }}",
+        "sheetName": "Transactions"
+      }
+    },
+    {
+      "id": "4b2dfa03-ee00-4187-a224-626e670db3a1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        620
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4fbe4dd0-3c8e-49ef-a03d-070bd3736fe7",
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        620
+      ],
+      "parameters": {
+        "resource": "message",
+        "channel": "workflow-errors",
+        "text": "=[ALERT] Workflow stripe-sale-invoice-slack-alert failed on node {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Stripe Event": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Guard Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Guard Payload": {
+      "main": [
+        [
+          {
+            "node": "Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context API": {
+      "main": [
+        [
+          {
+            "node": "AI Decision Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Decision Engine": {
+      "main": [
+        [
+          {
+            "node": "Primary Action Sink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "FlowVault"
+    },
+    {
+      "name": "E-Commerce & Billing"
+    }
+  ]
+}

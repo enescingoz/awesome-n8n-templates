@@ -1,0 +1,208 @@
+{
+  "name": "Check vision, tools and token limits before using a DarkAPI model",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f097b825-68a4-53f4-9589-7df9d3013b90",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98869ba0-9d16-5a91-b890-7b8d6ba6c3d0",
+              "name": "modelId",
+              "type": "string",
+              "value": "deepseek/deepseek-v4.1-flash"
+            },
+            {
+              "id": "8e7bbafd-fe64-5ddd-b0c9-59a48524aac6",
+              "name": "alternativeId",
+              "type": "string",
+              "value": "google/gemini-4-neon"
+            },
+            {
+              "id": "3ba7ca20-4446-59b5-a931-170d40a46e9f",
+              "name": "inputTokens",
+              "type": "number",
+              "value": 4096
+            },
+            {
+              "id": "b6f1b7f5-f23f-5f57-bd1f-0c05205cd656",
+              "name": "maxOutputTokens",
+              "type": "number",
+              "value": 1024
+            },
+            {
+              "id": "edab1105-1e2d-5757-97d5-a5ce919dc6d3",
+              "name": "needsVision",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "5e50d1e9-3c54-5222-8810-09bc0d18f911",
+              "name": "needsTools",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "ded181ab-b0a0-5b17-b2ff-4a5b014dd652",
+              "name": "needsStreaming",
+              "type": "boolean",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed19185d-4441-5827-8c86-fb71153dce1d",
+      "name": "Set requirements",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://darkapi.ai/api/v1/models",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "f518c8c0-e37b-5404-b338-d642677c7179",
+      "name": "Read public models",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Check one request profile against one public catalog response.\nconst catalogs = $input.all();\nconst settings = $('Set requirements').all();\nfunction review(reason, suggestion = null) {\n  return [{ json: { decision: 'review', modelId: null, reason, suggestion } }];\n}\nif (catalogs.length !== 1 || settings.length !== 1 || !Array.isArray(catalogs[0].json.models)) {\n  return review('Expected one model catalog and one request profile.');\n}\nconst models = catalogs[0].json.models;\nconst { modelId, alternativeId, inputTokens, maxOutputTokens, needsVision, needsTools, needsStreaming } = settings[0].json;\nconst validId = id => typeof id === 'string' && id.length > 0 && !/\\s/.test(id);\nconst positive = value => Number.isSafeInteger(value) && value > 0;\nif (!validId(modelId) || (alternativeId !== '' && !validId(alternativeId))) {\n  return review('Check both model IDs. Leave the alternative blank to disable suggestions.');\n}\nif (![needsVision, needsTools, needsStreaming].every(value => typeof value === 'boolean')) {\n  return review('Use boolean values for vision, tools and streaming.');\n}\nif (!positive(inputTokens) || !positive(maxOutputTokens) || !positive(inputTokens + maxOutputTokens)) {\n  return review('Use positive whole numbers for both token counts.');\n}\n\nfunction mismatch(id) {\n  const matches = models.filter(m => m?.id === id);\n  if (matches.length !== 1) return 'Expected exactly one catalog entry for the model ID.';\n  const m = matches[0];\n  if (m.isEnabled !== true || m.category !== 'text') return 'This model is not enabled for text.';\n  if (needsVision && m.supportsVision !== true) return 'Vision support is missing. This job includes an image.';\n  if (needsTools && m.supportsTools !== true) return 'Tool calling support is missing.';\n  if (needsStreaming && m.supportsStreaming !== true) return 'Streaming support is missing.';\n  if (!positive(m.contextWindow) || !positive(m.gatewayMaxOutputTokens)) return 'Token limits are unavailable.';\n  if (maxOutputTokens > m.gatewayMaxOutputTokens) return 'The reply exceeds the output limit.';\n  if (inputTokens + maxOutputTokens > m.contextWindow) return 'The input and reply exceed the context window.';\n  return null;\n}\n\nconst reason = mismatch(modelId);\nif (reason) {\n  const suggestion = alternativeId && !mismatch(alternativeId) ? alternativeId : null;\n  return review(reason, suggestion);\n}\nreturn [{ json: {\n  decision: 'ready', modelId,\n  reason: 'The public catalog matches these requirements. Check key access and price separately.',\n  suggestion: null,\n} }];\n"
+      },
+      "id": "d703a8a8-b9b5-5504-89cc-c8063c6efd66",
+      "name": "Check model fit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "width": 470,
+        "height": 570,
+        "color": 1,
+        "content": "### Can this model read a screenshot?\nA support workflow needs to understand images, call tools and stream the answer. Check the model before you send a request.\n\n### Try it\n1. Run the workflow. Open **Check model fit**. Look for the reason and any suggested model.\n2. In **Set requirements**, switch **needsVision** off for a text-only job. Execute again and compare the result.\n3. For an image job, keep vision on. Review the price and access for any suggestion before trying that ID in **modelId**.\n\n### What leaves n8n?\nOne public catalog request. The workflow sends no prompts, images, keys or settings. It runs manually and never switches models or starts inference."
+      },
+      "id": "5e0eafbe-b9d7-5206-83b3-0bc7e94d7732",
+      "name": "How to use this check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -550,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "width": 530,
+        "height": 436,
+        "color": 7,
+        "content": "### 1 · Define the job\nEnter an exact model ID. An alternative is optional. Include the full input estimate and space for the reply. Count system messages, tools and images in the input."
+      },
+      "id": "c19c210f-5572-5ce2-b9a8-4f5f0e2abfcb",
+      "name": "Request profile",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -228
+      ]
+    },
+    {
+      "parameters": {
+        "width": 636,
+        "height": 436,
+        "color": 7,
+        "content": "### 2 · Review the result\n**review** leaves the model ID empty. A suggestion needs your approval. **ready** means the public limits and capabilities match. It cannot confirm your key permissions, balance or service availability."
+      },
+      "id": "7c028e14-673a-5cd3-ae22-db05cb7120b1",
+      "name": "Decision",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -228
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Set requirements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set requirements": {
+      "main": [
+        [
+          {
+            "node": "Read public models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read public models": {
+      "main": [
+        [
+          {
+            "node": "Check model fit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": [],
+  "description": "Compare vision, tool use, streaming and token requirements with the public DarkAPI catalog. A suggested alternative always needs manual review."
+}

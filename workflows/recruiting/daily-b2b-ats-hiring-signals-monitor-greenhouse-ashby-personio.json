@@ -1,0 +1,200 @@
+{
+  "name": "Daily B2B Hiring Signal & New ATS Jobs Alert (Greenhouse, Ashby, Lever, Personio -> Telegram & Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily B2B Hiring Signal & New ATS Jobs Monitor\n\n**What this workflow does:**\nEvery weekday morning at 08:00, it queries official ATS career feeds (**Greenhouse, Ashby, Lever, SmartRecruiters, Recruitee, Personio**) in **Delta Monitoring mode (`newJobsOnly: true`)**, filters for high-intent roles (AI, Sales, Engineering), logs brand-new postings to Google Sheets, and sends an instant digest to Telegram.\n\n### Setup (2 minutes):\n1. The HTTP node is pre-configured for **`fastdata-api~ats-career-jobs-api-mcp`** (https://apify.com/fastdata-api/ats-career-jobs-api-mcp).\n2. Add your **Apify API Token** via n8n Header Auth credential (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n3. Connect your **Telegram Bot** and **Google Sheets** credentials (or swap for Slack / HubSpot).\n4. Customize `targets`, `preset`, `keywords`, and `locations` inside the JSON body.",
+        "height": 340,
+        "width": 460,
+        "color": 4
+      },
+      "id": "note-overview",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule",
+      "name": "Weekdays at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [280, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/fastdata-api~ats-career-jobs-api-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"preset\": \"ai-leaders\",\n  \"targets\": [\n    \"greenhouse:stripe\",\n    \"ashby:linear\",\n    \"personio:personio\"\n  ],\n  \"keywords\": [\"AI\", \"Engineer\", \"Account Executive\"],\n  \"excludeKeywords\": [\"Intern\"],\n  \"remoteOnly\": false,\n  \"includeDescription\": false,\n  \"newJobsOnly\": true,\n  \"monitoringStoreName\": \"n8n-daily-hiring-alerts\",\n  \"maxJobs\": 50,\n  \"maxJobsPerCompany\": 15\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-fetch-jobs",
+      "name": "Fetch New ATS Jobs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 120]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-job",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-new-jobs",
+      "name": "Has New Jobs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all().map(i => i.json);\nconst top = jobs.slice(0, 15);\nconst lines = top.map((j, idx) => {\n  const sal = j.salaryDisplay ? ` | 💰 ${j.salaryDisplay}` : '';\n  const remote = j.isRemote ? ' 🌐 Remote' : '';\n  return `${idx + 1}. *${j.company}* — ${j.title}\\n   📍 ${j.location}${remote}${sal}\\n   🔗 ${j.applyUrl}`;\n});\nconst header = `🚀 *${jobs.length} New ATS Hiring Signals Detected*\\n\\n`;\nconst footer = jobs.length > 15 ? `\\n\\n_...and ${jobs.length - 15} more saved to Google Sheets._` : '';\nreturn [{ json: { message: header + lines.join('\\n\\n') + footer, totalNew: jobs.length } }];"
+      },
+      "id": "format-digest",
+      "name": "Format Hiring Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 40]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "send-telegram",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1260, 40]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "save-sheets",
+      "name": "Log New Jobs to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1020, 220]
+    },
+    {
+      "parameters": {
+        "content": "### Cost Optimization Tip\nBecause `newJobsOnly: true` is enabled on the Apify Actor, previously seen jobs are skipped automatically and **$0 is charged** for them. Running this daily costs only **~$0.02–$0.05/day**.",
+        "height": 150,
+        "width": 340,
+        "color": 6
+      },
+      "id": "note-cost",
+      "name": "Cost Optimization Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [470, 300]
+    }
+  ],
+  "connections": {
+    "Weekdays at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Fetch New ATS Jobs (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New ATS Jobs (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Has New Jobs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has New Jobs?": {
+      "main": [
+        [
+          {
+            "node": "Format Hiring Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log New Jobs to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Hiring Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

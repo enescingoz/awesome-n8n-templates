@@ -1,0 +1,442 @@
+{
+  "name": "EU Data Act Article 29 Cloud Egress Audit",
+  "nodes": [
+    {
+      "id": "d29a1000-0001-4000-8000-000000000001",
+      "name": "Overview & Usage Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -60
+      ],
+      "parameters": {
+        "content": "## EU Data Act Article 29 Cloud Egress Audit\n\nAudits cloud and B2B SaaS switching contracts against **Regulation (EU) 2023/2854 (EU Data Act) Chapter VI** and the **12 January 2027 Article 29(1) zero-egress / zero-switching-fee ban**.\n\n### Zero-Setup Execution (No Credentials Required)\n- Click **Test workflow** (Manual Trigger) to audit the built-in sample EU hyperscaler lock-in contract (`120 TB @ 0.09/GB = EUR 10,800.00`).\n- Or send a `POST` request to `/webhook/eu-data-act-egress-audit` with JSON fields such as `contractId`, `customerName`, `providerName`, `currency` (`EUR` or `USD`), `auditDate`, `egressVolumeTb` (or `egressVolumeGb`), `egressRatePerGb`, `flatSwitchingFee`, `noticePeriodDays`, `transitionPeriodDays`, `dataRetrievalPeriodDays`, `erasureGuarantee`, `openExportFormats`, `openInterfacesAvailable`, and `hasOnlineSwitchingRegister`.\n- Runs 100% locally with built-in n8n nodes (`BigInt` cent-exact math, zero external API keys, zero credentials).",
+        "height": 420,
+        "width": 440
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000002",
+      "name": "Manual Audit Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        60
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000003",
+      "name": "Monthly FinOps Audit Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1,
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000004",
+      "name": "Cloud Contract Audit Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        160,
+        440
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eu-data-act-egress-audit",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000005",
+      "name": "Load Sample Cloud Contract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        150
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-contract-id",
+              "name": "contractId",
+              "value": "EU-HYPERSCALER-2027-001",
+              "type": "string"
+            },
+            {
+              "id": "fld-customer-name",
+              "name": "customerName",
+              "value": "Nordwerk Industrial Analytics GmbH",
+              "type": "string"
+            },
+            {
+              "id": "fld-provider-name",
+              "name": "providerName",
+              "value": "Legacy Hyperscaler Cloud EU (IaaS)",
+              "type": "string"
+            },
+            {
+              "id": "fld-currency",
+              "name": "currency",
+              "value": "EUR",
+              "type": "string"
+            },
+            {
+              "id": "fld-audit-date",
+              "name": "auditDate",
+              "value": "2027-01-12",
+              "type": "string"
+            },
+            {
+              "id": "fld-egress-tb",
+              "name": "egressVolumeTb",
+              "value": "120",
+              "type": "string"
+            },
+            {
+              "id": "fld-egress-rate",
+              "name": "egressRatePerGb",
+              "value": "0.09",
+              "type": "string"
+            },
+            {
+              "id": "fld-flat-fee",
+              "name": "flatSwitchingFee",
+              "value": "0.00",
+              "type": "string"
+            },
+            {
+              "id": "fld-notice-days",
+              "name": "noticePeriodDays",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "fld-transition-days",
+              "name": "transitionPeriodDays",
+              "value": 45,
+              "type": "number"
+            },
+            {
+              "id": "fld-retrieval-days",
+              "name": "dataRetrievalPeriodDays",
+              "value": 14,
+              "type": "number"
+            },
+            {
+              "id": "fld-open-interfaces",
+              "name": "openInterfacesAvailable",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "fld-erasure",
+              "name": "erasureGuarantee",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "fld-has-register",
+              "name": "hasOnlineSwitchingRegister",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "fld-open-formats",
+              "name": "openExportFormats",
+              "value": "={{ ['csv'] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000006",
+      "name": "Audit EU Data Act Art. 29 (BigInt)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = ($input.item.json && typeof $input.item.json.body === 'object' && $input.item.json.body !== null)\n  ? $input.item.json.body\n  : $input.item.json;\n\nconst ART29_BAN_DATE = '2027-01-12';\nconst OPEN_FORMATS = new Set([\n  'json', 'json-ld', 'ndjson', 'csv', 'parquet', 'sql', 'avro', 'orc', 'xml', 's3-compatible', 'oci'\n]);\n\nfunction parseScaled(val, scale) {\n  const s = String(val ?? '0').trim();\n  const m = /^(\\d+)(?:\\.(\\d+))?$/.exec(s);\n  if (!m) throw new Error('Invalid non-negative decimal: ' + s);\n  const factor = 10n ** BigInt(scale);\n  const intPart = BigInt(m[1]);\n  const frac = m[2] || '';\n  if (frac.length <= scale) {\n    return intPart * factor + (scale > 0 ? BigInt(frac.padEnd(scale, '0')) : 0n);\n  }\n  let out = intPart * factor + BigInt(frac.slice(0, scale));\n  if (Number(frac[scale]) >= 5) out += 1n;\n  return out;\n}\n\nfunction formatCents(cents, currency) {\n  const sym = currency === 'USD' ? '$' : 'EUR ';\n  const whole = (cents / 100n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\n  const frac = (cents % 100n).toString().padStart(2, '0');\n  return sym + whole + '.' + frac;\n}\n\nconst currency = String(raw.currency || 'EUR').toUpperCase() === 'USD' ? 'USD' : 'EUR';\nconst auditDate = String(raw.auditDate || raw.switchingDate || ART29_BAN_DATE);\nconst isPostBan = auditDate >= ART29_BAN_DATE;\n\nconst volGbScaled = raw.egressVolumeGb !== undefined\n  ? parseScaled(raw.egressVolumeGb, 6)\n  : parseScaled(raw.egressVolumeTb ?? '0', 6) * 1000n;\nconst rateScaled = parseScaled(raw.egressRatePerGb ?? '0', 6);\nconst egressFeeCents = (volGbScaled * rateScaled + 5000000000n) / 10000000000n;\nconst flatFeeCents = parseScaled(raw.flatSwitchingFee ?? '0', 2);\nconst totalSwitchingCents = egressFeeCents + flatFeeCents;\nconst disclosedDirectCents = raw.disclosedDirectCost !== undefined && raw.disclosedDirectCost !== null && raw.disclosedDirectCost !== ''\n  ? parseScaled(raw.disclosedDirectCost, 2)\n  : null;\nconst earlyTerminationCents = parseScaled(raw.earlyTerminationPenalty ?? '0', 2);\n\nlet allowedCents = 0n;\nif (!isPostBan) {\n  if (disclosedDirectCents !== null && raw.feeTransparencyPublished !== false) {\n    allowedCents = totalSwitchingCents < disclosedDirectCents ? totalSwitchingCents : disclosedDirectCents;\n  }\n}\nconst reclaimableWaiverCents = totalSwitchingCents > allowedCents ? totalSwitchingCents - allowedCents : 0n;\n\nconst noticeDays = Number(raw.noticePeriodDays ?? 30);\nconst transitionDays = Number(raw.transitionPeriodDays ?? 30);\nconst maxTransitionAllowed = raw.technicalExtensionJustified === true ? 210 : 30;\nconst retrievalDays = Number(raw.dataRetrievalPeriodDays ?? 30);\nconst erasureGuarantee = raw.erasureGuarantee !== false;\nconst formats = Array.isArray(raw.openExportFormats)\n  ? raw.openExportFormats.map((f) => String(f).trim().toLowerCase())\n  : [];\nconst openFormats = formats.filter((f) => OPEN_FORMATS.has(f));\nconst openInterfaces = Boolean(raw.openInterfacesAvailable);\nconst hasRegister = raw.hasOnlineSwitchingRegister !== false;\n\nconst violations = [];\nif (reclaimableWaiverCents > 0n) {\n  violations.push({\n    code: isPostBan ? 'ART29_1_ILLEGAL_SWITCHING_FEE' : 'ART29_3_EXCESSIVE_TRANSITIONAL_FEE',\n    article: isPostBan ? 'Art. 29(1)' : 'Art. 29(2)-(4)',\n    severity: isPostBan ? 'CRITICAL' : 'HIGH',\n    financialImpactCents: reclaimableWaiverCents.toString(),\n    financialImpactFormatted: formatCents(reclaimableWaiverCents, currency)\n  });\n}\nif (noticeDays > 60) {\n  violations.push({\n    code: 'ART25_2_D_EXCESSIVE_NOTICE_PERIOD',\n    article: 'Art. 25(2)(d)',\n    severity: 'HIGH',\n    observed: noticeDays + ' days (max 60)'\n  });\n}\nif (transitionDays > maxTransitionAllowed) {\n  violations.push({\n    code: 'ART25_2_A_TRANSITION_PERIOD_BREACH',\n    article: 'Art. 25(2)(a)',\n    severity: 'HIGH',\n    observed: transitionDays + ' days (max ' + maxTransitionAllowed + ')'\n  });\n}\nif (retrievalDays < 30) {\n  violations.push({\n    code: 'ART25_2_G_INSUFFICIENT_RETRIEVAL_PERIOD',\n    article: 'Art. 25(2)(g)',\n    severity: 'HIGH',\n    observed: retrievalDays + ' days (min 30)'\n  });\n}\nif (!erasureGuarantee) {\n  violations.push({\n    code: 'ART25_2_H_MISSING_ERASURE_GUARANTEE',\n    article: 'Art. 25(2)(h)',\n    severity: 'MEDIUM'\n  });\n}\nif (openFormats.length === 0 || !openInterfaces) {\n  violations.push({\n    code: 'ART30_MISSING_OPEN_EXPORT_AND_INTERFACES',\n    article: 'Art. 30',\n    severity: 'HIGH'\n  });\n}\nif (!hasRegister) {\n  violations.push({\n    code: 'ART26_28_MISSING_SWITCHING_REGISTER',\n    article: 'Art. 26 & Art. 28',\n    severity: 'MEDIUM'\n  });\n}\n\nlet score = 100;\nif (reclaimableWaiverCents > 0n) score -= 40;\nif (noticeDays > 60) score -= 15;\nif (transitionDays > maxTransitionAllowed) score -= 15;\nif (retrievalDays < 30) score -= 10;\nif (!erasureGuarantee) score -= 5;\nif (openFormats.length === 0 || !openInterfaces) score -= 10;\nif (!hasRegister) score -= 5;\n\nconst hasArt29Violation = reclaimableWaiverCents > 0n;\nconst status = violations.length === 0 ? 'COMPLIANT' : (hasArt29Violation ? 'ART29_VIOLATION' : 'NON_COMPLIANT');\n\nreturn {\n  json: {\n    contractId: String(raw.contractId || 'UNSPECIFIED'),\n    customerName: String(raw.customerName || 'EU Customer Entity'),\n    providerName: String(raw.providerName || 'Cloud Provider'),\n    auditDate,\n    regime: isPostBan ? 'POST_ART29_ZERO_FEE_BAN' : 'TRANSITIONAL_REDUCED_COST',\n    currency,\n    status,\n    hasViolation: violations.length > 0,\n    hasArt29Violation,\n    complianceScore: score,\n    egressFeeCents: egressFeeCents.toString(),\n    egressFeeFormatted: formatCents(egressFeeCents, currency),\n    flatSwitchingFeeCents: flatFeeCents.toString(),\n    totalSwitchingChargesCents: totalSwitchingCents.toString(),\n    totalSwitchingChargesFormatted: formatCents(totalSwitchingCents, currency),\n    allowedSwitchingFeeCents: allowedCents.toString(),\n    reclaimableWaiverCents: reclaimableWaiverCents.toString(),\n    reclaimableWaiverFormatted: formatCents(reclaimableWaiverCents, currency),\n    post2027Jan12WaiverCents: totalSwitchingCents.toString(),\n    post2027Jan12WaiverFormatted: formatCents(totalSwitchingCents, currency),\n    earlyTerminationPenaltyCents: earlyTerminationCents.toString(),\n    earlyTerminationPenaltyFormatted: formatCents(earlyTerminationCents, currency),\n    recognizedOpenFormats: openFormats,\n    violations\n  }\n};"
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000007",
+      "name": "Has Chapter VI Violation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-chapter-vi-violation",
+              "leftValue": "={{ $json.hasViolation }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000008",
+      "name": "Draft Art. 25/29 Fee-Waiver Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $input.item.json;\nconst lines = [\n  '# EU DATA ACT ART. 25 / ART. 29 SWITCHING & FEE-WAIVER NOTICE',\n  'Regulation (EU) 2023/2854 — Contract: ' + r.contractId,\n  'Customer: ' + r.customerName + ' | Provider: ' + r.providerName,\n  'Audit Date: ' + r.auditDate + ' (' + r.regime + ') | Compliance Score: ' + r.complianceScore + '/100',\n  '',\n  'Immediate Reclaimable Art. 29 Fee Waiver: ' + r.reclaimableWaiverFormatted + ' (' + r.reclaimableWaiverCents + ' cents)',\n  'Post-12 January 2027 Statutory 100% Waiver: ' + r.post2027Jan12WaiverFormatted,\n  '',\n  'Detected Chapter VI Violations:',\n  ...r.violations.map((v, i) => (i + 1) + '. [' + v.severity + '] ' + v.article + ' — ' + v.code + (v.financialImpactFormatted ? ' (' + v.financialImpactFormatted + ')' : ''))\n];\nreturn {\n  json: {\n    ...r,\n    actionRequired: 'ISSUE_ART29_FEE_WAIVER_NOTICE',\n    switchingNoticeMarkdown: lines.join('\\n')\n  }\n};"
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000009",
+      "name": "Respond 422 Violation Notice",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        180
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000010",
+      "name": "Format Compliant Audit Receipt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        420
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok-status",
+              "name": "status",
+              "value": "COMPLIANT",
+              "type": "string"
+            },
+            {
+              "id": "ok-score",
+              "name": "complianceScore",
+              "value": "={{ $json.complianceScore }}",
+              "type": "number"
+            },
+            {
+              "id": "ok-contract",
+              "name": "contractId",
+              "value": "={{ $json.contractId }}",
+              "type": "string"
+            },
+            {
+              "id": "ok-date",
+              "name": "auditDate",
+              "value": "={{ $json.auditDate }}",
+              "type": "string"
+            },
+            {
+              "id": "ok-waiver",
+              "name": "reclaimableWaiverFormatted",
+              "value": "={{ $json.reclaimableWaiverFormatted }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d29a1000-0001-4000-8000-000000000011",
+      "name": "Respond 200 Compliant Receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Audit Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Sample Cloud Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly FinOps Audit Schedule": {
+      "main": [
+        [
+          {
+            "node": "Load Sample Cloud Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Sample Cloud Contract": {
+      "main": [
+        [
+          {
+            "node": "Audit EU Data Act Art. 29 (BigInt)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Contract Audit Webhook": {
+      "main": [
+        [
+          {
+            "node": "Audit EU Data Act Art. 29 (BigInt)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit EU Data Act Art. 29 (BigInt)": {
+      "main": [
+        [
+          {
+            "node": "Has Chapter VI Violation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Chapter VI Violation?": {
+      "main": [
+        [
+          {
+            "node": "Draft Art. 25/29 Fee-Waiver Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Compliant Audit Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Art. 25/29 Fee-Waiver Notice": {
+      "main": [
+        [
+          {
+            "node": "Respond 422 Violation Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Compliant Audit Receipt": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Compliant Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d29a1000-0001-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "eu-data-act"
+    },
+    {
+      "name": "finops"
+    },
+    {
+      "name": "cloud-egress"
+    },
+    {
+      "name": "devops"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "name": "Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Free Email Deliverability Audit (no API keys)\n**What it does:** checks MX, SPF and DMARC for a list of domains through Cloudflare's public DNS-over-HTTPS endpoint, scores each domain 0-100 and outputs one clean row per domain, ready for Google Sheets or Slack.\n\n**Set up in 3 steps**\n1. Open **Sample Domains (edit me)** and replace the list with your own domains (or connect a Sheet/CSV node in its place).\n2. Click **Execute workflow**. Results appear in **Score Deliverability 0-100**. No credentials are needed for this part.\n3. Optional: enable **Append Rows to Google Sheets** and/or **Post Alert to Slack**, pick your credential, document and channel.\n\n**How to customize**\n- Change the alert threshold (70) in **Score Below Alert Threshold?**\n- Swap the Manual Trigger for a Schedule Trigger to audit weekly\n- Edit point values inside the scoring Code node",
+        "height": 360,
+        "width": 560,
+        "color": 4
+      },
+      "name": "Overview and Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ],
+      "id": "040ea5f5-23f8-438e-8507-a9f7ab101c8f"
+    },
+    {
+      "parameters": {
+        "content": "## How the score works (100 points)\n**MX - 30:** at least one real MX host (a null MX \"0 .\" scores 0)\n**SPF - 30:** record exists 15, exactly one record within 10 DNS lookups 5, ends in -all 10 (~all 5, +all or ?all 0)\n**DMARC - 40:** record exists 20, policy reject 15 / quarantine 12 / none 4, rua= reporting address 5\n\n**Grades:** A 90+, B 75+, C 60+, D 40+, F below.\n\nDKIM is not scored because selectors are not discoverable from DNS alone.",
+        "height": 260,
+        "width": 460,
+        "color": 7
+      },
+      "name": "Scoring Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -330
+      ],
+      "id": "044fa2c1-6296-4e3c-9ebd-5214801ecb26"
+    },
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "13fa440b-2494-437b-bde8-0764befdcdbf"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace with your own list, or feed domains in from Google Sheets / Airtable / a CSV node instead.\nconst domains = ['stripe.com', 'github.com', 'cloudflare.com', 'n8n.io', 'example.com'];\nreturn domains.map(domain => ({ json: { domain } }));"
+      },
+      "name": "Sample Domains (edit me)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "ab7d5e89-acb8-4d5d-8f15-f14f119e0507"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One input domain becomes three DNS-over-HTTPS questions: MX, SPF (TXT on the apex) and DMARC (TXT on _dmarc).\nconst out = [];\nconst seen = new Set();\nfor (const item of $input.all()) {\n  const raw = String(item.json.domain || '').trim().toLowerCase();\n  const domain = raw.replace(/^[a-z]+:\\/\\//, '').replace(/^www\\./, '').split(/[\\/?#:]/)[0];\n  if (!domain || !domain.includes('.') || seen.has(domain)) continue;\n  seen.add(domain);\n  out.push({ json: { domain, record: 'MX', name: domain, type: 'MX' } });\n  out.push({ json: { domain, record: 'SPF', name: domain, type: 'TXT' } });\n  out.push({ json: { domain, record: 'DMARC', name: '_dmarc.' + domain, type: 'TXT' } });\n}\nreturn out;"
+      },
+      "name": "Build DNS Queries (MX, SPF, DMARC)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "601f6117-cd3b-45a8-b1ed-a499ebc4dbe1"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://cloudflare-dns.com/dns-query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "type",
+              "value": "={{ $json.type }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/dns-json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 250
+            }
+          }
+        }
+      },
+      "name": "Query Cloudflare DNS-over-HTTPS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "0e23eeb1-1538-4b43-891c-4710ec346483",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pairs each DoH answer with the question that produced it (same order), then scores every domain.\nconst queries = $('Build DNS Queries (MX, SPF, DMARC)').all().map(i => i.json);\nconst responses = $input.all().map(i => i.json);\nconst byDomain = {};\nqueries.forEach((q, idx) => {\n  const res = responses[idx] || {};\n  const answers = Array.isArray(res.Answer) ? res.Answer : [];\n  const e = (byDomain[q.domain] = byDomain[q.domain] || { domain: q.domain, lookupFailed: false, mx: [], txt: {} });\n  if (res.error || typeof res.Status !== 'number') e.lookupFailed = true;\n  if (q.record === 'MX') e.mx = answers.filter(a => a.type === 15).map(a => String(a.data).trim());\n  else e.txt[q.record] = answers.filter(a => a.type === 16).map(a => String(a.data).replace(/\"\\s+\"/g, '').replace(/^\"|\"$/g, ''));\n});\n\nconst rows = [];\nfor (const e of Object.values(byDomain)) {\n  const issues = [];\n  let score = 0;\n\n  // MX: 30 points\n  const realMx = e.mx.filter(m => !/^0\\s+\\.?$/.test(m));\n  if (realMx.length) score += 30;\n  else issues.push(e.mx.length ? 'Null MX: domain declares it accepts no email' : 'No MX records found');\n\n  // SPF: 30 points (exists 15, single and within 10 lookups 5, all-qualifier 10)\n  const spfRecords = (e.txt.SPF || []).filter(t => /^v=spf1(\\s|$)/i.test(t));\n  let spfStatus = 'missing';\n  let lookups = 0;\n  if (!spfRecords.length) {\n    issues.push('No SPF record');\n  } else {\n    const spf = spfRecords[0];\n    spfStatus = spfRecords.length > 1 ? 'multiple' : 'present';\n    score += 15;\n    lookups = spf.split(/\\s+/).filter(t => /^[+\\-~?]?(include:|exists:|ptr(:|$)|a(:|\\/|$)|mx(:|\\/|$))/i.test(t) || /^redirect=/i.test(t)).length;\n    if (spfRecords.length > 1) issues.push('Multiple SPF records (only one is allowed, receivers return a permanent error)');\n    else if (lookups > 10) issues.push('SPF needs ' + lookups + ' DNS lookups (limit is 10)');\n    else score += 5;\n    const all = spf.match(/(?:^|\\s)([+\\-~?]?)all(?:\\s|$)/i);\n    if (all && all[1] === '-') score += 10;\n    else if (all && all[1] === '~') score += 5;\n    else if (all) issues.push('SPF ends in ' + (all[1] || '+') + 'all, which lets any server send as you');\n    else if (!/redirect=/i.test(spf)) issues.push('SPF has no \"all\" mechanism');\n    else score += 5;\n  }\n\n  // DMARC: 40 points (exists 20, policy up to 15, rua 5)\n  const dmarcRecords = (e.txt.DMARC || []).filter(t => /^v=DMARC1/i.test(t));\n  let dmarcStatus = 'missing';\n  let policy = '';\n  let rua = '';\n  if (!dmarcRecords.length) {\n    issues.push('No DMARC record at _dmarc.' + e.domain);\n  } else {\n    dmarcStatus = dmarcRecords.length > 1 ? 'multiple' : 'present';\n    score += 20;\n    if (dmarcRecords.length > 1) issues.push('Multiple DMARC records (receivers may ignore all of them)');\n    const tags = {};\n    dmarcRecords[0].split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) tags[p.slice(0, i).trim().toLowerCase()] = p.slice(i + 1).trim(); });\n    policy = (tags.p || '').toLowerCase();\n    rua = tags.rua || '';\n    if (policy === 'reject') score += 15;\n    else if (policy === 'quarantine') score += 12;\n    else if (policy === 'none') { score += 4; issues.push('DMARC policy is p=none (monitoring only, nothing is enforced)'); }\n    else issues.push('DMARC has no valid p= policy');\n    if (rua) score += 5; else issues.push('No DMARC aggregate report address (rua=)');\n  }\n\n  if (e.lookupFailed) issues.push('At least one DNS lookup failed or timed out; re-run to confirm');\n  const grade = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F';\n  rows.push({ json: {\n    domain: e.domain, score, grade,\n    mx_hosts: realMx.join(', '),\n    spf_status: spfStatus, spf_record: spfRecords[0] || '', spf_dns_lookups: lookups,\n    dmarc_status: dmarcStatus, dmarc_policy: policy, dmarc_rua: rua,\n    issue_count: issues.length, issues: issues.join(' | '),\n    dns_lookup_ok: !e.lookupFailed, checked_at: new Date().toISOString()\n  } });\n}\nrows.sort((a, b) => a.json.score - b.json.score);\nreturn rows;"
+      },
+      "name": "Score Deliverability 0-100",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "7e745230-a442-45c7-9b6e-2171eb355c5b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca72d269-f75a-4a82-a506-9dbb609c5a6d",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Score Below Alert Threshold?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        120
+      ],
+      "id": "1b6a2915-83cb-45a4-8bff-68fa745d1ac7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1823b6bf-2fb1-438f-9ef6-af6608f249cb",
+              "name": "alert_text",
+              "type": "string",
+              "value": "=:warning: *{{ $json.domain }}* email deliverability score {{ $json.score }}/100 (grade {{ $json.grade }})\n{{ $json.issues }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Build Slack Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1340,
+        60
+      ],
+      "id": "c82c389d-8a49-4f04-8a83-4c227f488e3c"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#email-deliverability",
+          "mode": "name"
+        },
+        "text": "={{ $json.alert_text }}",
+        "otherOptions": {}
+      },
+      "name": "Post Alert to Slack (enable + pick channel)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        60
+      ],
+      "id": "26502fdd-1368-4da8-86f6-ce6f47552290",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Append Rows to Google Sheets (enable + pick sheet)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -120
+      ],
+      "id": "b91f3d1b-db77-45bd-868d-fc47db152a16",
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample Domains (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Domains (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Build DNS Queries (MX, SPF, DMARC)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build DNS Queries (MX, SPF, DMARC)": {
+      "main": [
+        [
+          {
+            "node": "Query Cloudflare DNS-over-HTTPS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Cloudflare DNS-over-HTTPS": {
+      "main": [
+        [
+          {
+            "node": "Score Deliverability 0-100",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Deliverability 0-100": {
+      "main": [
+        [
+          {
+            "node": "Score Below Alert Threshold?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append Rows to Google Sheets (enable + pick sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Below Alert Threshold?": {
+      "main": [
+        [
+          {
+            "node": "Build Slack Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack Message": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack (enable + pick channel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": "5dc9b793-f786-4784-bfff-6572af63bd6f"
+}

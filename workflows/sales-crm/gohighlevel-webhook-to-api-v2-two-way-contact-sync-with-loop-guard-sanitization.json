@@ -1,0 +1,304 @@
+{
+  "name": "GoHighLevel Webhook to API v2 Two-Way Contact Sync with Loop Guard & Sanitization",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GoHighLevel Webhook to API v2 Two-Way Contact Sync\n\n### What This Workflow Solves\nSafely receives outbound webhooks from GoHighLevel (GHL), prevents infinite update loops, cleans and formats phone numbers and custom fields, and writes enriched contact data back using **GoHighLevel API v2** (`/contacts/upsert`) with automatic retries.\n\n### Prerequisites\n1. A GoHighLevel sub-account with a **Private Integration Token** (`Sub-Account Settings -> Private Integrations`) granted `contacts.readonly` and `contacts.write` scopes.\n2. An n8n **Header Auth** credential for incoming webhook security (for example, Header Name: `X-Webhook-Secret`).\n3. An n8n **HTTP Bearer Auth** credential containing your GoHighLevel Private Integration Token.\n\n### Step-by-Step Setup\n1. Open **Receive GHL Lead Webhook**, select your Header Auth credential, and copy the Production Webhook URL.\n2. In GoHighLevel, add a Workflow **Webhook** action pointing to that URL and include `locationId`, `contactId`, `email`, `phone`, `fullName`, `tags`, and `customNeed` in Custom Data.\n3. Open **Upsert Enriched Contact in GHL API v2** and attach your HTTP Bearer Auth credential.\n4. Activate the workflow and send a test lead from GoHighLevel.\n\n### Full Engineering Walkthrough\nRead the complete production architecture guide, OAuth multi-account pattern, and error-handling checklist here:\nhttps://stackians.com/blog/connect-gohighlevel-to-n8n-webhooks-api/",
+        "height": 540,
+        "width": 440,
+        "color": 4
+      },
+      "id": "a1f20001-1111-4000-8000-000000000001",
+      "name": "Overview & Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 1: Secure Webhook Capture\nReceives JSON events from a GoHighLevel Workflow Webhook action using **Header Auth** so unauthenticated requests are blocked.\n\nReturns HTTP `200 OK` immediately via `Respond to Webhook` mode so GoHighLevel never times out while downstream API calls run.",
+        "height": 220,
+        "width": 300,
+        "color": 6
+      },
+      "id": "a1f20001-1111-4000-8000-000000000002",
+      "name": "Sticky Note - Webhook Capture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2: Loop Guard & Field Sanitization\n1. **Check Loop Prevention Tag** stops infinite GHL <-> n8n billing loops by skipping contacts that already carry the `n8n-synced` tag.\n2. **Sanitize & Normalize Lead Payload** formats phone strings, removes null/empty custom fields (preventing GHL `422` errors), and computes a simple starter lead score you can swap for your own CRM/AI logic.",
+        "height": 240,
+        "width": 520,
+        "color": 5
+      },
+      "id": "a1f20001-1111-4000-8000-000000000003",
+      "name": "Sticky Note - Validation & Loop Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 3: GoHighLevel API v2 Write-Back\nCalls `POST https://services.leadconnectorhq.com/contacts/upsert` with the mandatory `Version: 2021-07-28` header and **Retry on Fail** enabled (3 retries with wait backoff) to handle GHL rate limits cleanly without creating duplicate contacts.",
+        "height": 220,
+        "width": 360,
+        "color": 3
+      },
+      "id": "a1f20001-1111-4000-8000-000000000004",
+      "name": "Sticky Note - GHL API v2 Upsert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-contact-sync",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1f20001-1111-4000-8000-000000000010",
+      "name": "Receive GHL Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        160,
+        80
+      ],
+      "webhookId": "ghl-contact-sync-webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"accepted\",\n  \"message\": \"Webhook payload queued for processing\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1f20001-1111-4000-8000-000000000011",
+      "name": "Acknowledge GHL Webhook (200 OK)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "loop-check-1",
+              "leftValue": "={{ Array.isArray($json.body?.tags) ? $json.body.tags.join(',') : String($json.body?.tags || '') }}",
+              "rightValue": "n8n-synced",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f20001-1111-4000-8000-000000000012",
+      "name": "Skip Already Synced Contacts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize incoming GoHighLevel webhook payload and strip empty custom fields\nconst raw = $input.first().json.body || $input.first().json || {};\n\nconst locationId = String(raw.locationId || '').trim();\nconst email = String(raw.email || '').trim().toLowerCase();\nconst fullName = String(raw.fullName || '').trim();\nconst rawPhone = String(raw.phone || '').trim();\n\n// Basic E.164 cleanup: keep leading + and digits only\nlet cleanPhone = rawPhone.replace(/[^\\d+]/g, '');\nif (cleanPhone && !cleanPhone.startsWith('+') && cleanPhone.length === 10) {\n  cleanPhone = `+1${cleanPhone}`;\n}\n\nconst customNeed = String(raw.customNeed || '').trim();\nconst source = String(raw.source || 'ghl-webhook').trim();\n\n// Starter deterministic qualification score (replace with your AI or CRM scoring step)\nlet leadScore = 50;\nif (email && !email.endsWith('@gmail.com') && !email.endsWith('@yahoo.com')) leadScore += 20;\nif (cleanPhone.length >= 10) leadScore += 15;\nif (customNeed.length >= 25) leadScore += 15;\n\nconst customFields = [];\ncustomFields.push({ key: 'lead_score', field_value: String(leadScore) });\nif (customNeed) {\n  customFields.push({ key: 'enrichment_summary', field_value: `Source: ${source} | Scope: ${customNeed.slice(0, 240)}` });\n}\n\nconst upsertPayload = {\n  locationId,\n  tags: ['n8n-synced', leadScore >= 80 ? 'qualified-lead' : 'needs-review'],\n  customFields,\n};\n\nif (email) upsertPayload.email = email;\nif (cleanPhone) upsertPayload.phone = cleanPhone;\nif (fullName) upsertPayload.name = fullName;\n\nreturn [{\n  json: {\n    isValid: Boolean(locationId && (email || cleanPhone)),\n    leadScore,\n    upsertPayload,\n  },\n}];"
+      },
+      "id": "a1f20001-1111-4000-8000-000000000013",
+      "name": "Sanitize & Normalize Lead Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "valid-check-1",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f20001-1111-4000-8000-000000000014",
+      "name": "Verify Required Contact Fields",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/upsert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.upsertPayload) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1f20001-1111-4000-8000-000000000015",
+      "name": "Upsert Enriched Contact in GHL API v2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {},
+      "id": "a1f20001-1111-4000-8000-000000000016",
+      "name": "Ignore Synced or Incomplete Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Receive GHL Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge GHL Webhook (200 OK)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Skip Already Synced Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Already Synced Contacts": {
+      "main": [
+        [
+          {
+            "node": "Sanitize & Normalize Lead Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore Synced or Incomplete Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize & Normalize Lead Payload": {
+      "main": [
+        [
+          {
+            "node": "Verify Required Contact Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Required Contact Fields": {
+      "main": [
+        [
+          {
+            "node": "Upsert Enriched Contact in GHL API v2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore Synced or Incomplete Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "11111111-2222-4333-8444-555555555555",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+    }

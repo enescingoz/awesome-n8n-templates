@@ -1,0 +1,23 @@
+---
+layout: none
+sitemap: false
+---
+{% assign people = site.github.contributors | where: "type", "User" | sort_natural: "login" -%}
+{% assign rows = people.size | plus: 3 | divided_by: 4 -%}
+{% assign height = rows | times: 32 | plus: 52 -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{{ height }}" viewBox="0 0 960 {{ height }}" role="img" aria-labelledby="title">
+  <title id="title">GitHub contributors to Awesome n8n Templates</title>
+  <rect width="960" height="{{ height }}" rx="12" fill="#f6f8fa"/>
+  <g font-family="system-ui, sans-serif" fill="#1f2328">
+    <text x="16" y="26" font-size="15" font-weight="600">{% if people.size > 0 %}{{ people.size }} contributors{% else %}View contributors on GitHub{% endif %}</text>
+    {% for person in people -%}
+    {% assign x = forloop.index0 | modulo: 4 | times: 238 | plus: 16 -%}
+    {% assign y = forloop.index0 | divided_by: 4 | times: 32 | plus: 55 -%}
+    <g transform="translate({{ x }} {{ y }})">
+      <circle cx="10" cy="-5" r="10" fill="{% cycle '#09665b', '#3659a6', '#7c469f', '#994708', '#106b8c' %}"/>
+      <text x="10" y="-1" text-anchor="middle" font-size="11" fill="white" font-weight="600">{{ person.login | slice: 0 | upcase | escape }}</text>
+      <text x="26" font-size="13"{% if person.login.size > 22 %} textLength="187" lengthAdjust="spacingAndGlyphs"{% endif %}>{{ person.login | escape }}</text>
+    </g>
+    {% endfor -%}
+  </g>
+</svg>

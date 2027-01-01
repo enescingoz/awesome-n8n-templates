@@ -1,0 +1,277 @@
+{
+  "name": "AI Gmail Invoice Extractor with Math Verification & Human-Approval Guardrail (v1.1)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Gmail Invoice Extractor — v1.1 (With Math & Approval Guardrails)\n\nAutomatically detects incoming invoice and receipt emails in **Gmail**, extracts structured billing fields with **Google Gemini 2.5 Flash**, runs **5 deterministic JavaScript guardrails**, and separates verified low-value invoices from exceptions requiring human review.\n\n### Why v1.1 Guardrails Matter\nSchema-validated JSON guarantees *structure*, not *arithmetic accuracy*. Before anything touches your accounting ledger, the **Verify Math & Guardrails** node enforces:\n1. **Required fields check** (`vendor`, `invoice_number`, positive numeric `total_amount`)\n2. **Arithmetic reconciliation** (`subtotal + tax_amount - discount_amount === total_amount` within `0.02`)\n3. **Line-item sum check** (sum of extracted line items matches subtotal/total within `0.02`)\n4. **Source text cross-check** (confirms the extracted total actually appears in the email text; PDF-only totals are routed to human review)\n5. **High-value approval threshold** (any invoice `>= $500` by default — override with `INVOICE_AUTO_APPROVE_LIMIT` — routes to Slack human approval)\n\n### Prerequisites\n- **Gmail OAuth2** credential\n- **Google Gemini API Key** (`GEMINI_API_KEY` env var; free tier works at [aistudio.google.com/apikey](https://aistudio.google.com/apikey))\n- **Google Sheets OAuth2** + spreadsheet with TWO tabs: `Invoices` (clean verified ledger) and `Review_Queue` (flagged exceptions)\n- **Slack OAuth2** credential (`#finance` channel)",
+        "height": 540,
+        "width": 540,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Workflow Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-380, 60]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger & Deterministic AI Extraction\nCatches invoice/receipt emails in Gmail and calls Gemini 2.5 Flash (`temperature: 0`, `application/json`) to extract `subtotal`, `tax_amount`, `discount_amount`, `total_amount`, `line_items`, and verbatim `raw_total_text`.",
+        "height": 260,
+        "width": 520,
+        "color": 5
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000002",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [190, 120]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Deterministic Guardrail & Safe Routing\nPure JavaScript verifies math, line items, raw email presence, and amount threshold. Flagged invoices NEVER pollute the `Invoices` tab — they go to `Review_Queue` + Slack Human Approval Alert with a direct Gmail link.",
+        "height": 540,
+        "width": 800,
+        "color": 6
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000003",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [740, 60]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "has:attachment (invoice OR receipt OR billing)"
+        },
+        "simple": false
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000010",
+      "name": "Gmail Invoice Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Extract invoice metadata from this email and return strict JSON with keys: vendor (string or null), invoice_number (string or null), invoice_date (YYYY-MM-DD or null), due_date (string or null), subtotal (number or null), tax_amount (number or null), discount_amount (number or 0), total_amount (number or null), line_items (array of {description: string, amount: number}), currency (3-letter ISO code), category (string), raw_total_text (exact verbatim total substring from email or null). Never invent or guess missing amounts; return null if not explicitly present in the email text. Email Subject: ' + ($json.subject || '') + ' | From: ' + ($json.from?.text || '') + ' | Body: ' + ($json.text || '').slice(0, 6000) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }) }}"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000020",
+      "name": "Gemini AI Invoice Parser",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nlet parsed = {};\nlet parseError = false;\ntry {\n  parsed = JSON.parse(raw);\n} catch {\n  parsed = {};\n  parseError = true;\n}\n\nlet gmailItem = {};\ntry {\n  gmailItem = $('Gmail Invoice Trigger').first().json || {};\n} catch {\n  gmailItem = {};\n}\n\nconst round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;\nconst toNum = (v) => {\n  if (v === null || v === undefined || v === '') return null;\n  const n = Number(v);\n  return Number.isFinite(n) ? round2(n) : null;\n};\n\nconst autoApproveLimit = Number($env.INVOICE_AUTO_APPROVE_LIMIT || 500);\nconst subtotal = toNum(parsed.subtotal);\nconst taxAmount = toNum(parsed.tax_amount);\nconst discountAmount = toNum(parsed.discount_amount) ?? 0;\nconst totalAmount = toNum(parsed.total_amount);\nconst lineItems = Array.isArray(parsed.line_items) ? parsed.line_items : [];\n\nconst reviewReasons = [];\nif (parseError) reviewReasons.push('JSON_PARSE_ERROR');\nif (!parsed.vendor || String(parsed.vendor).trim() === '') reviewReasons.push('MISSING_VENDOR');\nif (!parsed.invoice_number || String(parsed.invoice_number).trim() === '') reviewReasons.push('MISSING_INVOICE_NUMBER');\nif (totalAmount === null || totalAmount <= 0) reviewReasons.push('INVALID_OR_MISSING_TOTAL');\n\n// 1. Deterministic subtotal + tax - discount === total check\nlet expectedTotal = null;\nif (subtotal !== null && totalAmount !== null) {\n  expectedTotal = round2(subtotal + (taxAmount ?? 0) - discountAmount);\n  if (Math.abs(expectedTotal - totalAmount) > 0.02) {\n    reviewReasons.push(`MATH_MISMATCH (subtotal ${subtotal} + tax ${taxAmount ?? 0} - discount ${discountAmount} = ${expectedTotal}, extracted total ${totalAmount})`);\n  }\n}\n\n// 2. Deterministic line items reconciliation\nif (lineItems.length > 0 && totalAmount !== null) {\n  const validAmounts = lineItems.map((i) => toNum(i?.amount)).filter((n) => n !== null);\n  if (validAmounts.length === lineItems.length) {\n    const lineSum = round2(validAmounts.reduce((acc, n) => acc + n, 0));\n    const target = subtotal !== null ? subtotal : totalAmount;\n    if (Math.abs(lineSum - target) > 0.02) {\n      reviewReasons.push(`LINE_ITEMS_MISMATCH (line sum ${lineSum} vs target ${target})`);\n    }\n  }\n}\n\n// 3. Verbatim source cross-check (catches LLM hallucinations & PDF-only invoices)\nconst sourceText = `${gmailItem.subject || ''} ${gmailItem.text || ''}`;\nif (totalAmount !== null && sourceText.trim().length > 0) {\n  const plain = totalAmount.toFixed(2);\n  const trimmed = String(totalAmount);\n  const commaFormatted = totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n  const euComma = plain.replace('.', ',');\n  const foundInEmail = [plain, trimmed, commaFormatted, euComma].some((tok) => sourceText.includes(tok));\n  if (!foundInEmail) {\n    reviewReasons.push('TOTAL_NOT_FOUND_IN_EMAIL_TEXT (verify PDF attachment)');\n  }\n}\n\n// 4. High-value human approval threshold\nif (totalAmount !== null && totalAmount >= autoApproveLimit) {\n  reviewReasons.push(`ABOVE_AUTO_APPROVE_LIMIT (>= ${autoApproveLimit})`);\n}\n\nconst needsReview = reviewReasons.length > 0;\nconst gmailId = gmailItem.id || gmailItem.threadId || '';\nconst gmailLink = gmailId ? `https://mail.google.com/mail/u/0/#inbox/${gmailId}` : 'Open Gmail inbox';\n\nreturn [{\n  json: {\n    status: needsReview ? 'NEEDS_HUMAN_REVIEW' : 'VERIFIED_AUTO',\n    needs_review: needsReview,\n    review_reasons: needsReview ? reviewReasons.join('; ') : 'NONE',\n    vendor: parsed.vendor || 'Unknown Vendor',\n    invoice_number: parsed.invoice_number || 'MISSING',\n    invoice_date: parsed.invoice_date || new Date().toISOString().slice(0, 10),\n    due_date: parsed.due_date || 'Upon receipt',\n    subtotal: subtotal ?? '',\n    tax_amount: taxAmount ?? '',\n    discount_amount: discountAmount,\n    total_amount: totalAmount ?? 0,\n    expected_total: expectedTotal ?? '',\n    currency: parsed.currency || 'USD',\n    category: parsed.category || 'Operations',\n    raw_total_text: parsed.raw_total_text || '',\n    gmail_link: gmailLink,\n    logged_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000030",
+      "name": "Verify Math & Guardrails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 280]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-needs-review-01",
+              "leftValue": "={{ $json.needs_review }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000035",
+      "name": "Needs Human Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1020, 280]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Review_Queue"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000041",
+      "name": "Append to Review Queue (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1300, 140]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#finance"
+        },
+        "text": "=:warning: *Invoice Held for Human Review (Not Auto-Filed)*\n• *Vendor:* {{ $json.vendor }}\n• *Invoice #:* {{ $json.invoice_number }}\n• *Extracted Total:* {{ $json.total_amount }} {{ $json.currency }}\n• *Flags:* {{ $json.review_reasons }}\n• *Source Email:* {{ $json.gmail_link }}"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000051",
+      "name": "Slack Human Approval Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1300, 280]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Invoices"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000040",
+      "name": "Append to Verified Ledger (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1300, 440]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#finance"
+        },
+        "text": "=:white_check_mark: *Verified Invoice Auto-Logged*\n• *Vendor:* {{ $json.vendor }}\n• *Invoice #:* {{ $json.invoice_number }}\n• *Amount:* {{ $json.total_amount }} {{ $json.currency }} (math & source verified)\n• *Due:* {{ $json.due_date }}\n• *Source:* {{ $json.gmail_link }}"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000050",
+      "name": "Slack Verified Summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1300, 580]
+    }
+  ],
+  "connections": {
+    "Gmail Invoice Trigger": {
+      "main": [
+        [
+          {
+            "node": "Gemini AI Invoice Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini AI Invoice Parser": {
+      "main": [
+        [
+          {
+            "node": "Verify Math & Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Math & Guardrails": {
+      "main": [
+        [
+          {
+            "node": "Needs Human Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Human Review?": {
+      "main": [
+        [
+          {
+            "node": "Append to Review Queue (Sheets)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Human Approval Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append to Verified Ledger (Sheets)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Verified Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "name": "Respuesta automática fuera de horario por WhatsApp v1.0",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": []
+        }
+      },
+      "id": "c6a3593a-bde8-56d4-b31f-037fe4b298b0",
+      "name": "Mensaje de WhatsApp recibido",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "2866d59f-b597-58ae-9977-d33c425189bc"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eef31205-9eca-58b9-ba1d-53397ba59462",
+              "name": "negocio",
+              "value": "Mi Negocio",
+              "type": "string"
+            },
+            {
+              "id": "b8f9b79b-04bf-58e4-98d1-623d3fa06ca9",
+              "name": "zona",
+              "value": "Europe/Madrid",
+              "type": "string"
+            },
+            {
+              "id": "21210385-2cfe-541f-be32-5e6b93b5f63e",
+              "name": "horaApertura",
+              "value": "09:00",
+              "type": "string"
+            },
+            {
+              "id": "59695530-1555-5edc-81cc-81f13642377c",
+              "name": "horaCierre",
+              "value": "19:00",
+              "type": "string"
+            },
+            {
+              "id": "955c4393-8d50-5b22-90f5-564ae982c4f2",
+              "name": "diasAbiertos",
+              "value": "1,2,3,4,5",
+              "type": "string"
+            },
+            {
+              "id": "94922fc0-481d-5c16-b23a-c2407c10b0bd",
+              "name": "festivos",
+              "value": "2027-01-01,2027-01-06",
+              "type": "string"
+            },
+            {
+              "id": "96a7eb1a-1b4f-5c80-852a-07341d358713",
+              "name": "horasSinRepetir",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "317bac93-59dd-5bd9-af39-67a993c174c8",
+              "name": "mensaje",
+              "value": "Hola{nombre}, gracias por escribir a {negocio}. Ahora mismo estamos cerrados, pero te responderemos {proximaApertura}. Si es urgente, llámanos.",
+              "type": "string"
+            },
+            {
+              "id": "125b0e5a-b744-5205-a7ad-2e68ba1cefb1",
+              "name": "emailRemitente",
+              "value": "avisos@ejemplo.com",
+              "type": "string"
+            },
+            {
+              "id": "12a89fba-f0bb-597d-863b-c204f1b22f58",
+              "name": "emailAviso",
+              "value": "dueno@ejemplo.com",
+              "type": "string"
+            },
+            {
+              "id": "0b644ca6-d5de-508e-b055-4ede281a09e8",
+              "name": "urlN8n",
+              "value": "https://tu-n8n.ejemplo.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a4351589-b19d-59d5-b6a4-8131b4a33c1d",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide si hay que responder: solo mensajes entrantes, fuera de horario,\n// sin repetir al mismo cliente en X horas ni procesar dos veces el mismo mensaje.\nconst cfg = $('Configuración').first().json;\nconst zona = cfg.zona || 'Europe/Madrid';\nconst entrada = $('Mensaje de WhatsApp recibido').first().json || {};\nconst valor = entrada.messages ? entrada : ((((entrada.entry || [])[0] || {}).changes || [])[0] || {}).value || {};\nconst msg = (valor.messages || [])[0];\nif (!msg) return [{ json: { estado: 'ignorado', motivo: 'no es un mensaje entrante (estado de entrega u otro evento)' } }];\nif (msg.type === 'reaction') return [{ json: { estado: 'ignorado', motivo: 'reacción' } }];\n\nconst ahora = DateTime.now().setZone(zona).setLocale('es');\nconst dias = String(cfg.diasAbiertos).split(',').map(s => Number(s.trim())).filter(Boolean); // 1 = lunes ... 7 = domingo\nconst festivos = String(cfg.festivos || '').split(',').map(s => s.trim()).filter(Boolean);   // AAAA-MM-DD\nconst [hA, mA] = String(cfg.horaApertura).split(':').map(Number);\nconst [hC, mC] = String(cfg.horaCierre).split(':').map(Number);\nconst diaAbierto = dt => dias.includes(dt.weekday) && !festivos.includes(dt.toISODate());\nconst minutos = ahora.hour * 60 + ahora.minute;\nconst abiertoAhora = diaAbierto(ahora) && minutos >= hA * 60 + mA && minutos < hC * 60 + mC;\nif (abiertoAhora) return [{ json: { estado: 'dentro_horario', motivo: 'estamos abiertos: responde una persona' } }];\n\n// Memoria: mensajes ya vistos (1 día) y clientes ya atendidos (X horas)\nconst memoria = $getWorkflowStaticData('global');\nmemoria.vistos = memoria.vistos || {};\nmemoria.contestados = memoria.contestados || {};\nconst t = Date.now();\nconst silencio = (Number(cfg.horasSinRepetir) || 12) * 3600 * 1000;\nfor (const [k, v] of Object.entries(memoria.vistos)) if (t - v > 24 * 3600 * 1000) delete memoria.vistos[k];\nfor (const [k, v] of Object.entries(memoria.contestados)) if (t - v > silencio) delete memoria.contestados[k];\nif (memoria.vistos[msg.id]) return [{ json: { estado: 'duplicado', motivo: 'mensaje ya procesado' } }];\nmemoria.vistos[msg.id] = t;\nconst telefono = String(msg.from || '').replace(/\\D/g, '');\nif (!/^\\d{8,15}$/.test(telefono)) return [{ json: { estado: 'ignorado', motivo: 'número no válido' } }];\nif (memoria.contestados[telefono]) return [{ json: { estado: 'ya_respondido', motivo: 'ya se le avisó hace menos de ' + (cfg.horasSinRepetir || 12) + ' h' } }];\nmemoria.contestados[telefono] = t; // se marca ANTES de enviar: nunca dos avisos seguidos\n\n// Próxima apertura en lenguaje natural\nlet proxima = '';\nfor (let d = 0; d <= 14 && !proxima; d++) {\n  const cand = ahora.startOf('day').plus({ days: d }).set({ hour: hA, minute: mA });\n  if (cand > ahora && diaAbierto(cand)) {\n    const hora = cand.toFormat('HH:mm');\n    proxima = d === 0 ? 'hoy a las ' + hora : d === 1 ? 'mañana a las ' + hora : 'el ' + cand.toFormat('cccc') + ' a las ' + hora;\n  }\n}\nconst nombre = String(((valor.contacts || [])[0] || {}).profile && valor.contacts[0].profile.name || '').split(' ')[0].slice(0, 40);\nconst texto = String(cfg.mensaje)\n  .split('{nombre}').join(nombre ? ' ' + nombre : '')\n  .split('{negocio}').join(cfg.negocio)\n  .split('{proximaApertura}').join(proxima || 'en cuanto podamos');\n\nreturn [{ json: {\n  estado: 'responder',\n  telefono,\n  texto,\n  mensajeId: msg.id,\n  phoneNumberId: (valor.metadata || {}).phone_number_id || ''\n} }];"
+      },
+      "id": "5890ebe0-bbe8-502e-b8b3-6e5acd8d2b2e",
+      "name": "Decidir si responder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "29201d20-638b-5dbc-bb7a-e7a392fb99e1",
+              "leftValue": "={{ $json.estado }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "responder"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "57daf9d7-ec0d-5c08-a55a-169224e9d5ce",
+      "name": "¿Hay que responder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "198c73af-4923-534e-9c7d-dbc4b3487e98",
+      "name": "Fin: no hace falta responder",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phoneNumberId }}",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "={{ $json.texto }}"
+      },
+      "id": "3ca6d00b-ac47-56ad-94bc-aadaf610d292",
+      "name": "Enviar aviso por WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        160
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Registro mínimo de la ejecución: se ve en el historial de ejecuciones de n8n.\nconst elementos = $input.all();\nreturn [{ json: {\n  workflow: $workflow.name,\n  version: '1.0',\n  hora: $now.toISO(),\n  ejecucion: $execution.id,\n  estado: 'ok',\n  elementos: elementos.length\n} }];"
+      },
+      "id": "24519f8b-0a23-5bc2-bc98-8437c681cf4d",
+      "name": "Registrar resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Configuración').first().json.emailRemitente }}",
+        "toEmail": "={{ $('Configuración').first().json.emailAviso }}",
+        "subject": "=Fallo en la automatización: {{ $workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Ha fallado un paso de la automatización \"{{ $workflow.name }}\".\n\nMotivo: {{ $json.error?.message || (typeof $json.error === 'string' ? $json.error : '') || 'sin detalle (mira la ejecución)' }}\nEjecución: {{ $('Configuración').first().json.urlN8n }}/workflow/{{ $workflow.id }}/executions/{{ $execution.id }}\n\nQué hacer: abre la ejecución, mira qué nodo está en rojo y corrige la credencial o el dato que falte.\nNo se reintenta el envío automáticamente para no duplicar mensajes a tus clientes.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9a04a67b-10fb-5a39-bb11-0ff13d6cb8dc",
+      "name": "Avisar al dueño del fallo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1300,
+        700
+      ],
+      "notes": "Un único aviso por ejecución, aunque fallen varios elementos. Cambia el correo de aviso en el nodo Configuración.",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "Fallo ya avisado al dueño: revisa la ejecución."
+      },
+      "id": "b346b809-380a-54c5-911b-e29f6717f2c5",
+      "name": "Marcar ejecución como fallida",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cómo funciona\nCuando alguien escribe a tu WhatsApp Business fuera de horario o en festivo, recibe un mensaje que le dice cuándo le atenderás. No responde dentro del horario, ni dos veces seguidas al mismo cliente (12 h por defecto), ni dos veces al mismo mensaje. Es un texto fijo, sin IA. Si falla el envío, te llega un email.\n\n### Configuración\n1. Necesitas la **API de WhatsApp Business Cloud** de Meta (no vale la app normal). Meta cobra por mensaje: revisa sus tarifas.\n2. Crea las credenciales **WhatsApp OAuth API** (disparador) y **WhatsApp API** (envío), y la de **SMTP** para los avisos.\n3. En **Configuración** ajusta horario, días abiertos (1 lunes ... 7 domingo), **tus festivos** y el mensaje.\n4. Pulsa *Escuchar para evento de prueba* y escribe al número desde otro móvil. Para probar de día, pon una hora de cierre ya pasada.\n5. Activa el flujo y vuelve a probar.\n\n### Personalización\nEl mensaje admite `{nombre}`, `{negocio}` y `{proximaApertura}`. Puede enviar texto libre porque responde dentro de las 24 h que abre el cliente.",
+        "height": 560,
+        "width": 560,
+        "color": 1
+      },
+      "id": "1b14a418-8891-50b3-bef6-c0955a8fb906",
+      "name": "Nota general: cómo funciona y cómo configurarla",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Mensaje y horario\nLlega un mensaje por la API de WhatsApp. Aquí pones horario, festivos y texto.",
+        "height": 300,
+        "width": 450,
+        "color": 7
+      },
+      "id": "81a4819f-65f7-5acc-8045-072385ea0315",
+      "name": "Nota: mensaje y configuración",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -30,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Decidir\nSolo mensajes entrantes, con el negocio cerrado y sin repetir al cliente.",
+        "height": 300,
+        "width": 450,
+        "color": 7
+      },
+      "id": "3a86ecdc-2b90-51d9-9c8a-69030eff68c1",
+      "name": "Nota: decidir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        490,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Responder\nEnvía el texto y deja constancia en la ejecución.",
+        "height": 540,
+        "width": 450,
+        "color": 7
+      },
+      "id": "1464d9d4-ce36-5819-9289-73fa10c74a5a",
+      "name": "Nota: responder",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1010,
+        30
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Si algo falla\nEmail con el motivo y el enlace a la ejecución. No se reintenta.",
+        "height": 300,
+        "width": 450,
+        "color": 7
+      },
+      "id": "a19e3fd6-069a-5d04-9553-804806341c2e",
+      "name": "Nota: fallos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1270,
+        570
+      ]
+    }
+  ],
+  "connections": {
+    "Mensaje de WhatsApp recibido": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Decidir si responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir si responder": {
+      "main": [
+        [
+          {
+            "node": "¿Hay que responder?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay que responder?": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso por WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fin: no hace falta responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso por WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar al dueño del fallo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar al dueño del fallo": {
+      "main": [
+        [
+          {
+            "node": "Marcar ejecución como fallida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "executionTimeout": 300,
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
