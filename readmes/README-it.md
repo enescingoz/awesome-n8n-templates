@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [Chatbot e messaggi](#topic-messaging) | 31 |
 | [Marketing, social media e SEO](#topic-marketing) | 65 |
 | [Immagini, audio e video](#topic-media) | 73 |
-| [Vendite e CRM](#topic-sales-crm) | 85 |
+| [Vendite e CRM](#topic-sales-crm) | 86 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
 | [Moduli e documenti](#topic-documents) | 19 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Vendite e CRM (85)
+### Vendite e CRM (86)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -457,6 +457,7 @@
 | [AI web researcher for sales](../workflows/sales-crm/ai-web-researcher-for-sales.json) | Google Sheets · OpenAI | Manuale, Pianificato | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](../workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json)<br>Automazione della gestione lead con ERPNext. | Google Sheets · OpenAI · Outlook | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](../workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Gmail · Slack | Pianificato | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | HTTP | Pianificato | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](../workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json)<br>Automatizza l'outreach su LinkedIn recuperando post da Notion e formattandoli con OpenAI. | OpenAI · Notion · LinkedIn | Pianificato | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](../workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json)<br>Automatizza la preparazione delle riunioni di vendita con AI e Apify, inviando le informazioni su WhatsApp. | Gmail · Google Calendar · OpenAI · WhatsApp | Pianificato, Sottoflusso | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](../workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Gmail · OpenAI · Slack | Webhook | 13 |

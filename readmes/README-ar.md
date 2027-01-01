@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
 | [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
 | [الصور والصوت والفيديو](#topic-media) | 73 |
-| [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
+| [المبيعات وإدارة العملاء](#topic-sales-crm) | 86 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
 | [النماذج والمستندات](#topic-documents) | 19 |
 | [المالية والفواتير](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### المبيعات وإدارة العملاء (85)
+### المبيعات وإدارة العملاء (86)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -457,6 +457,7 @@
 | [AI web researcher for sales](../workflows/sales-crm/ai-web-researcher-for-sales.json) | Google Sheets · OpenAI | يدوي, مجدول | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](../workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json)<br>إدارة العملاء المحتملين بالذكاء الاصطناعي عبر ERPNext | Google Sheets · OpenAI · Outlook | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](../workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Gmail · Slack | مجدول | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | HTTP | مجدول | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](../workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json)<br>أتمتة التواصل عبر LinkedIn باستخدام Notion وOpenAI | OpenAI · Notion · LinkedIn | مجدول | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](../workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json)<br>تحضير اجتماعات المبيعات تلقائياً وإرسالها عبر WhatsApp | Gmail · Google Calendar · OpenAI · WhatsApp | مجدول, سير عمل فرعي | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](../workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Gmail · OpenAI · Slack | Webhook | 13 |

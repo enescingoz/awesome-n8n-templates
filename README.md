@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -74,7 +74,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
-| [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
+| [Sales and CRM](#topic-sales-crm) | 86 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
@@ -464,7 +464,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-sales-crm"></a>
 
-### Sales and CRM (85)
+### Sales and CRM (86)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -479,6 +479,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [AI web researcher for sales](workflows/sales-crm/ai-web-researcher-for-sales.json) | Collect public information about sales prospects. | Manual, Schedule | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json) | Lead management automation. | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Detects silent recent review drops across unified iOS &amp; Android apps, checks paid UA/MMP signals, routes high-opportunity leads via Switch, and logs to Google Sheets &amp; Slack. | Schedule | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | Fetch weekly B2B hiring velocity and AI or enterprise-sales buying-intent signals across Greenhouse, Ashby, Lever, SmartRecruiters, Workable, and Recruitee via Apify HTTP API, filter surging accounts, and deliver formatted webhook alerts. | Schedule | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json) | Automates LinkedIn outreach by fetching daily posts from a Notion database, formatting them with OpenAI for LinkedIn engagement, and then posting them to LinkedIn. | Schedule | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json) | This workflow automates sales meeting preparation using AI and Apify, sending relevant information to WhatsApp. | Schedule, Subworkflow | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Use OpenAI Assistants to prepare responses to requests for proposals. | Webhook | 13 |
