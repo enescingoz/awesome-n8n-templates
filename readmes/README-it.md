@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -66,7 +66,7 @@
 | [DevOps e monitoraggio](#topic-devops) | 37 |
 | [Produttività e pianificazione](#topic-productivity) | 25 |
 | [Sincronizzazione e archiviazione](#topic-data-sync) | 14 |
-| [Risorse umane e selezione](#topic-recruiting) | 32 |
+| [Risorse umane e selezione](#topic-recruiting) | 33 |
 | [Assistenza clienti](#topic-customer-support) | 20 |
 | [Sicurezza e conformità](#topic-security) | 29 |
 <!-- /catalog-nav -->
@@ -848,7 +848,7 @@
 
 <a id="topic-recruiting"></a>
 
-### Risorse umane e selezione (32)
+### Risorse umane e selezione (33)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -875,6 +875,7 @@
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>Estrae e analizza gli annunci di stage dai canali Telegram utilizzando l'IA, esegue lo scraping delle pagine di candidatura tramite Firecrawl, filtra per idoneità e invia avvisi su WhatsApp. | Google Sheets · Google Calendar · OpenAI · Telegram | Evento | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | Manuale, Pianificato | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | Pianificato | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](../workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Apify | Pianificato | 3 |
 | [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | Pianificato | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>Un assistente per curriculum e lettere di presentazione basato su IA su Telegram che analizza curriculum in formato PDF, aggiorna i profili utente in Supabase e compila curriculum LaTeX personalizzati tramite SSH. | OpenAI · Telegram · Supabase | Evento | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>Automatizza lo screening dei candidati con AI, notifica le risorse umane e salva i dati in Google Sheet. | Google Sheets · Gmail · Gemini | Modulo | 7 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -82,7 +82,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
-| [HR and recruiting](#topic-recruiting) | 32 | Track job postings, organize applications and support HR teams. |
+| [HR and recruiting](#topic-recruiting) | 33 | Track job postings, organize applications and support HR teams. |
 | [Customer support](#topic-customer-support) | 20 | Triage support requests, summarize feedback and escalate conversations. |
 | [Security and compliance](#topic-security) | 29 | Check domains, monitor advisories and redact sensitive data. |
 <!-- /catalog-nav -->
@@ -870,7 +870,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-recruiting"></a>
 
-### HR and recruiting (32)
+### HR and recruiting (33)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -897,6 +897,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Internship Informer](workflows/recruiting/internship-informer.json) | Extracts and parses internship postings from Telegram channels using AI, scrapes application pages via Firecrawl, filters for eligibility, and sends alerts to WhatsApp. | Event | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Auto-detects company ATS boards (Ashby, Greenhouse, Lever, Workday, SmartRecruiters, BambooHR) from domains, extracts normalized salaries and 80+ JD tech signals, and posts alerts to Slack. | Manual, Schedule | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | Tracks open roles and hiring velocity across Greenhouse, Lever, and Ashby public JSON APIs and triggers webhook alerts when a board fingerprint hash changes or surges. | Schedule | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Queries six remote job boards (RemoteOK, Remotive, Himalayas, Jobicy, Arbeitnow, WeWorkRemotely) on a 12-hour schedule, deduplicates listings, normalizes annual USD salaries, and filters roles at $140K+. Requires an APIFY_TOKEN environment variable. | Schedule | 3 |
 | [Prepare Slack messages for new job listings](workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Filters job listings from an Apify actor and prepares Slack text. Connect a Slack node to deliver it. | Schedule | 4 |
 | [Resume Bot](workflows/recruiting/resume-bot.json) | An AI-powered resume and cover letter assistant on Telegram that parses PDF resumes, updates user profiles in Supabase, and compiles tailored LaTeX resumes via SSH. | Event | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json) | Automates the screening of job applicants using AI, notifies HR of qualified candidates, and saves applicant data into a Google Sheet. | Form | 7 |

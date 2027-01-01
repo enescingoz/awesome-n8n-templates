@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -66,7 +66,7 @@
 | [DevOps 与监控](#topic-devops) | 37 |
 | [效率与日程安排](#topic-productivity) | 25 |
 | [数据同步与存储](#topic-data-sync) | 14 |
-| [人力资源与招聘](#topic-recruiting) | 32 |
+| [人力资源与招聘](#topic-recruiting) | 33 |
 | [客户支持](#topic-customer-support) | 20 |
 | [安全与合规](#topic-security) | 29 |
 <!-- /catalog-nav -->
@@ -848,7 +848,7 @@
 
 <a id="topic-recruiting"></a>
 
-### 人力资源与招聘 (32)
+### 人力资源与招聘 (33)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -875,6 +875,7 @@
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>使用人工智能从 Telegram 频道提取和解析实习岗位信息，通过 Firecrawl 抓取申请页面，过滤符合条件的岗位，并通过 WhatsApp 发送提醒。 | Google Sheets · Google Calendar · OpenAI · Telegram | 事件 | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | 手动, 定时 | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | 定时 | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](../workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Apify | 定时 | 3 |
 | [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | 定时 | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>Telegram 上的 AI 简历和求职信助手，可解析 PDF 简历、更新 Supabase 中的用户个人资料，并通过 SSH 编译定制的 LaTeX 简历。 | OpenAI · Telegram · Supabase | 事件 | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>使用AI自动化筛选工作申请人，通知HR合格的候选人，并将申请人数据保存到Google Sheet中。 | Google Sheets · Gmail · Gemini | 表单 | 7 |

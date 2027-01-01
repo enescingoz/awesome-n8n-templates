@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -66,7 +66,7 @@
 | [DevOps और निगरानी](#topic-devops) | 37 |
 | [उत्पादकता और समय प्रबंधन](#topic-productivity) | 25 |
 | [डेटा सिंक और स्टोरेज](#topic-data-sync) | 14 |
-| [मानव संसाधन और भर्ती](#topic-recruiting) | 32 |
+| [मानव संसाधन और भर्ती](#topic-recruiting) | 33 |
 | [ग्राहक सहायता](#topic-customer-support) | 20 |
 | [सुरक्षा और अनुपालन](#topic-security) | 29 |
 <!-- /catalog-nav -->
@@ -848,7 +848,7 @@
 
 <a id="topic-recruiting"></a>
 
-### मानव संसाधन और भर्ती (32)
+### मानव संसाधन और भर्ती (33)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -875,6 +875,7 @@
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>AI का उपयोग करके Telegram चैनलों से इंटर्नशिप पोस्टिंग को निकालता और विश्लेषण करता है, Firecrawl के माध्यम से आवेदन पृष्ठों को स्क्रैप करता है, पात्रता के लिए फ़िल्टर करता है, और WhatsApp पर अलर्ट भेजता है। | Google Sheets · Google Calendar · OpenAI · Telegram | इवेंट | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | मैन्युअल, समयबद्ध | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | समयबद्ध | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](../workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Apify | समयबद्ध | 3 |
 | [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | समयबद्ध | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>Telegram पर एक एआई-संचालित रिज्यूमे और कवर लेटर सहायक जो पीडीएफ रिज्यूमे को पार्स करता है, Supabase में उपयोगकर्ता प्रोफाइल को अपडेट करता है, और SSH के माध्यम से अनुकूलित LaTeX रिज्यूमे संकलित करता है। | OpenAI · Telegram · Supabase | इवेंट | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>AI se aavedakon ki screening, HR ko notify, Sheet mein save. | Google Sheets · Gmail · Gemini | फ़ॉर्म | 7 |
