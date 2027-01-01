@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -70,7 +70,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 |---|---|---|
 | [AI agents and LLMs](#topic-ai-agents) | 37 | Build assistants, compare language models and validate structured output. |
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
-| [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
+| [Email automation](#topic-email) | 26 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
@@ -218,7 +218,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-email"></a>
 
-### Email automation (25)
+### Email automation (26)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -229,6 +229,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [AI-powered email processing autoresponder and response approval (Yes No)](workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Route incoming email through a yes-or-no approval step before replying. | Event | 12 |
 | [Auto Categorise Outlook Emails with AI](workflows/email/auto-categorise-outlook-emails-with-ai.json) | Automatically categorizes Outlook emails using AI models. Moves messages to folders and assigns categories based on content, reducing manual sorting. | Manual | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json) | Automatically labels incoming Gmail messages using AI. The workflow retrieves message content, suggests labels like Partnership or Inquiry, and assigns them for better organization. | Event | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Classifies unread Gmail with OpenAI, sending the sender, subject and up to 3,000 body characters; creates missing labels, archives confident matches and leaves uncertain messages in Inbox under Needs_Review. | Event | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json) | Uses OpenAI and Gmail API to trigger on new emails, analyze content, and assign or create labels automatically. Helps categorize emails efficiently using AI. | Event | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json) | Generates draft replies in Gmail using OpenAI. Triggers on new emails, extracts content, and creates a suggested reply draft to streamline responses. | Schedule | 13 |
 | [create e-mail responses with fastmail and OpenAI](workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | Compose suggested Fastmail replies with OpenAI. | Event | 9 |

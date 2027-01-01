@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Fluxos de trabalho</strong> 655 · <strong>Categorias</strong> 17<br>
+  <strong>Fluxos de trabalho</strong> 656 · <strong>Categorias</strong> 17<br>
   <a href="#catalog">Explorar por tarefa</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Pesquisar no catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [Agentes de IA e modelos de linguagem](#topic-ai-agents) | 37 |
 | [RAG e busca de informações](#topic-knowledge-search) | 41 |
-| [Automação de e-mail](#topic-email) | 25 |
+| [Automação de e-mail](#topic-email) | 26 |
 | [Chatbots e mensagens](#topic-messaging) | 31 |
 | [Marketing, redes sociais e SEO](#topic-marketing) | 65 |
 | [Imagens, áudio e vídeo](#topic-media) | 73 |
@@ -196,7 +196,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 
 <a id="topic-email"></a>
 
-### Automação de e-mail (25)
+### Automação de e-mail (26)
 
 | Fluxo de trabalho | Integrações | Gatilho | Nós |
 |---|---|---|---|
@@ -207,6 +207,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 | [AI-powered email processing autoresponder and response approval (Yes No)](../workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Gmail · OpenAI · Qdrant | Evento | 12 |
 | [Auto Categorise Outlook Emails with AI](../workflows/email/auto-categorise-outlook-emails-with-ai.json)<br>Categoriza automaticamente e-mails do Outlook usando modelos de IA. Move mensagens para pastas e atribui categorias com base no conteudo, reduzindo a classificacao manual. | Outlook · Ollama | Manual | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](../workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)<br>Rotula automaticamente mensagens recebidas no Gmail usando IA. O workflow recupera o conteudo das mensagens, sugere rotulos como Parceria ou Consulta, e os atribui para melhor organizacao. | Gmail · OpenAI | Evento | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](../workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Gmail · OpenAI | Evento | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](../workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json)<br>Usa OpenAI e a API do Gmail para acionar em novos e-mails, analisar o conteudo e atribuir ou criar rotulos automaticamente. Ajuda a categorizar e-mails de forma eficiente usando IA. | Gmail · OpenAI | Evento | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](../workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json)<br>Gera rascunhos de resposta no Gmail usando OpenAI. Aciona em novos e-mails, extrai o conteudo e cria um rascunho de resposta sugerido para agilizar as respostas. | Gmail · OpenAI | Agendamento | 13 |
 | [create e-mail responses with fastmail and OpenAI](../workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | OpenAI | Evento | 9 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [وكلاء الذكاء الاصطناعي ونماذج اللغة](#topic-ai-agents) | 37 |
 | [استرجاع المعرفة وRAG](#topic-knowledge-search) | 41 |
-| [أتمتة البريد الإلكتروني](#topic-email) | 25 |
+| [أتمتة البريد الإلكتروني](#topic-email) | 26 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
 | [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
 | [الصور والصوت والفيديو](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### أتمتة البريد الإلكتروني (25)
+### أتمتة البريد الإلكتروني (26)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -207,6 +207,7 @@
 | [AI-powered email processing autoresponder and response approval (Yes No)](../workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Gmail · OpenAI · Qdrant | حدث | 12 |
 | [Auto Categorise Outlook Emails with AI](../workflows/email/auto-categorise-outlook-emails-with-ai.json)<br>تصنيف رسائل Outlook تلقائياً بالذكاء الاصطناعي | Outlook · Ollama | يدوي | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](../workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)<br>تصنيف رسائل Gmail الواردة تلقائياً بالذكاء الاصطناعي | Gmail · OpenAI | حدث | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](../workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Gmail · OpenAI | حدث | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](../workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json)<br>تصنيف البريد تلقائياً باستخدام OpenAI وGmail API | Gmail · OpenAI | حدث | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](../workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json)<br>إنشاء مسودات ردود في Gmail باستخدام OpenAI | Gmail · OpenAI | مجدول | 13 |
 | [create e-mail responses with fastmail and OpenAI](../workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | OpenAI | حدث | 9 |
