@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
-| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
+| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 66 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 마케팅, 소셜 미디어 및 SEO (65)
+### 마케팅, 소셜 미디어 및 SEO (66)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -309,6 +309,7 @@
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](../workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | LinkedIn | 예약 | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](../workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Slack · YouTube | 예약 | 5 |
 | [Create dynamic Twitter profile banner](../workflows/marketing/create-dynamic-twitter-profile-banner.json)<br>동적 Twitter 프로필 배너를 자동 생성합니다. | HTTP | 수동 | 12 |
+| [Daily Competitor Intelligence Radar (Google Ads + App Reviews + YouTube)](../workflows/marketing/competitor-ads-reviews-youtube-radar.json) | YouTube | 예약 | 10 |
 | [Email a daily AI summary of top subreddit posts with Apify and OpenAI](../workflows/marketing/email-a-daily-ai-summary-of-top-subreddit-posts-with-apify-and-openai.json) | Gmail · OpenAI · Apify | 예약 | 8 |
 | [Enrich FAQ sections on your website pages at scale with AI](../workflows/marketing/enrich-faq-sections-on-your-website-pages-at-scale-with-ai.json) | Google Sheets · Google Drive · OpenAI · WordPress | 수동, 하위 워크플로 | 29 |
 | [Extract insights &amp; analyse YouTube comments via AI Agent chat](../workflows/marketing/extract-insights-analyse-youtube-comments-via-ai-agent-chat.json)<br>AI 에이전트로 YouTube 댓글 인사이트를 추출하고 분석합니다. | OpenAI · PostgreSQL · YouTube | 채팅, 하위 워크플로 | 22 |
