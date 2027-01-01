@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [Yapay zekâ ajanları ve dil modelleri](#topic-ai-agents) | 37 |
 | [RAG ve bilgi arama](#topic-knowledge-search) | 41 |
-| [E-posta otomasyonu](#topic-email) | 25 |
+| [E-posta otomasyonu](#topic-email) | 26 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
 | [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
 | [Görsel, ses ve video](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### E-posta otomasyonu (25)
+### E-posta otomasyonu (26)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -207,6 +207,7 @@
 | [AI-powered email processing autoresponder and response approval (Yes No)](../workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Gmail · OpenAI · Qdrant | Olay | 12 |
 | [Auto Categorise Outlook Emails with AI](../workflows/email/auto-categorise-outlook-emails-with-ai.json)<br>Outlook e-postalarını yapay zeka ile otomatik kategorize eder ve klasörlere taşır. | Outlook · Ollama | Elle | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](../workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)<br>Gelen Gmail mesajlarını yapay zeka kullanarak otomatik etiketler. Ortaklık veya Sorgu gibi etiketler önerir ve atar. | Gmail · OpenAI | Olay | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](../workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Gmail · OpenAI | Olay | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](../workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json)<br>OpenAI ve Gmail API ile yeni e-postaları analiz eder ve otomatik etiket atar. | Gmail · OpenAI | Olay | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](../workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json)<br>OpenAI kullanarak Gmail'de yanıt taslakları oluşturur. Yanıt sürecini hızlandırır. | Gmail · OpenAI | Zamanlama | 13 |
 | [create e-mail responses with fastmail and OpenAI](../workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | OpenAI | Olay | 9 |

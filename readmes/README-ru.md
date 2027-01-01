@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [ИИ-агенты и языковые модели](#topic-ai-agents) | 37 |
 | [RAG и поиск знаний](#topic-knowledge-search) | 41 |
-| [Электронная почта](#topic-email) | 25 |
+| [Электронная почта](#topic-email) | 26 |
 | [Чат-боты и сообщения](#topic-messaging) | 31 |
 | [Маркетинг, соцсети и SEO](#topic-marketing) | 65 |
 | [Изображения, аудио и видео](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### Электронная почта (25)
+### Электронная почта (26)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -207,6 +207,7 @@
 | [AI-powered email processing autoresponder and response approval (Yes No)](../workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Gmail · OpenAI · Qdrant | Событие | 12 |
 | [Auto Categorise Outlook Emails with AI](../workflows/email/auto-categorise-outlook-emails-with-ai.json)<br>Автоматически категоризирует письма Outlook с помощью AI-моделей, перемещая их в папки по содержимому. | Outlook · Ollama | Вручную | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](../workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)<br>Автоматически присваивает метки входящим письмам Gmail с помощью AI. Извлекает содержимое, предлагает метки и назначает их. | Gmail · OpenAI | Событие | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](../workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Gmail · OpenAI | Событие | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](../workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json)<br>Использует OpenAI и Gmail API для анализа содержимого писем и автоматического назначения или создания меток. | Gmail · OpenAI | Событие | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](../workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json)<br>Генерирует черновики ответов в Gmail с помощью OpenAI для ускорения обработки писем. | Gmail · OpenAI | Расписание | 13 |
 | [create e-mail responses with fastmail and OpenAI](../workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | OpenAI | Событие | 9 |

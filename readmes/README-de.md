@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Kategorien</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Kategorien</strong> 17<br>
   <a href="#catalog">Nach Aufgabe suchen</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalog durchsuchen</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [KI-Agenten und Sprachmodelle](#topic-ai-agents) | 37 |
 | [RAG und Wissenssuche](#topic-knowledge-search) | 41 |
-| [E-Mail-Automatisierung](#topic-email) | 25 |
+| [E-Mail-Automatisierung](#topic-email) | 26 |
 | [Chatbots und Nachrichten](#topic-messaging) | 31 |
 | [Marketing, soziale Medien und SEO](#topic-marketing) | 65 |
 | [Bilder, Audio und Video](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### E-Mail-Automatisierung (25)
+### E-Mail-Automatisierung (26)
 
 | Workflow | Integrationen | Auslöser | Knoten |
 |---|---|---|---|
@@ -207,6 +207,7 @@
 | [AI-powered email processing autoresponder and response approval (Yes No)](../workflows/email/ai-powered-email-processing-autoresponder-and-response-approval-yes-no.json) | Gmail · OpenAI · Qdrant | Ereignis | 12 |
 | [Auto Categorise Outlook Emails with AI](../workflows/email/auto-categorise-outlook-emails-with-ai.json)<br>Kategorisiert Outlook-E-Mails automatisch mit KI-Modellen. Verschiebt Nachrichten in Ordner und weist Kategorien basierend auf dem Inhalt zu, um manuelles Sortieren zu reduzieren. | Outlook · Ollama | Manuell | 26 |
 | [Auto-label incoming Gmail messages with AI nodes](../workflows/email/auto-label-incoming-gmail-messages-with-ai-nodes.json)<br>Kennzeichnet eingehende Gmail-Nachrichten automatisch mit KI. Der Workflow liest den Nachrichteninhalt, schlaegt Labels wie Partnerschaft oder Anfrage vor und weist sie fuer bessere Organisation zu. | Gmail · OpenAI | Ereignis | 11 |
+| [Auto-Sort Emails into Relevant Folders with AI](../workflows/email/auto-sort-emails-into-relevant-folders-with-ai.json) | Gmail · OpenAI | Ereignis | 15 |
 | [Basic Automatic Gmail Email Labelling with OpenAI and Gmail API](../workflows/email/basic-automatic-gmail-email-labelling-with-openai-and-gmail-api.json)<br>Nutzt OpenAI und die Gmail-API, um bei neuen E-Mails automatisch den Inhalt zu analysieren und Labels zuzuweisen oder zu erstellen. Hilft bei der effizienten Kategorisierung von E-Mails mittels KI. | Gmail · OpenAI | Ereignis | 9 |
 | [Compose reply draft in Gmail with OpenAI Assistant](../workflows/email/compose-reply-draft-in-gmail-with-openai-assistant.json)<br>Erstellt Antwortentwuerfe in Gmail mithilfe von OpenAI. Wird bei neuen E-Mails ausgeloest, extrahiert den Inhalt und erstellt einen Antwortvorschlag als Entwurf. | Gmail · OpenAI | Zeitplan | 13 |
 | [create e-mail responses with fastmail and OpenAI](../workflows/email/create-e-mail-responses-with-fastmail-and-openai.json) | OpenAI | Ereignis | 9 |

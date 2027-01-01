@@ -1,0 +1,514 @@
+{
+  "name": "Auto-Sort Emails into Relevant Folders with AI",
+  "nodes": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gmail: New Email",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "position": [
+        -1100,
+        320
+      ],
+      "parameters": {
+        "simple": false,
+        "maxResults": 25,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "readStatus": "unread"
+        },
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "unit": "minutes",
+              "value": 5
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Folder Settings (Edit Me)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -860,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// Edit this list to match your own email folders (Gmail labels).\nconst folders = [\n  { name: 'Recruitment', description: 'CVs, job applications, interview invites, hiring campaigns, candidate correspondence' },\n  { name: 'Payroll_HR', description: 'Payroll, salary, leave, PIT, SSB, employee records, HR policies' },\n  { name: 'Finance', description: 'Invoices, receipts, payments, budgets, bank statements, expense approvals' },\n  { name: 'Admin_Operations', description: 'Office supplies, maintenance, vendors, logistics, admin coordination' },\n  { name: 'Updates_Newsletters', description: 'Newsletters, product updates, marketing, notifications that need no reply' },\n  { name: 'Personal', description: 'Friends, family and non-work personal messages' },\n  { name: 'Needs_Review', description: 'Ambiguous or unclassified messages - kept in Inbox for manual review' }\n];\n\nconst fallbackFolder = 'Needs_Review';\nconst confidenceThreshold = 0.7;\n\nconst instructionLines = folders.map(f => `- ${f.name}: ${f.description}`).join('\\n');\nconst folderInstructions = [\n  'You are an email filing assistant for a single mailbox.',\n  'Choose exactly ONE target folder from the list below based on the subject, sender and body.',\n  'Never invent a folder name. If the email is ambiguous, does not fit any folder, or you are not confident, choose Needs_Review.',\n  'Return ONLY a JSON object with keys: folder, reason (one short sentence), confidence (number from 0 to 1).',\n  '',\n  'Allowed folders:',\n  instructionLines\n].join('\\n');\n\nreturn [{ json: { ...$input.first().json, folders, fallbackFolder, confidenceThreshold, folderInstructions } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Gmail: Get Message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        -620,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "get",
+        "simple": false,
+        "messageId": "={{ $json.id }}",
+        "options": {}
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Prepare Email Fields",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -380,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const mail = $input.first().json;\nconst trigger = $('Gmail: New Email').first().json;\nconst settings = $('Folder Settings (Edit Me)').first().json;\n\nconst parseAddress = (value) => {\n  if (typeof value === 'string') return { address: value, name: '' };\n  const first = Array.isArray(value?.value) ? value.value[0] : value;\n  return { address: first?.address || '', name: first?.name || '' };\n};\n\nconst sender = parseAddress(mail.from || trigger.from);\nconst subject = mail.subject || trigger.subject || '(no subject)';\nconst rawBody = mail.text || mail.snippet || trigger.snippet || mail.textAsHtml || mail.html || '';\nconst body = String(rawBody).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 3000);\n\nreturn [{ json: {\n  ...settings,\n  messageId: mail.id || trigger.id,\n  threadId: mail.threadId || trigger.threadId || '',\n  subject,\n  from: sender.address,\n  fromName: sender.name,\n  date: mail.date || trigger.date || new Date().toISOString(),\n  body,\n  emailText: `From: ${sender.name} <${sender.address}>\\nSubject: ${subject}\\n\\n${body}`\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "AI: Pick Target Folder",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        -140,
+        320
+      ],
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $json.folderInstructions }}"
+            },
+            {
+              "role": "user",
+              "content": "={{ $json.emailText }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 200,
+          "responseFormat": "json_object"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "typeVersion": 1.8
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Validate Folder Choice",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        100,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Folder Settings (Edit Me)').first().json;\nconst prepared = $('Prepare Email Fields').first().json;\nconst response = $input.first().json;\n\nlet parsed = {};\ntry {\n  const content = response.message?.content ?? response.text ?? response;\n  const candidate = typeof content === 'string' ? JSON.parse(content) : content;\n  parsed = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};\n} catch (error) {\n  parsed = {};\n}\n\nconst allowed = (settings.folders || []).map(folder => folder.name);\nconst requested = String(parsed.folder || '').trim();\nconst match = allowed.find(name => name.toLowerCase() === requested.toLowerCase());\nconst rawConfidence = Number(parsed.confidence);\nconst confidence = Number.isFinite(rawConfidence) && rawConfidence >= 0 && rawConfidence <= 1\n  ? rawConfidence\n  : 0;\nconst needsReview = !match || confidence < (settings.confidenceThreshold ?? 0.7);\nconst folder = needsReview ? settings.fallbackFolder : match;\n\nreturn [{ json: {\n  ...prepared,\n  folder,\n  reason: String(parsed.reason || ''),\n  confidence,\n  needsReview\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Gmail: List Labels",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        340,
+        320
+      ],
+      "parameters": {
+        "resource": "label",
+        "operation": "getAll",
+        "returnAll": true
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Resolve Label ID",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        580,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const item = $('Validate Folder Choice').first().json;\nconst labels = $input.all().map(entry => entry.json);\nconst match = labels.find(label =>\n  String(label.name || '').toLowerCase() === String(item.folder || '').toLowerCase()\n);\n\nreturn [{ json: {\n  ...item,\n  labelId: match ? String(match.id) : '',\n  labelExists: !!match\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "IF Label Missing?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        820,
+        320
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000009-cond",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ !$json.labelExists }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Gmail: Create Folder Label",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "name": "={{ $json.folder }}",
+        "options": {}
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Use Created Label ID",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1300,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const item = $('Validate Folder Choice').first().json;\nconst created = $input.first().json;\nreturn [{ json: { ...item, labelId: String(created.id || ''), labelExists: true } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000013",
+      "name": "Gmail: Apply Folder Label",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1780,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": "={{ [$json.labelId] }}"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000014",
+      "name": "IF Confident (Move to Folder)?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2020,
+        320
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000014-cond",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Validate Folder Choice').first().json.needsReview }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000015",
+      "name": "Gmail: Archive from Inbox",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2260,
+        220
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "removeLabels",
+        "messageId": "={{ $('Validate Folder Choice').first().json.messageId }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000017",
+      "name": "Gmail: Mark as Read",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2740,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "markAsRead",
+        "messageId": "={{ $('Validate Folder Choice').first().json.messageId }}"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000018",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1100,
+        -80
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 620,
+        "height": 520,
+        "content": "# Auto-Sort Emails into Relevant Folders with AI\n\nNew unread Inbox emails are classified with OpenAI and filed into the matching Gmail label. Missing labels are created automatically.\n\n**Setup**\n1. Connect your **Gmail OAuth2** credential on the Gmail Trigger and all Gmail nodes.\n2. Connect your **OpenAI API** credential on \"AI: Pick Target Folder\".\n3. Edit the folder list in \"Folder Settings (Edit Me)\" to match your own folders.\n4. Test once manually, then activate the workflow.\n\n**Data sent to OpenAI**\nThe sender, subject and up to 3,000 characters of the email body are sent to OpenAI for classification. Use only with data permitted by your privacy policy.\n\n**Example**\nA message from `billing@example.test` with subject \"March invoice\" and an invoice request should be labeled `Finance`; if confidence is low, it gets `Needs_Review` and stays in the Inbox.\n\nGmail uses labels instead of folders: confident emails get the target label and INBOX removed (like moving to a folder)."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000019",
+      "name": "Safety Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        100,
+        -80
+      ],
+      "parameters": {
+        "color": 6,
+        "width": 460,
+        "height": 240,
+        "content": "## Safety guard\n\nOnly folders listed in \"Folder Settings (Edit Me)\" are allowed. If the AI is unsure or returns an unknown folder, the email is labelled **Needs_Review** and left in the Inbox for manual checking.\n\nEmails are marked as read at the end so they are not processed again on the next poll."
+      },
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Gmail: New Email": {
+      "main": [
+        [
+          {
+            "node": "Folder Settings (Edit Me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder Settings (Edit Me)": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Get Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Get Message": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Fields": {
+      "main": [
+        [
+          {
+            "node": "AI: Pick Target Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: Pick Target Folder": {
+      "main": [
+        [
+          {
+            "node": "Validate Folder Choice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Folder Choice": {
+      "main": [
+        [
+          {
+            "node": "Gmail: List Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: List Labels": {
+      "main": [
+        [
+          {
+            "node": "Resolve Label ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Label ID": {
+      "main": [
+        [
+          {
+            "node": "IF Label Missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Label Missing?": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Create Folder Label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail: Apply Folder Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Create Folder Label": {
+      "main": [
+        [
+          {
+            "node": "Use Created Label ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Created Label ID": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Apply Folder Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Apply Folder Label": {
+      "main": [
+        [
+          {
+            "node": "IF Confident (Move to Folder)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Confident (Move to Folder)?": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Archive from Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail: Mark as Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Archive from Inbox": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Mark as Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "Gmail",
+      "id": "gmail"
+    },
+    {
+      "name": "Email",
+      "id": "email"
+    },
+    {
+      "name": "AI",
+      "id": "ai"
+    }
+  ]
+}
