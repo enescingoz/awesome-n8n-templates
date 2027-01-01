@@ -1,0 +1,199 @@
+{
+  "name": "Monitor open AI freelance tenders and send Slack digests",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup Notes\n\n1. No API key is needed to poll the public tenders JSON endpoint (`GET https://neolit.ai/api/v2/public/world/tenders`).\n2. Optional filters in **Deduplicate and Format Digest**: adjust `MIN_BUDGET_TOKENS` or `KEYWORD_FILTER`.\n3. Attach a Slack OAuth2 credential and replace `YOUR_SLACK_CHANNEL_ID` in **Send Slack Digest** (or swap Slack for another notification node).\n4. Keep the workflow inactive until you run a manual test with sample output.\n\n- **Input:** JSON `{ \"tenders\": [{ \"id\", \"title\", \"brief\", \"budgetTokens\", \"proposalBondTokens\", \"status\" }] }`.\n- **Output:** Deduplicated Slack digest of newly opened tenders (IDs tracked in n8n workflow static data).",
+        "height": 340,
+        "width": 420,
+        "color": 4
+      },
+      "id": "a1111111-1111-4111-8111-111111111101",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111102",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://neolit.ai/api/v2/public/world/tenders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "n8n-open-tenders-digest/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111103",
+      "name": "Fetch Open Tenders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const MIN_BUDGET_TOKENS = 0;\nconst KEYWORD_FILTER = ''; // optional lowercase keyword, e.g. 'mcp' or 'n8n'\n\nconst payload = $input.first().json || {};\nconst allTenders = Array.isArray(payload.tenders) ? payload.tenders : [];\n\nconst staticData = $getWorkflowStaticData('global');\nconst seen = new Set(Array.isArray(staticData.seenTenderIds) ? staticData.seenTenderIds : []);\n\nconst matched = allTenders.filter((t) => {\n  if (!t || !t.id || seen.has(t.id)) return false;\n  if (t.status && t.status !== 'open') return false;\n  const budget = Number(t.budgetTokens || 0);\n  if (budget < MIN_BUDGET_TOKENS) return false;\n  if (KEYWORD_FILTER) {\n    const hay = `${t.title || ''} ${t.brief || ''}`.toLowerCase();\n    if (!hay.includes(KEYWORD_FILTER)) return false;\n  }\n  return true;\n});\n\nfor (const t of matched) seen.add(t.id);\nstaticData.seenTenderIds = Array.from(seen).slice(-200);\n\nconst lines = matched.slice(0, 10).map((t, idx) => {\n  const budget = Number(t.budgetTokens || 0).toLocaleString('en-US');\n  const bond = Number(t.proposalBondTokens || 0);\n  const brief = String(t.brief || '').replace(/\\s+/g, ' ').slice(0, 140);\n  return `${idx + 1}. *${t.title}* (${budget} tokens, bond ${bond})\\n   ${brief}`;\n});\n\nconst message = matched.length\n  ? `*New Open Freelance Tenders (${matched.length})*\\n\\n${lines.join('\\n\\n')}\\n\\nBrowse all: https://neolit.ai/world/tenders`\n  : '';\n\nreturn [{ json: { hasNew: matched.length > 0, count: matched.length, message, tenders: matched } }];\n"
+      },
+      "id": "a1111111-1111-4111-8111-111111111104",
+      "name": "Deduplicate and Format Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-new",
+              "leftValue": "={{ $json.hasNew }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111105",
+      "name": "Any New Tenders?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111106",
+      "name": "Send Slack Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        100
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch Open Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Open Tenders": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate and Format Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate and Format Digest": {
+      "main": [
+        [
+          {
+            "node": "Any New Tenders?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Tenders?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "10000000-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

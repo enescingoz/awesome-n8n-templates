@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -68,7 +68,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 
 | Category | Workflows | Description |
 |---|---|---|
-| [AI agents and LLMs](#topic-ai-agents) | 37 | Build assistants, compare language models and validate structured output. |
+| [AI agents and LLMs](#topic-ai-agents) | 38 | Build assistants, compare language models and validate structured output. |
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
@@ -114,7 +114,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-ai-agents"></a>
 
-### AI agents and LLMs (37)
+### AI agents and LLMs (38)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -147,6 +147,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Heli: chat completion (OpenAI-compatible, оплата в рублях)](workflows/ai-agents/heli-chat-completion-openai-compatible.json) | Sends one prompt to the Heli OpenAI-compatible chat completions endpoint and stores the model reply in the answer field. The API key stays in an n8n Header Auth credential. | Manual | 4 |
 | [Introduction to the HTTP Tool](workflows/ai-agents/introduction-to-the-http-tool.json) | Basic tutorial on using HTTP tools in n8n. | Manual | 9 |
 | [Local Multi-LLM Testing &amp; Performance Tracker](workflows/ai-agents/local-multi-llm-testing-performance-tracker.json) | Compare local language models and record performance metrics. | Chat | 12 |
+| [Monitor open AI freelance tenders and send Slack digests](workflows/ai-agents/neolit-world-open-tenders-slack-digest.json) | Polls the public zero-auth Neolit World tenders JSON feed every 6 hours, deduplicates seen tender IDs in workflow static data, filters by optional budget or keyword, and posts new open tenders to Slack using built-in n8n nodes. | Schedule | 5 |
 | [n8n + Local LLM (Ollama) Basic Setup](workflows/ai-agents/n8n-local-llm-ollama-basic-setup.json) | Connect n8n with local LLMs (Llama 3, Mistral, Phi-3) for 100% free AI automation. No API keys required. | Manual | 2 |
 | [OpenAI assistant with custom tools](workflows/ai-agents/openai-assistant-with-custom-tools.json) | Extend a conversational assistant with callable tools. | Chat, Subworkflow | 12 |
 | [Private &amp; Local Ollama Self-Hosted AI Assistant](workflows/ai-agents/private-local-ollama-self-hosted-ai-assistant.json) | Host a private chat assistant using a local Ollama instance. | Chat | 6 |
