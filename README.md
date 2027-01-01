@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>657 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -72,13 +72,13 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
-| [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
+| [Marketing, social media and SEO](#topic-marketing) | 66 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
-| [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
+| [Research and analytics](#topic-research) | 52 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
 | [Productivity and scheduling](#topic-productivity) | 25 | Schedule appointments and turn meeting notes into tasks. |
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
@@ -300,7 +300,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media and SEO (65)
+### Marketing, social media and SEO (66)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -366,6 +366,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Update Twitter banner using HTTP request](workflows/marketing/update-twitter-banner-using-http-request.json) | Updates a Twitter banner using HTTP requests. | Manual | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json) | Automates uploading media from Google Drive directly to Instagram and TikTok, streamlining social media content publishing. | Error, Event | 12 |
 | [UTM Link Creator &amp; QR Code Generator](workflows/marketing/utm-link-creator-qr-code-generator.json) | Creates UTM links, generates QR codes, and schedules Google Analytics reports. | Manual, Schedule | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Audits a list of domains for root and docs.&#42; /llms.txt files, robots.txt AI crawler rules and structured data via Apify HTTP API (paid Pay-Per-Event API with free monthly tier, no community nodes), filters domains missing /llms.txt, and appends scores and generated /llms.txt drafts to Google Sheets. | Manual | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Weekly Google Trends keyword report: compares this week vs. last week, rising queries, writes to Google Sheets (uses an Apify Actor). | Schedule | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Runs a weekly SEO audit, structured data check, broken link scan and security header check for a list of sites, scores each site against the previous week, and posts a Markdown digest to Slack. Requires a prepaid Van Born Labs credit key and a Slack bot. | Manual, Schedule | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json) | This workflow uses AI to write WordPress posts based on a few keywords, simplifying the content creation process. | Form | 15 |
@@ -691,7 +692,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-research"></a>
 
-### Research and analytics (51)
+### Research and analytics (52)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -746,6 +747,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Ultimate Scraper Workflow for n8n](workflows/research/ultimate-scraper-workflow-for-n8n.json) | A comprehensive scraping workflow for n8n to extract data from various sources. | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Extract information from web pages with a vision model and save it to Sheets. | Manual, Subworkflow | 14 |
 | [Website to AI Company Summary](workflows/research/website-to-ai-company-summary.json) | Turns a company website URL into a research card with pitch, summary, industry, B2B/B2C type, tech stack, LinkedIn, public emails and three outreach hooks, using any OpenAI-compatible AI API. | Manual | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Scans YouTube keywords weekly via Apify HTTP API (paid Pay-Per-Event API with free monthly tier, no community nodes), filters long-form videos &gt;= 2.2x niche median daily view velocity, calculates marginal viewsPerDaySinceLastCheck against prior sheet rows, and appends hook templates to Google Sheets. | Schedule | 6 |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

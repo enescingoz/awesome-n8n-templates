@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 657 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
-| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
+| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 66 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
 | [양식 및 문서](#topic-documents) | 19 |
 | [재무 및 청구](#topic-finance) | 49 |
-| [조사와 분석](#topic-research) | 51 |
+| [조사와 분석](#topic-research) | 52 |
 | [DevOps 및 모니터링](#topic-devops) | 37 |
 | [생산성과 일정 관리](#topic-productivity) | 25 |
 | [데이터 동기화와 저장](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 마케팅, 소셜 미디어 및 SEO (65)
+### 마케팅, 소셜 미디어 및 SEO (66)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>HTTP 요청으로 Twitter 배너를 업데이트합니다. | HTTP | 수동 | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Google Drive에서 Instagram과 TikTok으로 미디어를 자동 업로드합니다. | Google Drive · OpenAI · Telegram | 오류, 이벤트 | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>UTM 링크와 QR 코드를 생성하고 Google Analytics 보고서를 예약합니다. | Gmail · OpenAI · Airtable | 수동, 예약 | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | 수동 | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | 예약 | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | 수동, 예약 | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>몇 개의 키워드로 AI가 WordPress 글을 작성합니다. | OpenAI · WordPress | 양식 | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### 조사와 분석 (51)
+### 조사와 분석 (52)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>n8n용 종합 스크래핑 워크플로우입니다. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | 수동, 하위 워크플로 | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | 수동 | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | 예약 | 6 |
 
 > 🚀 **모든 워크플로우를 자동화하세요.** [n8n Cloud 체험판 시작 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

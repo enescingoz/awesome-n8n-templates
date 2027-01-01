@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 657 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG и поиск знаний](#topic-knowledge-search) | 41 |
 | [Электронная почта](#topic-email) | 25 |
 | [Чат-боты и сообщения](#topic-messaging) | 31 |
-| [Маркетинг, соцсети и SEO](#topic-marketing) | 65 |
+| [Маркетинг, соцсети и SEO](#topic-marketing) | 66 |
 | [Изображения, аудио и видео](#topic-media) | 73 |
 | [Продажи и CRM](#topic-sales-crm) | 85 |
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
-| [Исследования и аналитика](#topic-research) | 51 |
+| [Исследования и аналитика](#topic-research) | 52 |
 | [DevOps и мониторинг](#topic-devops) | 37 |
 | [Продуктивность и планирование](#topic-productivity) | 25 |
 | [Синхронизация и хранение](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Маркетинг, соцсети и SEO (65)
+### Маркетинг, соцсети и SEO (66)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>Обновление баннера Twitter через HTTP-запросы. | HTTP | Вручную | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Автоматизирует загрузку медиа из Google Drive в Instagram и TikTok. | Google Drive · OpenAI · Telegram | Ошибка, Событие | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>Создание UTM-ссылок, генерация QR-кодов и планирование отчётов Google Analytics. | Gmail · OpenAI · Airtable | Вручную, Расписание | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | Вручную | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | Расписание | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Вручную, Расписание | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Написание постов WordPress через AI на основе нескольких ключевых слов. | OpenAI · WordPress | Форма | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### Исследования и аналитика (51)
+### Исследования и аналитика (52)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>Комплексный процесс скрейпинга для n8n для извлечения данных из различных источников. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Вручную, Подпроцесс | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Вручную | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | Расписание | 6 |
 
 > 🚀 **Автоматизируйте любой процесс.** [Начать пробный период n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

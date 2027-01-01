@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 657 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG e ricerca di informazioni](#topic-knowledge-search) | 41 |
 | [Posta elettronica](#topic-email) | 25 |
 | [Chatbot e messaggi](#topic-messaging) | 31 |
-| [Marketing, social media e SEO](#topic-marketing) | 65 |
+| [Marketing, social media e SEO](#topic-marketing) | 66 |
 | [Immagini, audio e video](#topic-media) | 73 |
 | [Vendite e CRM](#topic-sales-crm) | 85 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
 | [Moduli e documenti](#topic-documents) | 19 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
-| [Ricerca e analisi](#topic-research) | 51 |
+| [Ricerca e analisi](#topic-research) | 52 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
 | [Produttività e pianificazione](#topic-productivity) | 25 |
 | [Sincronizzazione e archiviazione](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media e SEO (65)
+### Marketing, social media e SEO (66)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>Aggiorna il banner Twitter tramite richieste HTTP. | HTTP | Manuale | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Automatizza il caricamento di contenuti multimediali da Google Drive a Instagram e TikTok. | Google Drive · OpenAI · Telegram | Errore, Evento | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>Crea link UTM, genera codici QR e programma report di Google Analytics. | Gmail · OpenAI · Airtable | Manuale, Pianificato | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | Manuale | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | Pianificato | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | Manuale, Pianificato | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Usa l'AI per scrivere articoli WordPress partendo da poche parole chiave, semplificando la creazione di contenuti. | OpenAI · WordPress | Modulo | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### Ricerca e analisi (51)
+### Ricerca e analisi (52)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>Workflow di scraping completo per n8n per estrarre dati da varie fonti. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | Manuale, Sottoflusso | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | Manuale | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | Pianificato | 6 |
 
 > 🚀 **Automatizza qualsiasi workflow.** [Avvia una prova di n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

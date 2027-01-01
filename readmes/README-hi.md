@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 657 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [RAG और ज्ञान खोज](#topic-knowledge-search) | 41 |
 | [ईमेल ऑटोमेशन](#topic-email) | 25 |
 | [चैटबॉट और संदेश](#topic-messaging) | 31 |
-| [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
+| [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 66 |
 | [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
 | [बिक्री और CRM](#topic-sales-crm) | 85 |
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
 | [वित्त और बिलिंग](#topic-finance) | 49 |
-| [शोध और विश्लेषण](#topic-research) | 51 |
+| [शोध और विश्लेषण](#topic-research) | 52 |
 | [DevOps और निगरानी](#topic-devops) | 37 |
 | [उत्पादकता और समय प्रबंधन](#topic-productivity) | 25 |
 | [डेटा सिंक और स्टोरेज](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### मार्केटिंग, सोशल मीडिया और SEO (65)
+### मार्केटिंग, सोशल मीडिया और SEO (66)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>HTTP request se Twitter banner update karta hai. | HTTP | मैन्युअल | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>Google Drive se Instagram aur TikTok par auto upload. | Google Drive · OpenAI · Telegram | त्रुटि, इवेंट | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>UTM links aur QR codes banakar Analytics reports schedule. | Gmail · OpenAI · Airtable | मैन्युअल, समयबद्ध | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | मैन्युअल | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | समयबद्ध | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | मैन्युअल, समयबद्ध | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>Kuch keywords se AI se WordPress post likhta hai. | OpenAI · WordPress | फ़ॉर्म | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### शोध और विश्लेषण (51)
+### शोध और विश्लेषण (52)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>n8n ke liye comprehensive scraping workflow. | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | मैन्युअल, उप-वर्कफ़्लो | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | मैन्युअल | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | समयबद्ध | 6 |
 
 > 🚀 **Koi bhi workflow automate karein.** [n8n Cloud trial shuru karein →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

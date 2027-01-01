@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 657 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,13 +56,13 @@
 | [استرجاع المعرفة وRAG](#topic-knowledge-search) | 41 |
 | [أتمتة البريد الإلكتروني](#topic-email) | 25 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
-| [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
+| [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 66 |
 | [الصور والصوت والفيديو](#topic-media) | 73 |
 | [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
 | [النماذج والمستندات](#topic-documents) | 19 |
 | [المالية والفواتير](#topic-finance) | 49 |
-| [البحث والتحليل](#topic-research) | 51 |
+| [البحث والتحليل](#topic-research) | 52 |
 | [عمليات التطوير والمراقبة](#topic-devops) | 37 |
 | [الإنتاجية والجدولة](#topic-productivity) | 25 |
 | [مزامنة البيانات وتخزينها](#topic-data-sync) | 14 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### التسويق والشبكات الاجتماعية وتحسين البحث (65)
+### التسويق والشبكات الاجتماعية وتحسين البحث (66)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -344,6 +344,7 @@
 | [Update Twitter banner using HTTP request](../workflows/marketing/update-twitter-banner-using-http-request.json)<br>تحديث بانر Twitter عبر طلبات HTTP | HTTP | يدوي | 4 |
 | [Upload to Instagram and Tiktok from Google Drive](../workflows/marketing/upload-to-instagram-and-tiktok-from-google-drive.json)<br>رفع المحتوى إلى Instagram وTikTok من Google Drive | Google Drive · OpenAI · Telegram | خطأ, حدث | 12 |
 | [UTM Link Creator &amp; QR Code Generator](../workflows/marketing/utm-link-creator-qr-code-generator.json)<br>إنشاء روابط UTM ورموز QR مع تقارير Google Analytics | Gmail · OpenAI · Airtable | يدوي, مجدول | 11 |
+| [Website AI-SEO and llms.txt Readiness Audit to Google Sheets](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.json) · [Notes](../workflows/marketing/ai-seo-llmstxt-readiness-audit-to-google-sheets.md) | Google Sheets | يدوي | 4 |
 | [Weekly Google Trends keyword report to Google Sheets](../workflows/marketing/weekly-google-trends-keyword-report-to-google-sheets.json) | Google Sheets | مجدول | 4 |
 | [Weekly Technical SEO, Structured Data &amp; Broken Link Audit Pipeline](../workflows/marketing/weekly-technical-seo-structured-data-broken-link-audit-pipeline.json) | Slack | يدوي, مجدول | 13 |
 | [Write a WordPress post with AI (starting from a few keywords)](../workflows/marketing/write-a-wordpress-post-with-ai-starting-from-a-few-keywords.json)<br>كتابة مقال WordPress من كلمات مفتاحية قليلة بالذكاء الاصطناعي | OpenAI · WordPress | نموذج | 15 |
@@ -669,7 +670,7 @@
 
 <a id="topic-research"></a>
 
-### البحث والتحليل (51)
+### البحث والتحليل (52)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -724,6 +725,7 @@
 | [Ultimate Scraper Workflow for n8n](../workflows/research/ultimate-scraper-workflow-for-n8n.json)<br>سير عمل كشط شامل لـ n8n | OpenAI | Webhook | 56 |
 | [Vision-Based AI Agent Scraper - with Google Sheets, ScrapingBee, and Gemini](../workflows/research/vision-based-ai-agent-scraper-with-google-sheets-scrapingbee-and-gemini.json) | Google Sheets · Gemini | يدوي, سير عمل فرعي | 14 |
 | [Website to AI Company Summary](../workflows/research/website-to-ai-company-summary.json) | HTTP · Code | يدوي | 6 |
+| [Weekly YouTube Outlier Video and Hook Finder to Google Sheets](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.json) · [Notes](../workflows/research/youtube-outlier-video-hook-finder-to-google-sheets.md) | Google Sheets · YouTube | مجدول | 6 |
 
 > 🚀 **أتمت أي سير عمل.** [ابدأ تجربة n8n Cloud ←](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
