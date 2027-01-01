@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Fluxos de trabalho</strong> 655 · <strong>Categorias</strong> 17<br>
+  <strong>Fluxos de trabalho</strong> 656 · <strong>Categorias</strong> 17<br>
   <a href="#catalog">Explorar por tarefa</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Pesquisar no catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [Imagens, áudio e vídeo](#topic-media) | 73 |
 | [Vendas e CRM](#topic-sales-crm) | 85 |
 | [Comércio eletrônico e estoque](#topic-ecommerce) | 22 |
-| [Formulários e documentos](#topic-documents) | 19 |
+| [Formulários e documentos](#topic-documents) | 20 |
 | [Finanças e faturamento](#topic-finance) | 49 |
 | [Pesquisa e análise](#topic-research) | 51 |
 | [DevOps e monitoramento](#topic-devops) | 37 |
@@ -575,7 +575,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 
 <a id="topic-documents"></a>
 
-### Formulários e documentos (19)
+### Formulários e documentos (20)
 
 | Fluxo de trabalho | Integrações | Gatilho | Nós |
 |---|---|---|---|
@@ -588,6 +588,7 @@ O [n8n](https://n8n.partnerlinks.io/h1pwwf5m4toe) e uma plataforma de automacao 
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | Formulário | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>Este workflow extrai numeros de placas de veiculos a partir de imagens enviadas via formulario n8n usando um Modelo de Linguagem com Visao e exibe as informacoes extraidas. | n8n | Formulário | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Este workflow extrai texto de PDFs e imagens usando Vertex AI (Gemini), roteia com base no tipo de arquivo e converte os dados extraidos em formato CSV. | Google Drive · Gemini | Evento | 12 |
+| [Fill PDF forms in bulk from Google Sheets rows, then email and archive each copy](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.json) · [Notes](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.md) · [License](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.LICENSE) | Google Sheets · Gmail · Google Drive · Slack | Agendamento | 23 |
 | [Fill PDF with JustFill](../workflows/documents/fill-pdf-with-justfill.json) | HTTP · Code | Formulário | 10 |
 | [Issue a Verifiable Certificate (Attestify API)](../workflows/documents/issue-a-verifiable-certificate-attestify-api.json) | HTTP | Manual | 2 |
 | [Italian Court Perizia PDF to Deal-Breaker Red-Flag Digest](../workflows/documents/italian-court-perizia-pdf-to-deal-breaker-red-flag-digest.json) | HTTP · Code | Webhook | 3 |

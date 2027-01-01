@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -76,7 +76,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
-| [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
+| [Forms and documents](#topic-documents) | 20 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
@@ -597,7 +597,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-documents"></a>
 
-### Forms and documents (19)
+### Forms and documents (20)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -610,6 +610,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | Extract details from uploaded logo sheets and record them in a spreadsheet. | Form | 33 |
 | [Extract license plate number from image uploaded via an n8n form](workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json) | This workflow extracts license plate numbers from images uploaded via an n8n form using a Vision Language Model, then displays the extracted information. | Form | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json) | This workflow extracts text from PDFs and images using Vertex AI (Gemini), routes based on file type, and converts the extracted data into a CSV format. | Event | 12 |
+| [Fill PDF forms in bulk from Google Sheets rows, then email and archive each copy](workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.json) · [Notes](workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.md) · [License](workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.LICENSE) | Validates a fillable PDF against Google Sheets columns, then fills one PDF per pending row, saves it to Drive, emails the copy, and writes the row status and file link back to Sheets. Requires the verified PDFops community node and API key, Google Sheets, Google Drive, Gmail, and Slack credentials. | Schedule | 23 |
 | [Fill PDF with JustFill](workflows/documents/fill-pdf-with-justfill.json) | Fills an existing PDF from JSON using reviewed field names, rejecting unknown or ambiguous mappings before filling. Requires a JustFill API key and available PDF-processing allowance. | Form | 10 |
 | [Issue a Verifiable Certificate (Attestify API)](workflows/documents/issue-a-verifiable-certificate-attestify-api.json) | Legacy Attestify integration. The provider has been reported retired. Keep this example offline. | Manual | 2 |
 | [Italian Court Perizia PDF to Deal-Breaker Red-Flag Digest](workflows/documents/italian-court-perizia-pdf-to-deal-breaker-red-flag-digest.json) | Webhook workflow that accepts an Italian judicial auction appraisal PDF (&#42;perizia CTU&#42;, native or scanned via Italian OCR), extracts 24 quote-verified fields (starting price, appraised value, occupancy, building violations, cadastral discrepancies, condo arrears), and returns discount vs. appraisal plus page-cited red flags. | Webhook | 3 |

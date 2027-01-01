@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [Immagini, audio e video](#topic-media) | 73 |
 | [Vendite e CRM](#topic-sales-crm) | 85 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
-| [Moduli e documenti](#topic-documents) | 19 |
+| [Moduli e documenti](#topic-documents) | 20 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
 | [Ricerca e analisi](#topic-research) | 51 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
@@ -575,7 +575,7 @@
 
 <a id="topic-documents"></a>
 
-### Moduli e documenti (19)
+### Moduli e documenti (20)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -588,6 +588,7 @@
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | Modulo | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>Estrae numeri di targa da immagini caricate tramite un form n8n usando un modello Vision AI. | n8n | Modulo | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Estrae testo da PDF e immagini usando Vertex AI (Gemini) e converte i dati in formato CSV. | Google Drive · Gemini | Evento | 12 |
+| [Fill PDF forms in bulk from Google Sheets rows, then email and archive each copy](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.json) · [Notes](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.md) · [License](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.LICENSE) | Google Sheets · Gmail · Google Drive · Slack | Pianificato | 23 |
 | [Fill PDF with JustFill](../workflows/documents/fill-pdf-with-justfill.json) | HTTP · Code | Modulo | 10 |
 | [Issue a Verifiable Certificate (Attestify API)](../workflows/documents/issue-a-verifiable-certificate-attestify-api.json) | HTTP | Manuale | 2 |
 | [Italian Court Perizia PDF to Deal-Breaker Red-Flag Digest](../workflows/documents/italian-court-perizia-pdf-to-deal-breaker-red-flag-digest.json) | HTTP · Code | Webhook | 3 |
