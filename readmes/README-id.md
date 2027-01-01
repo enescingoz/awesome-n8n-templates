@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG dan pencarian informasi](#topic-knowledge-search) | 41 |
 | [Otomatisasi email](#topic-email) | 25 |
 | [Chatbot dan pesan](#topic-messaging) | 31 |
-| [Pemasaran, media sosial dan SEO](#topic-marketing) | 65 |
+| [Pemasaran, media sosial dan SEO](#topic-marketing) | 66 |
 | [Gambar, audio dan video](#topic-media) | 73 |
 | [Penjualan dan CRM](#topic-sales-crm) | 85 |
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Pemasaran, media sosial dan SEO (65)
+### Pemasaran, media sosial dan SEO (66)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -309,6 +309,7 @@
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](../workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | LinkedIn | Jadwal | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](../workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Slack · YouTube | Jadwal | 5 |
 | [Create dynamic Twitter profile banner](../workflows/marketing/create-dynamic-twitter-profile-banner.json)<br>Mengotomasi pembuatan banner profil Twitter yang dinamis. | HTTP | Manual | 12 |
+| [Daily Competitor Intelligence Radar (Google Ads + App Reviews + YouTube)](../workflows/marketing/competitor-ads-reviews-youtube-radar.json) | YouTube | Jadwal | 10 |
 | [Email a daily AI summary of top subreddit posts with Apify and OpenAI](../workflows/marketing/email-a-daily-ai-summary-of-top-subreddit-posts-with-apify-and-openai.json) | Gmail · OpenAI · Apify | Jadwal | 8 |
 | [Enrich FAQ sections on your website pages at scale with AI](../workflows/marketing/enrich-faq-sections-on-your-website-pages-at-scale-with-ai.json) | Google Sheets · Google Drive · OpenAI · WordPress | Manual, Subalur | 29 |
 | [Extract insights &amp; analyse YouTube comments via AI Agent chat](../workflows/marketing/extract-insights-analyse-youtube-comments-via-ai-agent-chat.json)<br>Mengekstrak insight dan menganalisis komentar YouTube melalui antarmuka chat agen AI. | OpenAI · PostgreSQL · YouTube | Obrolan, Subalur | 22 |

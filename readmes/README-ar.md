@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [استرجاع المعرفة وRAG](#topic-knowledge-search) | 41 |
 | [أتمتة البريد الإلكتروني](#topic-email) | 25 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
-| [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
+| [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 66 |
 | [الصور والصوت والفيديو](#topic-media) | 73 |
 | [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### التسويق والشبكات الاجتماعية وتحسين البحث (65)
+### التسويق والشبكات الاجتماعية وتحسين البحث (66)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -309,6 +309,7 @@
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](../workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | LinkedIn | مجدول | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](../workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Slack · YouTube | مجدول | 5 |
 | [Create dynamic Twitter profile banner](../workflows/marketing/create-dynamic-twitter-profile-banner.json)<br>إنشاء بانرات Twitter ديناميكية تلقائياً | HTTP | يدوي | 12 |
+| [Daily Competitor Intelligence Radar (Google Ads + App Reviews + YouTube)](../workflows/marketing/competitor-ads-reviews-youtube-radar.json) | YouTube | مجدول | 10 |
 | [Email a daily AI summary of top subreddit posts with Apify and OpenAI](../workflows/marketing/email-a-daily-ai-summary-of-top-subreddit-posts-with-apify-and-openai.json) | Gmail · OpenAI · Apify | مجدول | 8 |
 | [Enrich FAQ sections on your website pages at scale with AI](../workflows/marketing/enrich-faq-sections-on-your-website-pages-at-scale-with-ai.json) | Google Sheets · Google Drive · OpenAI · WordPress | يدوي, سير عمل فرعي | 29 |
 | [Extract insights &amp; analyse YouTube comments via AI Agent chat](../workflows/marketing/extract-insights-analyse-youtube-comments-via-ai-agent-chat.json)<br>استخراج رؤى وتحليل تعليقات YouTube بالذكاء الاصطناعي | OpenAI · PostgreSQL · YouTube | محادثة, سير عمل فرعي | 22 |

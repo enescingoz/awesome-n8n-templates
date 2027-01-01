@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flujos de trabajo</strong> 655 · <strong>Categorías</strong> 17<br>
+  <strong>Flujos de trabajo</strong> 656 · <strong>Categorías</strong> 17<br>
   <a href="#catalog">Explorar por tarea</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Buscar en el catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG y búsqueda de información](#topic-knowledge-search) | 41 |
 | [Correo electrónico](#topic-email) | 25 |
 | [Chatbots y mensajería](#topic-messaging) | 31 |
-| [Marketing, redes sociales y SEO](#topic-marketing) | 65 |
+| [Marketing, redes sociales y SEO](#topic-marketing) | 66 |
 | [Imágenes, audio y vídeo](#topic-media) | 73 |
 | [Ventas y CRM](#topic-sales-crm) | 85 |
 | [Comercio electrónico e inventario](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Marketing, redes sociales y SEO (65)
+### Marketing, redes sociales y SEO (66)
 
 | Flujo de trabajo | Integraciones | Activador | Nodos |
 |---|---|---|---|
@@ -309,6 +309,7 @@
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](../workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | LinkedIn | Programado | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](../workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Slack · YouTube | Programado | 5 |
 | [Create dynamic Twitter profile banner](../workflows/marketing/create-dynamic-twitter-profile-banner.json)<br>Automatiza la creacion de banners dinamicos para el perfil de Twitter. | HTTP | Manual | 12 |
+| [Daily Competitor Intelligence Radar (Google Ads + App Reviews + YouTube)](../workflows/marketing/competitor-ads-reviews-youtube-radar.json) | YouTube | Programado | 10 |
 | [Email a daily AI summary of top subreddit posts with Apify and OpenAI](../workflows/marketing/email-a-daily-ai-summary-of-top-subreddit-posts-with-apify-and-openai.json) | Gmail · OpenAI · Apify | Programado | 8 |
 | [Enrich FAQ sections on your website pages at scale with AI](../workflows/marketing/enrich-faq-sections-on-your-website-pages-at-scale-with-ai.json) | Google Sheets · Google Drive · OpenAI · WordPress | Manual, Subflujo | 29 |
 | [Extract insights &amp; analyse YouTube comments via AI Agent chat](../workflows/marketing/extract-insights-analyse-youtube-comments-via-ai-agent-chat.json)<br>Extrae informacion y analiza comentarios de YouTube a traves de una interfaz de chat con agente de IA. | OpenAI · PostgreSQL · YouTube | Chat, Subflujo | 22 |

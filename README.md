@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -72,7 +72,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
-| [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
+| [Marketing, social media and SEO](#topic-marketing) | 66 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
@@ -300,7 +300,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media and SEO (65)
+### Marketing, social media and SEO (66)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -331,6 +331,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Competitor Google Ads &amp; LinkedIn Company Intelligence Monitor](workflows/marketing/competitor-google-ads-linkedin-company-intelligence-monitor.json) | Weekly automated monitor tracking competitor Google Search/YouTube/Display ads alongside LinkedIn company headcount and profile metadata. | Schedule | 4 |
 | [Competitor Google Ads and Unlisted YouTube Spy to Slack](workflows/marketing/competitor-google-ads-and-unlisted-youtube-spy-to-slack.json) | Extracts competitor Google Ads Transparency creatives, decodes unlisted YouTube ad videos, and sends weekly ad-spy summaries to Slack. | Schedule | 5 |
 | [Create dynamic Twitter profile banner](workflows/marketing/create-dynamic-twitter-profile-banner.json) | Automates the creation of dynamic Twitter profile banners. | Manual | 12 |
+| [Daily Competitor Intelligence Radar (Google Ads + App Reviews + YouTube)](workflows/marketing/competitor-ads-reviews-youtube-radar.json) | Runs on a daily schedule to query Google Ads Transparency, Google Play/App Store 1-3 star reviews, and YouTube comments via Apify HTTP APIs in parallel, scores high-risk signals in a Code node, and sends digest alerts to Slack and Feishu webhooks (requires an Apify API token with metered usage). | Schedule | 10 |
 | [Email a daily AI summary of top subreddit posts with Apify and OpenAI](workflows/marketing/email-a-daily-ai-summary-of-top-subreddit-posts-with-apify-and-openai.json) | Collects the last 24 hours of posts from your subreddits with the Apify Reddit Scraper Actor, ranks the most active ones, has OpenAI write a summary of themes and questions, and emails it with Gmail. | Schedule | 8 |
 | [Enrich FAQ sections on your website pages at scale with AI](workflows/marketing/enrich-faq-sections-on-your-website-pages-at-scale-with-ai.json) | Expand website FAQs using existing page content. | Manual, Subworkflow | 29 |
 | [Extract insights &amp; analyse YouTube comments via AI Agent chat](workflows/marketing/extract-insights-analyse-youtube-comments-via-ai-agent-chat.json) | Extracts insights and analyzes YouTube comments through an AI agent chat interface. | Chat, Subworkflow | 22 |

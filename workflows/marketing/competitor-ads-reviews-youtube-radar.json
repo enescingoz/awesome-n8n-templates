@@ -1,0 +1,510 @@
+{
+  "name": "Daily Competitor Intelligence Radar (Google Ads + App Store Reviews + YouTube Comments -> Slack & Feishu)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Multi-Channel Competitor Intelligence Radar (3-in-1 Parallel Workflow)\n\n### How it works\nRuns on a daily schedule and queries **3 HTTP-only Apify Actors in parallel** with cross-run deduplication:\n1. `kkhome/google-ads-transparency-scraper` — tracks newly launched Search, Display, and YouTube ads (`onlyNewAds: true`).\n2. `kkhome/google-play-reviews-scraper` — fetches recent 1-3 star Google Play and Apple App Store reviews with pain tags (`onlyNewReviews: true`).\n3. `kkhome/youtube-channel-comments-monitor` — retrieves recent YouTube comments scored for buyer intent and pain points (`onlyNewVideos: true`, `onlyNewComments: true`).\n\nAll 3 streams merge into a deterministic JavaScript scoring node that filters high-risk signals and dispatches summaries to **Slack** and **Feishu** webhooks.\n\n### Requirements, Billing & Outbound Data Disclosure\n- **Apify Account & Usage**: Requires an Apify API token (usage is metered and billed by Apify according to Actor compute and result volume).\n- **Outbound Data**: Sends your configured competitor domains, Android/iOS app IDs, and YouTube handles to `api.apify.com`, and sends filtered alert digests to your configured Slack and Feishu webhook URLs.\n\n### Setup\n1. In n8n Credentials, create one **Header Auth** credential named `Apify API Bearer Token` (`Authorization: Bearer <YOUR_APIFY_TOKEN>`).\n2. Set `SLACK_WEBHOOK_URL` and `FEISHU_WEBHOOK_URL` in your n8n environment variables (or replace the expressions in **Radar Configuration**).\n3. Edit **Radar Configuration** with your target competitor domains, app IDs, and YouTube handles, then test manually before enabling the schedule.",
+        "height": 540,
+        "width": 520,
+        "color": 4
+      },
+      "id": "24000001-0000-4000-8000-000000000001",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Parallel 3-Engine Cloud Extraction\nFan-out calls to Google Ads Transparency, Dual App Store Reviews, and YouTube Buyer-Intent Comments in parallel (all 256 MB serverless HTTP engines).",
+        "height": 740,
+        "width": 360,
+        "color": 6
+      },
+      "id": "24000001-0000-4000-8000-000000000002",
+      "name": "Stage 1 Note - Parallel Apify Calls",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Merge, Filter High-Risk Signals & Webhook Dispatch\nAggregates all 3 streams, scores high-risk competitor moves (new video/high-reach ads, 1-2 star crash/billing reviews, urgencyScore >= 50 YouTube buyer intent), skips quiet days, and notifies Slack + Feishu.",
+        "height": 520,
+        "width": 980,
+        "color": 3
+      },
+      "id": "24000001-0000-4000-8000-000000000003",
+      "name": "Stage 2 Note - Merge & Webhook Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000101",
+      "name": "Daily Competitor Radar Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        120,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "radar-cfg-01",
+              "name": "competitorDomains",
+              "value": "shopify.com,nike.com",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-02",
+              "name": "adsRegion",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-03",
+              "name": "competitorApps",
+              "value": "com.spotify.music,324684580",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-04",
+              "name": "competitorYoutubeChannels",
+              "value": "@GoogleDevelopers,@OpenAI",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-05",
+              "name": "minYoutubeUrgencyScore",
+              "value": 45,
+              "type": "number"
+            },
+            {
+              "id": "radar-cfg-06",
+              "name": "radarStateKey",
+              "value": "daily-competitor-radar-v1",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-07",
+              "name": "slackWebhookUrl",
+              "value": "={{ $env.SLACK_WEBHOOK_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "radar-cfg-08",
+              "name": "feishuWebhookUrl",
+              "value": "={{ $env.FEISHU_WEBHOOK_URL }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24000001-0000-4000-8000-000000000102",
+      "name": "Radar Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kkhome~google-ads-transparency-scraper/run-sync-get-dataset-items?clean=true&format=json&memory=256&timeout=240",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.competitorDomains.split(',').map(v => v.trim()).filter(Boolean), region: $json.adsRegion || 'US', format: 'ALL', onlyNewAds: true, monitorName: $json.radarStateKey || 'daily-competitor-radar-v1', includeCreativeDetails: false, enrichLandingPages: false, maxResults: 30 }) }}",
+        "options": {
+          "timeout": 260000
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000103",
+      "name": "Run Google Ads Transparency Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH_ID",
+          "name": "Apify API Bearer Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kkhome~google-play-reviews-scraper/run-sync-get-dataset-items?clean=true&format=json&memory=256&timeout=240",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ apps: $json.competitorApps.split(',').map(v => v.trim()).filter(Boolean), maxReviews: 40, maxReviewsPerApp: 20, sort: 'newest', minStars: 1, maxStars: 3, country: 'us', lang: 'en', onlyNewReviews: true, monitorKey: $json.radarStateKey || 'daily-competitor-radar-v1', includeAppDetails: true }) }}",
+        "options": {
+          "timeout": 260000
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000104",
+      "name": "Run Google Play & App Store Reviews Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH_ID",
+          "name": "Apify API Bearer Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kkhome~youtube-channel-comments-monitor/run-sync-get-dataset-items?clean=true&format=json&memory=256&timeout=240",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channels: $json.competitorYoutubeChannels.split(',').map(v => v.trim()).filter(Boolean), maxVideosPerChannel: 5, includeComments: true, maxVideosWithComments: 2, maxCommentsPerVideo: 30, commentSort: 'newest', signalFilter: 'any_signal', minUrgencyScore: Number($json.minYoutubeUrgencyScore || 45), onlyNewVideos: true, onlyNewComments: true, stateKey: $json.radarStateKey || 'daily-competitor-radar-v1' }) }}",
+        "options": {
+          "timeout": 260000
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000105",
+      "name": "Run YouTube Channel & Comments Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH_ID",
+          "name": "Apify API Bearer Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "24000001-0000-4000-8000-000000000106",
+      "name": "Merge 3 Competitor Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1080,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Radar Configuration').first().json;\nconst minYtUrgency = Number(cfg.minYoutubeUrgencyScore || 45);\nconst highRiskSignals = [];\n\nfor (const item of $input.all()) {\n  const row = item.json || {};\n\n  // 1. Google Ads Transparency signal scoring\n  if (row.creativeId && row.advertiserId) {\n    const isNew = Boolean(row.isNewAd);\n    const fmt = String(row.format || 'UNKNOWN').toUpperCase();\n    const score = (isNew ? 60 : 25) + (fmt === 'VIDEO' ? 25 : 10);\n    if (score >= 65) {\n      highRiskSignals.push({\n        channel: 'google_ads',\n        severity: score >= 80 ? 'HIGH' : 'MEDIUM',\n        riskScore: score,\n        title: `[New ${fmt} Ad] ${row.advertiserName || row.advertiserDomain || row.advertiserId}`,\n        detail: `Domain=${row.advertiserDomain || 'n/a'} | Region=${row.region || 'ALL'} | FirstShown=${row.firstShownAt || 'n/a'}`,\n        url: row.adTransparencyUrl || ''\n      });\n    }\n    continue;\n  }\n\n  // 2. Google Play / Apple App Store low-rating & crash regression scoring\n  if (row.reviewId && row.store) {\n    const rating = Number(row.rating || 5);\n    const painTags = Array.isArray(row.painTags) ? row.painTags : [];\n    const criticalPain = painTags.some(t => ['crash_bug', 'pricing_billing', 'account_login', 'support_churn'].includes(t));\n    const score = (rating <= 2 ? 60 : 35) + (criticalPain ? 30 : 0) + (Number(row.thumbsUp || 0) >= 5 ? 10 : 0);\n    if (rating <= 3 && score >= 65) {\n      highRiskSignals.push({\n        channel: 'app_reviews',\n        severity: score >= 85 ? 'HIGH' : 'MEDIUM',\n        riskScore: score,\n        title: `[${rating}★ ${row.store}] ${row.appName || row.appId} (v${row.appVersion || 'n/a'})`,\n        detail: `PainTags=${painTags.join(',') || 'none'} | ${String(row.text || '').slice(0, 160)}`,\n        url: row.appUrl || ''\n      });\n    }\n    continue;\n  }\n\n  // 3. YouTube newest comment buyer-intent & pain-point scoring\n  if (row.recordType && row.videoId) {\n    const urgency = Number(row.urgencyScore || 0);\n    const signals = Array.isArray(row.signals) ? row.signals : [];\n    const primary = String(row.primarySignal || '');\n    if (row.recordType === 'comment' && urgency >= minYtUrgency) {\n      highRiskSignals.push({\n        channel: 'youtube_comments',\n        severity: urgency >= 70 || primary === 'buyer_intent' ? 'HIGH' : 'MEDIUM',\n        riskScore: urgency,\n        title: `[YouTube ${primary || 'signal'} · ${urgency}/100] ${row.channelTitle || row.channelHandle || row.videoId}`,\n        detail: `Author=${row.author || 'anon'} | Signals=${signals.join(',')} | ${String(row.text || '').slice(0, 160)}`,\n        url: row.videoUrl || ''\n      });\n    }\n  }\n}\n\nhighRiskSignals.sort((a, b) => b.riskScore - a.riskScore);\nconst topSignals = highRiskSignals.slice(0, 12);\nconst summaryLines = topSignals.map((s, i) => `${i + 1}. [${s.severity}][${s.channel}] ${s.title}\\n   ${s.detail}${s.url ? `\\n   ${s.url}` : ''}`);\nconst headline = `Daily Competitor Radar: ${highRiskSignals.length} high-risk signal(s) detected`;\nconst digestText = topSignals.length > 0 ? `${headline}\\n\\n${summaryLines.join('\\n\\n')}` : `${headline} (no alerts).`;\n\nreturn [\n  {\n    json: {\n      generatedAt: new Date().toISOString(),\n      highRiskCount: highRiskSignals.length,\n      byChannel: {\n        google_ads: highRiskSignals.filter(s => s.channel === 'google_ads').length,\n        app_reviews: highRiskSignals.filter(s => s.channel === 'app_reviews').length,\n        youtube_comments: highRiskSignals.filter(s => s.channel === 'youtube_comments').length\n      },\n      topSignals,\n      slackWebhookUrl: cfg.slackWebhookUrl,\n      feishuWebhookUrl: cfg.feishuWebhookUrl,\n      slackPayload: {\n        text: digestText\n      },\n      feishuPayload: {\n        msg_type: 'text',\n        content: {\n          text: digestText\n        }\n      }\n    }\n  }\n];"
+      },
+      "id": "24000001-0000-4000-8000-000000000107",
+      "name": "Aggregate & Filter High-Risk Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-risk-count",
+              "leftValue": "={{ $json.highRiskCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "24000001-0000-4000-8000-000000000108",
+      "name": "Has High-Risk Signals?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.slackPayload) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000109",
+      "name": "Push Alert to Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        -20
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.feishuWebhookUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.feishuPayload) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "24000001-0000-4000-8000-000000000110",
+      "name": "Push Alert to Feishu Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Daily Competitor Radar Schedule": {
+      "main": [
+        [
+          {
+            "node": "Radar Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar Configuration": {
+      "main": [
+        [
+          {
+            "node": "Run Google Ads Transparency Scraper",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run Google Play & App Store Reviews Scraper",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run YouTube Channel & Comments Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Ads Transparency Scraper": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 Competitor Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Play & App Store Reviews Scraper": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 Competitor Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Run YouTube Channel & Comments Monitor": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 Competitor Feeds",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge 3 Competitor Feeds": {
+      "main": [
+        [
+          {
+            "node": "Aggregate & Filter High-Risk Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate & Filter High-Risk Signals": {
+      "main": [
+        [
+          {
+            "node": "Has High-Risk Signals?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has High-Risk Signals?": {
+      "main": [
+        [
+          {
+            "node": "Push Alert to Slack Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Push Alert to Feishu Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "24000001-0000-4000-8000-000000000999",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Competitor Monitoring"
+    },
+    {
+      "name": "Apify"
+    },
+    {
+      "name": "Google Ads"
+    },
+    {
+      "name": "App Reviews"
+    },
+    {
+      "name": "YouTube"
+    },
+    {
+      "name": "Slack"
+    },
+    {
+      "name": "Feishu"
+    }
+  ]
+}
