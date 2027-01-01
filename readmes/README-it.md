@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
 | [Moduli e documenti](#topic-documents) | 19 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
-| [Ricerca e analisi](#topic-research) | 51 |
+| [Ricerca e analisi](#topic-research) | 52 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
 | [Produttività e pianificazione](#topic-productivity) | 25 |
 | [Sincronizzazione e archiviazione](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### Ricerca e analisi (51)
+### Ricerca e analisi (52)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -697,6 +697,7 @@
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](../workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Google Sheets | Pianificato | 5 |
 | [EU TED and US Grants.gov Daily Digest](../workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | HTTP · Code | Pianificato | 6 |
 | [Extract source-backed company website metadata with Apify](../workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Apify | Manuale | 5 |
+| [Filter duplicate news by feed and publisher URL](../workflows/research/filter-news-by-feed-and-publisher-url.json) | HTTP · Code | Manuale | 4 |
 | [Find popular n8n workflows by creator](../workflows/research/find-popular-n8n-workflows-by-creator.json) | OpenAI · Ollama | Chat, Sottoflusso | 27 |
 | [Hacker News Throwback Machine](../workflows/research/hacker-news-throwback-machine.json)<br>Mostra cosa era popolare su Hacker News in questo giorno negli anni precedenti. | Telegram · Gemini | Pianificato | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](../workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json)<br>Configura un agente di ricerca approfondita AI self-hosted con n8n, Apify e OpenAI. | OpenAI · Notion · Gemini · Apify | Modulo, Sottoflusso | 66 |

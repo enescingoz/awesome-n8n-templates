@@ -1,0 +1,119 @@
+{
+  "name": "Filter duplicate news by feed and publisher URL",
+  "nodes": [
+    {
+      "id": "e26ed5e4-653e-4d96-88c4-2b39665938a7",
+      "name": "Test without an account",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f1c73854-5817-4334-8633-01843d467486",
+      "name": "Three fictional rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        40
+      ],
+      "parameters": {
+        "jsCode": "return [{\"title\":\"Solar permit update\",\"url\":\"https://example.org/solar\",\"source\":\"Sample desk\",\"query\":\"solar permits\"},{\"title\":\"Solar permit update\",\"url\":\"https://example.org/solar#top\",\"query\":\"grid upgrades\"},{\"title\":\"Grid upgrade approved\",\"url\":\"https://example.org/grid\",\"source\":\"Sample desk\",\"query\":\"grid upgrades\"}].map(json=>({json}));"
+      }
+    },
+    {
+      "id": "8d2541d5-9e0d-49c2-95df-adca1f5bc8ce",
+      "name": "Keep unseen links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        530,
+        40
+      ],
+      "parameters": {
+        "jsCode": "const data=$getWorkflowStaticData('node');\nconst previous=Array.isArray(data.history)?data.history:[];\nconst seen=new Set(previous), out=[];\nconst safe=v=>typeof v==='string' && /^https?:\\/\\/[^\\s<>|]+$/i.test(v);\nfor(const item of $input.all()){\n const r=item.json;\n const url=safe(r.url)?r.url:r.googleNewsUrl;\n if(!safe(url)||typeof r.title!=='string'||!r.title.trim()) continue;\n const keys=[r.googleNewsUrl,url].filter(safe).map(x=>x.split('#')[0]);\n const skip=keys.some(x=>seen.has(x));\n for(const k of keys)seen.add(k);\n if(skip)continue;\n const plain=s=>String(s??'').replace(/[<>|\\r\\n]/g,' ').trim();\n out.push({json:{title:plain(r.title),url,source:plain(r.source),publishedAt:r.publishedAt||null,query:plain(r.query),text:[plain(r.title),plain(r.source),url].filter(Boolean).join(' — ')}});\n}\ndata.history=[...seen].slice(-500);\nreturn out;"
+      }
+    },
+    {
+      "id": "94bad40d-60e0-46ef-a4a6-9bc16c4a5775",
+      "name": "Live search - connect only after setup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/novel_virginiacreeper~google-news-search-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"queries\": [\n    \"solar permits\",\n    \"grid upgrades\"\n  ],\n  \"country\": \"US\",\n  \"language\": \"en\",\n  \"timeRange\": \"1d\",\n  \"maxItemsPerQuery\": 5,\n  \"resolvePublisherUrls\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "76c774bb-6339-4a5d-a8dc-1ef42a100821",
+      "name": "Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -370
+      ],
+      "parameters": {
+        "width": 850,
+        "height": 490,
+        "content": "## Filter duplicate news by feed and publisher URL\nRun the manual example. Three fictional items give two results in Keep unseen links. No network call or credential is required for this path.\n\n**Use your own feed** · Replace the two sample nodes with a trigger and your feed. Map title and url (RSS link). Include googleNewsUrl when available. Both URLs are remembered, so a Google News redirect and a resolved publisher link can match the same item. Fragments are ignored, query strings retained. Different URLs without a shared key can still pass.\n\n**History** · Use sequential, published trigger runs. Successful runs persist up to 500 distinct link keys in node static data. The first run passes all distinct links. Manual tests do not save history. Attach your own destination if needed.\n\n**Optional live search** · The contributor maintains the paid Apify Actor used by the disconnected HTTP request. Delete this node for RSS use. For live searches, connect a daily trigger to the HTTP node in place of the sample. Choose an n8n Header Auth credential (Authorization, Bearer plus a space and your token). The queries, locale, time range and limits go to Apify. Up to 5 results per query here. Charges can apply before local filtering. Never put secrets in the workflow JSON."
+      }
+    }
+  ],
+  "connections": {
+    "Test without an account": {
+      "main": [
+        [
+          {
+            "node": "Three fictional rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three fictional rows": {
+      "main": [
+        [
+          {
+            "node": "Keep unseen links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live search - connect only after setup": {
+      "main": [
+        [
+          {
+            "node": "Keep unseen links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

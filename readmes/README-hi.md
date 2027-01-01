@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -62,7 +62,7 @@
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
 | [वित्त और बिलिंग](#topic-finance) | 49 |
-| [शोध और विश्लेषण](#topic-research) | 51 |
+| [शोध और विश्लेषण](#topic-research) | 52 |
 | [DevOps और निगरानी](#topic-devops) | 37 |
 | [उत्पादकता और समय प्रबंधन](#topic-productivity) | 25 |
 | [डेटा सिंक और स्टोरेज](#topic-data-sync) | 14 |
@@ -669,7 +669,7 @@
 
 <a id="topic-research"></a>
 
-### शोध और विश्लेषण (51)
+### शोध और विश्लेषण (52)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -697,6 +697,7 @@
 | [EU &amp; France Public Tenders Watcher (TED v3 + BOAMP)](../workflows/research/eu-france-public-tenders-watcher-ted-v3-boamp.json) | Google Sheets | समयबद्ध | 5 |
 | [EU TED and US Grants.gov Daily Digest](../workflows/research/eu-ted-and-us-grants-gov-daily-digest.json) | HTTP · Code | समयबद्ध | 6 |
 | [Extract source-backed company website metadata with Apify](../workflows/research/extract-source-backed-company-website-metadata-with-apify.json) | Apify | मैन्युअल | 5 |
+| [Filter duplicate news by feed and publisher URL](../workflows/research/filter-news-by-feed-and-publisher-url.json) | HTTP · Code | मैन्युअल | 4 |
 | [Find popular n8n workflows by creator](../workflows/research/find-popular-n8n-workflows-by-creator.json) | OpenAI · Ollama | चैट, उप-वर्कफ़्लो | 27 |
 | [Hacker News Throwback Machine](../workflows/research/hacker-news-throwback-machine.json)<br>Pichhle saalon mein aaj ke din Hacker News par kya popular tha. | Telegram · Gemini | समयबद्ध | 13 |
 | [Host Your Own AI Deep Research Agent with n8n, Apify and OpenAI o3](../workflows/research/host-your-own-ai-deep-research-agent-with-n8n-apify-and-openai-o3.json)<br>Self-hosted AI deep research agent. | OpenAI · Notion · Gemini · Apify | फ़ॉर्म, उप-वर्कफ़्लो | 66 |
