@@ -1,0 +1,95 @@
+{
+  "name": "Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "kestrel-rjobs-schedule",
+      "name": "Every 12 Hours Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kestreldata_dev~remote-jobs-intelligence/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"remoteok\", \"remotive\", \"himalayas\", \"jobicy\", \"arbeitnow\", \"weworkremotely\"],\n  \"keywords\": [\"python\", \"typescript\", \"ai\"],\n  \"region\": \"any\",\n  \"minSalaryUsd\": 140000,\n  \"requireSalary\": true,\n  \"maxResults\": 50\n}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "kestrel-rjobs-apify",
+      "name": "Kestrel 6-Board Remote Jobs ($0.80/1K)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items\n  .filter(i => Number(i.json.salaryMinUsd || i.json.salaryMaxUsd || 0) >= 140000)\n  .map(i => ({\n    json: {\n      title: i.json.title,\n      company: i.json.company,\n      salaryMinUsd: i.json.salaryMinUsd,\n      salaryMaxUsd: i.json.salaryMaxUsd,\n      regionBucket: i.json.regionBucket,\n      seniority: i.json.seniority,\n      techStack: (i.json.techStack || []).slice(0, 6),\n      sourcesSeen: i.json.sourcesSeen || [i.json.source],\n      url: i.json.url\n    }\n  }));"
+      },
+      "id": "kestrel-rjobs-filter",
+      "name": "Format $140K+ USD Remote Roles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 12 Hours Trigger": {
+      "main": [
+        [
+          {
+            "node": "Kestrel 6-Board Remote Jobs ($0.80/1K)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kestrel 6-Board Remote Jobs ($0.80/1K)": {
+      "main": [
+        [
+          {
+            "node": "Format $140K+ USD Remote Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

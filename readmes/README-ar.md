@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -66,7 +66,7 @@
 | [عمليات التطوير والمراقبة](#topic-devops) | 37 |
 | [الإنتاجية والجدولة](#topic-productivity) | 25 |
 | [مزامنة البيانات وتخزينها](#topic-data-sync) | 14 |
-| [الموارد البشرية والتوظيف](#topic-recruiting) | 32 |
+| [الموارد البشرية والتوظيف](#topic-recruiting) | 33 |
 | [دعم العملاء](#topic-customer-support) | 20 |
 | [الأمان والامتثال](#topic-security) | 29 |
 <!-- /catalog-nav -->
@@ -848,7 +848,7 @@
 
 <a id="topic-recruiting"></a>
 
-### الموارد البشرية والتوظيف (32)
+### الموارد البشرية والتوظيف (33)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -875,6 +875,7 @@
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>يستخرج ويحلل منشورات التدريب الداخلي من قنوات Telegram باستخدام الذكاء الاصطناعي، ويقوم بجمع صفحات التقديم عبر Firecrawl، ويقوم بالتصفية للأهلية، ويرسل تنبيهات إلى WhatsApp. | Google Sheets · Google Calendar · OpenAI · Telegram | حدث | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | يدوي, مجدول | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | مجدول | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](../workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Apify | مجدول | 3 |
 | [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | مجدول | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>بوت مساعد للسيرة الذاتية ورسائل التغطية المدعوم بالذكاء الاصطناعي على Telegram، يقوم بتحليل السير الذاتية بصيغة PDF وتحديث ملفات المستخدمين في Supabase وتجميع سير ذاتية مخصصة بتنسيق LaTeX عبر SSH. | OpenAI · Telegram · Supabase | حدث | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>فرز المتقدمين بالذكاء الاصطناعي وإبلاغ الموارد البشرية | Google Sheets · Gmail · Gemini | نموذج | 7 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -66,7 +66,7 @@
 | [DevOps и мониторинг](#topic-devops) | 37 |
 | [Продуктивность и планирование](#topic-productivity) | 25 |
 | [Синхронизация и хранение](#topic-data-sync) | 14 |
-| [Кадры и подбор персонала](#topic-recruiting) | 32 |
+| [Кадры и подбор персонала](#topic-recruiting) | 33 |
 | [Поддержка клиентов](#topic-customer-support) | 20 |
 | [Безопасность и соответствие требованиям](#topic-security) | 29 |
 <!-- /catalog-nav -->
@@ -848,7 +848,7 @@
 
 <a id="topic-recruiting"></a>
 
-### Кадры и подбор персонала (32)
+### Кадры и подбор персонала (33)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -875,6 +875,7 @@
 | [Internship Informer](../workflows/recruiting/internship-informer.json)<br>Извлекает и анализирует публикации о стажировках из каналов Telegram с помощью ИИ, сканирует страницы подачи заявок через Firecrawl, фильтрует по критериям и отправляет оповещения в WhatsApp. | Google Sheets · Google Calendar · OpenAI · Telegram | Событие | 30 |
 | [Monitor Ashby, Greenhouse, Lever &amp; Workday Hiring Signals to Slack](../workflows/recruiting/monitor-ashby-greenhouse-lever-workday-hiring-signals-to-slack.json) | Google Sheets · Slack | Вручную, Расписание | 15 |
 | [Multi-ATS Competitor Hiring Spike Alert](../workflows/recruiting/multi-ats-competitor-hiring-spike-alert.json) | HTTP · Code | Расписание | 6 |
+| [Multi-Board Remote Tech Jobs USD Salary Monitor (Apify)](../workflows/recruiting/multi-board-remote-tech-jobs-usd-salary-monitor-apify.json) | Apify | Расписание | 3 |
 | [Prepare Slack messages for new job listings](../workflows/recruiting/daily-ats-hiring-signals-to-slack-and-sheets.json) | Slack | Расписание | 4 |
 | [Resume Bot](../workflows/recruiting/resume-bot.json)<br>Помощник по созданию резюме и сопроводительных писем на базе ИИ в Telegram, который анализирует резюме в формате PDF, обновляет профили пользователей в Supabase и компилирует персонализированные резюме в LaTeX через SSH. | OpenAI · Telegram · Supabase | Событие | 98 |
 | [Screen Applicants With AI, notify HR and save them in a Google Sheet](../workflows/recruiting/screen-applicants-with-ai-notify-hr-and-save-them-in-a-google-sheet.json)<br>Автоматический скрининг кандидатов через AI с уведомлением HR и сохранением данных в Google Sheet. | Google Sheets · Gmail · Gemini | Форма | 7 |
