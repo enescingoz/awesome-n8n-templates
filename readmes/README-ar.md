@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [الصور والصوت والفيديو](#topic-media) | 73 |
 | [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
-| [النماذج والمستندات](#topic-documents) | 19 |
+| [النماذج والمستندات](#topic-documents) | 20 |
 | [المالية والفواتير](#topic-finance) | 49 |
 | [البحث والتحليل](#topic-research) | 51 |
 | [عمليات التطوير والمراقبة](#topic-devops) | 37 |
@@ -575,7 +575,7 @@
 
 <a id="topic-documents"></a>
 
-### النماذج والمستندات (19)
+### النماذج والمستندات (20)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -588,6 +588,7 @@
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | نموذج | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>استخراج أرقام لوحات السيارات من الصور المرفوعة | n8n | نموذج | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>استخراج النصوص من PDF والصور إلى CSV عبر Vertex AI | Google Drive · Gemini | حدث | 12 |
+| [Fill PDF forms in bulk from Google Sheets rows, then email and archive each copy](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.json) · [Notes](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.md) · [License](../workflows/documents/fill-pdf-forms-in-bulk-from-google-sheets.LICENSE) | Google Sheets · Gmail · Google Drive · Slack | مجدول | 23 |
 | [Fill PDF with JustFill](../workflows/documents/fill-pdf-with-justfill.json) | HTTP · Code | نموذج | 10 |
 | [Issue a Verifiable Certificate (Attestify API)](../workflows/documents/issue-a-verifiable-certificate-attestify-api.json) | HTTP | يدوي | 2 |
 | [Italian Court Perizia PDF to Deal-Breaker Red-Flag Digest](../workflows/documents/italian-court-perizia-pdf-to-deal-breaker-red-flag-digest.json) | HTTP · Code | Webhook | 3 |
