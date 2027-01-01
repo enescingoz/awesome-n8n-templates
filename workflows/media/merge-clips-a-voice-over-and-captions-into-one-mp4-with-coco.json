@@ -11,10 +11,10 @@
         -80
       ],
       "parameters": {
-        "content": "## Clips, voice-over and captions into one MP4 with Coco\n\nDo you need to join AI clips, a voice-over and captions into one video on n8n Cloud, where you have no Execute Command node and no ffmpeg? This workflow sends your links to the Coco API. You get back one vertical MP4 (1080x1920) with word-by-word captions burned in. Coco writes the captions from the voice-over, so you need no SRT file.\n\n### How it works\n- **Your video** holds the clip links, the voice-over link, an optional music link and an optional title.\n- **Build template and vars** turns them into a Coco template and the values for one render.\n- The first run saves the template in your Coco account. Later runs find it and use it again.\n- **Render the video** starts the render. The loop asks Coco every 10 s until the MP4 is ready.\n- **Your MP4** gives the link. The link works for 7 days.\n\n### Set up (about 5 minutes)\n1. Sign in at https://compositor.video/app/ with Google. The free plan needs no card.\n2. Open **API keys**, make a key and copy it. Coco shows it once.\n3. In n8n, make a **Header Auth** credential called `Coco API key`. Name: `Authorization`. Value: `Bearer sk_live_...`\n4. Select that credential in the four Coco HTTP nodes.\n5. Click **Execute workflow**. The sample links make an 11 s test video from Coco's own media.\n\n### Cost\nThe free plan gives 10 render minutes a month and 60 minutes of caption transcription. A 30 s video uses half a minute. A failed render uses nothing.\n\n### Your media\n- Each link starts with `https://` and is public. Google Drive (\"Anyone with the link\") and Dropbox share links work.\n- Each clip plays in full at its own length. The video lasts as long as all the clips together, at most 300 s.\n- Clips are MP4 or MOV files. Coco cannot read the length of a WebM file, so a WebM clip stops the render with `media_length_unknown`.\n- The voice-over and the captions start with the first clip. A longer voice-over is cut at the end of the last clip. After a shorter one, the music plays alone.\n- Use MP3 for the voice-over. Coco does not read FLAC files.\n- The clips play muted, the voice is levelled, and the music plays at 25 %. Change `LOOK` in **Build template and vars**.\n\nSample media: two clips made for Coco (4.5 s and 6.5 s), the JFK inaugural address (public domain) and Coco's starter music.\n",
+        "content": "## Clips, voice-over and captions into one MP4 with Coco\n\nDo you need to join AI clips, a voice-over and captions into one video on n8n Cloud, where you have no Execute Command node and no ffmpeg? This workflow is for faceless channels and content teams that post short videos from n8n. It sends your links to the Coco API and returns one vertical 1080x1920 MP4 with word-by-word captions burned in. Coco writes the captions from the voice-over, so you need no SRT file.\n\n### How it works\n- **Your video** holds the clip links, the voice-over link, an optional music link and an optional title.\n- **Build template and vars** turns them into a Coco template and the values for one render.\n- **Render the video** starts the render. The loop asks Coco every 10 s until the MP4 is ready.\n- **Your MP4** gives the link. The link works for 7 days.\n\n### Setup\n1. Sign in at https://compositor.video/app/ with Google. The free plan gives 10 render minutes a month and needs no card.\n2. Open **API keys**, make a key and copy it.\n3. In n8n, make a **Header Auth** credential called `Coco API key`. Name: `Authorization`. Value: `Bearer sk_live_...`\n4. Select that credential in the four Coco HTTP nodes.\n5. Click **Execute workflow**. The sample links make an 11 s test video from Coco's own media and a public-domain speech.\n\nUse public `https://` links to MP4 or MOV clips, 300 s at most in all. A WebM clip stops the render with `media_length_unknown`. Use MP3 for the voice-over, because Coco does not read FLAC. More limits: https://compositor.video/n8n/merge-clips-voiceover-captions#limits\n\n### Customization\nChange `LOOK` in **Build template and vars**: the caption size and colours, the title size, the clip sound and the music level (0.25).",
         "width": 560,
         "height": 1180,
-        "color": 4
+        "color": 1
       }
     },
     {
@@ -43,7 +43,7 @@
         -80
       ],
       "parameters": {
-        "content": "### 2. Save the template once\nThe first run saves a template in your Coco account. Its name ends in a hash of the look, so a change to `LOOK` saves a new template on the next run.\n\nYou can open the template in the Coco editor to see the layout.\n",
+        "content": "### 2. Save the template once\nThe first run saves a template in your Coco account. Its name ends in a hash of the look, so a change to `LOOK` saves a new one on the next run. Open it in the Coco editor to see the layout.",
         "width": 900,
         "height": 760,
         "color": 7
@@ -60,7 +60,7 @@
       ],
       "parameters": {
         "content": "### 3. Render and wait\nCoco fetches your links, writes the captions from the voice-over, then renders. A 30 s video takes about a minute.\n\nThe loop asks every 10 s and stops after 15 minutes.\n",
-        "width": 700,
+        "width": 840,
         "height": 760,
         "color": 7
       }
@@ -71,12 +71,12 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2120,
+        2240,
         -80
       ],
       "parameters": {
         "content": "### 4. Your MP4\n`video_url` works for 7 days.\n\nConnect your next step here: upload to YouTube, save to Google Drive or post to Slack.\n",
-        "width": 420,
+        "width": 360,
         "height": 760,
         "color": 7
       }
