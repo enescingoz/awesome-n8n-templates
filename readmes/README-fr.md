@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Catégories</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Catégories</strong> 17<br>
   <a href="#catalog">Parcourir par tâche</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Rechercher dans le catalogue</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG et recherche documentaire](#topic-knowledge-search) | 41 |
 | [Messagerie électronique](#topic-email) | 25 |
 | [Chatbots et messagerie](#topic-messaging) | 31 |
-| [Marketing, réseaux sociaux et SEO](#topic-marketing) | 65 |
+| [Marketing, réseaux sociaux et SEO](#topic-marketing) | 66 |
 | [Images, audio et vidéo](#topic-media) | 73 |
 | [Ventes et CRM](#topic-sales-crm) | 85 |
 | [Commerce en ligne et stocks](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Marketing, réseaux sociaux et SEO (65)
+### Marketing, réseaux sociaux et SEO (66)
 
 | Workflow | Intégrations | Déclencheur | Nœuds |
 |---|---|---|---|
@@ -318,6 +318,7 @@
 | [Grounded Article to Thread and LinkedIn Post](../workflows/marketing/grounded-article-to-thread-and-linkedin-post.json) | OpenAI · LinkedIn | Formulaire | 4 |
 | [Instagram Keyword Comment to Private DM with Zumpo](../workflows/marketing/instagram-keyword-comment-to-private-dm-with-zumpo.json) | n8n | Événement | 3 |
 | [Keyword research in Google Sheets with search volume, difficulty and trademark risk](../workflows/marketing/keyword-research-in-google-sheets-with-search-volume-difficulty-and-trademark-risk.json) | Google Sheets | Manuel, Planifié | 8 |
+| [LLMs.txt &amp; AI Crawler GEO Readiness Auditor](../workflows/marketing/llms-txt-geo-readiness-auditor.json) | Google Sheets · Gmail · Slack | Manuel, Formulaire, Erreur | 26 |
 | [Meta Ad Library Competitor Monitor with Fetchproof](../workflows/marketing/meta-ad-library-competitor-monitor-with-fetchproof.json) | HTTP · Code | Planifié | 5 |
 | [Monitor Competitor Google Ads Transparency Creatives to Slack](../workflows/marketing/monitor-competitor-google-ads-transparency-creatives-to-slack.json) | Google Sheets · Slack | Manuel, Planifié | 16 |
 | [OpenAI-powered tweet generator](../workflows/marketing/openai-powered-tweet-generator.json)<br>Genere des tweets avec les modeles de langage OpenAI. | OpenAI · Airtable | Manuel | 5 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG ve bilgi arama](#topic-knowledge-search) | 41 |
 | [E-posta otomasyonu](#topic-email) | 25 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
-| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
+| [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 66 |
 | [Görsel, ses ve video](#topic-media) | 73 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### Pazarlama, sosyal medya ve SEO (65)
+### Pazarlama, sosyal medya ve SEO (66)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -318,6 +318,7 @@
 | [Grounded Article to Thread and LinkedIn Post](../workflows/marketing/grounded-article-to-thread-and-linkedin-post.json) | OpenAI · LinkedIn | Form | 4 |
 | [Instagram Keyword Comment to Private DM with Zumpo](../workflows/marketing/instagram-keyword-comment-to-private-dm-with-zumpo.json) | n8n | Olay | 3 |
 | [Keyword research in Google Sheets with search volume, difficulty and trademark risk](../workflows/marketing/keyword-research-in-google-sheets-with-search-volume-difficulty-and-trademark-risk.json) | Google Sheets | Elle, Zamanlama | 8 |
+| [LLMs.txt &amp; AI Crawler GEO Readiness Auditor](../workflows/marketing/llms-txt-geo-readiness-auditor.json) | Google Sheets · Gmail · Slack | Elle, Form, Hata | 26 |
 | [Meta Ad Library Competitor Monitor with Fetchproof](../workflows/marketing/meta-ad-library-competitor-monitor-with-fetchproof.json) | HTTP · Code | Zamanlama | 5 |
 | [Monitor Competitor Google Ads Transparency Creatives to Slack](../workflows/marketing/monitor-competitor-google-ads-transparency-creatives-to-slack.json) | Google Sheets · Slack | Elle, Zamanlama | 16 |
 | [OpenAI-powered tweet generator](../workflows/marketing/openai-powered-tweet-generator.json)<br>OpenAI dil modelleri ile tweet oluşturur. | OpenAI · Airtable | Elle | 5 |

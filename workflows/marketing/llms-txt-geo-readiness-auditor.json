@@ -1,0 +1,994 @@
+{
+  "name": "Audit Websites for llms.txt, AI Crawler Rules, Score Drift & SEO Schema with Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Website AI-Readiness & GEO Auditor (llms.txt + llms-full.txt + AI Bots + Regression Tracking)\n\n### What this workflow does\nAudits one or many websites for **Generative Engine Optimization (GEO)** and **AI-Readiness**, one domain per batch so multi-domain probes never misalign:\n- Checks `/llms.txt` and `/llms-full.txt` validity (rejects HTML soft-404 traps)\n- Parses `/robots.txt` rules per AI bot (**GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot**) + `Sitemap:` presence\n- Inspects homepage HTML for **JSON-LD structured data**, meta description, canonical link, OpenGraph tags, and semantic headings\n- Compares every score against prior runs in **Google Sheets** to compute `scoreDelta` and detect regressions (`<= -10 pts`)\n- Auto-generates copy-ready **`suggestedLlmsTxt`** and **`suggestedJsonLd`** fix snippets\n- Routes results by severity (**Critical**, **Needs Optimization**, **Healthy**) and includes built-in **Workflow Error Trigger** alerting\n\n### Setup Checklist\n1. Create a Google Sheet with a tab named `GEO Audits` and replace `YOUR_GOOGLE_SHEET_ID` in both Google Sheets nodes.\n2. Connect **Google Sheets**, **Slack**, and **Gmail** credentials.\n3. Replace `#geo-audits`, `#workflow-ops-alerts`, and `YOUR_ALERT_EMAIL@example.com` with your channels and email.\n4. Click **Test workflow** via **Manual Test Trigger**, or activate to share the hosted **Website Audit Form**.",
+        "height": 759,
+        "width": 580
+      },
+      "id": "f2-note-overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Input, Validation & Prior Score Lookup\nAccepts comma/newline domains via **Website Audit Form** or **Manual Test Trigger** (3 sample domains).\n\nValidates and deduplicates domains, reads historical scores from `GEO Audits` (`executeOnce: true`), and attaches each domain's most recent `priorScore` for delta & regression tracking.",
+        "height": 570,
+        "width": 1160,
+        "color": 7
+      },
+      "id": "f2-note-stage1",
+      "name": "Sticky Note - Stage 1: Input & Baseline Lookup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Per-Domain 4-Probe GEO Audit Loop\nProcesses **one domain per batch** (`batchSize=1`) with a **500ms Wait** so parallel HTTP responses never cross-mix across domains.\n\nProbes `/llms.txt`, `/llms-full.txt`, `/robots.txt`, and Homepage HTML (`fullResponse: true`, `neverError: true`), merges all 4 responses, computes 0–100 score + `scoreDelta` + copy-ready fix snippets, and loops back cleanly.",
+        "height": 990,
+        "width": 1300,
+        "color": 7
+      },
+      "id": "f2-note-stage2",
+      "name": "Sticky Note - Stage 2: Per-Domain 4-Probe Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Sheets Log & Grade/Regression Routing\nAppends every audited domain to `GEO Audits` and routes cleanly into 3 tiers:\n- **Critical (`< 60` or `scoreDelta <= -10`)**: Instant Slack alert + Gmail HTML fix report with `suggestedLlmsTxt` & `suggestedJsonLd`\n- **Needs Optimization (`60–79`)**: Optimization digest posted to Slack + returned to Form (when triggered via Form)\n- **Healthy (`>= 80`, no regression)**: Logged as baseline (`NoOp`)",
+        "height": 979,
+        "width": 1400,
+        "color": 7
+      },
+      "id": "f2-note-stage3",
+      "name": "Sticky Note - Stage 3: Logging & Tiered Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        -469
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 4: Global Error Alerting\nCatches unhandled workflow errors via **Workflow Error Trigger** and alerts your Ops Slack channel with node name and execution URL.",
+        "height": 357,
+        "width": 620,
+        "color": 7
+      },
+      "id": "f2-note-stage4",
+      "name": "Sticky Note - Stage 4: Global Error Alerting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        473
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### GEO Scoring Rubric (0–100)\n- **`/llms.txt` & `/llms-full.txt` (25 pts)**: Valid plain-text 200 response (13), H1 heading (3), markdown links (3), `##` sections (2), `/llms-full.txt` present (4)\n- **AI Crawler Rules (30 pts)**: Valid `robots.txt` (6), allowed share of 6 AI crawlers (18), `Sitemap:` directive (6)\n- **SEO & JSON-LD Schema (45 pts)**: Title (7), Meta Description (7), Canonical (5), OpenGraph (5), H1 (4), `<main>`/`<article>` (3), >=1 JSON-LD `@type` (9), >=2 `@type` entities (5)",
+        "height": 293,
+        "width": 580,
+        "color": 7
+      },
+      "id": "f2-note-rubric",
+      "name": "Sticky Note - Scoring Rubric",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        439
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Sheet Schema & Troubleshooting\n**`GEO Audits` Tab Columns:**\n`auditedAt` | `domain` | `aiReadinessScore` | `priorScore` | `scoreDelta` | `grade` | `auditTier` | `llmsTxtValid` | `llmsFullTxtValid` | `blockedAiBots` | `schemaTypes` | `topFix1` | `topFix2` | `topFix3`\n\n**Troubleshooting:**\n- *Soft-404 detected?* Many SPAs return HTTP 200 HTML for `/llms.txt`; this workflow inspects the response body and flags HTML soft-404s automatically.\n- *First audit shows `scoreDelta: null`?* Expected — regression tracking activates automatically on the second audit of the same domain.",
+        "height": 389,
+        "width": 580,
+        "color": 7
+      },
+      "id": "f2-note-schema",
+      "name": "Sticky Note - Sheet Schema & Troubleshooting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        772
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Website AI-Readiness & GEO Auditor",
+        "formDescription": "Enter one or more website URLs (comma or newline separated) to audit llms.txt, llms-full.txt, AI crawler rules in robots.txt, and JSON-LD SEO schema.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target Domains",
+              "fieldType": "textarea",
+              "placeholder": "https://example.com\nhttps://docs.example.org",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Report Recipient Email",
+              "fieldType": "email",
+              "placeholder": "seo-team@example.com",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2-trigger-form",
+      "name": "Website Audit Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -20
+      ],
+      "webhookId": "llms-geo-auditor-form"
+    },
+    {
+      "parameters": {},
+      "id": "f2-trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Target Domains\": \"https://stripe.com\\nhttps://linear.app\\nhttps://example.com\",\n  \"Report Recipient Email\": \"YOUR_ALERT_EMAIL@example.com\"\n}",
+        "options": {}
+      },
+      "id": "f2-set-samples",
+      "name": "Default Sample Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Parse, validate, and deduplicate comma/newline-separated domains into 4 probe URLs (pure-JS parser for n8n Task Runner compatibility)\nconst items = $input.all();\nconst normalized = [];\nconst seen = new Set();\n\nfor (const item of items) {\n  const data = item.json || {};\n  const rawDomains = data['Target Domains'] || data.domains || data.domain || data.url || '';\n  const recipientEmail = String(data['Report Recipient Email'] || data.recipientEmail || '').trim();\n  const isFormSubmission = Boolean(data.formMode || data.submittedAt);\n\n  const entries = Array.isArray(rawDomains)\n    ? rawDomains\n    : String(rawDomains).split(/[\\n,;]+/);\n\n  for (const raw of entries) {\n    const trimmed = String(raw || '').trim();\n    if (!trimmed) continue;\n    const withProto = /^https?:\\/\\//i.test(trimmed) ? trimmed : `https://${trimmed}`;\n    const match = withProto.match(/^(https?):\\/\\/([^\\/?#:@\\s]+)(?::(\\d+))?/i);\n    if (!match) continue;\n    const protocol = match[1].toLowerCase();\n    const hostname = match[2].toLowerCase();\n    const port = match[3] ? `:${match[3]}` : '';\n    if (!hostname.includes('.') || hostname.startsWith('.') || hostname.endsWith('.')) continue;\n    if (seen.has(hostname)) continue;\n    seen.add(hostname);\n\n    const origin = `${protocol}://${hostname}${port}`;\n    normalized.push({\n      json: {\n        domain: hostname,\n        origin,\n        llmsUrl: `${origin}/llms.txt`,\n        llmsFullUrl: `${origin}/llms-full.txt`,\n        robotsUrl: `${origin}/robots.txt`,\n        homeUrl: `${origin}/`,\n        recipientEmail,\n        isFormSubmission\n      }\n    });\n  }\n}\n\nreturn normalized;"
+      },
+      "id": "f2-code-parse-domains",
+      "name": "Parse & Validate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "GEO Audits",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "f2-sheets-read-prior",
+      "name": "Lookup Prior Scores in Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        60
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Attach most recent prior GEO score from Google Sheets history onto each validated target domain\nconst historyRows = $input.all().map((i) => i.json || {}).filter((r) => !r.error && r.domain);\n\nlet targetDomains = [];\ntry {\n  targetDomains = $('Parse & Validate Domains').all().map((i) => i.json || {});\n} catch (e) {\n  // Standalone fixture fallback\n  targetDomains = $input.all().map((i) => i.json || {}).filter((r) => r.llmsUrl);\n}\n\nconst latestByDomain = {};\nfor (const row of historyRows) {\n  const d = String(row.domain || '').toLowerCase().trim();\n  const score = Number(row.aiReadinessScore);\n  if (!d || !Number.isFinite(score)) continue;\n  const ts = Date.parse(row.auditedAt || '') || 0;\n  if (!latestByDomain[d] || ts >= latestByDomain[d].ts) {\n    latestByDomain[d] = { score, auditedAt: row.auditedAt || '', ts };\n  }\n}\n\nreturn targetDomains.map((target) => {\n  const prev = latestByDomain[String(target.domain || '').toLowerCase()] || null;\n  return {\n    json: {\n      ...target,\n      priorScore: prev ? prev.score : null,\n      priorAuditedAt: prev ? prev.auditedAt : ''\n    }\n  };\n});"
+      },
+      "id": "f2-code-attach-baseline",
+      "name": "Attach Prior GEO Baseline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "f2-loop-domains",
+      "name": "Loop Domains (Batch 1)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1360,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 0.5,
+        "unit": "seconds"
+      },
+      "id": "f2-wait-crawl",
+      "name": "Crawl Rate-Limit Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.llmsUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "f2-http-llms",
+      "name": "Fetch llms.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        -100
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.llmsFullUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "f2-http-llms-full",
+      "name": "Fetch llms-full.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        100
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.robotsUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "f2-http-robots",
+      "name": "Fetch robots.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        300
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.homeUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "f2-http-home",
+      "name": "Fetch Homepage HTML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        500
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4,
+        "options": {}
+      },
+      "id": "f2-merge-probes",
+      "name": "Wait for All 4 Probes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2140,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Score a single domain from 4 HTTP probes, calculate scoreDelta vs history, and generate copy-ready fix snippets\nconst AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'CCBot'];\n\nfunction parseRobotsTxt(text) {\n  const lines = String(text || '').split(/\\r?\\n/);\n  const groups = [];\n  let currentAgents = [];\n  let currentRules = [];\n  const sitemaps = [];\n\n  const flush = () => {\n    if (currentAgents.length > 0) {\n      groups.push({ agents: [...currentAgents], rules: [...currentRules] });\n    }\n    currentAgents = [];\n    currentRules = [];\n  };\n\n  for (const rawLine of lines) {\n    const line = rawLine.replace(/#.*$/, '').trim();\n    if (!line) continue;\n    const sep = line.indexOf(':');\n    if (sep === -1) continue;\n    const key = line.slice(0, sep).trim().toLowerCase();\n    const value = line.slice(sep + 1).trim();\n    if (key === 'user-agent') {\n      if (currentRules.length > 0) flush();\n      currentAgents.push(value.toLowerCase());\n    } else if (key === 'allow' || key === 'disallow') {\n      currentRules.push({ type: key, path: value });\n    } else if (key === 'sitemap' && value) {\n      sitemaps.push(value);\n    }\n  }\n  flush();\n\n  const evaluateBot = (botName) => {\n    const target = botName.toLowerCase();\n    const specific = groups.filter((g) => g.agents.includes(target));\n    const wildcard = groups.filter((g) => g.agents.includes('*'));\n    const activeGroups = specific.length > 0 ? specific : wildcard;\n    if (activeGroups.length === 0) return 'unspecified';\n    const rules = activeGroups.flatMap((g) => g.rules);\n    const blocksRoot = rules.some((r) => r.type === 'disallow' && (r.path === '/' || r.path === '/*'));\n    const allowsRoot = rules.some((r) => r.type === 'allow' && (r.path === '/' || r.path === '/*'));\n    const emptyDisallow = rules.some((r) => r.type === 'disallow' && r.path === '');\n    if (blocksRoot && !allowsRoot) return 'blocked';\n    if (allowsRoot || emptyDisallow || specific.length > 0) return 'allowed';\n    return 'allowed_by_wildcard';\n  };\n\n  const botStatus = {};\n  for (const bot of AI_BOTS) botStatus[bot] = evaluateBot(bot);\n  return { botStatus, hasSitemap: sitemaps.length > 0, sitemapCount: sitemaps.length };\n}\n\nfunction evaluatePlainTextDoc(res) {\n  const statusCode = Number(res && res.statusCode ? res.statusCode : 0);\n  const body = String((res && (res.body ?? res.data)) || '').trim();\n  const looksLikeHtml = /<!doctype\\s+html|<html[\\s>]|<head[\\s>]/i.test(body.slice(0, 600));\n  const valid = statusCode >= 200 && statusCode < 300 && body.length >= 40 && !looksLikeHtml;\n  return {\n    statusCode,\n    valid,\n    looksLikeHtml,\n    byteLength: body.length,\n    hasH1: /^#\\s+.+/m.test(body),\n    hasLinks: /https?:\\/\\/[^\\s)]+/i.test(body),\n    hasSections: /^##\\s+.+/m.test(body)\n  };\n}\n\nfunction evaluateHomepageHtml(res) {\n  const statusCode = Number(res && res.statusCode ? res.statusCode : 0);\n  const html = String((res && (res.body ?? res.data)) || '');\n  const titleMatch = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);\n  const title = titleMatch ? titleMatch[1].replace(/\\s+/g, ' ').trim() : '';\n  const metaDescMatch = html.match(/<meta[^>]+name=[\"']description[\"'][^>]+content=[\"']([^\"']*)[\"']/i)\n    || html.match(/<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+name=[\"']description[\"']/i);\n  const metaDescription = metaDescMatch ? metaDescMatch[1].trim() : '';\n  const hasCanonical = /<link[^>]+rel=[\"']canonical[\"'][^>]*>/i.test(html);\n  const hasOgTitle = /<meta[^>]+property=[\"']og:title[\"'][^>]*>/i.test(html);\n  const hasOgDesc = /<meta[^>]+property=[\"']og:description[\"'][^>]*>/i.test(html);\n  const hasH1 = /<h1[\\s>]/i.test(html);\n  const hasSemanticMain = /<(main|article)[\\s>]/i.test(html);\n\n  const schemaTypes = new Set();\n  const ldRegex = /<script[^>]+type=[\"']application\\/ld\\+json[\"'][^>]*>([\\s\\S]*?)<\\/script>/gi;\n  let match;\n  while ((match = ldRegex.exec(html)) !== null) {\n    try {\n      const parsed = JSON.parse(match[1].trim());\n      const collect = (node) => {\n        if (!node || typeof node !== 'object') return;\n        if (Array.isArray(node)) { node.forEach(collect); return; }\n        if (node['@type']) {\n          if (Array.isArray(node['@type'])) node['@type'].forEach((t) => schemaTypes.add(String(t)));\n          else schemaTypes.add(String(node['@type']));\n        }\n        if (Array.isArray(node['@graph'])) collect(node['@graph']);\n      };\n      collect(parsed);\n    } catch (e) {\n      // Ignore malformed JSON-LD\n    }\n  }\n\n  return {\n    statusCode,\n    hasTitle: title.length >= 10,\n    title,\n    metaDescription,\n    hasMetaDescription: metaDescription.length >= 30,\n    hasCanonical,\n    hasOpenGraph: hasOgTitle && hasOgDesc,\n    hasH1,\n    hasSemanticMain,\n    schemaTypes: Array.from(schemaTypes)\n  };\n}\n\nfunction escapeHtml(str) {\n  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nlet meta = {};\nlet llmsRes = {};\nlet llmsFullRes = {};\nlet robotsRes = {};\nlet homeRes = {};\n\ntry {\n  meta = $('Loop Domains (Batch 1)').first().json || {};\n  llmsRes = $('Fetch llms.txt').first().json || {};\n  llmsFullRes = $('Fetch llms-full.txt').first().json || {};\n  robotsRes = $('Fetch robots.txt').first().json || {};\n  homeRes = $('Fetch Homepage HTML').first().json || {};\n} catch (e) {\n  // Standalone unit test fallback\n  const first = $input.first().json || {};\n  meta = first;\n  llmsRes = first.llmsResponse || {};\n  llmsFullRes = first.llmsFullResponse || {};\n  robotsRes = first.robotsResponse || {};\n  homeRes = first.homeResponse || {};\n}\n\nconst domain = String(meta.domain || 'unknown').toLowerCase();\nconst origin = String(meta.origin || `https://${domain}`);\nconst recipientEmail = String(meta.recipientEmail || '');\nconst priorScore = meta.priorScore !== null && meta.priorScore !== undefined && Number.isFinite(Number(meta.priorScore))\n  ? Number(meta.priorScore)\n  : null;\n\nconst llms = evaluatePlainTextDoc(llmsRes);\nconst llmsFull = evaluatePlainTextDoc(llmsFullRes);\nconst robotsStatus = Number(robotsRes && robotsRes.statusCode ? robotsRes.statusCode : 0);\nconst robotsBody = robotsStatus >= 200 && robotsStatus < 300 ? String(robotsRes.body ?? robotsRes.data ?? '') : '';\nconst robots = parseRobotsTxt(robotsBody);\nconst home = evaluateHomepageHtml(homeRes);\n\n// 1) llms.txt & llms-full.txt (25 pts)\nlet llmsScore = 0;\nif (llms.valid) {\n  llmsScore += 13;\n  if (llms.hasH1) llmsScore += 3;\n  if (llms.hasLinks) llmsScore += 3;\n  if (llms.hasSections) llmsScore += 2;\n}\nif (llmsFull.valid) llmsScore += 4;\n\n// 2) robots.txt AI crawler accessibility (30 pts)\nlet crawlerScore = 0;\nconst blockedBots = AI_BOTS.filter((bot) => robots.botStatus[bot] === 'blocked');\nconst allowedCount = AI_BOTS.length - blockedBots.length;\nif (robotsStatus >= 200 && robotsStatus < 300) crawlerScore += 6;\ncrawlerScore += Math.round((allowedCount / AI_BOTS.length) * 18);\nif (robots.hasSitemap) crawlerScore += 6;\n\n// 3) Homepage SEO & Structured Data (45 pts)\nlet schemaScore = 0;\nif (home.hasTitle) schemaScore += 7;\nif (home.hasMetaDescription) schemaScore += 7;\nif (home.hasCanonical) schemaScore += 5;\nif (home.hasOpenGraph) schemaScore += 5;\nif (home.hasH1) schemaScore += 4;\nif (home.hasSemanticMain) schemaScore += 3;\nif (home.schemaTypes.length >= 1) schemaScore += 9;\nif (home.schemaTypes.length >= 2) schemaScore += 5;\n\nconst aiReadinessScore = Math.min(100, llmsScore + crawlerScore + schemaScore);\nconst scoreDelta = priorScore !== null ? (aiReadinessScore - priorScore) : null;\nconst isRegression = scoreDelta !== null && scoreDelta <= -10;\nconst grade = aiReadinessScore >= 85 ? 'A' : aiReadinessScore >= 70 ? 'B' : aiReadinessScore >= 60 ? 'C' : aiReadinessScore >= 40 ? 'D' : 'F';\nconst auditTier = (aiReadinessScore < 60 || isRegression)\n  ? 'Critical'\n  : (aiReadinessScore < 80 ? 'Needs Optimization' : 'Healthy');\n\n// Prioritized fixes\nconst fixes = [];\nif (!llms.valid) {\n  fixes.push(llms.looksLikeHtml\n    ? 'Publish a plain-text /llms.txt file (currently returns an HTML soft-404 page) with H1 overview and key documentation URLs.'\n    : 'Create /llms.txt at site root with an H1 summary, product overview, and curated markdown links for LLM retrieval.');\n} else if (!llms.hasLinks || !llms.hasSections) {\n  fixes.push('Expand /llms.txt with structured ## sections and canonical markdown links to pricing, docs, and API pages.');\n}\nif (!llmsFull.valid) {\n  fixes.push('Add /llms-full.txt containing expanded plain-text documentation for deep RAG & LLM ingestion.');\n}\nif (blockedBots.length > 0) {\n  fixes.push(`Review robots.txt blocks on AI crawlers (${blockedBots.join(', ')}) so your site remains discoverable in AI answers.`);\n}\nif (!robots.hasSitemap) {\n  fixes.push(`Add a Sitemap: ${origin}/sitemap.xml directive to /robots.txt for faster crawler indexing.`);\n}\nif (home.schemaTypes.length === 0) {\n  fixes.push('Add JSON-LD structured data (Organization, WebSite, and SoftwareApplication or FAQPage) to the homepage <head>.');\n} else if (home.schemaTypes.length === 1) {\n  fixes.push(`Enrich JSON-LD markup beyond ${home.schemaTypes[0]} by adding Product/SoftwareApplication and FAQPage entities.`);\n}\nif (!home.hasMetaDescription || !home.hasCanonical) {\n  fixes.push('Add a clear 140-160 character <meta name=\"description\"> and self-referencing <link rel=\"canonical\"> tag.');\n}\n\nconst top3Fixes = fixes.slice(0, 3);\nif (top3Fixes.length === 0) {\n  top3Fixes.push('Maintain /llms.txt and /llms-full.txt freshness monthly alongside schema checks.');\n}\n\n// Copy-ready fix snippets\nconst siteName = (home.title ? home.title.split(/[\\-|—|]/)[0].trim() : '') || domain.split('.')[0].replace(/^./, (c) => c.toUpperCase());\nconst siteDesc = home.metaDescription || `Official website and product documentation for ${siteName}.`;\n\nconst suggestedLlmsTxt = [\n  `# ${siteName}`,\n  '',\n  `> ${siteDesc}`,\n  '',\n  '## Core Pages',\n  `- [Homepage](${origin}/): Overview of ${siteName}`,\n  `- [Documentation](${origin}/docs): Technical guides and reference`,\n  `- [Pricing](${origin}/pricing): Plans and enterprise options`,\n  '',\n  '## Full Context',\n  `- [Full Markdown Index](${origin}/llms-full.txt): Consolidated documentation for LLMs`\n].join('\\n');\n\nconst suggestedJsonLdObj = {\n  '@context': 'https://schema.org',\n  '@graph': [\n    {\n      '@type': 'Organization',\n      name: siteName,\n      url: origin,\n      description: siteDesc\n    },\n    {\n      '@type': 'WebSite',\n      name: siteName,\n      url: origin\n    }\n  ]\n};\nconst suggestedJsonLd = `<script type=\"application/ld+json\">\\n${JSON.stringify(suggestedJsonLdObj, null, 2)}\\n</script>`;\n\nconst deltaLabel = scoreDelta === null ? 'First audit' : `${scoreDelta >= 0 ? '+' : ''}${scoreDelta} vs prior (${priorScore})`;\nconst crawlerSummary = AI_BOTS.map((bot) => `${bot}: ${robots.botStatus[bot]}`).join(' | ');\n\nconst slackMessage = [\n  `*:warning: GEO Audit [${auditTier}]: ${domain} scored ${aiReadinessScore}/100 (Grade ${grade} | ${deltaLabel})*`,\n  `*llms.txt:* ${llms.valid ? 'Valid' : 'Missing/Invalid'} | *llms-full.txt:* ${llmsFull.valid ? 'Valid' : 'Missing'} | *JSON-LD:* ${home.schemaTypes.length ? home.schemaTypes.join(', ') : 'None'} | *Blocked AI Bots:* ${blockedBots.length ? blockedBots.join(', ') : 'None'}`,\n  `*Top 3 Fixes:*`,\n  ...top3Fixes.map((f, idx) => `${idx + 1}. ${f}`)\n].join('\\n');\n\nconst emailHtmlBody = `<h2>AI-Readiness & GEO Audit Report: ${escapeHtml(domain)}</h2>` +\n  `<p><strong>Score:</strong> ${aiReadinessScore}/100 (Grade ${grade}) | <strong>Trend:</strong> ${escapeHtml(deltaLabel)} | <strong>Tier:</strong> ${escapeHtml(auditTier)}</p>` +\n  `<ul>` +\n  `<li><strong>llms.txt / llms-full.txt:</strong> ${llms.valid ? 'Valid' : 'Missing or Soft-404'} / ${llmsFull.valid ? 'Valid' : 'Missing'} (${llmsScore}/25)</li>` +\n  `<li><strong>AI Crawlers:</strong> ${escapeHtml(crawlerSummary)} (${crawlerScore}/30)</li>` +\n  `<li><strong>SEO & JSON-LD:</strong> ${escapeHtml(home.schemaTypes.length ? home.schemaTypes.join(', ') : 'None')} (${schemaScore}/45)</li>` +\n  `</ul>` +\n  `<h3>Top 3 Recommended Fixes</h3><ol>${top3Fixes.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ol>` +\n  `<h3>Copy-Ready /llms.txt Starter</h3><pre>${escapeHtml(suggestedLlmsTxt)}</pre>` +\n  `<h3>Copy-Ready JSON-LD Schema</h3><pre>${escapeHtml(suggestedJsonLd)}</pre>`;\n\nreturn [{\n  json: {\n    auditedAt: new Date().toISOString(),\n    domain,\n    origin,\n    recipientEmail,\n    isFormSubmission: Boolean(meta.isFormSubmission),\n    aiReadinessScore,\n    priorScore,\n    scoreDelta,\n    isRegression,\n    grade,\n    auditTier,\n    needsAttention: auditTier === 'Critical',\n    llmsTxtValid: llms.valid,\n    llmsFullTxtValid: llmsFull.valid,\n    llmsScore,\n    crawlerScore,\n    schemaScore,\n    hasSitemap: robots.hasSitemap,\n    blockedAiBots: blockedBots.join(', ') || 'None',\n    crawlerSummary,\n    schemaTypes: home.schemaTypes.join(', ') || 'None',\n    pageTitle: home.title,\n    topFix1: top3Fixes[0] || '',\n    topFix2: top3Fixes[1] || '',\n    topFix3: top3Fixes[2] || '',\n    top3Fixes,\n    suggestedLlmsTxt,\n    suggestedJsonLd,\n    slackMessage,\n    emailHtmlBody\n  }\n}];"
+      },
+      "id": "f2-code-score-single",
+      "name": "Combine & Score Single Domain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "GEO Audits",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "f2-sheets-log",
+      "name": "Log Audit Results to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2720,
+        -40
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2-cond-critical",
+                    "leftValue": "={{ $json.auditTier }}",
+                    "rightValue": "Critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Critical (<60 or Regression)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2-cond-optimize",
+                    "leftValue": "={{ $json.auditTier }}",
+                    "rightValue": "Needs Optimization",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs Optimization (60-79)"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "f2-switch-grade",
+      "name": "Switch by GEO Grade & Regression",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2980,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#geo-audits",
+          "mode": "name"
+        },
+        "text": "={{ $json.slackMessage }}",
+        "otherOptions": {
+          "mrkdwn": true
+        }
+      },
+      "id": "f2-slack-critical",
+      "name": "Post Slack Critical GEO Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3260,
+        -260
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipientEmail || 'YOUR_ALERT_EMAIL@example.com' }}",
+        "subject": "=GEO Critical Audit Report: {{ $json.domain }} ({{ $json.aiReadinessScore }}/100)",
+        "message": "={{ $json.emailHtmlBody }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f2-gmail-report",
+      "name": "Send Gmail Fix Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3260,
+        -80
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Build an optimization digest for domains scoring 60-79 (for Form completion and Slack summary)\nconst items = $input.all().map((i) => i.json || {});\nif (items.length === 0) return [];\n\nconst lines = [\n  `*GEO Optimization Digest — ${items.length} Domain(s) Scoring 60-79*`,\n  ...items.map((d, idx) => {\n    const delta = d.scoreDelta === null || d.scoreDelta === undefined ? 'New' : `${d.scoreDelta >= 0 ? '+' : ''}${d.scoreDelta}`;\n    return `${idx + 1}. *${d.domain}* — *${d.aiReadinessScore}/100* (Grade ${d.grade}, Delta: ${delta}) | Top Fix: ${d.topFix1}`;\n  })\n];\n\nreturn [{\n  json: {\n    domainCount: items.length,\n    isFormSubmission: Boolean(items[0].isFormSubmission),\n    digestText: lines.join('\\n'),\n    formSummary: items.map((d) => `${d.domain}: ${d.aiReadinessScore}/100 (Grade ${d.grade}) — Next Fix: ${d.topFix1}`).join('\\n'),\n    generatedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "f2-code-opt-digest",
+      "name": "Build Optimization Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3260,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2-cond-form-sub",
+              "leftValue": "={{ $json.isFormSubmission }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2-if-form-sub",
+      "name": "IF Form Submission",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3540,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Website GEO Audit Complete",
+        "completionMessage": "={{ $json.formSummary }}",
+        "options": {}
+      },
+      "id": "f2-form-complete",
+      "name": "Return Audit Summary to Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        3820,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f2-noop-manual-done",
+      "name": "Skip Form Reply (Manual Run)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3820,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#geo-audits",
+          "mode": "name"
+        },
+        "text": "={{ $json.digestText }}",
+        "otherOptions": {
+          "mrkdwn": true
+        }
+      },
+      "id": "f2-slack-opt-digest",
+      "name": "Post Slack Optimization Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3540,
+        220
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "f2-noop-healthy",
+      "name": "Log Healthy Baseline",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3260,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f2-trigger-error",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#workflow-ops-alerts",
+          "mode": "name"
+        },
+        "text": "=*:rotating_light: Workflow Error — Website GEO Auditor*\n*Failed Node:* {{ $json.execution?.lastNodeExecuted || 'Unknown' }}\n*Error:* {{ $json.execution?.error?.message || 'Check n8n execution logs' }}\n*Execution URL:* {{ $json.execution?.url || 'N/A' }}",
+        "otherOptions": {
+          "mrkdwn": true
+        }
+      },
+      "id": "f2-slack-error",
+      "name": "Post Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        640
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Website Audit Form": {
+      "main": [
+        [
+          {
+            "node": "Parse & Validate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Default Sample Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Sample Domains": {
+      "main": [
+        [
+          {
+            "node": "Parse & Validate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Validate Domains": {
+      "main": [
+        [
+          {
+            "node": "Lookup Prior Scores in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Prior Scores in Sheets": {
+      "main": [
+        [
+          {
+            "node": "Attach Prior GEO Baseline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Prior GEO Baseline": {
+      "main": [
+        [
+          {
+            "node": "Loop Domains (Batch 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Domains (Batch 1)": {
+      "main": [
+        [
+          {
+            "node": "Log Audit Results to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crawl Rate-Limit Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crawl Rate-Limit Wait": {
+      "main": [
+        [
+          {
+            "node": "Fetch llms.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch llms-full.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch robots.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Homepage HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch llms.txt": {
+      "main": [
+        [
+          {
+            "node": "Wait for All 4 Probes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch llms-full.txt": {
+      "main": [
+        [
+          {
+            "node": "Wait for All 4 Probes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch robots.txt": {
+      "main": [
+        [
+          {
+            "node": "Wait for All 4 Probes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch Homepage HTML": {
+      "main": [
+        [
+          {
+            "node": "Wait for All 4 Probes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Wait for All 4 Probes": {
+      "main": [
+        [
+          {
+            "node": "Combine & Score Single Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine & Score Single Domain": {
+      "main": [
+        [
+          {
+            "node": "Loop Domains (Batch 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Audit Results to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Switch by GEO Grade & Regression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by GEO Grade & Regression": {
+      "main": [
+        [
+          {
+            "node": "Post Slack Critical GEO Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Gmail Fix Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Optimization Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Healthy Baseline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Optimization Digest": {
+      "main": [
+        [
+          {
+            "node": "IF Form Submission",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Slack Optimization Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Form Submission": {
+      "main": [
+        [
+          {
+            "node": "Return Audit Summary to Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Form Reply (Manual Run)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Post Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "REPLACE_WITH_INSTANCE_ID"
+  },
+  "tags": [
+    {
+      "name": "SEO"
+    },
+    {
+      "name": "GEO"
+    },
+    {
+      "name": "Marketing"
+    },
+    {
+      "name": "Google Sheets"
+    }
+  ],
+  "active": false
+}
