@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Catégories</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Catégories</strong> 17<br>
   <a href="#catalog">Parcourir par tâche</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Rechercher dans le catalogue</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -65,7 +65,7 @@
 | [Recherche et analyse](#topic-research) | 51 |
 | [DevOps et supervision](#topic-devops) | 37 |
 | [Productivité et planification](#topic-productivity) | 25 |
-| [Synchronisation et stockage](#topic-data-sync) | 14 |
+| [Synchronisation et stockage](#topic-data-sync) | 15 |
 | [RH et recrutement](#topic-recruiting) | 32 |
 | [Service client](#topic-customer-support) | 20 |
 | [Sécurité et conformité](#topic-security) | 29 |
@@ -821,7 +821,7 @@
 
 <a id="topic-data-sync"></a>
 
-### Synchronisation et stockage (14)
+### Synchronisation et stockage (15)
 
 | Workflow | Intégrations | Déclencheur | Nœuds |
 |---|---|---|---|
@@ -837,6 +837,7 @@
 | [Prepare CSV files with GPT-4](../workflows/data-sync/prepare-csv-files-with-gpt-4.json) | OpenAI | Manuel | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](../workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | HTTP · Code | Manuel | 7 |
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Manuel, Planifié | 12 |
+| [Review record conflicts before importing a CSV into your CRM](../workflows/data-sync/review-crm-import-conflicts.json) · [License](../workflows/data-sync/review-crm-import-conflicts.LICENSE) | Code | Manuel | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Ce workflow montre comment effectuer des operations d'insertion, d'upsert et de recuperation avec Supabase, notamment pour la gestion des embeddings vectoriels et des metadonnees associees. | Google Drive · OpenAI · Supabase | Chat | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
 

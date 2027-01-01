@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -65,7 +65,7 @@
 | [Исследования и аналитика](#topic-research) | 51 |
 | [DevOps и мониторинг](#topic-devops) | 37 |
 | [Продуктивность и планирование](#topic-productivity) | 25 |
-| [Синхронизация и хранение](#topic-data-sync) | 14 |
+| [Синхронизация и хранение](#topic-data-sync) | 15 |
 | [Кадры и подбор персонала](#topic-recruiting) | 32 |
 | [Поддержка клиентов](#topic-customer-support) | 20 |
 | [Безопасность и соответствие требованиям](#topic-security) | 29 |
@@ -821,7 +821,7 @@
 
 <a id="topic-data-sync"></a>
 
-### Синхронизация и хранение (14)
+### Синхронизация и хранение (15)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -837,6 +837,7 @@
 | [Prepare CSV files with GPT-4](../workflows/data-sync/prepare-csv-files-with-gpt-4.json) | OpenAI | Вручную | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](../workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | HTTP · Code | Вручную | 7 |
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | Вручную, Расписание | 12 |
+| [Review record conflicts before importing a CSV into your CRM](../workflows/data-sync/review-crm-import-conflicts.json) · [License](../workflows/data-sync/review-crm-import-conflicts.LICENSE) | Code | Вручную | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Демонстрирует операции вставки, обновления и извлечения в Supabase для работы с векторными эмбеддингами. | Google Drive · OpenAI · Supabase | Чат | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
 

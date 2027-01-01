@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -65,7 +65,7 @@
 | [調査と分析](#topic-research) | 51 |
 | [DevOps と監視](#topic-devops) | 37 |
 | [業務効率化と予定管理](#topic-productivity) | 25 |
-| [データ同期と保存](#topic-data-sync) | 14 |
+| [データ同期と保存](#topic-data-sync) | 15 |
 | [人事と採用](#topic-recruiting) | 32 |
 | [カスタマーサポート](#topic-customer-support) | 20 |
 | [セキュリティとコンプライアンス](#topic-security) | 29 |
@@ -821,7 +821,7 @@
 
 <a id="topic-data-sync"></a>
 
-### データ同期と保存 (14)
+### データ同期と保存 (15)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
@@ -837,6 +837,7 @@
 | [Prepare CSV files with GPT-4](../workflows/data-sync/prepare-csv-files-with-gpt-4.json) | OpenAI | 手動 | 9 |
 | [Resilient REST API Sync with Retries, Validation, and Sanitized Errors](../workflows/data-sync/resilient-rest-api-sync-with-retries-validation-and-sanitized-errors.json) | HTTP · Code | 手動 | 7 |
 | [Restore approved Supabase row updates with HTTP Request](../workflows/data-sync/restore-approved-supabase-row-updates-with-http-request.json) | Supabase | 手動, 定期実行 | 12 |
+| [Review record conflicts before importing a CSV into your CRM](../workflows/data-sync/review-crm-import-conflicts.json) · [License](../workflows/data-sync/review-crm-import-conflicts.LICENSE) | Code | 手動 | 11 |
 | [Supabase Insertion &amp; Upsertion &amp; Retrieval](../workflows/data-sync/supabase-insertion-upsertion-retrieval.json)<br>Supabaseでのベクトルエンベディングと関連メタデータの挿入・アップサート・取得操作のデモンストレーション。 | Google Drive · OpenAI · Supabase | チャット | 16 |
 | [Validated Webhook Capture to Google Sheets](../workflows/data-sync/validated-webhook-capture-to-google-sheets.json) | Google Sheets | Webhook | 7 |
 
