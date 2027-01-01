@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [Чат-боты и сообщения](#topic-messaging) | 31 |
 | [Маркетинг, соцсети и SEO](#topic-marketing) | 65 |
 | [Изображения, аудио и видео](#topic-media) | 73 |
-| [Продажи и CRM](#topic-sales-crm) | 85 |
+| [Продажи и CRM](#topic-sales-crm) | 86 |
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Продажи и CRM (85)
+### Продажи и CRM (86)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -477,6 +477,7 @@
 | [Daily SEC Form D Startup Funding Alerts to Slack](../workflows/sales-crm/daily-sec-form-d-startup-funding-alerts-to-slack.json) | Slack | Расписание | 4 |
 | [Daily SEC Form D Startup Funding Leads to Airtable &amp; Slack (BYOK)](../workflows/sales-crm/daily-sec-form-d-startup-funding-leads-to-airtable-slack-byok.json) | Slack · Airtable | Расписание | 10 |
 | [Dental Clinic Lead Capture and Instant Follow-up](../workflows/sales-crm/dental-clinic-lead-capture-and-instant-follow-up.json) | Google Sheets | Webhook | 10 |
+| [Discover and enrich B2B domain tech stacks with Sumlator](../workflows/sales-crm/b2b-technographics-lead-enrichment-sumlator.json) | HTTP | Вручную | 6 |
 | [Enrich a Google Sheet of companies with EU business register data](../workflows/sales-crm/enrich-a-google-sheet-of-companies-with-eu-business-register-data.json) | Google Sheets · Apify | Вручную | 5 |
 | [Enrich B2B domains with tech stack emails and DNS intelligence via Apify](../workflows/sales-crm/enrich-b2b-domains-with-tech-stack-emails-and-dns-intelligence-via-apify.json) | Apify | Вручную | 4 |
 | [Enrich B2B Domains with Verified Email, MX/DMARC and Tech Stack](../workflows/sales-crm/enrich-b2b-domains-with-verified-email-mx-dmarc-and-tech-stack.json) | HTTP · Code | Вручную | 5 |

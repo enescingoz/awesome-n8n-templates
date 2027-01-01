@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [チャットボットとメッセージ](#topic-messaging) | 31 |
 | [マーケティング・SNS・SEO](#topic-marketing) | 65 |
 | [画像・音声・動画](#topic-media) | 73 |
-| [営業と CRM](#topic-sales-crm) | 85 |
+| [営業と CRM](#topic-sales-crm) | 86 |
 | [EC と在庫管理](#topic-ecommerce) | 22 |
 | [フォームと文書](#topic-documents) | 19 |
 | [経理と請求](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 営業と CRM (85)
+### 営業と CRM (86)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
@@ -477,6 +477,7 @@
 | [Daily SEC Form D Startup Funding Alerts to Slack](../workflows/sales-crm/daily-sec-form-d-startup-funding-alerts-to-slack.json) | Slack | 定期実行 | 4 |
 | [Daily SEC Form D Startup Funding Leads to Airtable &amp; Slack (BYOK)](../workflows/sales-crm/daily-sec-form-d-startup-funding-leads-to-airtable-slack-byok.json) | Slack · Airtable | 定期実行 | 10 |
 | [Dental Clinic Lead Capture and Instant Follow-up](../workflows/sales-crm/dental-clinic-lead-capture-and-instant-follow-up.json) | Google Sheets | Webhook | 10 |
+| [Discover and enrich B2B domain tech stacks with Sumlator](../workflows/sales-crm/b2b-technographics-lead-enrichment-sumlator.json) | HTTP | 手動 | 6 |
 | [Enrich a Google Sheet of companies with EU business register data](../workflows/sales-crm/enrich-a-google-sheet-of-companies-with-eu-business-register-data.json) | Google Sheets · Apify | 手動 | 5 |
 | [Enrich B2B domains with tech stack emails and DNS intelligence via Apify](../workflows/sales-crm/enrich-b2b-domains-with-tech-stack-emails-and-dns-intelligence-via-apify.json) | Apify | 手動 | 4 |
 | [Enrich B2B Domains with Verified Email, MX/DMARC and Tech Stack](../workflows/sales-crm/enrich-b2b-domains-with-verified-email-mx-dmarc-and-tech-stack.json) | HTTP · Code | 手動 | 5 |
