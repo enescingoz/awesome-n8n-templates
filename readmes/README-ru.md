@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [Чат-боты и сообщения](#topic-messaging) | 31 |
 | [Маркетинг, соцсети и SEO](#topic-marketing) | 65 |
 | [Изображения, аудио и видео](#topic-media) | 73 |
-| [Продажи и CRM](#topic-sales-crm) | 85 |
+| [Продажи и CRM](#topic-sales-crm) | 86 |
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Продажи и CRM (85)
+### Продажи и CRM (86)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -520,6 +520,7 @@
 | [Resolve company domains to LinkedIn company records with Apify](../workflows/sales-crm/resolve-company-domains-to-linkedin-company-records-with-apify.json) | Apify · LinkedIn | Вручную | 9 |
 | [Revenue Control: website form to lead](../workflows/sales-crm/revenue-control-website-form-to-lead.json) | HTTP | Webhook | 3 |
 | [Review an OutreachGenie campaign with MCP](../workflows/sales-crm/review-an-outreachgenie-campaign-with-mcp.json) | Code | Вручную | 8 |
+| [Route B2B DMARC &amp; MX Deliverability Leads with Apify ZafarIQ](../workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.json) · [Notes](../workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.md) | Apify | Вручную | 7 |
 | [Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales](../workflows/sales-crm/score-inbound-leads-with-ai-reply-by-sms-or-whatsapp-book-calendar-slots-and-alert-sales.json) | WhatsApp | Webhook, Ошибка | 32 |
 | [SEC EDGAR Form D Startup Funding Alerts](../workflows/sales-crm/sec-edgar-form-d-startup-funding-alerts.json) | Google Sheets · Slack · Telegram | Расписание | 9 |
 | [SEC Form D Daily Funded Startups to Slack](../workflows/sales-crm/sec-form-d-daily-funded-startups-to-slack.json) | Slack | Расписание | 4 |
