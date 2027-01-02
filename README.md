@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -73,7 +73,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
-| [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
+| [Images, audio and video](#topic-media) | 74 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
@@ -378,7 +378,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-media"></a>
 
-### Images, audio and video (73)
+### Images, audio and video (74)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -434,6 +434,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | Webhook gets a card id and language; finds where the ISS is (wheretheiss.at), reverse-geocodes the spot below (Nominatim, ocean names from code), and an OpenAI-compatible LLM writes a short postcard in that language with a template fallback; the site stores it with a NASA GIBS satellite image. | Webhook | 7 |
 | [Post New YouTube Videos to X](workflows/media/post-new-youtube-videos-to-x.json) | Automatically posts new YouTube videos to X (formerly Twitter). | Schedule | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | Checks a public podcast feed for new episodes and prepares a transcript handoff with the episode title, show metadata, and a link to select the episode. | Event | 3 |
+| [Product Photo to Vertical Short Video with Multilingual Voiceover (Idea Grasp MCP)](workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.json) · [Notes](workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.md) | Submits a product photo URL and short narration script through a single-HTTP-node MCP state machine to generate a 9:16 vertical product video with auto-sized duration, multilingual voiceover, optional studio reframing, audio mixing, and optional burned-in subtitles. Requires a paid Idea Grasp MCP Bearer API key (core n8n nodes only). | Form | 8 |
 | [Prompt-based Object Detection with Gemini 2.0](workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Locate objects in images using prompts and Gemini. | Manual | 7 |
 | [Publish one video natively to TikTok Instagram and YouTube with PostWire](workflows/media/publish-one-video-natively-to-tiktok-instagram-and-youtube-with-postwire.json) | Takes one idea and one video URL, writes a native caption per network (length, hashtags and format per platform) and publishes to every connected account in a single call. | Manual | 4 |
 | [Publish one video to TikTok YouTube Instagram and more with Multi Upload Tool](workflows/media/publish-one-video-to-tiktok-youtube-instagram-and-more-with-multi-upload-tool.json) | Takes one video URL, a title and a caption, picks your connected accounts by platform and publishes the video to all of them in a single Multi Upload Tool API call. | Manual | 5 |

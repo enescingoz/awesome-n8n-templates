@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [ईमेल ऑटोमेशन](#topic-email) | 25 |
 | [चैटबॉट और संदेश](#topic-messaging) | 31 |
 | [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
-| [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
+| [चित्र, ऑडियो और वीडियो](#topic-media) | 74 |
 | [बिक्री और CRM](#topic-sales-crm) | 85 |
 | [ई-कॉमर्स और स्टॉक](#topic-ecommerce) | 22 |
 | [फ़ॉर्म और दस्तावेज़](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### चित्र, ऑडियो और वीडियो (73)
+### चित्र, ऑडियो और वीडियो (74)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -412,6 +412,7 @@
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](../workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | HTTP · Code | Webhook | 7 |
 | [Post New YouTube Videos to X](../workflows/media/post-new-youtube-videos-to-x.json)<br>Naye YouTube videos auto X par post karta hai. | OpenAI · YouTube | समयबद्ध | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | इवेंट | 3 |
+| [Product Photo to Vertical Short Video with Multilingual Voiceover (Idea Grasp MCP)](../workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.json) · [Notes](../workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.md) | HTTP · Code | फ़ॉर्म | 8 |
 | [Prompt-based Object Detection with Gemini 2.0](../workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Gemini | मैन्युअल | 7 |
 | [Publish one video natively to TikTok Instagram and YouTube with PostWire](../workflows/media/publish-one-video-natively-to-tiktok-instagram-and-youtube-with-postwire.json) | YouTube | मैन्युअल | 4 |
 | [Publish one video to TikTok YouTube Instagram and more with Multi Upload Tool](../workflows/media/publish-one-video-to-tiktok-youtube-instagram-and-more-with-multi-upload-tool.json) | YouTube | मैन्युअल | 5 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [E-posta otomasyonu](#topic-email) | 25 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
 | [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
-| [Görsel, ses ve video](#topic-media) | 73 |
+| [Görsel, ses ve video](#topic-media) | 74 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### Görsel, ses ve video (73)
+### Görsel, ses ve video (74)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -412,6 +412,7 @@
 | [Orbit Postcard - ISS Position, NASA Satellite Image and AI Text](../workflows/media/orbit-postcard-iss-position-nasa-satellite-image-and-ai-text.json) | HTTP · Code | Webhook | 7 |
 | [Post New YouTube Videos to X](../workflows/media/post-new-youtube-videos-to-x.json)<br>Yeni YouTube videolarını otomatik olarak X'te (eski adıyla Twitter) paylaşır. | OpenAI · YouTube | Zamanlama | 4 |
 | [Prepare podcast episodes for transcription with CastTranscript](../workflows/media/casttranscript-podcast-rss-to-transcript-mcp.json) | RSS | Olay | 3 |
+| [Product Photo to Vertical Short Video with Multilingual Voiceover (Idea Grasp MCP)](../workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.json) · [Notes](../workflows/media/product-photo-to-vertical-video-with-idea-grasp-mcp.md) | HTTP · Code | Form | 8 |
 | [Prompt-based Object Detection with Gemini 2.0](../workflows/media/prompt-based-object-detection-with-gemini-2-0.json) | Gemini | Elle | 7 |
 | [Publish one video natively to TikTok Instagram and YouTube with PostWire](../workflows/media/publish-one-video-natively-to-tiktok-instagram-and-youtube-with-postwire.json) | YouTube | Elle | 4 |
 | [Publish one video to TikTok YouTube Instagram and more with Multi Upload Tool](../workflows/media/publish-one-video-to-tiktok-youtube-instagram-and-more-with-multi-upload-tool.json) | YouTube | Elle | 5 |
