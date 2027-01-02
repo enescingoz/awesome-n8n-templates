@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -54,7 +54,7 @@
 |---|---|
 | [Agen AI dan model bahasa](#topic-ai-agents) | 37 |
 | [RAG dan pencarian informasi](#topic-knowledge-search) | 41 |
-| [Otomatisasi email](#topic-email) | 25 |
+| [Otomatisasi email](#topic-email) | 26 |
 | [Chatbot dan pesan](#topic-messaging) | 31 |
 | [Pemasaran, media sosial dan SEO](#topic-marketing) | 65 |
 | [Gambar, audio dan video](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### Otomatisasi email (25)
+### Otomatisasi email (26)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | Manual, Peristiwa | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>Mengelola langganan email dengan n8n Forms, menyimpan data di Airtable, dan menggunakan AI untuk pemrosesan. | Gmail · OpenAI · Airtable | Jadwal, Formulir, Subalur | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | Jadwal | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | Manual, Jadwal, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | Manual | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | Peristiwa | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | Peristiwa | 5 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -54,7 +54,7 @@
 |---|---|
 | [AI 에이전트와 언어 모델](#topic-ai-agents) | 37 |
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
-| [이메일 자동화](#topic-email) | 25 |
+| [이메일 자동화](#topic-email) | 26 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### 이메일 자동화 (25)
+### 이메일 자동화 (26)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | 수동, 이벤트 | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>n8n Forms와 Airtable로 이메일 구독을 관리합니다. | Gmail · OpenAI · Airtable | 예약, 양식, 하위 워크플로 | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | 예약 | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | 수동, 예약, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | 수동 | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | 이벤트 | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | 이벤트 | 5 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -54,7 +54,7 @@
 |---|---|
 | [وكلاء الذكاء الاصطناعي ونماذج اللغة](#topic-ai-agents) | 37 |
 | [استرجاع المعرفة وRAG](#topic-knowledge-search) | 41 |
-| [أتمتة البريد الإلكتروني](#topic-email) | 25 |
+| [أتمتة البريد الإلكتروني](#topic-email) | 26 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
 | [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
 | [الصور والصوت والفيديو](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### أتمتة البريد الإلكتروني (25)
+### أتمتة البريد الإلكتروني (26)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | يدوي, حدث | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>إدارة اشتراكات البريد عبر n8n Forms وAirtable | Gmail · OpenAI · Airtable | مجدول, نموذج, سير عمل فرعي | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | مجدول | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | يدوي, مجدول, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | يدوي | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | حدث | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | حدث | 5 |
