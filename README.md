@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -76,7 +76,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
-| [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
+| [Forms and documents](#topic-documents) | 20 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
@@ -597,10 +597,11 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-documents"></a>
 
-### Forms and documents (19)
+### Forms and documents (20)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | Upload two or more quotes as PDFs in a form and download one Excel file with items, prices, delivery and payment terms side by side and questions to ask. A code step checks every sum. Reads PDFs with text, not scans. Needs a paid Saetta AI plan. | Form | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Receives Markdown over a webhook, numbers the headings, builds a table of contents from those same numbers, skips headings inside fenced code blocks, and returns a branded PDF with a running header, page numbers and an optional watermark. Checks the remaining render quota before spending it and answers a bad request with 422 instead of an empty PDF. Requires the verified n8n-nodes-pdfmint community node and a PDFMint API key; no AI model. | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json) | This workflow converts HTML content from a given URL into Markdown format and extracts all page links, useful for content scraping and analysis. | Manual | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Validates untrusted extracted line items, accepts only exact synthetic catalog references, ignores claimed prices, and returns HTTP 422 with NEEDS_REVIEW and no total for caller-side handling. | Webhook | 9 |

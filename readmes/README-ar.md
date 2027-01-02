@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [الصور والصوت والفيديو](#topic-media) | 73 |
 | [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
-| [النماذج والمستندات](#topic-documents) | 19 |
+| [النماذج والمستندات](#topic-documents) | 20 |
 | [المالية والفواتير](#topic-finance) | 49 |
 | [البحث والتحليل](#topic-research) | 51 |
 | [عمليات التطوير والمراقبة](#topic-devops) | 37 |
@@ -575,10 +575,11 @@
 
 <a id="topic-documents"></a>
 
-### النماذج والمستندات (19)
+### النماذج والمستندات (20)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | HTTP · Code | نموذج | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](../workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Code | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](../workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json)<br>تحويل HTML إلى Markdown واستخراج الروابط | HTTP | يدوي | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](../workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Code | Webhook | 9 |
