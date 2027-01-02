@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 656 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -58,7 +58,7 @@
 | [Chatbot dan pesan](#topic-messaging) | 31 |
 | [Pemasaran, media sosial dan SEO](#topic-marketing) | 65 |
 | [Gambar, audio dan video](#topic-media) | 73 |
-| [Penjualan dan CRM](#topic-sales-crm) | 85 |
+| [Penjualan dan CRM](#topic-sales-crm) | 86 |
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
 | [Formulir dan dokumen](#topic-documents) | 19 |
 | [Keuangan dan faktur](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Penjualan dan CRM (85)
+### Penjualan dan CRM (86)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -457,6 +457,7 @@
 | [AI web researcher for sales](../workflows/sales-crm/ai-web-researcher-for-sales.json) | Google Sheets · OpenAI | Manual, Jadwal | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](../workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json)<br>Otomasi manajemen lead dan penanganan pertanyaan. | Google Sheets · OpenAI · Outlook | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](../workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Gmail · Slack | Jadwal | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | HTTP | Jadwal | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](../workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json)<br>Mengotomasi outreach LinkedIn dengan mengambil posting harian dari database Notion dan memformatnya dengan OpenAI. | OpenAI · Notion · LinkedIn | Jadwal | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](../workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json)<br>Mengotomasi persiapan rapat penjualan menggunakan AI dan Apify, mengirim informasi relevan ke WhatsApp. | Gmail · Google Calendar · OpenAI · WhatsApp | Jadwal, Subalur | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](../workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Gmail · OpenAI · Slack | Webhook | 13 |

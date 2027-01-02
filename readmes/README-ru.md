@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -58,7 +58,7 @@
 | [Чат-боты и сообщения](#topic-messaging) | 31 |
 | [Маркетинг, соцсети и SEO](#topic-marketing) | 65 |
 | [Изображения, аудио и видео](#topic-media) | 73 |
-| [Продажи и CRM](#topic-sales-crm) | 85 |
+| [Продажи и CRM](#topic-sales-crm) | 86 |
 | [Онлайн-торговля и запасы](#topic-ecommerce) | 22 |
 | [Формы и документы](#topic-documents) | 19 |
 | [Финансы и счета](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Продажи и CRM (85)
+### Продажи и CRM (86)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -457,6 +457,7 @@
 | [AI web researcher for sales](../workflows/sales-crm/ai-web-researcher-for-sales.json) | Google Sheets · OpenAI | Вручную, Расписание | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](../workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json)<br>Автоматизация управления лидами через ERPNext. | Google Sheets · OpenAI · Outlook | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](../workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Gmail · Slack | Расписание | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | HTTP | Расписание | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](../workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json)<br>Автоматизирует публикации в LinkedIn: берёт посты из Notion, форматирует через OpenAI и публикует. | OpenAI · Notion · LinkedIn | Расписание | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](../workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json)<br>Автоматизация подготовки к встречам по продажам через AI и Apify с отправкой в WhatsApp. | Gmail · Google Calendar · OpenAI · WhatsApp | Расписание, Подпроцесс | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](../workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Gmail · OpenAI · Slack | Webhook | 13 |

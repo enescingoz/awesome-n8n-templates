@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -58,7 +58,7 @@
 | [聊天机器人与消息](#topic-messaging) | 31 |
 | [营销、社交媒体与 SEO](#topic-marketing) | 65 |
 | [图像、音频与视频](#topic-media) | 73 |
-| [销售与 CRM](#topic-sales-crm) | 85 |
+| [销售与 CRM](#topic-sales-crm) | 86 |
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
 | [财务与发票](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 销售与 CRM (85)
+### 销售与 CRM (86)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -457,6 +457,7 @@
 | [AI web researcher for sales](../workflows/sales-crm/ai-web-researcher-for-sales.json) | Google Sheets · OpenAI | 手动, 定时 | 14 |
 | [AI-Driven Lead Management and Inquiry Automation with ERPNext &amp; n8n](../workflows/sales-crm/ai-driven-lead-management-and-inquiry-automation-with-erpnext-n8n.json)<br>潜在客户管理自动化。 | Google Sheets · OpenAI · Outlook | Webhook | 16 |
 | [App Store &amp; Google Play Churn Intel Lead Enricher](../workflows/sales-crm/app-store-google-play-churn-intel-lead-enricher.json) | Gmail · Slack | 定时 | 13 |
+| [ATS Hiring Surge and Buying-Intent Alerts](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.json) · [Notes](../workflows/sales-crm/ats-hiring-surge-buying-intent-alerts.md) | HTTP | 定时 | 7 |
 | [Automate LinkedIn Outreach with Notion and OpenAI](../workflows/sales-crm/automate-linkedin-outreach-with-notion-and-openai.json)<br>通过从Notion数据库获取每日帖子，使用OpenAI为LinkedIn参与格式化它们，然后将它们发布到LinkedIn来自动化LinkedIn外展。 | OpenAI · Notion · LinkedIn | 定时 | 9 |
 | [Automate Sales Meeting Prep with AI &amp; APIFY Sent To WhatsApp](../workflows/sales-crm/automate-sales-meeting-prep-with-ai-apify-sent-to-whatsapp.json)<br>此工作流程使用AI和Apify自动化销售会议准备，将相关信息发送到WhatsApp。 | Gmail · Google Calendar · OpenAI · WhatsApp | 定时, 子工作流 | 47 |
 | [Automate Your RFP Process with OpenAI Assistants](../workflows/sales-crm/automate-your-rfp-process-with-openai-assistants.json) | Gmail · OpenAI · Slack | Webhook | 13 |

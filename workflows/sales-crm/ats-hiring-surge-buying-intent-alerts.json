@@ -1,0 +1,277 @@
+{
+  "name": "ATS Hiring Surge & Buying-Intent Alerts (6 ATS Engines)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "Weekly Monday 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-companies",
+              "name": "companies",
+              "value": "greenhouse:vercel,ashby:linear,lever:outreach,smartrecruiters:Wise,workable:huggingface,recruitee:bunq",
+              "type": "string"
+            },
+            {
+              "id": "assign-min-score",
+              "name": "minVelocityScore",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Configure Target ATS Boards",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://everlasting-card--ats-hiring-intent-mcp.apify.actor/api/signals",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "companies",
+              "value": "={{ $json.companies }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "node-fetch-signals",
+      "name": "Fetch 6-ATS Buying-Intent Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_APIFY_HEADER_CREDENTIAL_ID",
+          "name": "Apify Bearer Token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "signals",
+        "options": {}
+      },
+      "id": "node-split-signals",
+      "name": "Split Company Signals",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-surge",
+              "leftValue": "={{ $json.hiringSurge }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-ai",
+              "leftValue": "={{ $json.isHiringAI }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-sales",
+              "leftValue": "={{ $json.isScalingEnterpriseSales }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "node-filter-intent",
+      "name": "Filter High-Intent Accounts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1140,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-text",
+              "name": "alertText",
+              "value": "={{ $json.companyName + ' (' + $json.ats + ') — Velocity: ' + $json.hiringVelocityScore + '/100 | Open Roles: ' + $json.totalOpenRoles + ' (' + $json.postedLast7Days + ' in 7d) | ' + $json.buyingIntentSummary + ' | Board: ' + $json.boardUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-format-alert",
+      "name": "Format Account Alert Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.example.com/services/REPLACE/WITH/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alertText }) }}",
+        "options": {}
+      },
+      "id": "node-deliver-webhook",
+      "name": "Send Alert to Slack or CRM Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 08:00 Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Target ATS Boards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Target ATS Boards": {
+      "main": [
+        [
+          {
+            "node": "Fetch 6-ATS Buying-Intent Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch 6-ATS Buying-Intent Signals": {
+      "main": [
+        [
+          {
+            "node": "Split Company Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Company Signals": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Intent Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Intent Accounts": {
+      "main": [
+        [
+          {
+            "node": "Format Account Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Account Alert Payload": {
+      "main": [
+        [
+          {
+            "node": "Send Alert to Slack or CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
