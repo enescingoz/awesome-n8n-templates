@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 657 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,9 +58,9 @@
 | [聊天机器人与消息](#topic-messaging) | 31 |
 | [营销、社交媒体与 SEO](#topic-marketing) | 65 |
 | [图像、音频与视频](#topic-media) | 73 |
-| [销售与 CRM](#topic-sales-crm) | 85 |
+| [销售与 CRM](#topic-sales-crm) | 86 |
 | [电商与库存](#topic-ecommerce) | 22 |
-| [表单与文档](#topic-documents) | 19 |
+| [表单与文档](#topic-documents) | 20 |
 | [财务与发票](#topic-finance) | 49 |
 | [研究与分析](#topic-research) | 51 |
 | [DevOps 与监控](#topic-devops) | 37 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 销售与 CRM (85)
+### 销售与 CRM (86)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -483,6 +483,7 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | 手动, 定时 | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | 手动, 定时 | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>通过抓取网站内容，使用OpenAI GPT-4o生成摘要，并将其作为笔记添加到Pipedrive中来丰富Pipedrive组织数据，然后通知Slack频道。 | OpenAI · Slack | 事件 | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](../workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Google Sheets · Apify | 手动 | 7 |
 | [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | 手动 | 4 |
 | [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | 定时 | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | 手动 | 8 |
@@ -575,7 +576,7 @@
 
 <a id="topic-documents"></a>
 
-### 表单与文档 (19)
+### 表单与文档 (20)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -585,6 +586,7 @@
 | [ETL pipeline for text processing](../workflows/documents/etl-pipeline-for-text-processing.json)<br>此工作流程实现文本处理的ETL管道，从Twitter提取数据，将其存储在MongoDB和PostgreSQL中，并根据情感分析向Slack发送警报。 | Slack · PostgreSQL · MongoDB | 定时 | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](../workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Google Sheets | 定时 | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](../workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json)<br>此工作流程使用Claude和Gemini等高级AI模型直接从PDF提取和处理信息，实现智能文档分析。 | Google Drive · Gemini | 手动 | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](../workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Apify | 手动 | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | 表单 | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>此工作流程使用视觉语言模型从通过n8n表单上传的图像中提取车牌号，然后显示提取的信息。 | n8n | 表单 | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>此工作流程使用Vertex AI（Gemini）从PDF和图像中提取文本，基于文件类型路由，并将提取的数据转换为CSV格式。 | Google Drive · Gemini | 事件 | 12 |

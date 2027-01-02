@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 657 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,9 +58,9 @@
 | [챗봇과 메시지](#topic-messaging) | 31 |
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
-| [영업 및 CRM](#topic-sales-crm) | 85 |
+| [영업 및 CRM](#topic-sales-crm) | 86 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
-| [양식 및 문서](#topic-documents) | 19 |
+| [양식 및 문서](#topic-documents) | 20 |
 | [재무 및 청구](#topic-finance) | 49 |
 | [조사와 분석](#topic-research) | 51 |
 | [DevOps 및 모니터링](#topic-devops) | 37 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 영업 및 CRM (85)
+### 영업 및 CRM (86)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -483,6 +483,7 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | 수동, 예약 | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | 수동, 예약 | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>GPT-4o로 Pipedrive 조직 데이터를 강화하고 Slack에 알립니다. | OpenAI · Slack | 이벤트 | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](../workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Google Sheets · Apify | 수동 | 7 |
 | [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | 수동 | 4 |
 | [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | 예약 | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | 수동 | 8 |
@@ -575,7 +576,7 @@
 
 <a id="topic-documents"></a>
 
-### 양식 및 문서 (19)
+### 양식 및 문서 (20)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -585,6 +586,7 @@
 | [ETL pipeline for text processing](../workflows/documents/etl-pipeline-for-text-processing.json)<br>Twitter 데이터를 추출하여 MongoDB/PostgreSQL에 저장하고 감성 분석합니다. | Slack · PostgreSQL · MongoDB | 예약 | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](../workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Google Sheets | 예약 | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](../workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json)<br>Claude와 Gemini로 PDF에서 직접 정보를 추출하고 처리합니다. | Google Drive · Gemini | 수동 | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](../workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Apify | 수동 | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | 양식 | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>n8n 폼 이미지에서 비전 AI로 차량 번호판을 추출합니다. | n8n | 양식 | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Vertex AI(Gemini)로 PDF와 이미지에서 텍스트를 추출하여 CSV로 변환합니다. | Google Drive · Gemini | 이벤트 | 12 |

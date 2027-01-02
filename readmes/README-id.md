@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Alur kerja</strong> 655 · <strong>Kategori</strong> 17<br>
+  <strong>Alur kerja</strong> 657 · <strong>Kategori</strong> 17<br>
   <a href="#catalog">Jelajahi menurut tugas</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cari di katalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,9 +58,9 @@
 | [Chatbot dan pesan](#topic-messaging) | 31 |
 | [Pemasaran, media sosial dan SEO](#topic-marketing) | 65 |
 | [Gambar, audio dan video](#topic-media) | 73 |
-| [Penjualan dan CRM](#topic-sales-crm) | 85 |
+| [Penjualan dan CRM](#topic-sales-crm) | 86 |
 | [Perdagangan daring dan stok](#topic-ecommerce) | 22 |
-| [Formulir dan dokumen](#topic-documents) | 19 |
+| [Formulir dan dokumen](#topic-documents) | 20 |
 | [Keuangan dan faktur](#topic-finance) | 49 |
 | [Riset dan analisis](#topic-research) | 51 |
 | [DevOps dan pemantauan](#topic-devops) | 37 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Penjualan dan CRM (85)
+### Penjualan dan CRM (86)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -483,6 +483,7 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | Manual, Jadwal | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | Manual, Jadwal | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>Memperkaya data organisasi Pipedrive dengan scraping website dan ringkasan GPT-4o, lalu memberi notifikasi ke Slack. | OpenAI · Slack | Peristiwa | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](../workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Google Sheets · Apify | Manual | 7 |
 | [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | Manual | 4 |
 | [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | Jadwal | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | Manual | 8 |
@@ -575,7 +576,7 @@
 
 <a id="topic-documents"></a>
 
-### Formulir dan dokumen (19)
+### Formulir dan dokumen (20)
 
 | Alur kerja | Integrasi | Pemicu | Simpul |
 |---|---|---|---|
@@ -585,6 +586,7 @@
 | [ETL pipeline for text processing](../workflows/documents/etl-pipeline-for-text-processing.json)<br>Pipeline ETL untuk pemrosesan teks, mengekstrak data dari Twitter, menyimpan di MongoDB dan PostgreSQL, serta mengirim peringatan ke Slack. | Slack · PostgreSQL · MongoDB | Jadwal | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](../workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Google Sheets | Jadwal | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](../workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json)<br>Mengekstrak dan memproses informasi dari PDF menggunakan model AI canggih seperti Claude dan Gemini. | Google Drive · Gemini | Manual | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](../workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Apify | Manual | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | Formulir | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>Mengekstrak nomor plat kendaraan dari gambar yang diunggah via formulir n8n menggunakan Vision AI. | n8n | Formulir | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Mengekstrak teks dari PDF dan gambar menggunakan Vertex AI (Gemini) dan mengonversinya ke format CSV. | Google Drive · Gemini | Peristiwa | 12 |

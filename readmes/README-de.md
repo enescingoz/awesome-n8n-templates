@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Kategorien</strong> 17<br>
+  <strong>Workflows</strong> 657 · <strong>Kategorien</strong> 17<br>
   <a href="#catalog">Nach Aufgabe suchen</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalog durchsuchen</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-657-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,9 +58,9 @@
 | [Chatbots und Nachrichten](#topic-messaging) | 31 |
 | [Marketing, soziale Medien und SEO](#topic-marketing) | 65 |
 | [Bilder, Audio und Video](#topic-media) | 73 |
-| [Vertrieb und CRM](#topic-sales-crm) | 85 |
+| [Vertrieb und CRM](#topic-sales-crm) | 86 |
 | [Onlinehandel und Lagerbestand](#topic-ecommerce) | 22 |
-| [Formulare und Dokumente](#topic-documents) | 19 |
+| [Formulare und Dokumente](#topic-documents) | 20 |
 | [Finanzen und Rechnungen](#topic-finance) | 49 |
 | [Recherche und Analyse](#topic-research) | 51 |
 | [DevOps und Überwachung](#topic-devops) | 37 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Vertrieb und CRM (85)
+### Vertrieb und CRM (86)
 
 | Workflow | Integrationen | Auslöser | Knoten |
 |---|---|---|---|
@@ -483,6 +483,7 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | Manuell, Zeitplan | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | Manuell, Zeitplan | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>Reichert Pipedrive-Organisationsdaten an durch Scraping von Website-Inhalten, generiert mit OpenAI GPT-4o eine Zusammenfassung als Notiz in Pipedrive und benachrichtigt einen Slack-Kanal. | OpenAI · Slack | Ereignis | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](../workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Google Sheets · Apify | Manuell | 7 |
 | [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | Manuell | 4 |
 | [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | Zeitplan | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | Manuell | 8 |
@@ -575,7 +576,7 @@
 
 <a id="topic-documents"></a>
 
-### Formulare und Dokumente (19)
+### Formulare und Dokumente (20)
 
 | Workflow | Integrationen | Auslöser | Knoten |
 |---|---|---|---|
@@ -585,6 +586,7 @@
 | [ETL pipeline for text processing](../workflows/documents/etl-pipeline-for-text-processing.json)<br>Dieser Workflow implementiert eine ETL-Pipeline zur Textverarbeitung, extrahiert Daten von Twitter, speichert sie in MongoDB und PostgreSQL und sendet Benachrichtigungen an Slack basierend auf Stimmungsanalyse. | Slack · PostgreSQL · MongoDB | Zeitplan | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](../workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Google Sheets | Zeitplan | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](../workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json)<br>Dieser Workflow extrahiert und verarbeitet Informationen direkt aus PDFs mithilfe fortschrittlicher KI-Modelle wie Claude und Gemini fuer intelligente Dokumentenanalyse. | Google Drive · Gemini | Manuell | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](../workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Apify | Manuell | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | Formular | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>Dieser Workflow extrahiert Kennzeichennummern aus Bildern, die ueber ein n8n-Formular hochgeladen werden, mithilfe eines Vision-Sprachmodells und zeigt die extrahierten Informationen an. | n8n | Formular | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Dieser Workflow extrahiert Text aus PDFs und Bildern mit Vertex AI (Gemini), sortiert nach Dateityp und konvertiert die extrahierten Daten ins CSV-Format. | Google Drive · Gemini | Ereignis | 12 |

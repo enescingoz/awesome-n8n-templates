@@ -1,0 +1,209 @@
+{
+  "name": "Extract Bulk PDF & arXiv URLs into Markdown and RAG Chunks (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Extract Bulk PDF & arXiv URLs into Markdown and RAG Chunks (Apify)\n\n**What this workflow does**\n1. Takes a list of direct PDF URLs or arXiv abstract URLs plus configurable page range and chunking parameters.\n2. Calls the Apify `pdf-text-markdown-extractor` Actor (`logunderscoren~pdf-text-markdown-extractor`) to convert each PDF into heading-aware Markdown, metadata, and overlapping character chunks.\n3. Filters out failed downloads or likely-scanned documents with no selectable text.\n4. Flattens every chunk into its own n8n item with document title, source URL, and chunk index, then writes a downloadable JSON file ready for vector database ingestion.\n\n**Setup**\n1. Create an **HTTP Header Auth** credential in n8n with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN` (paid Apify API usage applies; Apify's free plan includes monthly credits).\n2. Replace the fictional `example.com` PDF URL in **Set — PDF Sources & Chunk Settings (Edit Me)** with your target PDF or arXiv URLs.\n\n**Expected output**\nOne JSON file (`rag-chunks.json`) containing an array of citation-tagged chunks (`sourceUrl`, `documentTitle`, `chunkIndex`, `charCount`, `text`).",
+        "height": 400,
+        "width": 720
+      },
+      "id": "read-first",
+      "name": "Read first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, -260]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-260, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pdf-urls",
+              "name": "urls",
+              "value": "={{ ['https://example.com/sample-report.pdf'] }}",
+              "type": "array"
+            },
+            {
+              "id": "page-range",
+              "name": "pageRange",
+              "value": "1-10",
+              "type": "string"
+            },
+            {
+              "id": "chunk-size",
+              "name": "chunkSizeChars",
+              "value": 1500,
+              "type": "number"
+            },
+            {
+              "id": "chunk-overlap",
+              "name": "chunkOverlapChars",
+              "value": 200,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Set — PDF Sources & Chunk Settings (Edit Me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/logunderscoren~pdf-text-markdown-extractor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, outputFormat: 'markdown', pageRange: $json.pageRange, includePerPage: false, chunkSizeChars: $json.chunkSizeChars, chunkOverlapChars: $json.chunkOverlapChars }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-pdf",
+      "name": "HTTP Request — Extract PDF to Markdown & RAG Chunks (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "status-ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "not-scanned",
+              "leftValue": "={{ Boolean($json.isScannedLikely) }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-extracted",
+      "name": "IF — Text Extracted (Skip Failed or Scanned)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [560, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = [];\nfor (const item of $input.all()) {\n  const doc = item.json || {};\n  const chunks = Array.isArray(doc.chunks) ? doc.chunks : [];\n  for (const ch of chunks) {\n    rows.push({\n      json: {\n        sourceUrl: doc.url || doc.inputUrl || '',\n        documentTitle: doc.title || '',\n        author: doc.author || '',\n        pageCount: doc.pageCount || 0,\n        chunkIndex: ch.index,\n        charCount: ch.charCount,\n        text: ch.text\n      }\n    });\n  }\n}\nreturn rows;"
+      },
+      "id": "flatten-chunks",
+      "name": "Code — Flatten RAG Chunks with Source Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [820, 140]
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "rag-chunks.json"
+        }
+      },
+      "id": "export-json",
+      "name": "Convert to File — Save RAG Chunks JSON",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1080, 140]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set — PDF Sources & Chunk Settings (Edit Me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set — PDF Sources & Chunk Settings (Edit Me)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request — Extract PDF to Markdown & RAG Chunks (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request — Extract PDF to Markdown & RAG Chunks (Apify)": {
+      "main": [
+        [
+          {
+            "node": "IF — Text Extracted (Skip Failed or Scanned)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Text Extracted (Skip Failed or Scanned)": {
+      "main": [
+        [
+          {
+            "node": "Code — Flatten RAG Chunks with Source Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Code — Flatten RAG Chunks with Source Metadata": {
+      "main": [
+        [
+          {
+            "node": "Convert to File — Save RAG Chunks JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "example-instance"
+  }
+}
