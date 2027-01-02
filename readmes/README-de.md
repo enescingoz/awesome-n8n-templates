@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Kategorien</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Kategorien</strong> 17<br>
   <a href="#catalog">Nach Aufgabe suchen</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalog durchsuchen</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -68,7 +68,7 @@
 | [Datenabgleich und Speicherung](#topic-data-sync) | 14 |
 | [Personal und Recruiting](#topic-recruiting) | 32 |
 | [Kundendienst](#topic-customer-support) | 20 |
-| [Sicherheit und Compliance](#topic-security) | 29 |
+| [Sicherheit und Compliance](#topic-security) | 30 |
 <!-- /catalog-nav -->
 
 ## Schnellstart: So verwendest du diese Vorlagen
@@ -926,7 +926,7 @@
 
 <a id="topic-security"></a>
 
-### Sicherheit und Compliance (29)
+### Sicherheit und Compliance (30)
 
 | Workflow | Integrationen | Auslöser | Knoten |
 |---|---|---|---|
@@ -959,6 +959,7 @@
 | [Signed Webhook HMAC Guard with Timestamp Window](../workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Code | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](../workflows/security/venafi-cloud-slack-cert-bot.json)<br>Bietet einen Slack-Bot, der mit Venafi Cloud fuer Zertifikatsverwaltung interagiert und es Nutzern ermoeglicht, Zertifikatsstatus zu pruefen, Benachrichtigungen zu erhalten oder Zertifikatsaktionen ueber Slack anzufordern. | OpenAI · Slack | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Zeitplan | 6 |
+| [Weekly Email DMARC and Technical SEO Audit to Slack](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.json) · [Notes](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.md) | Slack | Zeitplan | 7 |
 
 > 🚀 **Automatisiere jeden Workflow.** [Starte eine n8n-Cloud-Testphase →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

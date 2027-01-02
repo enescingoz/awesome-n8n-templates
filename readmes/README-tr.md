@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -68,7 +68,7 @@
 | [Veri eşitleme ve depolama](#topic-data-sync) | 14 |
 | [İnsan kaynakları ve işe alım](#topic-recruiting) | 32 |
 | [Müşteri desteği](#topic-customer-support) | 20 |
-| [Güvenlik ve uyumluluk](#topic-security) | 29 |
+| [Güvenlik ve uyumluluk](#topic-security) | 30 |
 <!-- /catalog-nav -->
 
 ## Hızlı Başlangıç: Bu Şablonlar Nasıl Kullanılır?
@@ -926,7 +926,7 @@
 
 <a id="topic-security"></a>
 
-### Güvenlik ve uyumluluk (29)
+### Güvenlik ve uyumluluk (30)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -959,6 +959,7 @@
 | [Signed Webhook HMAC Guard with Timestamp Window](../workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Code | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](../workflows/security/venafi-cloud-slack-cert-bot.json)<br>Sertifika durumu kontrolü, uyarı alma ve sertifika işlemleri için Venafi Cloud Slack botu. | OpenAI · Slack | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Zamanlama | 6 |
+| [Weekly Email DMARC and Technical SEO Audit to Slack](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.json) · [Notes](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.md) | Slack | Zamanlama | 7 |
 
 > 🚀 **Herhangi bir iş akışını otomatikleştirin.** [n8n Cloud deneme sürümünü başlatın →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

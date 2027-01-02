@@ -1,0 +1,278 @@
+{
+  "name": "Weekly Email DMARC and Technical SEO Audit to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly Email DMARC & Technical SEO Audit\n\nChecks a public domain's MX/SPF/DMARC/MTA-STS records and a landing page's technical SEO tags every week, parses both 0-100 scores and failing/warning checks, and sends a Slack alert when either score drops below `minScore`.\n\n### Setup\n- Edit **Set Target Site & Threshold** with your `targetDomain`, `targetUrl`, and `minScore` (default `80`).\n- Attach your Slack credential in **Send Slack Alert** and replace `#ops-alerts` with your target channel.\n\n### Data sent externally\nOnly the public `targetDomain` and `targetUrl` values are sent via JSON-RPC POST to the unauthenticated, read-only endpoint `https://mcp.windtask.com/mcp`. Do not pass passwords, API keys, or private URLs.",
+        "height": 340,
+        "width": 460
+      },
+      "id": "node-setup-note",
+      "name": "Setup & Configuration",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-schedule",
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-target-domain",
+              "name": "targetDomain",
+              "value": "example.com",
+              "type": "string"
+            },
+            {
+              "id": "field-target-url",
+              "name": "targetUrl",
+              "value": "https://example.com",
+              "type": "string"
+            },
+            {
+              "id": "field-min-score",
+              "name": "minScore",
+              "value": 80,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-target",
+      "name": "Set Target Site & Threshold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp.windtask.com/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'audit_email_deliverability', arguments: { domain: $json.targetDomain } } }) }}",
+        "options": {}
+      },
+      "id": "node-audit-email",
+      "name": "Audit Email Deliverability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp.windtask.com/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'audit_technical_seo', arguments: { url: $('Set Target Site & Threshold').item.json.targetUrl } } }) }}",
+        "options": {}
+      },
+      "id": "node-audit-seo",
+      "name": "Audit Technical SEO",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Set Target Site & Threshold').item.json;\nconst emailRes = $('Audit Email Deliverability').item.json;\nconst seoRes = $input.item.json;\n\nconst extractText = (res) => {\n  const parts = res?.result?.content;\n  if (Array.isArray(parts)) {\n    return parts.map((p) => p?.text || '').join('\\n');\n  }\n  return typeof res === 'string' ? res : JSON.stringify(res);\n};\n\nconst parseScore = (text) => {\n  const m = text.match(/Score:\\s*(\\d+)\\/100/i);\n  return m ? Number(m[1]) : 0;\n};\n\nconst extractFindings = (text) =>\n  text\n    .split('\\n')\n    .filter((line) => /^\\[(FAIL|WARN)\\]/i.test(line.trim()))\n    .slice(0, 6);\n\nconst emailText = extractText(emailRes);\nconst seoText = extractText(seoRes);\nconst emailScore = parseScore(emailText);\nconst seoScore = parseScore(seoText);\nconst minScore = Number(cfg.minScore ?? 80);\nconst needsAlert = emailScore < minScore || seoScore < minScore;\n\nconst emailFindings = extractFindings(emailText);\nconst seoFindings = extractFindings(seoText);\n\nconst lines = [\n  `Weekly Audit Alert for ${cfg.targetDomain} (${cfg.targetUrl})`,\n  `Email Deliverability: ${emailScore}/100 | Technical SEO: ${seoScore}/100 (threshold: ${minScore})`,\n];\nif (emailFindings.length) {\n  lines.push('Email issues:', ...emailFindings.map((l) => `- ${l}`));\n}\nif (seoFindings.length) {\n  lines.push('SEO issues:', ...seoFindings.map((l) => `- ${l}`));\n}\n\nreturn [\n  {\n    json: {\n      targetDomain: cfg.targetDomain,\n      targetUrl: cfg.targetUrl,\n      minScore,\n      emailScore,\n      seoScore,\n      needsAlert,\n      summary: lines.join('\\n'),\n    },\n  },\n];"
+      },
+      "id": "node-parse-scores",
+      "name": "Parse Scores & Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-needs-alert",
+              "leftValue": "={{ $json.needsAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-below",
+      "name": "Score Below Threshold?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ops-alerts"
+        },
+        "text": "={{ $json.summary }}",
+        "otherOptions": {}
+      },
+      "id": "node-send-slack",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1640,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Set Target Site & Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Site & Threshold": {
+      "main": [
+        [
+          {
+            "node": "Audit Email Deliverability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Email Deliverability": {
+      "main": [
+        [
+          {
+            "node": "Audit Technical SEO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Technical SEO": {
+      "main": [
+        [
+          {
+            "node": "Parse Scores & Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Scores & Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Score Below Threshold?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Below Threshold?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
