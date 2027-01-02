@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Сценарии</strong> 655 · <strong>Категории</strong> 17<br>
+  <strong>Сценарии</strong> 656 · <strong>Категории</strong> 17<br>
   <a href="#catalog">Поиск по задаче</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Поиск по каталогу</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -68,7 +68,7 @@
 | [Синхронизация и хранение](#topic-data-sync) | 14 |
 | [Кадры и подбор персонала](#topic-recruiting) | 32 |
 | [Поддержка клиентов](#topic-customer-support) | 20 |
-| [Безопасность и соответствие требованиям](#topic-security) | 29 |
+| [Безопасность и соответствие требованиям](#topic-security) | 30 |
 <!-- /catalog-nav -->
 
 ## Быстрый старт: как использовать эти шаблоны
@@ -926,7 +926,7 @@
 
 <a id="topic-security"></a>
 
-### Безопасность и соответствие требованиям (29)
+### Безопасность и соответствие требованиям (30)
 
 | Сценарий | Интеграции | Триггер | Узлы |
 |---|---|---|---|
@@ -959,6 +959,7 @@
 | [Signed Webhook HMAC Guard with Timestamp Window](../workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Code | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](../workflows/security/venafi-cloud-slack-cert-bot.json)<br>Slack-бот для управления сертификатами через Venafi Cloud: проверка статуса, оповещения и действия с сертификатами. | OpenAI · Slack | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | Расписание | 6 |
+| [Weekly Email DMARC and Technical SEO Audit to Slack](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.json) · [Notes](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.md) | Slack | Расписание | 7 |
 
 > 🚀 **Автоматизируйте любой процесс.** [Начать пробный период n8n Cloud →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

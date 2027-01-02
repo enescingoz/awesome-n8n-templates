@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -84,7 +84,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Data sync and storage](#topic-data-sync) | 14 | Validate rows, remove duplicates and move data between systems. |
 | [HR and recruiting](#topic-recruiting) | 32 | Track job postings, organize applications and support HR teams. |
 | [Customer support](#topic-customer-support) | 20 | Triage support requests, summarize feedback and escalate conversations. |
-| [Security and compliance](#topic-security) | 29 | Check domains, monitor advisories and redact sensitive data. |
+| [Security and compliance](#topic-security) | 30 | Check domains, monitor advisories and redact sensitive data. |
 <!-- /catalog-nav -->
 
 ## How to import an n8n workflow
@@ -948,7 +948,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-security"></a>
 
-### Security and compliance (29)
+### Security and compliance (30)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -981,6 +981,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Signed Webhook HMAC Guard with Timestamp Window](workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Verifies HMAC-SHA256 against the exact raw JSON body, checks a signed timestamp window and event ID, and returns a generic 401 before any business logic runs. | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](workflows/security/venafi-cloud-slack-cert-bot.json) | Provides a Slack bot that interacts with Venafi Cloud for certificate management, allowing users to check certificate status, receive alerts, or request certificate actions via Slack. | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Checks a configurable list of URLs every 15 minutes for HTTP downtime, TLS/SSL issues, high latency, and regex-matched price or content changes, sending Telegram alerts only when an issue or change is detected. Uses built-in n8n nodes and environment variables with no external monitoring service required. | Schedule | 6 |
+| [Weekly Email DMARC and Technical SEO Audit to Slack](workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.json) · [Notes](workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.md) | Runs a weekly SPF/DMARC email deliverability check and technical SEO audit for a target domain via a public read-only MCP HTTP endpoint, parses both 0-100 scores and failing checks, and sends a Slack alert when either score drops below the configured threshold. | Schedule | 7 |
 
 > 🚀 **Automate any workflow.** [Start an n8n Cloud trial →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />

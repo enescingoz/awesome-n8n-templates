@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -68,7 +68,7 @@
 | [数据同步与存储](#topic-data-sync) | 14 |
 | [人力资源与招聘](#topic-recruiting) | 32 |
 | [客户支持](#topic-customer-support) | 20 |
-| [安全与合规](#topic-security) | 29 |
+| [安全与合规](#topic-security) | 30 |
 <!-- /catalog-nav -->
 
 ## 快速上手：如何使用这些模板
@@ -926,7 +926,7 @@
 
 <a id="topic-security"></a>
 
-### 安全与合规 (29)
+### 安全与合规 (30)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -959,6 +959,7 @@
 | [Signed Webhook HMAC Guard with Timestamp Window](../workflows/security/signed-webhook-hmac-guard-with-timestamp-window.json) | Code | Webhook | 6 |
 | [Venafi Cloud Slack Cert Bot](../workflows/security/venafi-cloud-slack-cert-bot.json)<br>提供与Venafi Cloud交互以进行证书管理的Slack机器人，允许用户检查证书状态、接收警报或通过Slack请求证书操作。 | OpenAI · Slack | Webhook | 26 |
 | [Website Uptime, SSL Expiry and Price Watcher to Telegram](../workflows/security/website-uptime-ssl-expiry-and-price-watcher-to-telegram.json) | Telegram | 定时 | 6 |
+| [Weekly Email DMARC and Technical SEO Audit to Slack](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.json) · [Notes](../workflows/security/weekly-email-dmarc-and-technical-seo-audit-slack-alert.md) | Slack | 定时 | 7 |
 
 > 🚀 **自动化任何工作流程。** [开始 n8n Cloud 试用 →](https://n8n.partnerlinks.io/h1pwwf5m4toe)
 <br />
