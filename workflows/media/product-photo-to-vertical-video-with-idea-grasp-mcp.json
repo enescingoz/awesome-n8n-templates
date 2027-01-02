@@ -1,0 +1,478 @@
+{
+  "name": "Product Photo to Vertical Short Video with Multilingual Voiceover",
+  "nodes": [
+    {
+      "id": "c5990e87-731c-473f-ae3e-2c8f18e85819",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -240
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow converts a product photo and short narration script into a finished 9:16 vertical product video with synced multilingual voiceover and optional burned-in subtitles via one reusable MCP node.\n\n1. **Form Intake & Validation**: Accepts a product photo URL, narration script (English, Vietnamese, Spanish, Chinese, etc.), quality tier, optional 9:16 reframing, and optional caption preset.\n2. **State-Machine Execution Loop**: Runs each enabled stage sequentially through one HTTP node (`Call Idea Grasp MCP`) with async polling and timeout guards:\n   - Optional 9:16 studio keyframe (`image/nano-banana-3`, 1K) for square or raw photos.\n   - Multilingual voiceover first (`speech/elevenlabs-v3` or a saved cloned `character_id`) to measure exact `duration_sec`.\n   - Auto-sized 9:16 product video (`5–20s`, `video/kling-4.5` 480p or `video/happywan` 720p) with smooth lighting motion.\n   - Audio mix (`original_volume: 0`, `start_offset: 0.25s`) preserving full video length and ending hold.\n   - Optional synced captions (`add_subtitles`) aligned to your exact script.\n3. **Seller Approval Output**: Returns the final MP4 URL, intermediate assets, and exact credit breakdown.\n\n### Setup\n1. Open the single HTTP node **`Call Idea Grasp MCP`**.\n2. Create one **Bearer Auth** credential (`Idea Grasp Bearer Auth`) and paste your `igk_...` API key directly into **Token** (no `Bearer ` prefix needed).\n3. Generate your `igk_...` key in Idea Grasp Studio → API Keys (headless calls require any top-up from $5).\n4. Save and click **Execute workflow** to open the form.\n\n### Customization\n- Swap the Form Trigger for **Google Sheets**, **Airtable**, or **Shopify Webhooks** for batch catalogs.\n- Attach **Google Sheets**, **Slack**, or **Email** after `Format Seller Deliverable` for seller review notifications.",
+        "width": 480,
+        "height": 760,
+        "color": 1
+      }
+    },
+    {
+      "id": "944d8918-1a42-4116-aa09-6a6eba955ecc",
+      "name": "Section 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "## 1. Form Intake & Stage Planner\nValidates inputs, builds anti-drift product prompts, and queues stages: `[keyframe] → voiceover → video → merge → [subtitles]`.",
+        "width": 520,
+        "height": 360,
+        "color": 5
+      }
+    },
+    {
+      "id": "751f6238-9989-4946-a895-e93cf4595d5d",
+      "name": "Section 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -240
+      ],
+      "parameters": {
+        "content": "## 2. Single-Credential MCP Engine (Only 1 HTTP Node)\nConfigure **Bearer Auth** once on **`Call Idea Grasp MCP`**. Handles submit, dynamic polling wait, timeout guard, and stage advancement automatically.",
+        "width": 1000,
+        "height": 580,
+        "color": 4
+      }
+    },
+    {
+      "id": "7b8369ad-1b94-4f61-ae72-158bb03a6f5a",
+      "name": "Section 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -240
+      ],
+      "parameters": {
+        "content": "## 3. Seller Deliverable\nOutputs the final MP4 URL, intermediate assets, duration, and exact credit/USD breakdown.",
+        "width": 340,
+        "height": 360,
+        "color": 7
+      }
+    },
+    {
+      "id": "1fc5bf1b-538c-4447-a849-d8f21131ec2d",
+      "name": "On Product Form Submitted",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        -60
+      ],
+      "webhookId": "0696bd44-d5d4-498b-af7d-8651d26f212e",
+      "parameters": {
+        "formTitle": "Product Photo to Vertical Ad Video",
+        "formDescription": "Turn a product photo and short narration script into a 9:16 vertical short video with multilingual voiceover.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product Name",
+              "fieldType": "text",
+              "placeholder": "e.g. Minimalist Mechanical Watch",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Photo URL",
+              "fieldType": "text",
+              "placeholder": "https://example.com/product-photo.jpg",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Voiceover Script",
+              "fieldType": "textarea",
+              "placeholder": "Enter a 5–20 second narration script in any language (English, Vietnamese, Spanish, Chinese, etc.)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reframe Photo to 9:16 Studio Scene",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No — animate product photo directly"
+                  },
+                  {
+                    "option": "Yes — reframe into 9:16 studio scene (+$0.12)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video Quality",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "480p Draft ($0.08/s · Kling 4.5)"
+                  },
+                  {
+                    "option": "720p Production ($0.15/s · HappyWan)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Voice Style",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sarah — Warm Multilingual Female"
+                  },
+                  {
+                    "option": "Laura — Upbeat Commercial Female"
+                  },
+                  {
+                    "option": "Liam — Clear Multilingual Male"
+                  },
+                  {
+                    "option": "Roger — Confident Male"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Add Burned Subtitles",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No — clean video without captions"
+                  },
+                  {
+                    "option": "Yes — Clean captions (+$0.10)"
+                  },
+                  {
+                    "option": "Yes — Translucent box captions (+$0.10)"
+                  },
+                  {
+                    "option": "Yes — Bold pop captions (+$0.10)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Cloned Character ID (Optional)",
+              "fieldType": "text",
+              "placeholder": "Optional chr_... ID to use a saved cloned voice instead of a stock voice",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Camera Motion Prompt (Optional)",
+              "fieldType": "textarea",
+              "placeholder": "Leave blank for cinematic commercial orbital glide & moving light reflections",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1863828e-8f1b-4464-aae3-c38b5e50f616",
+      "name": "Init Pipeline State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.first().json || {};\n\nconst productName = String(input['Product Name'] || '').trim();\nconst imageUrl = String(input['Product Photo URL'] || '').trim();\nconst script = String(input['Voiceover Script'] || '').trim();\nconst reframeChoice = String(input['Reframe Photo to 9:16 Studio Scene'] || '');\nconst qualityChoice = String(input['Video Quality'] || '');\nconst voiceChoice = String(input['Voice Style'] || 'Sarah');\nconst subtitleChoice = String(input['Add Burned Subtitles'] || '');\nconst clonedCharacterId = String(input['Cloned Character ID (Optional)'] || '').trim();\nconst customMotion = String(input['Camera Motion Prompt (Optional)'] || '').trim();\n\nif (!productName) throw new Error('Product Name is required.');\nif (!/^https:\\/\\//i.test(imageUrl)) {\n  throw new Error('Product Photo URL must be a public https:// URL.');\n}\nif (!script || script.length < 5) {\n  throw new Error('Voiceover Script must contain at least 5 characters.');\n}\n\nconst reframeKeyframe = reframeChoice.startsWith('Yes');\nconst addSubtitles = subtitleChoice.startsWith('Yes');\nconst subtitlePreset = subtitleChoice.includes('Translucent box')\n  ? 'box'\n  : subtitleChoice.includes('Bold pop')\n    ? 'bold_pop'\n    : 'clean';\nconst is720p = qualityChoice.startsWith('720p');\nconst videoModel = is720p ? 'video/happywan' : 'video/kling-4.5';\nconst videoResolution = is720p ? '720p' : '480p';\nconst voiceId = voiceChoice.split('—')[0].trim() || 'Sarah';\n\nconst keyframePrompt = `Vertical 9:16 commercial product photograph of the exact ${productName} from Image 1 centered on a clean minimalist light marble countertop, soft natural morning window light, crisp studio depth of field, preserve every original label, logo, color, and packaging detail identically, no added text or watermarks.`;\n\nconst motionPrompt = customMotion || `Cinematic commercial product shot of the exact ${productName}: smooth gentle orbital camera glide with subtle rack focus and warm moving key-light reflections sweeping across the surface, natural subtle ambient motion in the scene, shallow depth of field, keep product shape, colors, and original packaging labels completely faithful and unchanged, no added text.`;\n\nconst stages = [];\nif (reframeKeyframe) stages.push('keyframe');\nstages.push('voiceover', 'video', 'merge');\nif (addSubtitles) stages.push('subtitles');\n\nreturn [{\n  json: {\n    stages,\n    stage_index: 0,\n    current_stage: stages[0],\n    phase: 'submit',\n    current_job_id: null,\n    poll_attempt: 0,\n    wait_sec: 5,\n    rpc_id: 1,\n    product_name: productName,\n    source_image_url: imageUrl,\n    active_image_url: imageUrl,\n    reframe_keyframe: reframeKeyframe,\n    add_subtitles: addSubtitles,\n    subtitle_preset: subtitlePreset,\n    keyframe_prompt: keyframePrompt,\n    voiceover_script: script,\n    voice_id: voiceId,\n    cloned_character_id: clonedCharacterId || null,\n    motion_prompt: motionPrompt,\n    video_model: videoModel,\n    video_resolution: videoResolution,\n    keyframe_url: null,\n    voiceover_url: null,\n    voiceover_duration_sec: 5,\n    video_duration_sec: 5,\n    raw_video_url: null,\n    merged_video_url: null,\n    subtitled_video_url: null,\n    final_video_url: null,\n    charges: {\n      keyframe: 0,\n      voiceover: 0,\n      video: 0,\n      merge: 0,\n      subtitles: 0,\n    },\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "85303bef-e8f2-423c-aa12-1306f1cac2d9",
+      "name": "Build MCP Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nconst rpcId = (Number(s.rpc_id) || 0) + 1;\nlet toolName = '';\nlet toolArgs = {};\n\nif (s.phase === 'poll') {\n  toolName = 'check_job';\n  toolArgs = { job_id: s.current_job_id };\n} else if (s.current_stage === 'keyframe') {\n  toolName = 'generate_image';\n  toolArgs = {\n    model: 'image/nano-banana-3',\n    image_url: s.source_image_url,\n    prompt: s.keyframe_prompt,\n    aspect_ratio: '9:16',\n    output_format: 'jpeg',\n    extras: { resolution: '1K' },\n  };\n} else if (s.current_stage === 'voiceover') {\n  toolName = 'generate_speech';\n  toolArgs = s.cloned_character_id\n    ? {\n        character_id: s.cloned_character_id,\n        text: s.voiceover_script,\n      }\n    : {\n        model: 'speech/elevenlabs-v3',\n        voice_id: s.voice_id,\n        text: s.voiceover_script,\n        extras: { stability: 0.5 },\n      };\n} else if (s.current_stage === 'video') {\n  toolName = 'generate_video';\n  toolArgs = {\n    model: s.video_model,\n    image_url: s.active_image_url,\n    prompt: s.motion_prompt,\n    aspect_ratio: '9:16',\n    resolution: s.video_resolution,\n    duration: s.video_duration_sec,\n  };\n  if (s.video_model === 'video/kling-4.5') {\n    toolArgs.extras = { generate_audio: false };\n  }\n} else if (s.current_stage === 'merge') {\n  toolName = 'add_audio_to_video';\n  toolArgs = {\n    video_url: s.raw_video_url,\n    audio_url: s.voiceover_url,\n    audio_mode: 'mix',\n    original_volume: 0,\n    added_volume: 1,\n    start_offset: 0.25,\n  };\n} else if (s.current_stage === 'subtitles') {\n  toolName = 'add_subtitles';\n  toolArgs = {\n    video_url: s.merged_video_url,\n    script: s.voiceover_script,\n    preset: s.subtitle_preset || 'clean',\n    position: 'bottom_center',\n  };\n} else {\n  throw new Error(`Unknown pipeline stage: ${s.current_stage}`);\n}\n\nreturn [{\n  json: {\n    ...s,\n    rpc_id: rpcId,\n    rpc_body: {\n      jsonrpc: '2.0',\n      id: rpcId,\n      method: 'tools/call',\n      params: {\n        name: toolName,\n        arguments: toolArgs,\n      },\n    },\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "7124539d-3e56-4b36-af1b-f1587bcec151",
+      "name": "Call Idea Grasp MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.ideagrasp.io/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rpc_body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Idea Grasp Bearer Auth"
+        }
+      }
+    },
+    {
+      "id": "bc434b96-c803-45c2-a2dd-d90a08b25b91",
+      "name": "Handle MCP Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// Read the matching state for this exact loop iteration ($runIndex)\nlet prev = null;\ntry { prev = $('Build MCP Request').all(0, $runIndex)?.[0]?.json || null; } catch {}\nif (!prev) { try { prev = $items('Build MCP Request', 0, $runIndex)?.[0]?.json || null; } catch {} }\nif (!prev) { try { prev = $('Build MCP Request').last()?.json || null; } catch {} }\nif (!prev) { prev = $('Build MCP Request').first()?.json || null; }\nif (!prev) throw new Error('Unable to load pipeline state from Build MCP Request.');\n\nconst rpc = $input.first().json || {};\nif (rpc.error) {\n  throw new Error(`MCP RPC error ${rpc.error.code || ''}: ${rpc.error.message || 'Unknown error'}`.trim());\n}\nconst rawText = rpc?.result?.content?.[0]?.text;\nif (!rawText) {\n  throw new Error(`Empty response from Idea Grasp MCP during ${prev.current_stage} (${prev.phase}).`);\n}\nconst data = JSON.parse(rawText);\nif (rpc?.result?.isError || data?.isError) {\n  const code = data?.errorCode ? `[${data.errorCode}] ` : '';\n  throw new Error(`${code}${data?.message || 'MCP tool call failed'}`);\n}\n\nconst WAIT_SEC = { keyframe: 5, voiceover: 5, video: 10, merge: 4, subtitles: 5 };\nconst MAX_POLLS = { keyframe: 24, voiceover: 24, video: 36, merge: 20, subtitles: 24 };\n\nconst nextState = { ...prev, rpc_body: undefined };\n\nif (prev.phase === 'submit') {\n  if (!data.job_id) {\n    throw new Error(`Stage \"${prev.current_stage}\" did not return a job_id.`);\n  }\n  return [{\n    json: {\n      ...nextState,\n      phase: 'poll',\n      current_job_id: data.job_id,\n      poll_attempt: 0,\n      wait_sec: WAIT_SEC[prev.current_stage] || 5,\n      route: 'wait',\n    },\n  }];\n}\n\nconst status = String(data.status || '').toLowerCase();\nif (status === 'failed' || status === 'cancelled') {\n  throw new Error(\n    `Stage \"${prev.current_stage}\" failed: ${data.error || data.message || status}. Any reserved credits were automatically refunded.`\n  );\n}\n\nif (status !== 'completed') {\n  const nextAttempt = (Number(prev.poll_attempt) || 0) + 1;\n  const limit = MAX_POLLS[prev.current_stage] || 24;\n  if (nextAttempt >= limit) {\n    throw new Error(`Stage \"${prev.current_stage}\" (job ${prev.current_job_id}) timed out after ${nextAttempt} polls.`);\n  }\n  return [{\n    json: {\n      ...nextState,\n      poll_attempt: nextAttempt,\n      wait_sec: WAIT_SEC[prev.current_stage] || 5,\n      route: 'wait',\n    },\n  }];\n}\n\n// Stage completed — record output asset & charge\nconst charge = Number(data.charge ?? data.cost ?? 0);\nconst charges = { ...prev.charges, [prev.current_stage]: charge };\nconst updates = { charges };\n\nif (prev.current_stage === 'keyframe') {\n  const url = data.url || (Array.isArray(data.urls) ? data.urls[0] : null);\n  if (!url) throw new Error('Keyframe stage completed without an output image URL.');\n  updates.keyframe_url = url;\n  updates.active_image_url = url;\n} else if (prev.current_stage === 'voiceover') {\n  if (!data.url) throw new Error('Voiceover stage completed without an audio URL.');\n  const rawDur = Number(data.duration_sec) || 5;\n  updates.voiceover_url = data.url;\n  updates.voiceover_duration_sec = Number(rawDur.toFixed(2));\n  updates.video_duration_sec = Math.min(20, Math.max(5, Math.ceil(rawDur + 0.8)));\n} else if (prev.current_stage === 'video') {\n  if (!data.url) throw new Error('Video stage completed without a video URL.');\n  updates.raw_video_url = data.url;\n} else if (prev.current_stage === 'merge') {\n  if (!data.url) throw new Error('Merge stage completed without a video URL.');\n  updates.merged_video_url = data.url;\n  updates.final_video_url = data.url;\n} else if (prev.current_stage === 'subtitles') {\n  if (!data.url) throw new Error('Subtitles stage completed without a subtitled video URL.');\n  updates.subtitled_video_url = data.url;\n  updates.final_video_url = data.url;\n}\n\nconst nextIdx = (Number(prev.stage_index) || 0) + 1;\nif (nextIdx < prev.stages.length) {\n  return [{\n    json: {\n      ...nextState,\n      ...updates,\n      stage_index: nextIdx,\n      current_stage: prev.stages[nextIdx],\n      phase: 'submit',\n      current_job_id: null,\n      poll_attempt: 0,\n      route: 'next_stage',\n    },\n  }];\n}\n\nconst totalCredits = charges.keyframe + charges.voiceover + charges.video + charges.merge + charges.subtitles;\nreturn [{\n  json: {\n    ...nextState,\n    ...updates,\n    phase: 'done',\n    total_credits: totalCredits,\n    estimated_usd: Number((totalCredits * 0.01).toFixed(2)),\n    route: 'done',\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "5e1f7ee5-11ec-4ebd-a2a4-96bb307bd830",
+      "name": "Pipeline Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1360,
+        -60
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d8f1707c-9609-47eb-a870-962b141b70da",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "83ec6d91-190f-4cdd-aaad-3f1b925b2322",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "next_stage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Next Stage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "79895cb0-fdfa-477d-a899-585844938c8b",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "wait",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Wait & Poll"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      }
+    },
+    {
+      "id": "e53c46e2-1732-45b9-ab95-430a3fe4a172",
+      "name": "Wait Before Poll",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        160
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait_sec }}",
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "d6a4db0c-722a-4512-a02b-6af4584c4e43",
+      "name": "Format Seller Deliverable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{\n  json: {\n    product_name: d.product_name,\n    approval_status: 'PENDING_SELLER_REVIEW',\n    final_video_url: d.final_video_url,\n    subtitled_video_url: d.subtitled_video_url,\n    merged_video_url: d.merged_video_url,\n    voiceover_url: d.voiceover_url,\n    keyframe_url: d.keyframe_url,\n    raw_video_url: d.raw_video_url,\n    source_image_url: d.source_image_url,\n    video_model: d.video_model,\n    video_resolution: d.video_resolution,\n    subtitles_enabled: d.add_subtitles,\n    subtitle_preset: d.add_subtitles ? d.subtitle_preset : null,\n    voiceover_duration_sec: d.voiceover_duration_sec,\n    video_duration_sec: d.video_duration_sec,\n    total_credits: d.total_credits,\n    estimated_usd: d.estimated_usd,\n    credit_breakdown: d.charges,\n  },\n}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "On Product Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Init Pipeline State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Pipeline State": {
+      "main": [
+        [
+          {
+            "node": "Build MCP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build MCP Request": {
+      "main": [
+        [
+          {
+            "node": "Call Idea Grasp MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Idea Grasp MCP": {
+      "main": [
+        [
+          {
+            "node": "Handle MCP Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle MCP Response": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Router": {
+      "main": [
+        [
+          {
+            "node": "Format Seller Deliverable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build MCP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Poll": {
+      "main": [
+        [
+          {
+            "node": "Build MCP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
