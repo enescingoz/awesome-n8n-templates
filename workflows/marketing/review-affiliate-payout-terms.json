@@ -1,0 +1,185 @@
+{
+  "name": "Review affiliate payout terms for PayPal eligibility",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "057933a5-7dcb-4a07-a409-91ad292687f6",
+      "name": "Start review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"programs\": [\n    {\n      \"domain\": \"atlas.example\",\n      \"hasAffiliateProgram\": true,\n      \"supportsPayPal\": true,\n      \"commissionHeadline\": \"20% for 12 months\",\n      \"programPageUrl\": \"https://atlas.example/partners\"\n    },\n    {\n      \"domain\": \"birch.example\",\n      \"hasAffiliateProgram\": true,\n      \"supportsPayPal\": false\n    },\n    {\n      \"domain\": \"cedar.example\",\n      \"hasAffiliateProgram\": false,\n      \"supportsPayPal\": true\n    },\n    {\n      \"domain\": \"delta.example\",\n      \"hasAffiliateProgram\": true,\n      \"supportsPayPal\": \"false\"\n    },\n    {\n      \"domain\": \"elm.example\",\n      \"hasAffiliateProgram\": true,\n      \"supportsPayPal\": true,\n      \"programPageUrl\": null\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "f4430503-e733-4605-be62-ba488c7adeb0",
+      "name": "Paste program export",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "programs",
+        "options": {}
+      },
+      "id": "0e5ec0f8-0ac1-4664-a2b5-715a129c669a",
+      "name": "One item per program",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "db59f919-ab6d-4870-9ad4-646e0226db6a",
+              "leftValue": "={{ $json.hasAffiliateProgram === true && $json.supportsPayPal === true && typeof $json.domain === 'string' && $json.domain.trim().length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ddfa6166-79f4-43c4-b113-c51d30caed52",
+      "name": "Keep programs with a PayPal signal",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        690,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70f414fe-df84-4567-8932-a03783c0cc18",
+              "name": "domain",
+              "value": "={{ $json.domain.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "7d11d9b1-4416-4c1b-970e-f0cf64491509",
+              "name": "commission",
+              "value": "={{ String($json.commissionHeadline || '').trim() || 'Check terms' }}",
+              "type": "string"
+            },
+            {
+              "id": "d8b47e51-e3e0-4dc8-864c-2e9bd021697d",
+              "name": "termsPage",
+              "value": "={{ String($json.programPageUrl || '').trim().startsWith('https://') ? String($json.programPageUrl).trim() : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9369daa7-a548-4042-a983-0985ff1874d9",
+              "name": "nextCheck",
+              "value": "={{ String($json.programPageUrl || '').trim().startsWith('https://') ? 'Confirm PayPal eligibility and payout country on the program page' : 'Find the official terms before checking PayPal eligibility' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8b7255fb-4284-4e3c-8f75-875f38f7bf77",
+      "name": "Prepare terms review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        930,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Review affiliate payout terms\nRun the five fictional rows first. Expect atlas.example with a terms page and elm.example with a missing-page check.\nReplace the programs array in **Paste program export** with your own rows. Use JSON booleans for both flags. Only true / true pairs with a domain pass.\nA PayPal flag can come from a network default. Check the merchant’s terms for your country before relying on it.\nThis workflow runs inside n8n. It needs no API account and sends no requests.",
+        "height": 250,
+        "width": 780
+      },
+      "id": "3004f4fd-435f-45ef-8493-6fff6af8cf77",
+      "name": "Review instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Start review": {
+      "main": [
+        [
+          {
+            "node": "Paste program export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste program export": {
+      "main": [
+        [
+          {
+            "node": "One item per program",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per program": {
+      "main": [
+        [
+          {
+            "node": "Keep programs with a PayPal signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep programs with a PayPal signal": {
+      "main": [
+        [
+          {
+            "node": "Prepare terms review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
