@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>कुल वर्कफ़्लो</strong> 655 · <strong>श्रेणियाँ</strong> 17<br>
+  <strong>कुल वर्कफ़्लो</strong> 656 · <strong>श्रेणियाँ</strong> 17<br>
   <a href="#catalog">काम के अनुसार खोजें</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">कैटलॉग में खोजें</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [एआई एजेंट और भाषा मॉडल](#topic-ai-agents) | 37 |
 | [RAG और ज्ञान खोज](#topic-knowledge-search) | 41 |
-| [ईमेल ऑटोमेशन](#topic-email) | 25 |
+| [ईमेल ऑटोमेशन](#topic-email) | 26 |
 | [चैटबॉट और संदेश](#topic-messaging) | 31 |
 | [मार्केटिंग, सोशल मीडिया और SEO](#topic-marketing) | 65 |
 | [चित्र, ऑडियो और वीडियो](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### ईमेल ऑटोमेशन (25)
+### ईमेल ऑटोमेशन (26)
 
 | वर्कफ़्लो | इंटीग्रेशन | ट्रिगर | नोड |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | मैन्युअल, इवेंट | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>n8n Forms aur Airtable se email subscription management. | Gmail · OpenAI · Airtable | समयबद्ध, फ़ॉर्म, उप-वर्कफ़्लो | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | समयबद्ध | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | मैन्युअल, समयबद्ध, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | मैन्युअल | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | इवेंट | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | इवेंट | 5 |

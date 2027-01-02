@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [AI 智能体与大语言模型](#topic-ai-agents) | 37 |
 | [RAG 与知识检索](#topic-knowledge-search) | 41 |
-| [邮件自动化](#topic-email) | 25 |
+| [邮件自动化](#topic-email) | 26 |
 | [聊天机器人与消息](#topic-messaging) | 31 |
 | [营销、社交媒体与 SEO](#topic-marketing) | 65 |
 | [图像、音频与视频](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### 邮件自动化 (25)
+### 邮件自动化 (26)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | 手动, 事件 | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>使用n8n表单管理邮件订阅，在Airtable中存储数据，并使用AI进行处理。 | Gmail · OpenAI · Airtable | 定时, 表单, 子工作流 | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | 定时 | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | 手动, 定时, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | 手动 | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | 事件 | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | 事件 | 5 |

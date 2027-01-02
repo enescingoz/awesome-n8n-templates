@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -70,7 +70,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 |---|---|---|
 | [AI agents and LLMs](#topic-ai-agents) | 37 | Build assistants, compare language models and validate structured output. |
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
-| [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
+| [Email automation](#topic-email) | 26 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
@@ -218,7 +218,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-email"></a>
 
-### Email automation (25)
+### Email automation (26)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -237,6 +237,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Summarize incoming messages for review before responding. | Manual, Event | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json) | Manages email subscriptions with n8n Forms, stores data in Airtable, and uses AI for processing. | Schedule, Form, Subworkflow | 24 |
 | [Email Summary Agent](workflows/email/email-summary-agent.json) | Turn email threads into short summaries. | Schedule | 5 |
+| [Email Triage Lite](workflows/email/email-triage-lite.json) · [Notes](workflows/email/email-triage-lite.md) · [License](workflows/email/email-triage-lite.LICENSE) | Reads exported emails from CSV, classifies each one by category and priority with keyword rules, logs the results to Google Sheets, and emails a digest. Uses only core n8n nodes. | Manual, Schedule, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Checks MX, SPF, and DMARC via Cloudflare DoH with no API keys, scores domains 0-100, and appends results to Google Sheets with optional Slack alerts. | Manual | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Draft replies to new Gmail messages for review. | Event | 8 |
 | [InboxZero Lite - AI Email Classifier](workflows/email/inboxzero-lite-ai-email-classifier.json) | AI classifies Gmail emails as urgent, important, info, or spam using OpenAI gpt-4o-mini. Lightweight single-workflow setup with Google Sheets logging. | Event | 5 |

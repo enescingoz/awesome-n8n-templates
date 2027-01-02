@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flujos de trabajo</strong> 655 · <strong>Categorías</strong> 17<br>
+  <strong>Flujos de trabajo</strong> 656 · <strong>Categorías</strong> 17<br>
   <a href="#catalog">Explorar por tarea</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Buscar en el catálogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -54,7 +54,7 @@
 |---|---|
 | [Agentes de IA y modelos de lenguaje](#topic-ai-agents) | 37 |
 | [RAG y búsqueda de información](#topic-knowledge-search) | 41 |
-| [Correo electrónico](#topic-email) | 25 |
+| [Correo electrónico](#topic-email) | 26 |
 | [Chatbots y mensajería](#topic-messaging) | 31 |
 | [Marketing, redes sociales y SEO](#topic-marketing) | 65 |
 | [Imágenes, audio y vídeo](#topic-media) | 73 |
@@ -196,7 +196,7 @@
 
 <a id="topic-email"></a>
 
-### Correo electrónico (25)
+### Correo electrónico (26)
 
 | Flujo de trabajo | Integraciones | Activador | Nodos |
 |---|---|---|---|
@@ -215,6 +215,7 @@
 | [Effortless Email Management with AI-Powered Summarization &amp; Review](../workflows/email/effortless-email-management-with-ai-powered-summarization-review.json) | Gmail · Google Drive · OpenAI · Qdrant | Manual, Evento | 22 |
 | [Email Subscription Service with n8n Forms, Airtable and AI](../workflows/email/email-subscription-service-with-n8n-forms-airtable-and-ai.json)<br>Gestiona suscripciones por correo electronico con n8n Forms, almacena datos en Airtable y usa IA para el procesamiento. | Gmail · OpenAI · Airtable | Programado, Formulario, Subflujo | 24 |
 | [Email Summary Agent](../workflows/email/email-summary-agent.json) | Gmail · OpenAI | Programado | 5 |
+| [Email Triage Lite](../workflows/email/email-triage-lite.json) · [Notes](../workflows/email/email-triage-lite.md) · [License](../workflows/email/email-triage-lite.LICENSE) | Google Sheets · Gmail | Manual, Programado, Webhook | 12 |
 | [Free Email Deliverability Audit (MX, SPF, DMARC) to Google Sheets](../workflows/email/free-email-deliverability-audit-mx-spf-dmarc-to-google-sheets.json) | Google Sheets · Slack | Manual | 9 |
 | [Gmail AI Auto-Responder Create Draft Replies to incoming emails](../workflows/email/gmail-ai-auto-responder-create-draft-replies-to-incoming-emails.json) | Gmail · OpenAI | Evento | 8 |
 | [InboxZero Lite - AI Email Classifier](../workflows/email/inboxzero-lite-ai-email-classifier.json) | Google Sheets · Gmail · OpenAI | Evento | 5 |

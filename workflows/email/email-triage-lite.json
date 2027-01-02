@@ -1,0 +1,621 @@
+{
+  "name": "Email Triage Lite for n8n (F7 Free)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "p41-trigger-schedule",
+      "name": "Hourly Inbox Triage (every hour)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -200,
+        -180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "p41-trigger-manual",
+      "name": "Manual Trigger (Test Run)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "p41-email-triage",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "p41-trigger-webhook",
+      "name": "Webhook Trigger (Data Upload)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "f7--email-triage-lite",
+      "position": [
+        -200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-recipient-email",
+              "name": "recipient_email",
+              "value": "YOUR_EMAIL@example.com",
+              "type": "string"
+            },
+            {
+              "id": "cfg-sheet-id",
+              "name": "sheet_id",
+              "value": "YOUR_SPREADSHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-triage-log-sheet-name",
+              "name": "triage_log_sheet_name",
+              "value": "Email_Triage_Lite_Log",
+              "type": "string"
+            },
+            {
+              "id": "cfg-as-of-date",
+              "name": "as_of_date",
+              "value": "2026-12-31",
+              "type": "string"
+            },
+            {
+              "id": "cfg-vip-domains",
+              "name": "vip_domains",
+              "value": "vipclient.example",
+              "type": "string"
+            },
+            {
+              "id": "cfg-mailbox-filter",
+              "name": "mailbox_filter",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-inbox-emails-csv",
+              "name": "inbox_emails_csv",
+              "value": "message_id,received_at,from_email,from_name,mailbox,subject,body\nMSG-001,2026-12-31 08:10,anna.keller@brightworks.example,Anna Keller,billing,Invoice INV-2231 charged twice,\"Hi, we were charged twice for invoice INV-2231. Please refund the duplicate payment.\"\nMSG-002,2026-12-30 09:00,Tom Reed <tom@northgate.example>,Tom Reed,support,URGENT: dashboard outage,\"The dashboard is down and login shows an error. We cannot access reports.\"\nMSG-003,2026-12-31 10:30,li.wei@summit-labs.example,Li Wei,sales,Pricing for enterprise plan,\"Could you send a quote and arrange a demo for 40 users?\"\nMSG-004,2026-12-29 14:00,maria@oldtown.example,Maria Gomez,support,Complaint about onboarding,\"I am very disappointed with the onboarding, this is unacceptable.\"\nMSG-005,2026-12-31 11:00,deals@promo-blast.example,Promo Team,info,Limited offer just for you,\"Click here to unsubscribe or claim your prize.\"\nMSG-006,2026-12-31 07:45,sam@vipclient.example,Sam Ortiz,support,Question about export,\"How do I export the monthly report to PDF?\"\nMSG-007,2026-12-31 12:15,jo@partnerhub.example,Jo Park,info,Partnership idea,\"We would like to discuss a reseller partnership.\"\nMSG-008,2026-12-31 12:20,jo@partnerhub.example,Jo Park,info,Partnership idea (resend),\"We would like to discuss a reseller partnership.\"\nMSG-008,2026-12-31 12:25,kim@examplecorp.example,Kim,support,Duplicate id test,\"Second copy with same id.\"\nMSG-009,31/12/2026,bad-address,Kim,support,Bad date and sender,\"Hello\"\nMSG-010,2026-12-30 16:00,lee@cancelco.example,Lee Chen,support,Cancel our subscription,\"We want to cancel our subscription at the end of the month.\"",
+              "type": "string"
+            },
+            {
+              "id": "cfg-reply-templates-csv",
+              "name": "category_rules_csv",
+              "value": "category,priority_effect,keywords\nspam,low,\"unsubscribe; lottery; winner; crypto giveaway; seo services; buy followers; limited offer\"\ncancellation,high,\"cancel; cancellation; terminate; close my account; downgrade\"\ncomplaint,high,\"complaint; unhappy; disappointed; unacceptable; terrible; worst; frustrated; escalate\"\nbilling,normal,\"invoice; refund; charge; charged; payment; billing; receipt; overcharged\"\ntechnical_support,normal,\"error; bug; not working; broken; login; password; crash; outage; cannot access; integration\"\nsales_inquiry,normal,\"quote; pricing; price; demo; trial; purchase; plan; enterprise; discount\"\npartnership,normal,\"partnership; partner; reseller; affiliate; collaboration; co-marketing\"\nurgent_keywords,urgent when combined with complaint or technical_support otherwise high,\"urgent; asap; immediately; emergency; outage; down; legal; lawyer\"\n",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "p41-config",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shared pure-JavaScript helpers embedded into each workflow's Code nodes.\nconst cfg = $input.first().json;\nconst rawWebhook = (cfg && typeof cfg.body === 'object' && cfg.body) ? cfg.body : {};\n\nfunction pick(name, dflt) {\n  if (rawWebhook[name] !== undefined && rawWebhook[name] !== null) return rawWebhook[name];\n  if (cfg[name] !== undefined && cfg[name] !== null) return cfg[name];\n  return dflt;\n}\n\nfunction parseCsv(text) {\n  if (!text || !String(text).trim()) return { headers: [], rows: [] };\n  const s = String(text).replace(/^\\uFEFF/, '').replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').trim();\n  const rows = [];\n  let row = [], cell = '', inQ = false;\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (inQ) {\n      if (ch === '\"' && s[i + 1] === '\"') { cell += '\"'; i++; }\n      else if (ch === '\"') inQ = false;\n      else cell += ch;\n    } else {\n      if (ch === '\"') inQ = true;\n      else if (ch === ',') { row.push(cell.trim()); cell = ''; }\n      else if (ch === '\\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }\n      else cell += ch;\n    }\n  }\n  row.push(cell.trim());\n  if (row.some(Boolean)) rows.push(row);\n  if (rows.length === 0) return { headers: [], rows: [] };\n  const headers = rows[0].map((h) => h.trim().toLowerCase());\n  return {\n    headers,\n    rows: rows.slice(1).map((r, idx) => {\n      const obj = { _row: idx + 2 };\n      headers.forEach((h, j) => { obj[h] = r[j] !== undefined ? r[j] : ''; });\n      return obj;\n    }),\n  };\n}\n\nfunction isNum(v) {\n  if (v === undefined || v === null) return false;\n  const s = String(v).trim();\n  if (s === '') return false;\n  return /^[-+]?(\\d+\\.?\\d*|\\.\\d+)([eE][-+]?\\d+)?$/.test(s) && Number.isFinite(Number(s));\n}\n\nfunction parseIsoDate(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || '').trim());\n  if (!m) return null;\n  const y = +m[1], mo = +m[2], d = +m[3];\n  const t = Date.UTC(y, mo - 1, d);\n  const dt = new Date(t);\n  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;\n  return t;\n}\n\nfunction dayDiff(a, b) { return Math.round((b - a) / 86400000); }\nfunction r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }\nfunction r4(x) { return Math.round((x + Number.EPSILON) * 10000) / 10000; }\nfunction htmlEsc(s) {\n  return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n}\nfunction csvCell(v) {\n  const s = String(v === undefined || v === null ? '' : v);\n  return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s;\n}\nfunction csvLine(arr) { return arr.map(csvCell).join(','); }\nfunction mdCell(v) { return String(v === undefined || v === null ? '' : v).replace(/\\|/g, '\\\\|').replace(/\\n/g, ' '); }\n\n\n// ---- P41-P43 shared helpers (email/text parsing) ----\nfunction normEmail(s) {\n  s = String(s || '').trim().toLowerCase();\n  const m = /<([^>]+)>/.exec(s);\n  if (m) s = m[1].trim();\n  return s;\n}\nfunction validEmail(s) { return /^[^\\s@<>]+@[^\\s@<>]+\\.[a-z]{2,}$/i.test(String(s || '')); }\nfunction emailDomain(s) { const i = String(s || '').lastIndexOf('@'); return i >= 0 ? s.slice(i + 1).toLowerCase() : ''; }\nfunction parseDateLoose(s) {\n  s = String(s || '').trim();\n  let m = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T].*)?$/.exec(s);\n  if (m) return parseIsoDate(m[1] + '-' + m[2] + '-' + m[3]);\n  m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(s); // DD/MM/YYYY\n  if (m) return parseIsoDate(m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };\n  m = /^(\\d{1,2})\\s+([A-Za-z]{3})[a-z]*\\.?,?\\s+(\\d{4})$/.exec(s); // 3 Dec 2026\n  if (m && MON[m[2].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[2].toLowerCase()]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  m = /^([A-Za-z]{3})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})$/.exec(s); // Dec 3, 2026\n  if (m && MON[m[1].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[1].toLowerCase()]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'));\n  return null;\n}\nfunction isoOf(ms) { return ms === null || ms === undefined ? '' : new Date(ms).toISOString().slice(0, 10); }\nfunction parseAmount(s) {\n  let t = String(s || '').trim().replace(/[A-Za-z$€£¥\\s]/g, '');\n  if (!t) return null;\n  let neg = false;\n  if (/^\\(.*\\)$/.test(t)) { neg = true; t = t.slice(1, -1); }\n  if (t.startsWith('-')) { neg = true; t = t.slice(1); }\n  if (/^\\d{1,3}(\\.\\d{3})+,\\d{1,2}$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d{1,2}$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  if (!/^\\d+(\\.\\d+)?$/.test(t)) return null;\n  const v = Number(t);\n  return neg ? -v : v;\n}\nfunction kwHits(text, list) {\n  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ') + ' ';\n  const hits = [];\n  for (const k of list) {\n    const kk = ' ' + String(k).toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ').trim() + ' ';\n    if (kk.trim() && t.includes(kk)) hits.push(k);\n  }\n  return hits;\n}\nfunction splitList(s) { s = String(s || '').trim(); return s ? s.split(/[;,]/).map((x) => x.trim().toLowerCase()).filter(Boolean) : []; }\n\n// F7 Parse: normalize inbound support/sales emails (lite: no reply templates)\nconst asOfStr = String(pick('as_of_date', '2026-12-31')).trim();\nconst asOfMs = parseIsoDate(asOfStr);\nconst vipRaw = splitList(pick('vip_domains', ''));\nconst mailboxFilter = splitList(pick('mailbox_filter', ''));\nconst emailsCsv = String(pick('inbox_emails_csv', '')).trim();\nconst dataIssues = [];\nif (asOfMs === null) dataIssues.push({ source: 'config', row: 0, id: 'as_of_date', detail: 'Invalid as_of_date: ' + asOfStr });\nfunction parseTs(s) {\n  const m = /^(\\d{4}-\\d{2}-\\d{2})[ T](\\d{2}):(\\d{2})/.exec(String(s || '').trim());\n  if (!m) return null;\n  const d = parseIsoDate(m[1]);\n  if (d === null || +m[2] > 23 || +m[3] > 59) return null;\n  return d + (+m[2]) * 3600000 + (+m[3]) * 60000;\n}\nconst emails = [];\nconst seen = new Set();\nfor (const r of parseCsv(emailsCsv).rows) {\n  const id = (r.message_id || '').trim().toUpperCase();\n  const received = (r.received_at || '').trim();\n  const from = normEmail(r.from_email);\n  const mailbox = (r.mailbox || 'support').trim().toLowerCase();\n  const subject = (r.subject || '').trim();\n  const body = (r.body || '').trim();\n  const errs = [];\n  if (!id) errs.push('missing message_id');\n  if (id && seen.has(id)) errs.push('duplicate message_id');\n  if (id) seen.add(id);\n  const ts = parseTs(received);\n  if (!received) errs.push('missing received_at');\n  else if (ts === null) errs.push('invalid received_at (expected YYYY-MM-DD HH:MM): ' + received);\n  if (!from) errs.push('missing from_email');\n  else if (!validEmail(from)) errs.push('invalid from_email: ' + from);\n  if (!['support', 'sales', 'billing', 'info'].includes(mailbox)) errs.push('unknown mailbox: ' + mailbox);\n  if (!subject && !body) errs.push('empty subject and body');\n  if (errs.length) { dataIssues.push({ source: 'inbox_emails', row: r._row, id: id || ('ROW-' + r._row), detail: errs.join('; ') }); continue; }\n  emails.push({ message_id: id, received_at: received, received_ms: ts, from_email: from, from_name: (r.from_name || '').trim(), mailbox, subject, body });\n}\nreturn [{ json: { empty_input: !emailsCsv, as_of_date: asOfStr, as_of_ms: asOfMs, vip_domains: vipRaw, mailbox_filter: mailboxFilter, emails, data_issues: dataIssues,\n  recipient_email: String(pick('recipient_email', '')), sheet_id: String(pick('sheet_id', '')), triage_log_sheet_name: String(pick('triage_log_sheet_name', 'Email_Triage_Lite_Log')) } }];\n"
+      },
+      "id": "p41-parse",
+      "name": "Parse Inbox Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shared pure-JavaScript helpers embedded into each workflow's Code nodes.\nconst cfg = $input.first().json;\nconst rawWebhook = (cfg && typeof cfg.body === 'object' && cfg.body) ? cfg.body : {};\n\nfunction pick(name, dflt) {\n  if (rawWebhook[name] !== undefined && rawWebhook[name] !== null) return rawWebhook[name];\n  if (cfg[name] !== undefined && cfg[name] !== null) return cfg[name];\n  return dflt;\n}\n\nfunction parseCsv(text) {\n  if (!text || !String(text).trim()) return { headers: [], rows: [] };\n  const s = String(text).replace(/^\\uFEFF/, '').replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').trim();\n  const rows = [];\n  let row = [], cell = '', inQ = false;\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (inQ) {\n      if (ch === '\"' && s[i + 1] === '\"') { cell += '\"'; i++; }\n      else if (ch === '\"') inQ = false;\n      else cell += ch;\n    } else {\n      if (ch === '\"') inQ = true;\n      else if (ch === ',') { row.push(cell.trim()); cell = ''; }\n      else if (ch === '\\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }\n      else cell += ch;\n    }\n  }\n  row.push(cell.trim());\n  if (row.some(Boolean)) rows.push(row);\n  if (rows.length === 0) return { headers: [], rows: [] };\n  const headers = rows[0].map((h) => h.trim().toLowerCase());\n  return {\n    headers,\n    rows: rows.slice(1).map((r, idx) => {\n      const obj = { _row: idx + 2 };\n      headers.forEach((h, j) => { obj[h] = r[j] !== undefined ? r[j] : ''; });\n      return obj;\n    }),\n  };\n}\n\nfunction isNum(v) {\n  if (v === undefined || v === null) return false;\n  const s = String(v).trim();\n  if (s === '') return false;\n  return /^[-+]?(\\d+\\.?\\d*|\\.\\d+)([eE][-+]?\\d+)?$/.test(s) && Number.isFinite(Number(s));\n}\n\nfunction parseIsoDate(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || '').trim());\n  if (!m) return null;\n  const y = +m[1], mo = +m[2], d = +m[3];\n  const t = Date.UTC(y, mo - 1, d);\n  const dt = new Date(t);\n  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;\n  return t;\n}\n\nfunction dayDiff(a, b) { return Math.round((b - a) / 86400000); }\nfunction r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }\nfunction r4(x) { return Math.round((x + Number.EPSILON) * 10000) / 10000; }\nfunction htmlEsc(s) {\n  return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n}\nfunction csvCell(v) {\n  const s = String(v === undefined || v === null ? '' : v);\n  return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s;\n}\nfunction csvLine(arr) { return arr.map(csvCell).join(','); }\nfunction mdCell(v) { return String(v === undefined || v === null ? '' : v).replace(/\\|/g, '\\\\|').replace(/\\n/g, ' '); }\n\n\n// ---- P41-P43 shared helpers (email/text parsing) ----\nfunction normEmail(s) {\n  s = String(s || '').trim().toLowerCase();\n  const m = /<([^>]+)>/.exec(s);\n  if (m) s = m[1].trim();\n  return s;\n}\nfunction validEmail(s) { return /^[^\\s@<>]+@[^\\s@<>]+\\.[a-z]{2,}$/i.test(String(s || '')); }\nfunction emailDomain(s) { const i = String(s || '').lastIndexOf('@'); return i >= 0 ? s.slice(i + 1).toLowerCase() : ''; }\nfunction parseDateLoose(s) {\n  s = String(s || '').trim();\n  let m = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T].*)?$/.exec(s);\n  if (m) return parseIsoDate(m[1] + '-' + m[2] + '-' + m[3]);\n  m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(s); // DD/MM/YYYY\n  if (m) return parseIsoDate(m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };\n  m = /^(\\d{1,2})\\s+([A-Za-z]{3})[a-z]*\\.?,?\\s+(\\d{4})$/.exec(s); // 3 Dec 2026\n  if (m && MON[m[2].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[2].toLowerCase()]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  m = /^([A-Za-z]{3})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})$/.exec(s); // Dec 3, 2026\n  if (m && MON[m[1].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[1].toLowerCase()]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'));\n  return null;\n}\nfunction isoOf(ms) { return ms === null || ms === undefined ? '' : new Date(ms).toISOString().slice(0, 10); }\nfunction parseAmount(s) {\n  let t = String(s || '').trim().replace(/[A-Za-z$€£¥\\s]/g, '');\n  if (!t) return null;\n  let neg = false;\n  if (/^\\(.*\\)$/.test(t)) { neg = true; t = t.slice(1, -1); }\n  if (t.startsWith('-')) { neg = true; t = t.slice(1); }\n  if (/^\\d{1,3}(\\.\\d{3})+,\\d{1,2}$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d{1,2}$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  if (!/^\\d+(\\.\\d+)?$/.test(t)) return null;\n  const v = Number(t);\n  return neg ? -v : v;\n}\nfunction kwHits(text, list) {\n  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ') + ' ';\n  const hits = [];\n  for (const k of list) {\n    const kk = ' ' + String(k).toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ').trim() + ' ';\n    if (kk.trim() && t.includes(kk)) hits.push(k);\n  }\n  return hits;\n}\nfunction splitList(s) { s = String(s || '').trim(); return s ? s.split(/[;,]/).map((x) => x.trim().toLowerCase()).filter(Boolean) : []; }\n\n// F7 Classify (lite, deterministic rules): category and priority only. No reply drafts, no SLA.\nconst d = $input.first().json;\nif (d.empty_input) return [{ json: { should_report: false, overall_status: 'SKIPPED', log_rows: [], summary: {}, recipient_email: d.recipient_email } }];\nconst RULES = {\n  spam: ['unsubscribe', 'lottery', 'winner', 'crypto giveaway', 'seo services', 'buy followers', 'limited offer'],\n  cancellation: ['cancel', 'cancellation', 'terminate', 'close my account', 'downgrade'],\n  complaint: ['complaint', 'unhappy', 'disappointed', 'unacceptable', 'terrible', 'worst', 'frustrated', 'escalate'],\n  billing: ['invoice', 'refund', 'charge', 'charged', 'payment', 'billing', 'receipt', 'overcharged'],\n  technical_support: ['error', 'bug', 'not working', 'broken', 'login', 'password', 'crash', 'outage', 'cannot access', \"can't access\", 'integration'],\n  sales_inquiry: ['quote', 'pricing', 'price', 'demo', 'trial', 'purchase', 'plan', 'enterprise', 'discount'],\n  partnership: ['partnership', 'partner', 'reseller', 'affiliate', 'collaboration', 'co-marketing'],\n};\nconst ORDER = ['spam', 'cancellation', 'complaint', 'billing', 'technical_support', 'sales_inquiry', 'partnership'];\nconst URGENT = ['urgent', 'asap', 'immediately', 'emergency', 'outage', 'down', 'legal', 'lawyer'];\nconst vip = d.vip_domains || [];\nconst mfilter = d.mailbox_filter || [];\nconst rows = [];\nfor (const di of (d.data_issues || [])) rows.push({ triage_date: d.as_of_date, message_id: di.id, received_at: '', from_email: '', from_domain: '', mailbox: '', subject: di.source,\n  category: '', priority: '', matched_keywords: '', item_status: 'DATA_ISSUE', severity: 'HIGH', review_required: 'YES', classifier: 'rules', detail: 'Row ' + di.row + ': ' + di.detail });\nconst counts = {};\nlet urgent = 0, high = 0, reviewed = 0;\nfor (const e of (d.emails || [])) {\n  if (mfilter.length && !mfilter.includes(e.mailbox)) continue;\n  reviewed++;\n  const text = e.subject + ' ' + e.body;\n  let category = 'general', hits = [];\n  for (const c of ORDER) { const h = kwHits(text, RULES[c]); if (h.length) { category = c; hits = h; break; } }\n  const urgentHits = kwHits(text, URGENT);\n  const domain = emailDomain(e.from_email);\n  const isVip = vip.includes(domain);\n  let priority = 'normal';\n  if (category === 'spam') priority = 'low';\n  else if (urgentHits.length || category === 'complaint' || category === 'cancellation') priority = 'high';\n  if (category !== 'spam' && isVip && priority !== 'high') priority = 'high';\n  if (category !== 'spam' && urgentHits.length && (category === 'complaint' || category === 'technical_support')) priority = 'urgent';\n  let status = 'TRIAGED', severity = 'INFO';\n  if (priority === 'urgent') { status = 'URGENT_REVIEW'; severity = 'CRITICAL'; urgent++; }\n  else if (priority === 'high') { status = 'HIGH_PRIORITY_REVIEW'; severity = 'HIGH'; high++; }\n  else if (category === 'spam') { status = 'SPAM_SUSPECTED'; severity = 'LOW'; }\n  counts[category] = (counts[category] || 0) + 1;\n  const detail = [];\n  if (isVip) detail.push('VIP domain');\n  if (urgentHits.length) detail.push('urgent keywords: ' + urgentHits.join(', '));\n  rows.push({ triage_date: d.as_of_date, message_id: e.message_id, received_at: e.received_at, from_email: e.from_email, from_domain: domain, mailbox: e.mailbox, subject: e.subject,\n    category, priority, matched_keywords: hits.concat(urgentHits).join('; '), item_status: status, severity, review_required: 'YES', classifier: 'rules', detail: detail.join('; ') || 'Routine' });\n}\nconst action = new Set(['URGENT_REVIEW', 'HIGH_PRIORITY_REVIEW', 'DATA_ISSUE']);\nlet overall = 'TRIAGE_CLEAR';\nif (rows.some((r) => action.has(r.item_status))) overall = 'TRIAGE_ACTION_REQUIRED';\nelse if (rows.some((r) => r.item_status === 'TRIAGED')) overall = 'TRIAGE_REVIEW_READY';\nconst summary = { emails_reviewed: reviewed, urgent, high, data_issues: (d.data_issues || []).length, by_category: counts, total_rows: rows.length, overall_status: overall, classifier: 'rules' };\nreturn [{ json: { should_report: true, overall_status: overall, log_rows: rows, summary, recipient_email: d.recipient_email, sheet_id: d.sheet_id, triage_log_sheet_name: d.triage_log_sheet_name, as_of_date: d.as_of_date } }];\n"
+      },
+      "id": "p41-evaluate",
+      "name": "Classify Emails & Set Priority (Rules)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-should-report",
+              "leftValue": "={{ $json.should_report }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "p41-if",
+      "name": "Has Emails to Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "p41-skip",
+      "name": "No Emails - Skip",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shared pure-JavaScript helpers embedded into each workflow's Code nodes.\nconst cfg = $input.first().json;\nconst rawWebhook = (cfg && typeof cfg.body === 'object' && cfg.body) ? cfg.body : {};\n\nfunction pick(name, dflt) {\n  if (rawWebhook[name] !== undefined && rawWebhook[name] !== null) return rawWebhook[name];\n  if (cfg[name] !== undefined && cfg[name] !== null) return cfg[name];\n  return dflt;\n}\n\nfunction parseCsv(text) {\n  if (!text || !String(text).trim()) return { headers: [], rows: [] };\n  const s = String(text).replace(/^\\uFEFF/, '').replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').trim();\n  const rows = [];\n  let row = [], cell = '', inQ = false;\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (inQ) {\n      if (ch === '\"' && s[i + 1] === '\"') { cell += '\"'; i++; }\n      else if (ch === '\"') inQ = false;\n      else cell += ch;\n    } else {\n      if (ch === '\"') inQ = true;\n      else if (ch === ',') { row.push(cell.trim()); cell = ''; }\n      else if (ch === '\\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }\n      else cell += ch;\n    }\n  }\n  row.push(cell.trim());\n  if (row.some(Boolean)) rows.push(row);\n  if (rows.length === 0) return { headers: [], rows: [] };\n  const headers = rows[0].map((h) => h.trim().toLowerCase());\n  return {\n    headers,\n    rows: rows.slice(1).map((r, idx) => {\n      const obj = { _row: idx + 2 };\n      headers.forEach((h, j) => { obj[h] = r[j] !== undefined ? r[j] : ''; });\n      return obj;\n    }),\n  };\n}\n\nfunction isNum(v) {\n  if (v === undefined || v === null) return false;\n  const s = String(v).trim();\n  if (s === '') return false;\n  return /^[-+]?(\\d+\\.?\\d*|\\.\\d+)([eE][-+]?\\d+)?$/.test(s) && Number.isFinite(Number(s));\n}\n\nfunction parseIsoDate(s) {\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || '').trim());\n  if (!m) return null;\n  const y = +m[1], mo = +m[2], d = +m[3];\n  const t = Date.UTC(y, mo - 1, d);\n  const dt = new Date(t);\n  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;\n  return t;\n}\n\nfunction dayDiff(a, b) { return Math.round((b - a) / 86400000); }\nfunction r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }\nfunction r4(x) { return Math.round((x + Number.EPSILON) * 10000) / 10000; }\nfunction htmlEsc(s) {\n  return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n}\nfunction csvCell(v) {\n  const s = String(v === undefined || v === null ? '' : v);\n  return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s;\n}\nfunction csvLine(arr) { return arr.map(csvCell).join(','); }\nfunction mdCell(v) { return String(v === undefined || v === null ? '' : v).replace(/\\|/g, '\\\\|').replace(/\\n/g, ' '); }\n\n\n// ---- P41-P43 shared helpers (email/text parsing) ----\nfunction normEmail(s) {\n  s = String(s || '').trim().toLowerCase();\n  const m = /<([^>]+)>/.exec(s);\n  if (m) s = m[1].trim();\n  return s;\n}\nfunction validEmail(s) { return /^[^\\s@<>]+@[^\\s@<>]+\\.[a-z]{2,}$/i.test(String(s || '')); }\nfunction emailDomain(s) { const i = String(s || '').lastIndexOf('@'); return i >= 0 ? s.slice(i + 1).toLowerCase() : ''; }\nfunction parseDateLoose(s) {\n  s = String(s || '').trim();\n  let m = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T].*)?$/.exec(s);\n  if (m) return parseIsoDate(m[1] + '-' + m[2] + '-' + m[3]);\n  m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(s); // DD/MM/YYYY\n  if (m) return parseIsoDate(m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };\n  m = /^(\\d{1,2})\\s+([A-Za-z]{3})[a-z]*\\.?,?\\s+(\\d{4})$/.exec(s); // 3 Dec 2026\n  if (m && MON[m[2].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[2].toLowerCase()]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));\n  m = /^([A-Za-z]{3})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})$/.exec(s); // Dec 3, 2026\n  if (m && MON[m[1].toLowerCase()]) return parseIsoDate(m[3] + '-' + String(MON[m[1].toLowerCase()]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'));\n  return null;\n}\nfunction isoOf(ms) { return ms === null || ms === undefined ? '' : new Date(ms).toISOString().slice(0, 10); }\nfunction parseAmount(s) {\n  let t = String(s || '').trim().replace(/[A-Za-z$€£¥\\s]/g, '');\n  if (!t) return null;\n  let neg = false;\n  if (/^\\(.*\\)$/.test(t)) { neg = true; t = t.slice(1, -1); }\n  if (t.startsWith('-')) { neg = true; t = t.slice(1); }\n  if (/^\\d{1,3}(\\.\\d{3})+,\\d{1,2}$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d{1,2}$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  if (!/^\\d+(\\.\\d+)?$/.test(t)) return null;\n  const v = Number(t);\n  return neg ? -v : v;\n}\nfunction kwHits(text, list) {\n  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ') + ' ';\n  const hits = [];\n  for (const k of list) {\n    const kk = ' ' + String(k).toLowerCase().replace(/[^a-z0-9$€£]+/g, ' ').trim() + ' ';\n    if (kk.trim() && t.includes(kk)) hits.push(k);\n  }\n  return hits;\n}\nfunction splitList(s) { s = String(s || '').trim(); return s ? s.split(/[;,]/).map((x) => x.trim().toLowerCase()).filter(Boolean) : []; }\n\n// F7 Format: lite triage digest (HTML, Markdown, CSV). Categorization and priority only.\nconst d = $input.first().json;\nconst rows = d.log_rows || [];\nconst s = d.summary || {};\nconst subject = '[LabFlow F7] Email Triage Lite — ' + d.overall_status + ' (' + d.as_of_date + ')';\nconst cols = ['triage_date','message_id','received_at','from_email','from_domain','mailbox','subject','category','priority','matched_keywords','item_status','severity','review_required','classifier'];\nconst reportCsv = [csvLine(cols)].concat(rows.map((r) => csvLine(cols.map((c) => r[c] !== undefined ? r[c] : '')))).join('\\n');\nconst cats = Object.keys(s.by_category || {}).sort().map((k) => k + '=' + s.by_category[k]).join(', ') || 'none';\nlet md = '# Email Triage Lite\\n\\n- **As of:** ' + d.as_of_date + '\\n- **Overall:** ' + d.overall_status + '\\n- **Classifier:** deterministic rules\\n';\nmd += '- **Emails reviewed:** ' + (s.emails_reviewed || 0) + '\\n- **Urgent / High / Data issues:** ' + (s.urgent || 0) + ' / ' + (s.high || 0) + ' / ' + (s.data_issues || 0) + '\\n- **By category:** ' + cats + '\\n\\n';\nmd += '| Message | From | Category | Priority | Status | Detail |\\n|---|---|---|---|---|---|\\n';\nfor (const r of rows) md += '| ' + mdCell(r.message_id) + ' | ' + mdCell(r.from_email) + ' | ' + mdCell(r.category) + ' | ' + mdCell(r.priority) + ' | ' + mdCell(r.item_status) + ' | ' + mdCell(r.detail) + ' |\\n';\nlet html = '<h2>Email Triage Lite</h2><p><strong>As of:</strong> ' + htmlEsc(d.as_of_date) + ' &nbsp; <strong>Overall:</strong> ' + htmlEsc(d.overall_status) + '</p>';\nhtml += '<ul><li>Emails reviewed: ' + (s.emails_reviewed || 0) + '</li><li>Urgent / High / Data issues: ' + (s.urgent || 0) + ' / ' + (s.high || 0) + ' / ' + (s.data_issues || 0) + '</li><li>By category: ' + htmlEsc(cats) + '</li></ul>';\nhtml += '<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\"><thead><tr><th>Message</th><th>From</th><th>Category</th><th>Priority</th><th>Status</th><th>Detail</th></tr></thead><tbody>';\nfor (const r of rows) html += '<tr><td>' + htmlEsc(r.message_id) + '</td><td>' + htmlEsc(r.from_email) + '</td><td>' + htmlEsc(r.category) + '</td><td>' + htmlEsc(r.priority) + '</td><td>' + htmlEsc(r.item_status) + '</td><td>' + htmlEsc(r.detail) + '</td></tr>';\nhtml += '</tbody></table>';\nreturn [{ json: { recipient_email: d.recipient_email, email_subject: subject, email_html: html, digest_markdown: md, report_csv: reportCsv, overall_status: d.overall_status, log_rows: rows, summary: s, as_of_date: d.as_of_date } }];\n"
+      },
+      "id": "p41-format",
+      "name": "Format Triage Lite Digest & CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.log_rows || [];\nreturn rows.map((row) => ({ json: row }));"
+      },
+      "id": "p41-expand",
+      "name": "Expand Email Triage Lite Log Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.triage_log_sheet_name }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "triage_date": "={{ $json.triage_date }}",
+            "message_id": "={{ $json.message_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "from_email": "={{ $json.from_email }}",
+            "from_domain": "={{ $json.from_domain }}",
+            "mailbox": "={{ $json.mailbox }}",
+            "subject": "={{ $json.subject }}",
+            "category": "={{ $json.category }}",
+            "priority": "={{ $json.priority }}",
+            "matched_keywords": "={{ $json.matched_keywords }}",
+            "item_status": "={{ $json.item_status }}",
+            "severity": "={{ $json.severity }}",
+            "review_required": "={{ $json.review_required }}",
+            "classifier": "={{ $json.classifier }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "triage_date",
+              "displayName": "triage_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "from_email",
+              "displayName": "from_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "from_domain",
+              "displayName": "from_domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "mailbox",
+              "displayName": "mailbox",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "matched_keywords",
+              "displayName": "matched_keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "item_status",
+              "displayName": "item_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "review_required",
+              "displayName": "review_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "classifier",
+              "displayName": "classifier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "p41-sheets",
+      "name": "Append Email Triage Lite Log (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2120,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "p41-gmail",
+      "name": "Send Triage Lite Digest (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## What This Workflow Does\nEmail Triage Lite (F7 Free) is a free, reduced version of the P41 AI Email Triage and Reply Draft Generator. It reads inbound support, sales, billing, and info mailbox emails exported as CSV (or posted to the webhook) and classifies each message into billing, technical support, sales inquiry, complaint, cancellation, partnership, spam, or general with deterministic keyword rules. It assigns a priority of urgent, high, normal, or low using urgent keywords, complaint and cancellation signals, and configurable VIP sender domains. It does not write reply drafts and does not check SLA age; those features are part of P41. Results are appended to an Email_Triage_Lite_Log sheet and a short digest is emailed to the team. The workflow never replies to customers.\n\n## Setup Steps\n1. Create a Google Sheet with an Email_Triage_Lite_Log tab using the 14-column header documented in README.md.\n2. Open Workflow Configuration and replace YOUR_EMAIL@example.com and YOUR_SPREADSHEET_ID, then set as_of_date, vip_domains, and optional mailbox_filter.\n3. Connect Google Sheets OAuth2 and Gmail OAuth2 on the Append and Send nodes.\n4. Paste exported inbox emails, then run Manual Trigger (Test Run).\n\n## Included Safeguards\nThe classifier is deterministic and rule-based, so no paid API key is required. Duplicate message IDs, invalid timestamps, invalid sender addresses, unknown mailboxes, and empty messages are reported as DATA_ISSUE rows instead of being classified. The sample category rules CSV documents the built-in keywords for reference.\n",
+        "height": 560,
+        "width": 440,
+        "color": 4
+      },
+      "id": "p41-sticky-overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup Warning\nReplace YOUR_EMAIL@example.com and YOUR_SPREADSHEET_ID in Workflow Configuration before activating the schedule or webhook. Never commit real OAuth credentials or private webhook URLs into exported JSON.",
+        "height": 220,
+        "width": 440,
+        "color": 3
+      },
+      "id": "p41-sticky-warning",
+      "name": "Sticky Note - Setup Warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 1: Triggers & Config\nHourly schedule, manual test, or inbox webhook feeds Workflow Configuration.",
+        "height": 120,
+        "width": 500,
+        "color": 7
+      },
+      "id": "p41-sticky-stage-1",
+      "name": "Sticky Note - Stage 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 2: Triage Engine\nNormalizes emails, classifies category and priority with rules.",
+        "height": 120,
+        "width": 600,
+        "color": 7
+      },
+      "id": "p41-sticky-stage-2",
+      "name": "Sticky Note - Stage 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        340,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 3: Route & Format\nSkips empty inboxes; builds HTML, Markdown, and CSV digests.",
+        "height": 120,
+        "width": 580,
+        "color": 7
+      },
+      "id": "p41-sticky-stage-3",
+      "name": "Sticky Note - Stage 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 4: Log & Notify\nAppends lite triage rows to Google Sheets and emails the digest.",
+        "height": 120,
+        "width": 540,
+        "color": 7
+      },
+      "id": "p41-sticky-stage-4",
+      "name": "Sticky Note - Stage 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        -460
+      ]
+    }
+  ],
+  "connections": {
+    "Hourly Inbox Triage (every hour)": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger (Test Run)": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger (Data Upload)": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Parse Inbox Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Inbox Emails": {
+      "main": [
+        [
+          {
+            "node": "Classify Emails & Set Priority (Rules)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Emails & Set Priority (Rules)": {
+      "main": [
+        [
+          {
+            "node": "Has Emails to Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Emails to Review?": {
+      "main": [
+        [
+          {
+            "node": "Format Triage Lite Digest & CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Emails - Skip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Triage Lite Digest & CSV": {
+      "main": [
+        [
+          {
+            "node": "Expand Email Triage Lite Log Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Triage Lite Digest (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Email Triage Lite Log Rows": {
+      "main": [
+        [
+          {
+            "node": "Append Email Triage Lite Log (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
