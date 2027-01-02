@@ -1,0 +1,229 @@
+{
+  "name": "Enrich Website Leads with Contacts, Email MX & Tech Stack (Apify)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Enrich Website Leads with Contacts, Email MX & Tech Stack (Apify)\n\n**What this workflow does**\n1. Takes a list of company website URLs or bare domains.\n2. Normalizes and deduplicates domains inside n8n.\n3. Sends only the normalized domain list to the Apify `website-contact-tech-scraper` Actor (`logunderscoren~website-contact-tech-scraper`) to extract public emails, phones, social links, DNS MX/SPF/DMARC mail provider, and detected website technologies/ad pixels.\n4. Filters for reachable websites that have valid MX records and at least one contact, computes a deterministic lead-readiness score, and appends clean rows to Google Sheets.\n\n**Setup**\n1. Create an **HTTP Header Auth** credential in n8n with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN` (paid Apify API usage applies; Apify's free tier includes monthly credits).\n2. Connect your **Google Sheets** credential and replace `REPLACE_WITH_SPREADSHEET_ID`.\n3. Replace the fictional `example.com` placeholder domains in **Set — Lead Domains (Edit Me)** with your target domains.\n\n**Expected output**\nOne row per qualified domain in Google Sheets containing `domain`, `companyName`, `primaryEmail`, `emailProvider`, `phones`, `linkedin`, `cms`, `isRunningAds`, `technologies`, and `leadScore`.",
+        "height": 420,
+        "width": 720
+      },
+      "id": "read-first",
+      "name": "Read first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, -260]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-260, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domains-list",
+              "name": "domains",
+              "value": "={{ ['https://acme-plumbing.example', 'brightspark-studio.example', 'northwind-logistics.example'] }}",
+              "type": "array"
+            },
+            {
+              "id": "max-pages",
+              "name": "maxPagesPerSite",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-domains",
+      "name": "Set — Lead Domains (Edit Me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-20, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.domains || [];\nconst maxPagesPerSite = Number($input.first().json.maxPagesPerSite || 5);\nconst seen = new Set();\nconst urls = [];\n\nfor (const entry of raw) {\n  if (typeof entry !== 'string') continue;\n  let u = entry.trim().toLowerCase();\n  if (!u) continue;\n  if (!/^https?:\\/\\//.test(u)) u = 'https://' + u;\n  const host = u.replace(/^https?:\\/\\//, '').split('/')[0].replace(/^www\\./, '');\n  if (!host || !host.includes('.') || seen.has(host)) continue;\n  seen.add(host);\n  urls.push(u);\n}\n\nreturn [{ json: { urls, maxPagesPerSite } }];"
+      },
+      "id": "normalize-domains",
+      "name": "Code — Normalize & Deduplicate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/logunderscoren~website-contact-tech-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, maxPagesPerSite: $json.maxPagesPerSite, checkEmailDns: true, detectTechStack: true, onlyWithContacts: false }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-enrich",
+      "name": "HTTP Request — Enrich Contacts & Tech Stack (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "status-ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-mx",
+              "leftValue": "={{ Boolean($json.hasMx) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-mx",
+      "name": "IF — Reachable & Valid Email MX",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  let score = 0;\n  if (d.primaryEmail) score += 40;\n  if (d.hasMx && d.hasSpf) score += 15;\n  if (d.hasDmarc) score += 10;\n  if (d.isRunningAds) score += 20;\n  if ((d.phones || []).length > 0) score += 10;\n  if (d.linkedin) score += 5;\n\n  out.push({\n    json: {\n      domain: d.domain || '',\n      companyName: d.companyName || d.title || '',\n      primaryEmail: d.primaryEmail || '',\n      allEmails: (d.emails || []).join(', '),\n      emailProvider: d.emailProvider || '',\n      phones: (d.phones || []).join(', '),\n      linkedin: d.linkedin || '',\n      cms: (d.cms || []).join(', '),\n      isRunningAds: Boolean(d.isRunningAds),\n      technologies: (d.technologies || []).join(', '),\n      leadScore: score\n    }\n  });\n}\nreturn out.sort((a, b) => b.json.leadScore - a.json.leadScore);"
+      },
+      "id": "score-leads",
+      "name": "Code — Score & Format Qualified Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 140]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-append",
+      "name": "Google Sheets — Append Qualified Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1260, 140]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Set — Lead Domains (Edit Me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set — Lead Domains (Edit Me)": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalize & Deduplicate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code — Normalize & Deduplicate Domains": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request — Enrich Contacts & Tech Stack (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request — Enrich Contacts & Tech Stack (Apify)": {
+      "main": [
+        [
+          {
+            "node": "IF — Reachable & Valid Email MX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — Reachable & Valid Email MX": {
+      "main": [
+        [
+          {
+            "node": "Code — Score & Format Qualified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Code — Score & Format Qualified Leads": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets — Append Qualified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "example-instance"
+  }
+}

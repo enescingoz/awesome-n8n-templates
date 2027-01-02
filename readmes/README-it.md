@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 657 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -58,9 +58,9 @@
 | [Chatbot e messaggi](#topic-messaging) | 31 |
 | [Marketing, social media e SEO](#topic-marketing) | 65 |
 | [Immagini, audio e video](#topic-media) | 73 |
-| [Vendite e CRM](#topic-sales-crm) | 85 |
+| [Vendite e CRM](#topic-sales-crm) | 86 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
-| [Moduli e documenti](#topic-documents) | 19 |
+| [Moduli e documenti](#topic-documents) | 20 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
 | [Ricerca e analisi](#topic-research) | 51 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### Vendite e CRM (85)
+### Vendite e CRM (86)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -483,6 +483,7 @@
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](../workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Google Sheets · Slack | Manuale, Pianificato | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](../workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Google Sheets · Slack · HubSpot · Apify | Manuale, Pianificato | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](../workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json)<br>Arricchisce i dati delle organizzazioni Pipedrive con GPT-4o e notifica il canale Slack. | OpenAI · Slack | Evento | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](../workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Google Sheets · Apify | Manuale | 7 |
 | [Extract and verify email addresses with SignalGrid](../workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | HTTP · Code | Manuale | 4 |
 | [Extract the latest SEC Form D filings from a feed](../workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | HTTP · Code | Pianificato | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](../workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Google Sheets · Apify | Manuale | 8 |
@@ -575,7 +576,7 @@
 
 <a id="topic-documents"></a>
 
-### Moduli e documenti (19)
+### Moduli e documenti (20)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
@@ -585,6 +586,7 @@
 | [ETL pipeline for text processing](../workflows/documents/etl-pipeline-for-text-processing.json)<br>Implementa una pipeline ETL per l'elaborazione testi, estraendo dati da Twitter e analizzando il sentiment con Slack. | Slack · PostgreSQL · MongoDB | Pianificato | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](../workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Google Sheets | Pianificato | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](../workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json)<br>Estrae ed elabora informazioni direttamente da PDF usando modelli AI avanzati come Claude e Gemini. | Google Drive · Gemini | Manuale | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](../workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Apify | Manuale | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](../workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | OpenAI · Airtable | Modulo | 33 |
 | [Extract license plate number from image uploaded via an n8n form](../workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json)<br>Estrae numeri di targa da immagini caricate tramite un form n8n usando un modello Vision AI. | n8n | Modulo | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](../workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json)<br>Estrae testo da PDF e immagini usando Vertex AI (Gemini) e converte i dati in formato CSV. | Google Drive · Gemini | Evento | 12 |

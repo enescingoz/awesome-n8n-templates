@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>657 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -74,9 +74,9 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
-| [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
+| [Sales and CRM](#topic-sales-crm) | 86 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
-| [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
+| [Forms and documents](#topic-documents) | 20 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
 | [Research and analytics](#topic-research) | 51 | Monitor sources, collect web data and turn findings into reports. |
 | [DevOps and monitoring](#topic-devops) | 37 | Track uptime, route n8n errors and investigate failed API requests. |
@@ -464,7 +464,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-sales-crm"></a>
 
-### Sales and CRM (85)
+### Sales and CRM (86)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -505,6 +505,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Enrich B2B Lead Domains with llms.txt, SaaS Pricing &amp; Contacts to Slack](workflows/sales-crm/enrich-b2b-lead-domains-with-llms-txt-saas-pricing-contacts-to-slack.json) | Enriches B2B domains via HTTP Request with verified business emails, 12+ social links, auto-discovered SaaS /pricing tiers, DNS mail providers, and /llms.txt or Markdown briefs without Puppeteer. | Manual, Schedule | 15 |
 | [Enrich Google Maps Leads with Ad Pixels DMARC and HubSpot via Apify](workflows/sales-crm/enrich-google-maps-leads-with-ad-pixels-dmarc-and-hubspot-via-apify.json) | Chains Google Maps discovery directly into domain enrichment for verified emails, 40+ ad pixels, SPF/DMARC checks, and pitch scoring before routing high-fit leads to HubSpot, Google Sheets, and Slack. | Manual, Schedule | 11 |
 | [Enrich Pipedrive's Organization Data with OpenAI GPT-4o &amp; Notify it in Slack](workflows/sales-crm/enrich-pipedrive-s-organization-data-with-openai-gpt-4o-notify-it-in-slack.json) | Enriches Pipedrive organization data by scraping website content, using OpenAI GPT-4o to generate a summary, and adding it as a note in Pipedrive, then notifying a Slack channel. | Event | 7 |
+| [Enrich Website Leads with Contacts, Email MX &amp; Tech Stack (Apify)](workflows/sales-crm/enrich-website-leads-contacts-and-tech-stack-apify.json) | Normalizes and deduplicates lead domains, enriches public emails, phones, social links, DNS MX/SPF/DMARC mail provider, and website technologies via Apify, filters for valid MX records, scores leads, and appends qualified rows to Google Sheets. Needs an Apify token (Bearer Auth) and Google Sheets credential. | Manual | 7 |
 | [Extract and verify email addresses with SignalGrid](workflows/sales-crm/website-lead-enrichment-and-email-hygiene-pipeline-with-signalgrid.json) | Sends domains to SignalGrid, collects extracted addresses and submits them to its email verification endpoint. Requires a SignalGrid account. | Manual | 4 |
 | [Extract the latest SEC Form D filings from a feed](workflows/sales-crm/monitor-sec-form-d-filings-and-funding-alerts-on-a-schedule.json) | Reads a third-party SEC Form D feed every six hours and extracts up to ten titles, entities, dates and links. Output stays in the execution results. | Schedule | 3 |
 | [Find and enrich local dentist leads with Apify LeadSmith](workflows/sales-crm/find-and-enrich-local-dentist-leads-with-apify-leadsmith.json) | Scrapes Google Maps places for a search query (e.g. dentists in Austin TX), enriches every website with the Apify LeadSmith actor (emails, phones, ICP fit score, contact route), and appends CRM-ready leads to Google Sheets. Requires Apify and Google Sheets credentials. | Manual | 8 |
@@ -597,7 +598,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-documents"></a>
 
-### Forms and documents (19)
+### Forms and documents (20)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -607,6 +608,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [ETL pipeline for text processing](workflows/documents/etl-pipeline-for-text-processing.json) | This workflow implements an ETL pipeline for text processing, extracting data from Twitter, storing it in MongoDB and PostgreSQL, and sending alerts to Slack based on sentiment analysis. | Schedule | 9 |
 | [EU TED Tender to Quote-Verified Eligibility Sheet](workflows/documents/eu-ted-tender-to-quote-verified-eligibility-sheet.json) | Scheduled weekday pipeline that searches active EU/EEA/Switzerland TED public tenders by country and CPV, extracts 24 quote-verified, page-cited requirements (deadlines, turnover, SOA/works qualifications, award criteria) via Apify, joins them against a company profile, and appends PASS/CHECK/FAIL rows with exact page quotes to Google Sheets. | Schedule | 7 |
 | [Extract and process information directly from PDF using Claude and Gemini](workflows/documents/extract-and-process-information-directly-from-pdf-using-claude-and-gemini.json) | This workflow extracts and processes information directly from PDFs using advanced AI models like Claude and Gemini, enabling intelligent document analysis. | Manual | 6 |
+| [Extract Bulk PDF &amp; arXiv URLs into Markdown and RAG Chunks (Apify)](workflows/documents/extract-pdf-and-arxiv-to-markdown-rag-chunks-apify.json) | Downloads PDF or arXiv URLs via the Apify PDF Text &amp; Markdown Extractor Actor, skips failed or scanned files, flattens overlapping chunks with document citation metadata, and exports a RAG-ready JSON file. Needs an Apify token (Bearer Auth). | Manual | 6 |
 | [Extract Information from a Logo Sheet using forms, AI, Google Sheet and Airtable](workflows/documents/extract-information-from-a-logo-sheet-using-forms-ai-google-sheet-and-airtable.json) | Extract details from uploaded logo sheets and record them in a spreadsheet. | Form | 33 |
 | [Extract license plate number from image uploaded via an n8n form](workflows/documents/extract-license-plate-number-from-image-uploaded-via-an-n8n-form.json) | This workflow extracts license plate numbers from images uploaded via an n8n form using a Vision Language Model, then displays the extracted information. | Form | 5 |
 | [Extract text from PDF and image using Vertex AI (Gemini) into CSV](workflows/documents/extract-text-from-pdf-and-image-using-vertex-ai-gemini-into-csv.json) | This workflow extracts text from PDFs and images using Vertex AI (Gemini), routes based on file type, and converts the extracted data into a CSV format. | Event | 12 |
