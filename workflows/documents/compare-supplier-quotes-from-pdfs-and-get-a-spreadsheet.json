@@ -1,0 +1,297 @@
+{
+  "name": "Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Compare supplier quotes",
+        "formDescription": "Upload two or more quotes as PDFs. You get one Excel file to compare them.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What do you need?",
+              "fieldType": "textarea",
+              "placeholder": "12 office chairs and 4 desks, delivered before the end of March",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quotes",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Compare"
+        }
+      },
+      "id": "87d9b3ca-6f51-5406-be89-07b3c0d8cf64",
+      "name": "Upload quotes",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "68f8d465-1f71-50f2-92a9-cb3b83411650"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per uploaded PDF, so the next step can read them one by one.\nconst files = Object.values($input.first().binary ?? {});\nif (files.length < 2) {\n  throw new Error('Please upload at least two quotes.');\n}\nreturn files.map((file) => ({ json: { file: file.fileName }, binary: { data: file } }));"
+      },
+      "id": "1b6d3464-84a0-5a33-8747-63931f32326f",
+      "name": "One item per PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "eb04437a-d9e6-5e12-8a04-216794574d34",
+      "name": "Read PDF text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds one request with the text of all quotes.\nconst names = $('One item per PDF').all().map((item) => item.json.file);\nconst texts = $input.all().map((item, i) => ({ file: names[i], text: (item.json.text ?? '').trim() }));\nconst empty = texts.filter((quote) => quote.text.length < 40).map((quote) => quote.file);\nif (empty.length) {\n  throw new Error(`No text found in ${empty.join(', ')}. This workflow reads PDFs with text, not scans.`);\n}\nconst need = $('Upload quotes').first().json['What do you need?'];\n\nconst text = { type: 'string' };\nconst number = { type: ['number', 'null'] };\nconst object = (properties) => ({\n  type: 'object', properties, required: Object.keys(properties), additionalProperties: false,\n});\nconst list = (items) => ({ type: 'array', items });\nconst schema = object({\n  quotes: list(object({\n    file: text, supplier: text, reference: text, currency: text, valid_until: text,\n    subtotal: number, tax: number, total: number,\n    delivery: text, payment_terms: text, not_included: text,\n  })),\n  items: list(object({\n    item: text,\n    offers: list(object({ file: text, quantity: number, unit_price: number, line_total: number, note: text })),\n  })),\n  questions: list(text),\n});\nconst system = [\n  'You compare supplier quotes for a buyer. Use only what is written in the quotes.',\n  'Return one entry in \"quotes\" per file and keep the file name exactly as given.',\n  'List every line of every quote in \"items\". Put lines for the same thing into one entry, with one offer per file that has it. Leave out a file that does not charge for the item.',\n  'Copy the amounts exactly as they are written, even when a sum looks wrong. Never calculate or correct one.',\n  'Use null for an amount and \"not stated\" for a text that is missing.',\n  'Put into \"questions\" what the buyer should ask before choosing: missing items, unclear terms, differences from the request. At most five, one sentence each.',\n].join('\\n');\nconst user = `What the buyer needs:\\n${need}\\n\\n` +\n  texts.map((quote) => `<quote file=\"${quote.file}\">\\n${quote.text}\\n</quote>`).join('\\n\\n');\n\nreturn [{ json: { body: {\n  model: 'saetta-ai',\n  messages: [{ role: 'system', content: system }, { role: 'user', content: user }],\n  response_format: { type: 'json_schema', json_schema: { name: 'quotes', strict: true, schema } },\n} } }];"
+      },
+      "id": "6443384a-e594-5154-89a1-54810eb1a632",
+      "name": "Build the request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://saettaai.com/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "267f0ecd-3a1a-5605-a1a8-74e3345f1b19",
+      "name": "Compare with Saetta AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the answer into rows, one column per supplier, and checks every sum itself.\nconst choice = $input.first().json.choices?.[0];\nif (choice?.finish_reason !== 'stop') {\n  throw new Error(`The answer was not complete (${choice?.finish_reason ?? 'no answer'}).`);\n}\nconst { quotes, items, questions } = JSON.parse(choice.message.content);\n\nconst column = {};\nfor (const quote of quotes) {\n  const taken = Object.values(column).includes(quote.supplier);\n  column[quote.file] = taken ? `${quote.supplier} (${quote.file})` : quote.supplier;\n}\nconst row = (point, value) => ({\n  json: { Point: point, ...Object.fromEntries(quotes.map((quote) => [column[quote.file], value(quote)])) },\n});\nconst cents = (amount) => Math.round(amount * 100);\nconst offerOf = (item, quote) => item.offers.find((offer) => offer.file === quote.file);\n\nconst check = (quote) => {\n  const wrong = [];\n  let sum = 0;\n  let complete = true;\n  for (const item of items) {\n    for (const offer of item.offers.filter((entry) => entry.file === quote.file)) {\n      if (offer.line_total === null) { complete = false; continue; }\n      sum += cents(offer.line_total);\n      if (offer.quantity !== null && offer.unit_price !== null\n        && cents(offer.quantity * offer.unit_price) !== cents(offer.line_total)) {\n        wrong.push(`${item.item}: ${offer.quantity} x ${offer.unit_price} is ${cents(offer.quantity * offer.unit_price) / 100}, not ${offer.line_total}`);\n      }\n    }\n  }\n  const before = quote.subtotal ?? (quote.total === null ? null : (cents(quote.total) - cents(quote.tax ?? 0)) / 100);\n  const fits = before !== null && sum === cents(before);\n  if (complete && before !== null && !fits) {\n    wrong.push(`the lines add up to ${sum / 100}, the quote says ${before}`);\n  }\n  if (quote.subtotal !== null && quote.tax !== null && quote.total !== null\n    && cents(quote.subtotal) + cents(quote.tax) !== cents(quote.total)) {\n    wrong.push(`subtotal and tax make ${(cents(quote.subtotal) + cents(quote.tax)) / 100}, the quote says ${quote.total}`);\n  }\n  if (wrong.length) return wrong.join('; ');\n  return fits ? 'all sums are right' : 'could not be checked, an amount is missing';\n};\n\nreturn [\n  row('File', (quote) => quote.file),\n  row('Reference', (quote) => quote.reference),\n  row('Valid until', (quote) => quote.valid_until),\n  ...items.flatMap((item) => [\n    row(item.item, (quote) => offerOf(item, quote)?.line_total ?? 'not quoted'),\n    row(`   quantity and note`, (quote) => {\n      const offer = offerOf(item, quote);\n      return offer ? [offer.quantity, offer.note].filter((part) => part !== null && part !== '').join(', ') : '';\n    }),\n  ]),\n  row('Subtotal', (quote) => quote.subtotal ?? 'not stated'),\n  row('Tax', (quote) => quote.tax ?? 'not stated'),\n  row('Total', (quote) => quote.total ?? 'not stated'),\n  row('Currency', (quote) => quote.currency),\n  row('Sums checked', check),\n  row('Delivery', (quote) => quote.delivery),\n  row('Payment', (quote) => quote.payment_terms),\n  row('Not included', (quote) => quote.not_included),\n  ...questions.map((question, i) => ({ json: { Point: `Question ${i + 1}: ${question}` } })),\n];"
+      },
+      "id": "5c2f0775-0720-5e6e-970d-0b05b63aed9a",
+      "name": "Check sums and build rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "quote-comparison.xlsx",
+          "sheetName": "Comparison"
+        }
+      },
+      "id": "fb5d310e-fe30-50d1-9d4c-52ae3d1b9dbf",
+      "name": "Make the Excel file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Your comparison is ready",
+        "completionMessage": "The Excel file downloads by itself."
+      },
+      "id": "83e4b14b-6a29-5bb8-a207-48906b6f3347",
+      "name": "Download",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "webhookId": "3ac18d8f-2185-5fee-b13a-9d4d1c4dae80"
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps anyone who buys for a company compare supplier quotes that look different from each other. Upload two or more quotes as PDFs in a form and say what you need. n8n reads the text, Saetta AI lines up the same items from all quotes, and a code step multiplies and adds every amount again. You download one Excel file: a column per supplier, a row per item, then totals, delivery, payment terms, every sum that is wrong, and up to five questions to ask before you choose.\n\n### Setup\nCreate an API key on your Saetta AI account page. It needs a paid plan. In **Compare with Saetta AI**, create a *Header Auth* credential with the name `Authorization` and the value `Bearer YOUR_KEY`. Click **Execute workflow**, open the form and upload two quotes.\n\nThe text of the PDFs and what you type into the form go to Saetta AI. The PDFs themselves stay in n8n. It reads PDFs with text, not scans: a scan stops the workflow, and its execution names the file. Check the amounts against the quotes before you order.\n\n### Customization\nChange the instructions in **Build the request** to add rows, for example warranty or country of origin: add the field to the schema there and a row in **Check sums and build rows**. To send the file by email instead, replace **Download** with an email node.",
+        "height": 560,
+        "width": 460
+      },
+      "id": "2cf44061-1c00-5844-bf9b-5a3da5707efe",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Collect the quotes\nOne item per PDF, then its text. Fewer than two files stop here.",
+        "height": 360,
+        "width": 620,
+        "color": 7
+      },
+      "id": "1232480e-d6aa-5062-81d5-3f5d9a4f7c60",
+      "name": "Section: collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Compare the offers\nThe model copies amounts and matches items. It is told never to calculate.",
+        "height": 360,
+        "width": 400,
+        "color": 7
+      },
+      "id": "de6db0a4-7d9e-533f-b1f5-11125e7b7211",
+      "name": "Section: compare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Check and hand over\nCode checks every sum, then the rows become one Excel file.",
+        "height": 360,
+        "width": 640,
+        "color": 7
+      },
+      "id": "df72032a-0424-5ef6-9610-c9db692dbd8f",
+      "name": "Section: check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Upload quotes": {
+      "main": [
+        [
+          {
+            "node": "One item per PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per PDF": {
+      "main": [
+        [
+          {
+            "node": "Read PDF text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF text": {
+      "main": [
+        [
+          {
+            "node": "Build the request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the request": {
+      "main": [
+        [
+          {
+            "node": "Compare with Saetta AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare with Saetta AI": {
+      "main": [
+        [
+          {
+            "node": "Check sums and build rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check sums and build rows": {
+      "main": [
+        [
+          {
+            "node": "Make the Excel file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the Excel file": {
+      "main": [
+        [
+          {
+            "node": "Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

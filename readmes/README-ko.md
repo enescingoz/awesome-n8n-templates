@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
-| [양식 및 문서](#topic-documents) | 19 |
+| [양식 및 문서](#topic-documents) | 20 |
 | [재무 및 청구](#topic-finance) | 49 |
 | [조사와 분석](#topic-research) | 51 |
 | [DevOps 및 모니터링](#topic-devops) | 37 |
@@ -575,10 +575,11 @@
 
 <a id="topic-documents"></a>
 
-### 양식 및 문서 (19)
+### 양식 및 문서 (20)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | HTTP · Code | 양식 | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](../workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Code | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](../workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json)<br>URL의 HTML을 Markdown으로 변환하고 링크를 추출합니다. | HTTP | 수동 | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](../workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Code | Webhook | 9 |

@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Flussi di lavoro</strong> 655 · <strong>Categorie</strong> 17<br>
+  <strong>Flussi di lavoro</strong> 656 · <strong>Categorie</strong> 17<br>
   <a href="#catalog">Esplora per attività</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Cerca nel catalogo</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [Immagini, audio e video](#topic-media) | 73 |
 | [Vendite e CRM](#topic-sales-crm) | 85 |
 | [E-commerce e inventario](#topic-ecommerce) | 22 |
-| [Moduli e documenti](#topic-documents) | 19 |
+| [Moduli e documenti](#topic-documents) | 20 |
 | [Finanza e fatturazione](#topic-finance) | 49 |
 | [Ricerca e analisi](#topic-research) | 51 |
 | [DevOps e monitoraggio](#topic-devops) | 37 |
@@ -575,10 +575,11 @@
 
 <a id="topic-documents"></a>
 
-### Moduli e documenti (19)
+### Moduli e documenti (20)
 
 | Flusso di lavoro | Integrazioni | Avvio | Nodi |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | HTTP · Code | Modulo | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](../workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Code | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](../workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json)<br>Converte contenuto HTML da un URL in formato Markdown ed estrae tutti i link della pagina. | HTTP | Manuale | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](../workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Code | Webhook | 9 |

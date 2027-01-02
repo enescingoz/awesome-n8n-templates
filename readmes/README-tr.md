@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [Görsel, ses ve video](#topic-media) | 73 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
-| [Formlar ve belgeler](#topic-documents) | 19 |
+| [Formlar ve belgeler](#topic-documents) | 20 |
 | [Finans ve faturalama](#topic-finance) | 49 |
 | [Araştırma ve analiz](#topic-research) | 51 |
 | [DevOps ve izleme](#topic-devops) | 37 |
@@ -575,10 +575,11 @@
 
 <a id="topic-documents"></a>
 
-### Formlar ve belgeler (19)
+### Formlar ve belgeler (20)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | HTTP · Code | Form | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](../workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Code | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](../workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json)<br>Belirtilen URL'den HTML içeriğini Markdown formatına dönüştürür ve sayfa bağlantılarını çıkarır. | HTTP | Elle | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](../workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Code | Webhook | 9 |

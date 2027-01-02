@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>ワークフロー数</strong> 655 · <strong>カテゴリ</strong> 17<br>
+  <strong>ワークフロー数</strong> 656 · <strong>カテゴリ</strong> 17<br>
   <a href="#catalog">目的別に探す</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">カタログを検索</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -60,7 +60,7 @@
 | [画像・音声・動画](#topic-media) | 73 |
 | [営業と CRM](#topic-sales-crm) | 85 |
 | [EC と在庫管理](#topic-ecommerce) | 22 |
-| [フォームと文書](#topic-documents) | 19 |
+| [フォームと文書](#topic-documents) | 20 |
 | [経理と請求](#topic-finance) | 49 |
 | [調査と分析](#topic-research) | 51 |
 | [DevOps と監視](#topic-devops) | 37 |
@@ -575,10 +575,11 @@
 
 <a id="topic-documents"></a>
 
-### フォームと文書 (19)
+### フォームと文書 (20)
 
 | ワークフロー | 連携先 | トリガー | ノード数 |
 |---|---|---|---|
+| [Compare supplier quotes from PDFs and get a spreadsheet with Saetta AI](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.json) · [Notes](../workflows/documents/compare-supplier-quotes-from-pdfs-and-get-a-spreadsheet.md) | HTTP · Code | フォーム | 8 |
 | [Convert Markdown into a branded PDF with a table of contents using PDFMint](../workflows/documents/convert-markdown-into-a-branded-pdf-with-a-table-of-contents-using-pdfmint.json) | Code | Webhook | 11 |
 | [Convert URL HTML to Markdown Format and Get Page Links](../workflows/documents/convert-url-html-to-markdown-format-and-get-page-links.json)<br>指定URLのHTMLコンテンツをMarkdown形式に変換し、すべてのページリンクを抽出。コンテンツスクレイピングや分析に便利です。 | HTTP | 手動 | 10 |
 | [Deterministic Exact-Match Quote Guard for AI and OCR Inputs](../workflows/documents/deterministic-exact-match-quote-guard-for-ai-and-ocr-inputs.json) | Code | Webhook | 9 |
