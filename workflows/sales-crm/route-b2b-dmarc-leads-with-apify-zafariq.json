@@ -1,0 +1,390 @@
+{
+  "name": "Route B2B DMARC & MX Deliverability Leads with Apify ZafarIQ",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nAudits a batch of B2B prospect domains via the ZafarIQ Apify Actor (`startUrls`), drops dead/unreachable domains (`status !== \"success\"`), and routes live leads into two structured outreach tracks:\n- **True branch (`Weak DMARC Pitch`):** `dmarcStatus` is `Missing` or `Monitor Only (none)` — outputs a deliverability/DMARC hook.\n- **False branch (`Standard Outreach Row`):** DMARC is enforced (`quarantine` or `reject`) — outputs tech stack, ad pixels, and the signal-based `coldEmailHook`.\n\n### Setup\n1. Add an Apify Personal API Token as an n8n **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_API_TOKEN`). Note: uses Apify pay-per-event API usage after the free trial allowance.\n2. Select that credential in **Audit DNS & DMARC via ZafarIQ**.\n3. Replace the sample domains in **Input Prospect Domains** (`ahrefs.com`, `linear.app`, `posthog.com`, `apify.com`) and run manually.\n\n### Data leaving n8n\nOnly the domain list is sent to `api.apify.com`. Keep this workflow inactive until credentials and sample results are verified.",
+        "height": 680,
+        "width": 450
+      },
+      "id": "dm100001-0000-4000-8000-000000000001",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -310,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Input & Bulk DNS/DMARC Audit\nLoads prospect domains and queries live DNS MX, DMARC policy, tech stack, ad pixels, emails, and lead scores in one request.",
+        "height": 340,
+        "width": 700,
+        "color": 7
+      },
+      "id": "dm100001-0000-4000-8000-000000000002",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Skip Dead Domains & Route by DMARC Risk\nDrops unreachable sites, then routes `Missing` / `Monitor Only (none)` domains to a tailored DMARC outreach track vs enforced domains.",
+        "height": 460,
+        "width": 800,
+        "color": 7
+      },
+      "id": "dm100001-0000-4000-8000-000000000003",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "dm100001-0001-4000-8000-000000000001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dmarc-domains-1",
+              "name": "domains",
+              "value": "={{ [\"ahrefs.com\", \"linear.app\", \"posthog.com\", \"apify.com\"] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dm100001-0002-4000-8000-000000000002",
+      "name": "Input Prospect Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/muzammilhussain5~b2b-domain-lead-enricher/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startUrls: $json.domains }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "dm100001-0003-4000-8000-000000000003",
+      "name": "Audit DNS & DMARC via ZafarIQ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API Token (Header Auth)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-live",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dm100001-0004-4000-8000-000000000004",
+      "name": "Skip Dead Domains",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-missing",
+              "leftValue": "={{ $json.dmarcStatus }}",
+              "rightValue": "Missing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-none",
+              "leftValue": "={{ $json.dmarcStatus }}",
+              "rightValue": "Monitor Only (none)",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "dm100001-0005-4000-8000-000000000005",
+      "name": "Weak or Missing DMARC?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w-seg",
+              "name": "segment",
+              "value": "Weak DMARC (Deliverability / MSP Pitch)",
+              "type": "string"
+            },
+            {
+              "id": "w-domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "w-email",
+              "name": "primaryEmail",
+              "value": "={{ $json.primaryEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "w-provider",
+              "name": "emailProvider",
+              "value": "={{ $json.emailProvider }}",
+              "type": "string"
+            },
+            {
+              "id": "w-dmarc",
+              "name": "dmarcStatus",
+              "value": "={{ $json.dmarcStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "w-score",
+              "name": "leadScore",
+              "value": "={{ $json.leadScore }}",
+              "type": "number"
+            },
+            {
+              "id": "w-hook",
+              "name": "coldEmailHook",
+              "value": "={{ `Quick heads-up on ${$json.domain}: you are running ${$json.emailProvider || 'business email'}, and DMARC is currently ${$json.dmarcStatus} — happy to share the exact DNS record to tighten inbox deliverability and stop spoofing.` }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dm100001-0006-4000-8000-000000000006",
+      "name": "Format Weak DMARC Pitch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s-seg",
+              "name": "segment",
+              "value": "DMARC Enforced (Standard Tech-Stack Pitch)",
+              "type": "string"
+            },
+            {
+              "id": "s-domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "s-email",
+              "name": "primaryEmail",
+              "value": "={{ $json.primaryEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "s-provider",
+              "name": "emailProvider",
+              "value": "={{ $json.emailProvider }}",
+              "type": "string"
+            },
+            {
+              "id": "s-dmarc",
+              "name": "dmarcStatus",
+              "value": "={{ $json.dmarcStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "s-score",
+              "name": "leadScore",
+              "value": "={{ $json.leadScore }}",
+              "type": "number"
+            },
+            {
+              "id": "s-stack",
+              "name": "techStackSummary",
+              "value": "={{ $json.techStackSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "s-pixels",
+              "name": "adPixelsSummary",
+              "value": "={{ $json.adPixelsSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "s-hook",
+              "name": "coldEmailHook",
+              "value": "={{ $json.coldEmailHook }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dm100001-0007-4000-8000-000000000007",
+      "name": "Format Standard Outreach Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1480,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Input Prospect Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Prospect Domains": {
+      "main": [
+        [
+          {
+            "node": "Audit DNS & DMARC via ZafarIQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit DNS & DMARC via ZafarIQ": {
+      "main": [
+        [
+          {
+            "node": "Skip Dead Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Dead Domains": {
+      "main": [
+        [
+          {
+            "node": "Weak or Missing DMARC?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weak or Missing DMARC?": {
+      "main": [
+        [
+          {
+            "node": "Format Weak DMARC Pitch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Standard Outreach Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
