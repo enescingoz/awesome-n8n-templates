@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>工作流数量</strong> 655 · <strong>分类</strong> 17<br>
+  <strong>工作流数量</strong> 656 · <strong>分类</strong> 17<br>
   <a href="#catalog">按任务浏览</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">搜索目录</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | [聊天机器人与消息](#topic-messaging) | 31 |
 | [营销、社交媒体与 SEO](#topic-marketing) | 65 |
 | [图像、音频与视频](#topic-media) | 73 |
-| [销售与 CRM](#topic-sales-crm) | 85 |
+| [销售与 CRM](#topic-sales-crm) | 86 |
 | [电商与库存](#topic-ecommerce) | 22 |
 | [表单与文档](#topic-documents) | 19 |
 | [财务与发票](#topic-finance) | 49 |
@@ -442,7 +442,7 @@
 
 <a id="topic-sales-crm"></a>
 
-### 销售与 CRM (85)
+### 销售与 CRM (86)
 
 | 工作流 | 集成服务 | 触发方式 | 节点数 |
 |---|---|---|---|
@@ -520,6 +520,7 @@
 | [Resolve company domains to LinkedIn company records with Apify](../workflows/sales-crm/resolve-company-domains-to-linkedin-company-records-with-apify.json) | Apify · LinkedIn | 手动 | 9 |
 | [Revenue Control: website form to lead](../workflows/sales-crm/revenue-control-website-form-to-lead.json) | HTTP | Webhook | 3 |
 | [Review an OutreachGenie campaign with MCP](../workflows/sales-crm/review-an-outreachgenie-campaign-with-mcp.json) | Code | 手动 | 8 |
+| [Route B2B DMARC &amp; MX Deliverability Leads with Apify ZafarIQ](../workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.json) · [Notes](../workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.md) | Apify | 手动 | 7 |
 | [Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales](../workflows/sales-crm/score-inbound-leads-with-ai-reply-by-sms-or-whatsapp-book-calendar-slots-and-alert-sales.json) | WhatsApp | Webhook, 错误 | 32 |
 | [SEC EDGAR Form D Startup Funding Alerts](../workflows/sales-crm/sec-edgar-form-d-startup-funding-alerts.json) | Google Sheets · Slack · Telegram | 定时 | 9 |
 | [SEC Form D Daily Funded Startups to Slack](../workflows/sales-crm/sec-form-d-daily-funded-startups-to-slack.json) | Slack | 定时 | 4 |

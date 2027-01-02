@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -74,7 +74,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
-| [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
+| [Sales and CRM](#topic-sales-crm) | 86 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
 | [Finance and invoicing](#topic-finance) | 49 | Check invoices, reconcile payments and track market data. |
@@ -464,7 +464,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-sales-crm"></a>
 
-### Sales and CRM (85)
+### Sales and CRM (86)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -542,6 +542,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Resolve company domains to LinkedIn company records with Apify](workflows/sales-crm/resolve-company-domains-to-linkedin-company-records-with-apify.json) | Resolves 1–10 company domains through a capped Apify run, retrieves dataset rows and flags matches for review. Requires your own Apify credentials; actor execution can incur charges. | Manual | 9 |
 | [Revenue Control: website form to lead](workflows/sales-crm/revenue-control-website-form-to-lead.json) | A website form posts to an n8n webhook; the workflow creates the lead in Revenue Control through its public REST API and replies to the form with the lead id. Imports inactive, uses a Header Auth credential. | Webhook | 3 |
 | [Review an OutreachGenie campaign with MCP](workflows/sales-crm/review-an-outreachgenie-campaign-with-mcp.json) | Creates a downloadable Markdown review of one existing campaign using three read-only MCP calls. Labels current totals and first-page activity/upcoming-action samples; requires an OutreachGenie workspace and credentials. | Manual | 8 |
+| [Route B2B DMARC &amp; MX Deliverability Leads with Apify ZafarIQ](workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.json) · [Notes](workflows/sales-crm/route-b2b-dmarc-leads-with-apify-zafariq.md) | Takes a list of prospect domains, calls the ZafarIQ Apify Actor via standard HTTP Request (n8n Cloud and self-hosted) to check live DNS MX, DMARC policy, tech stack, ad pixels, emails, and lead scores, filters out unreachable domains, and splits live leads into Weak DMARC vs. Enforced outreach rows. Requires an Apify Personal API Token (free trial allowance available; Apify usage applies thereafter). | Manual | 7 |
 | [Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales](workflows/sales-crm/score-inbound-leads-with-ai-reply-by-sms-or-whatsapp-book-calendar-slots-and-alert-sales.json) | Normalises leads from web forms, ad platforms and CRM webhooks with a 24 hour duplicate guard, scores them with AI, gives hot leads an instant SMS or WhatsApp reply, three calendar slots, a sales task and a Slack alert, and starts cooler leads on a nurture sequence; a second trigger takes voice agent call summaries. | Webhook, Error | 32 |
 | [SEC EDGAR Form D Startup Funding Alerts](workflows/sales-crm/sec-edgar-form-d-startup-funding-alerts.json) | Fetch SEC filings through Apify, filter by funding amount, deduplicate in Google Sheets and send Slack or Telegram alerts. Check actor costs before scheduling. | Schedule | 9 |
 | [SEC Form D Daily Funded Startups to Slack](workflows/sales-crm/sec-form-d-daily-funded-startups-to-slack.json) | Daily scheduled workflow that pulls new SEC EDGAR Form D private-placement filings (operating companies only, filtered by amount sold), enriches with federal award data, and posts qualified funded startup leads to Slack. | Schedule | 4 |
