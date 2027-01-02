@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>Workflows</strong> 655 · <strong>Kategorien</strong> 17<br>
+  <strong>Workflows</strong> 656 · <strong>Kategorien</strong> 17<br>
   <a href="#catalog">Nach Aufgabe suchen</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalog durchsuchen</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [E-Mail-Automatisierung](#topic-email) | 25 |
 | [Chatbots und Nachrichten](#topic-messaging) | 31 |
 | [Marketing, soziale Medien und SEO](#topic-marketing) | 65 |
-| [Bilder, Audio und Video](#topic-media) | 73 |
+| [Bilder, Audio und Video](#topic-media) | 74 |
 | [Vertrieb und CRM](#topic-sales-crm) | 85 |
 | [Onlinehandel und Lagerbestand](#topic-ecommerce) | 22 |
 | [Formulare und Dokumente](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### Bilder, Audio und Video (73)
+### Bilder, Audio und Video (74)
 
 | Workflow | Integrationen | Auslöser | Knoten |
 |---|---|---|---|
@@ -384,6 +384,7 @@
 | [Extract YouTube and TikTok transcripts to clean text with Apify](../workflows/media/extract-youtube-and-tiktok-transcripts-to-clean-text-with-apify.json) | Apify · YouTube | Manuell | 5 |
 | [Flux AI Image Generator](../workflows/media/flux-ai-image-generator.json) | HTTP | Formular | 12 |
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](../workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Google Drive | Manuell | 9 |
+| [Generate 30s vertical AI video shorts with YWave](../workflows/media/generate-30s-ai-video-shorts-with-ywave.json) · [License](../workflows/media/generate-30s-ai-video-shorts-with-ywave.LICENSE) | HTTP · Code | Manuell | 11 |
 | [Generate 9:16 images from brand guidelines](../workflows/media/generate-9-16-images-from-brand-guidelines.json) | OpenAI · Airtable | Manuell | 27 |
 | [Generate a product image with Magic Hour](../workflows/media/generate-a-product-image-with-magic-hour.json) · [License](../workflows/media/magic-hour.LICENSE) | HTTP | Manuell | 5 |
 | [Generate a Seedance video from an AI prompt with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | Manuell | 3 |

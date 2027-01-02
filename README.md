@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -73,7 +73,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
 | [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
-| [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
+| [Images, audio and video](#topic-media) | 74 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
 | [Forms and documents](#topic-documents) | 19 | Parse PDFs, extract form fields and organize signed documents. |
@@ -378,7 +378,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-media"></a>
 
-### Images, audio and video (73)
+### Images, audio and video (74)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -406,6 +406,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Extract YouTube and TikTok transcripts to clean text with Apify](workflows/media/extract-youtube-and-tiktok-transcripts-to-clean-text-with-apify.json) | Paste a mixed list of YouTube (videos, Shorts, playlists, channels) and TikTok links and get one clean row per video with title, author, word count and transcript. Whisper transcribes videos without captions. Needs an Apify account (pay per result; the Actors are built by the template author). | Manual | 5 |
 | [Flux AI Image Generator](workflows/media/flux-ai-image-generator.json) | Create images from text prompts with FLUX. | Form | 12 |
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Send image prompts to FLUX through fal.ai and save the results in Google Drive. | Manual | 9 |
+| [Generate 30s vertical AI video shorts with YWave](workflows/media/generate-30s-ai-video-shorts-with-ywave.json) · [License](workflows/media/generate-30s-ai-video-shorts-with-ywave.LICENSE) | Submits a 9:16 text-to-video job to the YWave REST API with an execution-scoped idempotency key, runs a bounded 30-second async polling loop (max 40 attempts), and outputs the MP4 URL and credit usage. Core HTTP nodes only; paid YWave API credits required. | Manual | 11 |
 | [Generate 9:16 images from brand guidelines](workflows/media/generate-9-16-images-from-brand-guidelines.json) | Create vertical images from content for mobile formats. | Manual | 27 |
 | [Generate a product image with Magic Hour](workflows/media/generate-a-product-image-with-magic-hour.json) · [License](workflows/media/magic-hour.LICENSE) | Generate and download a product image with the verified Magic Hour node (@magichourhq/n8n-nodes-magichour). Requires API credits. | Manual | 5 |
 | [Generate a Seedance video from an AI prompt with AIComing](workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | Generates a video prompt and submits a five-second Seedance video job through the AIComing community node. Requires a provider account and may incur charges. | Manual | 3 |

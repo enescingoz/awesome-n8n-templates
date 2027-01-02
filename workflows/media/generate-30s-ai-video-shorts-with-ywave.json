@@ -1,0 +1,513 @@
+{
+  "name": "Generate 30s vertical AI video shorts with YWave",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Generate 30s Vertical AI Video Shorts with YWave\n\nSubmits a 9:16 text-to-video job to the YWave REST API (`POST /api/open/v1/videos/generations`), polls `GET /api/open/v1/runs/{id}` on a bounded 30-second interval, and outputs the MP4 URL and credit usage.\n\n### Prerequisites\n1. Create a **Header Auth** credential named **`YWave Studio API Key`**:\n   - **Name**: `X-API-Key`\n   - **Value**: your YWave API key (paid API credits required)\n2. Assign this credential to **Submit Video Job** and **Poll Run Status**.\n3. Edit the prompt, model code, resolution, or duration in **Configure Video Brief**.\n\n### Model Codes (Optional Swap in Configure Video Brief)\n- `model-392334768842175204` (`720P` / `VIDEO_720P`, default) — Seedance 2.6 Flash 30s\n- `model-1797839494588339` (`720P` / `VIDEO_720P`) — Seedance 2.6 Pro 30s\n\n### Data Sent Externally\nSends `model`, `variant`, `resolution`, `prompt`, `aspect_ratio`, and `duration` to `https://studio.imzyw.com/api/open/v1/videos/generations`.",
+        "height": 430,
+        "width": 580,
+        "color": 4
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000001",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Bounded Async Polling\n- Async video batch jobs typically take 4–15 minutes.\n- Uses an execution-scoped `Idempotency-Key` header to prevent duplicate charges on retry.\n- Polls every 30s up to **40 attempts (~20 minutes max)** via `$runIndex >= 40`.\n- Exits with structured JSON on `SUCCESS` (`videoUrl`, `actualCredits`, `runId`), `FAILED` / `CANCELED`, or timeout.",
+        "height": 220,
+        "width": 460,
+        "color": 5
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000002",
+      "name": "Polling & Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b7f2c1a0-1001-4a00-9001-000000000003",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-model",
+              "name": "model",
+              "value": "model-392334768842175204",
+              "type": "string"
+            },
+            {
+              "id": "cfg-variant",
+              "name": "variant",
+              "value": "720P",
+              "type": "string"
+            },
+            {
+              "id": "cfg-resolution",
+              "name": "resolution",
+              "value": "VIDEO_720P",
+              "type": "string"
+            },
+            {
+              "id": "cfg-ratio",
+              "name": "aspect_ratio",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "cfg-duration",
+              "name": "duration",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "cfg-prompt",
+              "name": "prompt",
+              "value": "Vertical 9:16 cinematic faceless storytelling short: slow gliding camera descending through misty neon-lit night rain above a harbor town, transitioning into a warmly lit wooden ramen counter with rising steam and glowing paper lanterns, natural 35mm film grain, rich atmospheric depth.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000004",
+      "name": "Configure Video Brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -20,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.imzyw.com/api/open/v1/videos/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=ywave-n8n-shorts-{{ $execution.id }}-{{ $itemIndex }}-{{ $now.toMillis() }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, variant: $json.variant, resolution: $json.resolution, prompt: $json.prompt, aspect_ratio: $json.aspect_ratio, duration: Number($json.duration), media: [] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000005",
+      "name": "Submit Video Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "YWave Studio API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-submit-code",
+              "leftValue": "={{ $json.code }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-submit-id",
+              "leftValue": "={{ $json.data && $json.data.id ? $json.data.id : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000006",
+      "name": "Submission Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000007",
+      "name": "Wait 30s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        140
+      ],
+      "webhookId": "ywave-shorts-wait-30s"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://studio.imzyw.com/api/open/v1/runs/{{ $('Submit Video Job').item.json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000008",
+      "name": "Poll Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "YWave Studio API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-status-success",
+              "leftValue": "={{ $json.data && $json.data.status ? $json.data.status : '' }}",
+              "rightValue": "SUCCESS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000009",
+      "name": "Status is SUCCESS?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-status-failed",
+              "leftValue": "={{ $json.data && $json.data.status ? $json.data.status : '' }}",
+              "rightValue": "FAILED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-status-canceled",
+              "leftValue": "={{ $json.data && $json.data.status ? $json.data.status : '' }}",
+              "rightValue": "CANCELED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-poll-limit",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000010",
+      "name": "Failed, Canceled, or Poll Limit Reached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data || {};\nconst outputs = run.outputs || {};\n\nfunction pickVideoUrl(o) {\n  if (!o || typeof o !== 'object') return '';\n  if (o.asset && typeof o.asset === 'object' && (o.asset.url || o.asset.videoUrl)) {\n    return o.asset.url || o.asset.videoUrl;\n  }\n  if (Array.isArray(o.videos) && o.videos.length) {\n    const first = o.videos[0];\n    return typeof first === 'string' ? first : (first.url || first.videoUrl || '');\n  }\n  if (Array.isArray(o.assets) && o.assets.length) {\n    const first = o.assets[0];\n    return typeof first === 'string' ? first : (first.url || first.videoUrl || '');\n  }\n  return o.videoUrl || o.url || '';\n}\n\nconst actualCredits = run.actualCredits != null ? Number(run.actualCredits) : Number(run.estimatedCredits || 0);\n\nreturn [{\n  json: {\n    ok: true,\n    runId: run.id || '',\n    status: run.status || 'SUCCESS',\n    model: run.model || '',\n    modelName: run.modelName || '',\n    variant: run.variant || '',\n    aspectRatio: run.aspectRatio || '',\n    durationSec: run.duration || null,\n    videoUrl: pickVideoUrl(outputs),\n    actualCredits,\n    createdAt: run.createdAt || null,\n    finishedAt: run.finishedAt || null,\n  },\n}];"
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000011",
+      "name": "Format Final Video Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fail-ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "fail-run",
+              "name": "runId",
+              "value": "={{ $json.data ? $json.data.id : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "fail-status",
+              "name": "status",
+              "value": "={{ $json.data ? $json.data.status : 'TIMEOUT' }}",
+              "type": "string"
+            },
+            {
+              "id": "fail-err",
+              "name": "error",
+              "value": "={{ ($json.data && $json.data.error) ? $json.data.error : 'Job failed, canceled, or exceeded 40 polling attempts (20m).' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000012",
+      "name": "Format Failure or Timeout Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1740,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "suberr-ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "suberr-code",
+              "name": "code",
+              "value": "={{ $json.code || 500 }}",
+              "type": "number"
+            },
+            {
+              "id": "suberr-msg",
+              "name": "error",
+              "value": "={{ $json.message || 'Submission rejected. Verify your Header Auth X-API-Key credential and API credit balance.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7f2c1a0-1001-4a00-9001-000000000013",
+      "name": "Format Submission Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Configure Video Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Video Brief": {
+      "main": [
+        [
+          {
+            "node": "Submit Video Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submission Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Submission Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "Poll Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Run Status": {
+      "main": [
+        [
+          {
+            "node": "Status is SUCCESS?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status is SUCCESS?": {
+      "main": [
+        [
+          {
+            "node": "Format Final Video Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failed, Canceled, or Poll Limit Reached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Video Job": {
+      "main": [
+        [
+          {
+            "node": "Submission Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed, Canceled, or Poll Limit Reached?": {
+      "main": [
+        [
+          {
+            "node": "Format Failure or Timeout Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
