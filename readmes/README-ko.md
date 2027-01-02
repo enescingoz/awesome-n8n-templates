@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | [RAG 및 지식 검색](#topic-knowledge-search) | 41 |
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
-| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
+| [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 66 |
 | [이미지, 오디오 및 동영상](#topic-media) | 73 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
@@ -278,7 +278,7 @@
 
 <a id="topic-marketing"></a>
 
-### 마케팅, 소셜 미디어 및 SEO (65)
+### 마케팅, 소셜 미디어 및 SEO (66)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -327,6 +327,7 @@
 | [Reddit AI digest](../workflows/marketing/reddit-ai-digest.json)<br>AI로 Reddit 콘텐츠 다이제스트를 생성합니다. | OpenAI | 수동 | 11 |
 | [Reddit keyword monitor to Slack with Social Fetch](../workflows/marketing/reddit-keyword-monitor-to-slack-with-social-fetch.json) | Slack | 예약 | 7 |
 | [Request Google Reviews on WhatsApp and Draft AI Replies in the Reviewer's Language](../workflows/marketing/request-google-reviews-on-whatsapp-and-draft-ai-replies-in-the-reviewer-s-language.json) | Google Sheets · OpenAI · Telegram · WhatsApp | 예약 | 13 |
+| [Review affiliate payout terms for PayPal eligibility](../workflows/marketing/review-affiliate-payout-terms.json) · [Notes](../workflows/marketing/review-affiliate-payout-terms.md) | n8n | 수동 | 5 |
 | [RSS Keyword Alert to Telegram](../workflows/marketing/rss-keyword-alert-to-telegram.json) | Telegram · RSS | 예약 | 4 |
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](../workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Google Sheets · Notion · Apify | 수동 | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](../workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Slack · Apify | 수동, 예약 | 7 |

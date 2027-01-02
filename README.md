@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>655 workflow templates</strong> · <strong>17 categories</strong><br>
+  <strong>656 workflow templates</strong> · <strong>17 categories</strong><br>
   <a href="#catalog">Browse by task</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Search the catalog</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -72,7 +72,7 @@ Choose a template by the accounts you already have. Each link opens the workflow
 | [RAG and knowledge search](#topic-knowledge-search) | 41 | Index files, retrieve passages and chat with databases using RAG. |
 | [Email automation](#topic-email) | 25 | Label Gmail messages, summarize an inbox or prepare a reply for review. |
 | [Chatbots and messaging](#topic-messaging) | 31 | Route messages and build bots for Telegram, WhatsApp, Slack and Discord. |
-| [Marketing, social media and SEO](#topic-marketing) | 65 | Research keywords, review ad activity and publish social or WordPress content. |
+| [Marketing, social media and SEO](#topic-marketing) | 66 | Research keywords, review ad activity and publish social or WordPress content. |
 | [Images, audio and video](#topic-media) | 73 | Generate product images, transcribe recordings and edit video clips. |
 | [Sales and CRM](#topic-sales-crm) | 85 | Qualify form submissions, enrich contacts and update CRM records. |
 | [Ecommerce and inventory](#topic-ecommerce) | 22 | Monitor prices, inventory and orders across online stores. |
@@ -300,7 +300,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 
 <a id="topic-marketing"></a>
 
-### Marketing, social media and SEO (65)
+### Marketing, social media and SEO (66)
 
 | Workflow | Description | Trigger | Nodes |
 |---|---|---|---|
@@ -349,6 +349,7 @@ Some workflows require a self-hosted installation, paid services or a specific n
 | [Reddit AI digest](workflows/marketing/reddit-ai-digest.json) | Creates an AI-generated digest of Reddit content. | Manual | 11 |
 | [Reddit keyword monitor to Slack with Social Fetch](workflows/marketing/reddit-keyword-monitor-to-slack-with-social-fetch.json) | Monitors Reddit keywords on an hourly schedule via Social Fetch REST API, skips promotional posts, deduplicates seen threads, and sends tagged digests to Slack. | Schedule | 7 |
 | [Request Google Reviews on WhatsApp and Draft AI Replies in the Reviewer's Language](workflows/marketing/request-google-reviews-on-whatsapp-and-draft-ai-replies-in-the-reviewer-s-language.json) | Daily, sends each patient from a Completed Visits sheet a WhatsApp Cloud API message with your Google review link and marks them as asked; a second branch drafts a reply to every new review with an OpenAI agent in the reviewer's own language and alerts the manager on Telegram for ratings of 3 or below. | Schedule | 13 |
+| [Review affiliate payout terms for PayPal eligibility](workflows/marketing/review-affiliate-payout-terms.json) · [Notes](workflows/marketing/review-affiliate-payout-terms.md) | Filters a local affiliate program export on two boolean flags and lists the terms page or a missing-page check for each match. | Manual | 5 |
 | [RSS Keyword Alert to Telegram](workflows/marketing/rss-keyword-alert-to-telegram.json) | Polls RSS feeds and sends a Telegram alert only when an entry matches a keyword you choose, with duplicate-entry protection. | Schedule | 4 |
 | [Save a Reddit thread and all its comments to Google Sheets and Notion](workflows/marketing/save-a-reddit-thread-and-all-its-comments-to-google-sheets-and-notion.json) | Takes Reddit thread links and saves every comment, replies included, as a Google Sheets row, plus one Notion page per thread with the post and its top comments. Uses the Apify Reddit Scraper Actor instead of the Reddit node. | Manual | 7 |
 | [Send a weekly competitor Google Ads digest from Apify to Slack](workflows/marketing/send-a-weekly-competitor-google-ads-digest-from-apify-to-slack.json) | Runs every Monday, reads competitors' ads from the Google Ads Transparency Center through an Apify Actor (HTTP Request node, no community nodes), and posts ads running now, new and stopped ads per competitor to Slack. | Manual, Schedule | 7 |
