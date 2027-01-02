@@ -1,0 +1,290 @@
+{
+  "name": "FDA & EU/UK GMP Supplier and CDMO Audit Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## FDA & EU/UK GMP Supplier and CDMO Audit Monitor\n\n**What it does:** Runs weekly (or manually), queries the free keyless read-only FDA & EU/UK GMP JSON-RPC endpoint (`https://seal.run/api/mcp`) for each configured supplier/CDMO name, parses Warning Letters, Complete Response Letters (CRLs), EU EudraGMDP / UK MHRA non-compliance reports, openFDA recalls, establishments, and DMFs, filters suppliers with active enforcement signals, and posts a structured digest to Slack.\n\n**Setup:**\n1. Edit **Config \u2014 Suppliers to Monitor** with your supplier or CDMO names (replace the sample names).\n2. Connect your Slack credential and set your target channel in **Post Slack Compliance Alert**.\n3. Run once manually via **Manual Test Trigger** to verify output, then activate the weekly schedule.\n\n**Data boundary:** Only public company names or FEI numbers are sent to `https://seal.run/api/mcp` (public read-only regulatory snapshots). Never enter patient PII, clinical records, or confidential batch data.",
+        "height": 340,
+        "width": 480
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000001",
+      "name": "Setup & Usage Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000002",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1111-4111-8111-000000000003",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "suppliers-list",
+              "name": "suppliers",
+              "value": "=[\"Example CDMO\", \"Catalent\"]",
+              "type": "array"
+            },
+            {
+              "id": "record-limit",
+              "name": "limit",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000004",
+      "name": "Config \u2014 Suppliers to Monitor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "suppliers",
+        "options": {
+          "destinationFieldName": "supplier"
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000005",
+      "name": "Split Suppliers",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        500,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seal.run/api/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lookup_fda_company_dossier', arguments: { q: $json.supplier, limit: 5 } } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000006",
+      "name": "Query FDA & EU/UK GMP Dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\nfor (const item of $input.all()) {\n  const supplier = item.json.supplier || item.json?.query || 'Unknown';\n  const text = item.json?.result?.content?.[0]?.text;\n  if (!text) {\n    results.push({\n      json: {\n        supplier,\n        hasFindings: false,\n        error: item.json?.error?.message || 'Empty or error response from regulatory endpoint',\n        summaryText: `Supplier ${supplier}: lookup failed or returned empty payload.`\n      }\n    });\n    continue;\n  }\n  let dossier = {};\n  try {\n    dossier = JSON.parse(text);\n  } catch {\n    results.push({\n      json: {\n        supplier,\n        hasFindings: false,\n        error: 'Unable to parse JSON dossier payload',\n        summaryText: `Supplier ${supplier}: non-JSON payload returned.`\n      }\n    });\n    continue;\n  }\n  const s = dossier.summary || {};\n  const warningLetters = Number(s.warningLettersTotal || 0);\n  const crls = Number(s.crlsTotal || 0);\n  const euUkNcrs = Number(s.euUkGmpNcrsTotal || 0);\n  const recalls = Number(s.recallsTotal || 0);\n  const establishments = Number(s.establishmentsTotal || 0);\n  const activeDmfs = Number(s.activeDmfsTotal || 0);\n  const totalSignals = warningLetters + crls + euUkNcrs + recalls;\n  const url = dossier.canonicalUrl || 'https://seal.run/tools/fda-company-lookup';\n  const snapshot = dossier.generatedAt || 'unknown';\n  results.push({\n    json: {\n      supplier,\n      hasFindings: totalSignals > 0,\n      warningLetters,\n      crls,\n      euUkNcrs,\n      recalls,\n      establishments,\n      activeDmfs,\n      generatedAt: snapshot,\n      canonicalUrl: url,\n      summaryText: `*${supplier}* (snapshot ${snapshot}) \u2014 Warning Letters: ${warningLetters} | CRLs: ${crls} | EU/UK GMP NCRs: ${euUkNcrs} | Recalls: ${recalls} | FEIs: ${establishments} | Active DMFs: ${activeDmfs}\\nDossier: ${url}`\n    }\n  });\n}\nreturn results;\n"
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000007",
+      "name": "Parse & Summarize Regulatory Findings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-findings-check",
+              "leftValue": "={{ $json.hasFindings }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000008",
+      "name": "Filter Suppliers With Findings",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ ':rotating_light: *FDA & EU/UK GMP Supplier Audit Digest*\\n' + $json.summaryText }}",
+        "otherOptions": {}
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000009",
+      "name": "Post Slack Compliance Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        220
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config \u2014 Suppliers to Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config \u2014 Suppliers to Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config \u2014 Suppliers to Monitor": {
+      "main": [
+        [
+          {
+            "node": "Split Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Suppliers": {
+      "main": [
+        [
+          {
+            "node": "Query FDA & EU/UK GMP Dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query FDA & EU/UK GMP Dossier": {
+      "main": [
+        [
+          {
+            "node": "Parse & Summarize Regulatory Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Summarize Regulatory Findings": {
+      "main": [
+        [
+          {
+            "node": "Filter Suppliers With Findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Suppliers With Findings": {
+      "main": [
+        [
+          {
+            "node": "Post Slack Compliance Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
