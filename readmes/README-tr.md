@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>İş akışları</strong> 655 · <strong>Kategoriler</strong> 17<br>
+  <strong>İş akışları</strong> 656 · <strong>Kategoriler</strong> 17<br>
   <a href="#catalog">Göreve göre göz atın</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">Katalogda ara</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Şablonlar" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="Lisans" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Son Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [E-posta otomasyonu](#topic-email) | 25 |
 | [Sohbet botları ve mesajlaşma](#topic-messaging) | 31 |
 | [Pazarlama, sosyal medya ve SEO](#topic-marketing) | 65 |
-| [Görsel, ses ve video](#topic-media) | 73 |
+| [Görsel, ses ve video](#topic-media) | 74 |
 | [Satış ve CRM](#topic-sales-crm) | 85 |
 | [E-ticaret ve stok](#topic-ecommerce) | 22 |
 | [Formlar ve belgeler](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### Görsel, ses ve video (73)
+### Görsel, ses ve video (74)
 
 | İş akışı | Entegrasyonlar | Tetikleyici | Düğüm |
 |---|---|---|---|
@@ -384,6 +384,7 @@
 | [Extract YouTube and TikTok transcripts to clean text with Apify](../workflows/media/extract-youtube-and-tiktok-transcripts-to-clean-text-with-apify.json) | Apify · YouTube | Elle | 5 |
 | [Flux AI Image Generator](../workflows/media/flux-ai-image-generator.json) | HTTP | Form | 12 |
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](../workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Google Drive | Elle | 9 |
+| [Generate 30s vertical AI video shorts with YWave](../workflows/media/generate-30s-ai-video-shorts-with-ywave.json) · [License](../workflows/media/generate-30s-ai-video-shorts-with-ywave.LICENSE) | HTTP · Code | Elle | 11 |
 | [Generate 9:16 images from brand guidelines](../workflows/media/generate-9-16-images-from-brand-guidelines.json) | OpenAI · Airtable | Elle | 27 |
 | [Generate a product image with Magic Hour](../workflows/media/generate-a-product-image-with-magic-hour.json) · [License](../workflows/media/magic-hour.LICENSE) | HTTP | Elle | 5 |
 | [Generate a Seedance video from an AI prompt with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | Elle | 3 |

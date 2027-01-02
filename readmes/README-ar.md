@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>مسارات العمل</strong> 655 · <strong>الفئات</strong> 17<br>
+  <strong>مسارات العمل</strong> 656 · <strong>الفئات</strong> 17<br>
   <a href="#catalog">تصفح حسب المهمة</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">ابحث في الفهرس</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [أتمتة البريد الإلكتروني](#topic-email) | 25 |
 | [روبوتات المحادثة والرسائل](#topic-messaging) | 31 |
 | [التسويق والشبكات الاجتماعية وتحسين البحث](#topic-marketing) | 65 |
-| [الصور والصوت والفيديو](#topic-media) | 73 |
+| [الصور والصوت والفيديو](#topic-media) | 74 |
 | [المبيعات وإدارة العملاء](#topic-sales-crm) | 85 |
 | [التجارة الإلكترونية والمخزون](#topic-ecommerce) | 22 |
 | [النماذج والمستندات](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### الصور والصوت والفيديو (73)
+### الصور والصوت والفيديو (74)
 
 | سير العمل | التكاملات | المشغّل | العُقد |
 |---|---|---|---|
@@ -384,6 +384,7 @@
 | [Extract YouTube and TikTok transcripts to clean text with Apify](../workflows/media/extract-youtube-and-tiktok-transcripts-to-clean-text-with-apify.json) | Apify · YouTube | يدوي | 5 |
 | [Flux AI Image Generator](../workflows/media/flux-ai-image-generator.json) | HTTP | نموذج | 12 |
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](../workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Google Drive | يدوي | 9 |
+| [Generate 30s vertical AI video shorts with YWave](../workflows/media/generate-30s-ai-video-shorts-with-ywave.json) · [License](../workflows/media/generate-30s-ai-video-shorts-with-ywave.LICENSE) | HTTP · Code | يدوي | 11 |
 | [Generate 9:16 images from brand guidelines](../workflows/media/generate-9-16-images-from-brand-guidelines.json) | OpenAI · Airtable | يدوي | 27 |
 | [Generate a product image with Magic Hour](../workflows/media/generate-a-product-image-with-magic-hour.json) · [License](../workflows/media/magic-hour.LICENSE) | HTTP | يدوي | 5 |
 | [Generate a Seedance video from an AI prompt with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | يدوي | 3 |

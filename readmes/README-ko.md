@@ -4,7 +4,7 @@
 
 <!-- stats -->
 <p align="center">
-  <strong>워크플로 수</strong> 655 · <strong>분류</strong> 17<br>
+  <strong>워크플로 수</strong> 656 · <strong>분류</strong> 17<br>
   <a href="#catalog">작업별로 찾기</a> · <a href="https://enescingoz.github.io/awesome-n8n-templates/">카탈로그 검색</a>
 </p>
 <!-- /stats -->
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-655-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
+  <img src="https://img.shields.io/github/stars/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Stars" /> <img src="https://img.shields.io/github/forks/enescingoz/awesome-n8n-templates?style=social" alt="GitHub Forks" /> <img src="https://img.shields.io/badge/templates-656-blue" alt="Templates" /> <img src="https://img.shields.io/badge/license-CC--BY--4.0-blue" alt="License" /> <img src="https://img.shields.io/github/last-commit/enescingoz/awesome-n8n-templates" alt="Last Commit" /> <img src="https://awesome.re/badge.svg" alt="Awesome" />
 </p>
 
 ---
@@ -57,7 +57,7 @@
 | [이메일 자동화](#topic-email) | 25 |
 | [챗봇과 메시지](#topic-messaging) | 31 |
 | [마케팅, 소셜 미디어 및 SEO](#topic-marketing) | 65 |
-| [이미지, 오디오 및 동영상](#topic-media) | 73 |
+| [이미지, 오디오 및 동영상](#topic-media) | 74 |
 | [영업 및 CRM](#topic-sales-crm) | 85 |
 | [전자상거래와 재고](#topic-ecommerce) | 22 |
 | [양식 및 문서](#topic-documents) | 19 |
@@ -356,7 +356,7 @@
 
 <a id="topic-media"></a>
 
-### 이미지, 오디오 및 동영상 (73)
+### 이미지, 오디오 및 동영상 (74)
 
 | 워크플로 | 연동 서비스 | 트리거 | 노드 수 |
 |---|---|---|---|
@@ -384,6 +384,7 @@
 | [Extract YouTube and TikTok transcripts to clean text with Apify](../workflows/media/extract-youtube-and-tiktok-transcripts-to-clean-text-with-apify.json) | Apify · YouTube | 수동 | 5 |
 | [Flux AI Image Generator](../workflows/media/flux-ai-image-generator.json) | HTTP | 양식 | 12 |
 | [Flux Dev Image Generation (Fal.ai) to Google Drive](../workflows/media/flux-dev-image-generation-fal-ai-to-google-drive.json) | Google Drive | 수동 | 9 |
+| [Generate 30s vertical AI video shorts with YWave](../workflows/media/generate-30s-ai-video-shorts-with-ywave.json) · [License](../workflows/media/generate-30s-ai-video-shorts-with-ywave.LICENSE) | HTTP · Code | 수동 | 11 |
 | [Generate 9:16 images from brand guidelines](../workflows/media/generate-9-16-images-from-brand-guidelines.json) | OpenAI · Airtable | 수동 | 27 |
 | [Generate a product image with Magic Hour](../workflows/media/generate-a-product-image-with-magic-hour.json) · [License](../workflows/media/magic-hour.LICENSE) | HTTP | 수동 | 5 |
 | [Generate a Seedance video from an AI prompt with AIComing](../workflows/media/kling-4-5-and-seedance-2-5-ai-video-automation-with-aicoming.json) | n8n | 수동 | 3 |
